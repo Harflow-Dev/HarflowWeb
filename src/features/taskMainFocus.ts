@@ -1,9 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import {
-  recentWorkRows,
-  type SidebarData,
-  type TaskId,
-} from '../model'
+import { recentWorkRows, type SidebarData } from '../model'
 import type { TaskDialogOpener, TaskScreenState } from '../presentation'
 import { focusDialogOpener } from './taskOverflowActions'
 

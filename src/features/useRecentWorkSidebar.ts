@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import type { SidebarData } from '../model'
 import type { AppPresenter } from '../presentation'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
@@ -14,7 +14,8 @@ type Ephemeral = {
 
 /**
  * Recent work history chrome and Retry focus/announce cues for the sidebar.
- * Focus requests are cleared after one apply so collapse/expand does not steal.
+ * Focus is derived from the live cue for one render; clearing the cue after
+ * children apply it so collapse/expand remounts do not steal focus again.
  */
 export function useRecentWorkSidebar(
   presenter: AppPresenter,
@@ -35,27 +36,17 @@ export function useRecentWorkSidebar(
       })
     : null
   const recentWorkCue = newTask.recentWorkUiCue
-  const [recentWorkFocus, setRecentWorkFocus] = useState<{
-    readonly focus: RecentWorkUiCue['focus']
-    readonly nonce: number
-  } | null>(null)
+  const recentWorkFocus =
+    recentWorkCue === null
+      ? null
+      : { focus: recentWorkCue.focus, nonce: recentWorkCue.nonce }
   const recentWorkCueNonce = recentWorkCue?.nonce
   useEffect(() => {
     if (recentWorkCue === null || recentWorkCueNonce === undefined) return
-    setRecentWorkFocus({
-      focus: recentWorkCue.focus,
-      nonce: recentWorkCue.nonce,
-    })
     if (recentWorkCue.announce !== null) {
       ephemeral.show({ kind: 'announce', text: recentWorkCue.announce })
     }
     presenter.clearRecentWorkUiCue()
   }, [recentWorkCue, recentWorkCueNonce, ephemeral, presenter])
-  // Children apply focus in their effects first; then drop the request so a
-  // later remount (collapse/expand) does not steal focus again.
-  useEffect(() => {
-    if (recentWorkFocus === null) return
-    setRecentWorkFocus(null)
-  }, [recentWorkFocus])
   return { recentHistory, recentWorkFocus }
 }

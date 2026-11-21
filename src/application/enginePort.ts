@@ -12,6 +12,8 @@ import type {
   PendingLaunchId,
   PendingLaunchInventoryLoad,
   PendingLaunchStatusLoad,
+  RecentWorkOlderLoad,
+  RecentWorkOlderQuery,
   ResourcesLoad,
   RespondTaskApprovalRequest,
   SettingsGeneralLoad,
@@ -158,6 +160,16 @@ export type EnginePort = {
   observeTaskEventsOlder(
     query: TaskEventsOlderQuery,
     onUpdate: (load: TaskEventsOlderLoad) => void,
+  ): ObservationHandle
+
+  /**
+   * Re-read one older Recent work page from an opaque cursor.
+   * Answers once. Explicit user Retry only — never automatic.
+   * Mock-only — keyed like task-list-page; not a live ctl claim.
+   */
+  observeRecentWorkOlder(
+    query: RecentWorkOlderQuery,
+    onUpdate: (load: RecentWorkOlderLoad) => void,
   ): ObservationHandle
 
   /**

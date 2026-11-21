@@ -42,10 +42,24 @@ grant approvals, answer questions, or touch the task store.
   `menu-bar/loading` and `menu-bar/busy-minimum` / `menu-bar/loading-minimum`
   (no menu-bar surface), other task-screen minimum states beyond
   `task/topbar-minimum` and `task/pane-overlay`, `task/artifacts-loading` and
-  other `task/artifacts-*` (provisional), `sidebar/history-older` (Web has no
-  sidebar history paging / “load older”; not built),
+  other `task/artifacts-*` (provisional),
   `new-task/centered-loading` (separate first-load path already covered by
   `new-task-loading`), and app-states / harness-runtime first loads.
+- **Sidebar Recent work history** (Design `70d94ef`, M04): `sidebar/history-empty`,
+  `history-error`, `history-reconnecting`, and `history-retained` are reachable
+  from `/preview` (`sidebar-history-*`). Recent work uses a discriminated
+  `RecentWorkListing` on `SidebarData`; note copy is presentation-only. Retry
+  older work is an explicit use case through `EnginePort.observeRecentWorkOlder`
+  (mock only from composition); the button disables while in flight; failure
+  keeps loaded rows and the error note. Selection stays stable when the retained
+  page omits the selected row (no synthetic row). Reconnecting means the
+  task-list-watch channel was lost — the Web does not claim rows beyond what it
+  has read. `sidebar/history-older` (“Loading older work…”) is modeled as
+  `loading_older` and is the in-flight retry surface; there is no separate
+  preview scenario that only shows the loading note without an error/retry path
+  in this slice. Empty-sidebar still uses the empty listing kind (same empty
+  notes as history-empty). No search, filters, or old task-level tabs.
+- `sidebar/history-older` is not yet a preview scenario; only its in-flight retry state exists.
 - **Parallel group queued messages** (Design `2153ab1`, owner approval
   2026-11-12): `lane-messages-queued`, `lane-message-delivering`,
   `lane-message-uncertain`, and `lane-message-cancelled` are reachable from

@@ -44,6 +44,10 @@ export {
   type LoadTaskEventsUseCase,
 } from './loadTaskEvents'
 export {
+  createRetryRecentWorkOlderUseCase,
+  type RetryRecentWorkOlderUseCase,
+} from './retryRecentWorkOlder'
+export {
   createLoadHarnessesUseCase,
   type LoadHarnessesUseCase,
 } from './loadHarnesses'

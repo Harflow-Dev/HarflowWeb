@@ -1,4 +1,9 @@
-import { asTaskId, type SidebarData, type SidebarEntry } from '../../model'
+import {
+  asTaskId,
+  readyRecentListing,
+  type SidebarData,
+  type SidebarEntry,
+} from '../../model'
 import { PRELOAD_PARALLEL_GROUP_ID } from './parallelGroupFixtures'
 import {
   EVENTS_READER_FAILED_TASK_ID,
@@ -117,6 +122,20 @@ export function populatedSidebarData(): SidebarData {
     coverageIncomplete: false,
     coverageNote: null,
     running: POPULATED_RUNNING,
-    recent: POPULATED_RECENT,
+    recentListing: readyRecentListing(POPULATED_RECENT),
   }
 }
+
+/** Design history rows: retry-budget then events-reader (original titles). */
+export const HISTORY_LOADED_RECENT: readonly SidebarEntry[] = [
+  POPULATED_RECENT[0]!,
+  POPULATED_RECENT[1]!,
+]
+
+/** Retained page shows only events-reader; retry-budget stays selected off-page. */
+export const HISTORY_RETAINED_RECENT: readonly SidebarEntry[] = [
+  POPULATED_RECENT[1]!,
+]
+
+/** Opaque cursor for the mock older-page retry path. */
+export const HISTORY_OLDER_CURSOR = 'recent-older-v1'

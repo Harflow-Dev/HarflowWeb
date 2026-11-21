@@ -21,6 +21,7 @@ import type {
   RefreshTaskApprovalUseCase,
   RefreshWorkflowAttentionCheckpointUseCase,
   RespondTaskApprovalUseCase,
+  RetryRecentWorkOlderUseCase,
   StartTaskUseCase,
 } from '../application'
 import type {
@@ -137,6 +138,8 @@ export type AppPresenter = {
   selectModel(id: ModelId): void
   selectAccess(access: AccessLevel): void
   submit(): void
+  /** Explicit Retry older work for the Recent work listing. */
+  retryOlderRecentWork(): void
 }
 
 type Deps = {
@@ -163,6 +166,7 @@ type Deps = {
   readonly loadPendingLaunchCapability: LoadPendingLaunchCapabilityUseCase
   readonly loadPendingLaunchInventory: LoadPendingLaunchInventoryUseCase
   readonly loadPendingLaunchStatus: LoadPendingLaunchStatusUseCase
+  readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 
 export function createAppPresenter(deps: Deps): AppPresenter {

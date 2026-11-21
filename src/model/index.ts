@@ -1,5 +1,6 @@
 export * from './ids'
 export * from './types'
+export * from './sidebarHistory'
 export * from './prompt'
 export * from './workflows'
 export * from './workflowEditor'

@@ -13,6 +13,7 @@ import {
   TASK_CHANGES_SCENARIOS,
 } from './scenarioCatalogTaskChanges'
 import { TASK_EVENTS_SCENARIOS } from './scenarioCatalogTaskEvents'
+import { SIDEBAR_HISTORY_SCENARIOS } from './scenarioCatalogSidebarHistory'
 import { NEEDS_YOU_APPROVAL_SCENARIOS } from './scenarioCatalogNeedsYouApprovals'
 import { TASK_APPROVAL_SCENARIOS } from './scenarioCatalogTaskApprovals'
 import { TASK_MESSAGES_SCENARIOS } from './scenarioCatalogTaskMessages'
@@ -218,6 +219,7 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
   ...LOADING_SCENARIOS,
   ...MINIMUM_SCENARIOS,
   ...CENTERED_SCENARIOS,
+  ...SIDEBAR_HISTORY_SCENARIOS,
   ...TRANSCRIPT_SCENARIOS,
   ...PARALLEL_LANE_SCENARIOS,
   ...PARALLEL_QUEUED_SCENARIOS,

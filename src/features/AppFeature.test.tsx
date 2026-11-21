@@ -26,6 +26,7 @@ import {
   createRefreshTaskApprovalUseCase,
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
+  createRetryRecentWorkOlderUseCase,
 
   type EnginePort,
 } from '../application'
@@ -364,6 +365,9 @@ function createTestEngine(options?: {
     observeTaskEventsOlder() {
       return idleObservation()
     },
+    observeRecentWorkOlder() {
+      return idleObservation()
+    },
     observeTaskEvents(query, onUpdate) {
       queueMicrotask(() => onUpdate(taskEventsLoadFor(query)))
       return {
@@ -523,6 +527,7 @@ function renderApp(engine: EnginePort) {
       createLoadPendingLaunchCapabilityUseCase(engine),
     loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
     loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
+    retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   })
   const view = render(<AppFeature presenter={presenter} />)
   return { presenter, ...view }

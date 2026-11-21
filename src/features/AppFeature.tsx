@@ -17,6 +17,7 @@ import {
   taskDialogView,
   type AppPresenter,
 } from '../presentation'
+import { recentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
 import { mainLoadingLabel } from './mainLoadingLabel'
 import { NeedsYouMain } from './NeedsYouMain'
 import { NewTaskMain } from './NewTaskMain'
@@ -68,6 +69,9 @@ export function AppFeature({ presenter }: Props) {
   const sidebar = ready
     ? sidebarWithApprovalGlyph(ready.sidebar, state.task)
     : null
+  const recentHistory = sidebar
+    ? recentWorkHistoryChrome(sidebar.recentListing)
+    : null
   const listingLoading =
     newTask.context.kind === 'loading' ||
     ready?.sidebarListingLoading === true
@@ -89,6 +93,7 @@ export function AppFeature({ presenter }: Props) {
           activeTaskId={state.task.selectedTaskId}
           activeParallelGroupId={state.parallelGroup.groupId}
           sidebar={sidebar}
+          recentHistory={recentHistory}
           listingLoading={listingLoading}
           needsYou={needsYouBadge(state.needsYou.load)}
           needsYouLoading={state.needsYou.load.kind === 'loading'}
@@ -98,6 +103,7 @@ export function AppFeature({ presenter }: Props) {
           onOpenTask={(taskId) => presenter.openTask(taskId)}
           onOpenParallelGroup={(groupId) => presenter.openParallelGroup(groupId)}
           onUnavailable={(label) => ephemeral.show({ kind: 'unavailable', text: label })}
+          onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
           inert={dialogOpen}
           showPendingLaunches={showPendingLaunches}
         />

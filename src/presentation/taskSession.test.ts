@@ -143,6 +143,12 @@ function createCapturingPort(
         taskEventsOlderLoadFor(query),
       )
     },
+    observeRecentWorkOlder(_query, onUpdate) {
+      return createOneShotObservation(onUpdate, () => ({
+        kind: 'unavailable' as const,
+        message: 'unused',
+      }))
+    },
     observeTaskEvents(query, onUpdate) {
       queueMicrotask(() => onUpdate(taskEventsLoadFor(query)))
       return {
@@ -258,6 +264,9 @@ function createDeferredPort(): {
       observeTaskEventsOlder(_query, onUpdate) {
         lastOlderCallback = onUpdate
         return noopHandle('older')
+      },
+      observeRecentWorkOlder() {
+        return noopHandle('recent-older')
       },
       observeTaskEvents(query, onUpdate) {
         lastEventsCallback = onUpdate

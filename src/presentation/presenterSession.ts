@@ -1,4 +1,8 @@
-import type { LoadContextUseCase, StartTaskUseCase } from '../application'
+import type {
+  LoadContextUseCase,
+  RetryRecentWorkOlderUseCase,
+  StartTaskUseCase,
+} from '../application'
 import type {
   AccessLevel,
   Appearance,
@@ -16,6 +20,7 @@ import {
   type OpenMenu,
 } from './screenState'
 import { submitNewTask } from './presenterSubmission'
+import { beginOlderRecentWorkRetry } from './sidebarHistoryRetry'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 
 export type PresenterListener = (state: NewTaskScreenState) => void
@@ -23,6 +28,7 @@ export type PresenterListener = (state: NewTaskScreenState) => void
 type Deps = {
   readonly loadContext: LoadContextUseCase
   readonly startTask: StartTaskUseCase
+  readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 
 export class PresenterSession {
@@ -31,8 +37,11 @@ export class PresenterSession {
   private observationEpoch = 0
   /** Identity of the in-flight start; independent of context observation. */
   private submissionEpoch = 0
+  /** Explicit Retry older work flight; independent of context observation. */
+  private olderEpoch = 0
   private disposed = false
   private observation: ObservationHandle | null = null
+  private olderObservation: ObservationHandle | null = null
   private readonly listeners = new Set<PresenterListener>()
   private readonly deps: Deps
 
@@ -70,9 +79,31 @@ export class PresenterSession {
     this.disposed = true
     this.observationEpoch += 1
     this.submissionEpoch += 1
+    this.olderEpoch += 1
     this.observation?.cancel()
     this.observation = null
+    this.olderObservation?.cancel()
+    this.olderObservation = null
     // Keep React subscribers; StrictMode remounts reuse the same presenter.
+  }
+
+  /** Explicit Retry older work; no automatic retry. */
+  retryOlderRecentWork(): void {
+    beginOlderRecentWorkRetry({
+      isDisposed: () => this.disposed,
+      getContext: () => this.state.context,
+      setContext: (context) => this.publish(this.withCanSubmit({ context })),
+      olderEpoch: () => this.olderEpoch,
+      bumpOlderEpoch: () => {
+        this.olderEpoch += 1
+        return this.olderEpoch
+      },
+      setOlderObservation: (handle) => {
+        this.olderObservation?.cancel()
+        this.olderObservation = handle
+      },
+      retryOlder: this.deps.retryRecentWorkOlder,
+    })
   }
 
   setAppearance(appearance: Appearance): void {

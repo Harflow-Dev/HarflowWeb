@@ -46,7 +46,7 @@ function base(
           coverageIncomplete: false,
           coverageNote: null,
           running: [],
-          recent: [],
+          recentListing: { kind: 'empty' },
         },
       },
     },
@@ -71,7 +71,7 @@ describe('centered composer observation states', () => {
           coverageIncomplete: false,
           coverageNote: null,
           running: [],
-          recent: [],
+          recentListing: { kind: 'empty' },
         },
       },
     })
@@ -94,7 +94,7 @@ describe('centered composer observation states', () => {
           coverageIncomplete: false,
           coverageNote: null,
           running: [],
-          recent: [],
+          recentListing: { kind: 'empty' },
         },
       },
     })
@@ -155,7 +155,7 @@ describe('centered composer observation states', () => {
           coverageIncomplete: false,
           coverageNote: null,
           running: [],
-          recent: [],
+          recentListing: { kind: 'empty' },
         },
       },
     })

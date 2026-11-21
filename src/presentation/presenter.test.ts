@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { idleObservation } from '../adapters/mock/mockObservation'
 import {
   createLoadContextUseCase,
+  createRetryRecentWorkOlderUseCase,
   createStartTaskUseCase,
   type EnginePort,
 } from '../application'
@@ -201,6 +202,9 @@ function createTestEngine(options?: {
     observeTaskEventsOlder() {
       return idleObservation()
     },
+    observeRecentWorkOlder() {
+      return idleObservation()
+    },
     observeTaskEvents(_query, onUpdate) {
       queueMicrotask(() =>
         onUpdate({
@@ -293,6 +297,7 @@ function createPresenter(engine: EnginePort) {
   return createNewTaskPresenter({
     loadContext: createLoadContextUseCase(engine),
     startTask: createStartTaskUseCase(engine),
+    retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   })
 }
 

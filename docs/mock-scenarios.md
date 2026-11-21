@@ -91,6 +91,10 @@ populated fixture and shows a single “Mock engine” badge.
 | Composer harness open | Design `new-task/centered-harness-open` — Unavailable harness selected+disabled; hint in menu |
 | Sidebar collapsed | Design `sidebar/centered-collapsed` |
 | Sidebar minimum | Design `sidebar/centered-minimum` — preview frame 1000×620 |
+| Sidebar history empty | Approved `sidebar/history-empty` (Design `70d94ef`). No running work (count 0); no recent rows; empty notes; new-task main |
+| Sidebar history error | Approved `sidebar/history-error` (Design `70d94ef`). Loaded rows kept; Retry older work; task/done for retry-budget; New task inactive |
+| Sidebar history reconnecting | Approved `sidebar/history-reconnecting` (Design `70d94ef`). Loaded rows kept; reconnect note; task/done; New task inactive |
+| Sidebar history retained | Approved `sidebar/history-retained` (Design `70d94ef`). Retained page is events-reader only; retry-budget stays selected off-page; task/done; New task inactive |
 | Needs you · minimum | Design `needs-you/waiting-minimum` — 1000×620 frame; opens Needs you |
 | Parallel group · minimum | Design `parallel-group/lanes-minimum` — Review preload bridge; meta drops to a focusable dot |
 | Workflow run Parallel · minimum | Design `workflow-run/parallel-minimum` — Nightly Parallel at 1000×620 |
@@ -194,6 +198,8 @@ First-load skeleton scenarios live in `src/adapters/mock/scenarioCatalogLoading.
 M05 G-DIFF Changes scenarios (including `task-changes-loading`) live in
 `src/adapters/mock/scenarioCatalogTaskChanges.ts`.
 M05 Events tab scenarios live in `src/adapters/mock/scenarioCatalogTaskEvents.ts`.
+Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
+`src/adapters/mock/scenarioCatalogSidebarHistory.ts`.
 M05 G-ADAPTIVE pane layout and top-bar content scenarios live in
 `src/adapters/mock/scenarioCatalogTaskPaneTopbar.ts`.
 Task-screen queued-message scenarios (`task/message-*`) live in

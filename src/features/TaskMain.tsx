@@ -10,10 +10,11 @@ import { TaskChangesHost } from './TaskChangesHost'
 import { TaskMainTopbar } from './TaskMainTopbar'
 import { usePaneLayoutMode } from './usePaneLayoutMode'
 import { useTaskPaneOverlay } from './useTaskPaneOverlay'
-import type {
-  SidebarData,
-  TaskChangesEntryRef,
-  TaskId,
+import {
+  recentWorkRows,
+  type SidebarData,
+  type TaskChangesEntryRef,
+  type TaskId,
 } from '../model'
 import {
   type TaskDialogOpener,
@@ -225,7 +226,10 @@ function resolveKnownTitle(
     return state.load.observation.title
   }
   if (!state.selectedTaskId || !sidebar) return null
-  const rows = [...sidebar.running, ...sidebar.recent]
+  const rows = [
+    ...sidebar.running,
+    ...recentWorkRows(sidebar.recentListing),
+  ]
   const match = rows.find((row) => row.mappedTaskId === state.selectedTaskId)
   return match?.title ?? null
 }

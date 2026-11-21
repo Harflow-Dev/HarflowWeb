@@ -21,6 +21,7 @@ import type {
   RefreshTaskApprovalUseCase,
   RefreshWorkflowAttentionCheckpointUseCase,
   RespondTaskApprovalUseCase,
+  RetryRecentWorkOlderUseCase,
   StartTaskUseCase,
 } from '../application'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
@@ -62,6 +63,7 @@ export type AppSessionDeps = {
   readonly refreshTaskApproval: RefreshTaskApprovalUseCase
   readonly answerWorkflowAttentionCheckpoint: AnswerWorkflowAttentionCheckpointUseCase
   readonly refreshWorkflowAttentionCheckpoint: RefreshWorkflowAttentionCheckpointUseCase
+  readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 
 export type AppChildSessions = {
@@ -85,6 +87,7 @@ export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
     newTask: new PresenterSession({
       loadContext: deps.loadContext,
       startTask: deps.startTask,
+      retryRecentWorkOlder: deps.retryRecentWorkOlder,
     }),
     workflows: new WorkflowsSession(deps.loadWorkflows, deps.loadWorkflowRun),
     resources: new ResourcesSession(deps.loadResources),

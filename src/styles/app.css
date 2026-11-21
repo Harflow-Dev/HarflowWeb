@@ -246,6 +246,15 @@ body,
   border-radius: 999px;
 }
 
+/* Design 70d94ef m04-proposal.css .hd-m04-history-note (Recent work notes). */
+.hd-m04-history-note {
+  padding: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .hd-sidebar > .hd-sidebar__top,
 .hd-sidebar > .hd-sidebar__foot {
   flex-shrink: 0;

@@ -55,6 +55,9 @@ function createCapturingPort(): {
     observeTaskEventsOlder() {
       return idleObservation()
     },
+    observeRecentWorkOlder() {
+      return idleObservation()
+    },
     observeTaskEvents() {
       return noopHandle('events')
     },

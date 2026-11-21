@@ -115,6 +115,7 @@ function bindComposer(session: AppSession): Pick<
   | 'selectModel'
   | 'selectAccess'
   | 'submit'
+  | 'retryOlderRecentWork'
   | 'setAppearance'
   | 'cycleAppearance'
   | 'setSidebarCollapsed'
@@ -134,6 +135,7 @@ function bindComposer(session: AppSession): Pick<
     selectModel: (id) => session.selectModel(id),
     selectAccess: (access) => session.selectAccess(access),
     submit: () => session.submit(),
+    retryOlderRecentWork: () => session.retryOlderRecentWork(),
     setAppearance: (appearance) => session.setAppearance(appearance),
     cycleAppearance: () => session.cycleAppearance(),
     setSidebarCollapsed: (collapsed) => session.setSidebarCollapsed(collapsed),

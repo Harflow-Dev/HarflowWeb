@@ -67,7 +67,11 @@ export type SidebarEntry = {
 
 export type SidebarData = {
   readonly running: readonly SidebarEntry[]
-  readonly recent: readonly SidebarEntry[]
+  /**
+   * Recent work page listing (discriminated). Visible rows come from
+   * `recentWorkRows(recentListing)`; selection may be absent from a retained page.
+   */
+  readonly recentListing: import('./sidebarHistory').RecentWorkListing
   readonly needsYouCount: number
   /**
    * When true, Running/Recent may be incomplete.

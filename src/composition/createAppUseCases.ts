@@ -21,6 +21,7 @@ import {
   createRefreshTaskApprovalUseCase,
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
+  createRetryRecentWorkOlderUseCase,
   createStartTaskUseCase,
   type EnginePort,
 } from '../application'
@@ -55,5 +56,6 @@ export function createAppUseCases(engine: EnginePort): AppSessionDeps {
       createLoadPendingLaunchCapabilityUseCase(engine),
     loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
     loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
+    retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   }
 }

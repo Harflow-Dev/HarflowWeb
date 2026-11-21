@@ -1,4 +1,8 @@
-import type { LoadContextUseCase, StartTaskUseCase } from '../application'
+import type {
+  LoadContextUseCase,
+  RetryRecentWorkOlderUseCase,
+  StartTaskUseCase,
+} from '../application'
 import type {
   AccessLevel,
   Appearance,
@@ -34,11 +38,13 @@ export type NewTaskPresenter = {
   selectModel(id: ModelId): void
   selectAccess(access: AccessLevel): void
   submit(): void
+  retryOlderRecentWork(): void
 }
 
 type Deps = {
   readonly loadContext: LoadContextUseCase
   readonly startTask: StartTaskUseCase
+  readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 
 export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
@@ -62,5 +68,6 @@ export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
     selectModel: (id) => session.selectModel(id),
     selectAccess: (access) => session.selectAccess(access),
     submit: () => session.submit(),
+    retryOlderRecentWork: () => session.retryOlderRecentWork(),
   }
 }

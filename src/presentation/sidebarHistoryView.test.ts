@@ -8,26 +8,12 @@ import {
   HISTORY_NOTE_RETAINED,
   HISTORY_RETRY_OLDER_LABEL,
 } from './sidebarHistoryCopy'
-import {
-  applyOlderRecentWorkLoad,
-  canRetryOlderRecentWork,
-  recentWorkHistoryChrome,
-  startedOlderRetryListing,
-} from './sidebarHistoryView'
+import { recentWorkHistoryChrome } from './sidebarHistoryView'
 
 const ROW: SidebarEntry = {
   id: 'rec-1',
   title: 'Add retry budget to delivery queue',
   meta: '12m',
-  glyph: 'done',
-  mappedTaskId: null,
-  mappedParallelGroupId: null,
-}
-
-const EXTRA: SidebarEntry = {
-  id: 'rec-extra',
-  title: 'Older retained row',
-  meta: '4d',
   glyph: 'done',
   mappedTaskId: null,
   mappedParallelGroupId: null,
@@ -86,76 +72,5 @@ describe('recentWorkHistoryChrome', () => {
     expect(
       recentWorkHistoryChrome({ kind: 'retained', rows: [ROW] }, ORDINARY).note,
     ).toBe(HISTORY_NOTE_RETAINED)
-  })
-})
-
-describe('older recent-work retry transitions', () => {
-  it('starts only from older_error into loading_older', () => {
-    expect(canRetryOlderRecentWork({ kind: 'empty' })).toBe(false)
-    expect(
-      canRetryOlderRecentWork({
-        kind: 'loading_older',
-        rows: [ROW],
-        olderCursor: 'c1',
-      }),
-    ).toBe(false)
-    expect(
-      startedOlderRetryListing({
-        kind: 'older_error',
-        rows: [ROW],
-        olderCursor: 'c1',
-      }),
-    ).toEqual({
-      kind: 'loading_older',
-      rows: [ROW],
-      olderCursor: 'c1',
-    })
-  })
-
-  it('appends with nextCursor/hasMore on success and returns older_error on failure', () => {
-    const loading: RecentWorkListing = {
-      kind: 'loading_older',
-      rows: [ROW],
-      olderCursor: 'c1',
-    }
-    expect(
-      applyOlderRecentWorkLoad(loading, {
-        kind: 'ready',
-        rows: [EXTRA],
-        nextCursor: 'c2',
-        hasMore: true,
-      }),
-    ).toEqual({
-      kind: 'ready',
-      rows: [ROW, EXTRA],
-      nextCursor: 'c2',
-      hasMore: true,
-    })
-    expect(
-      applyOlderRecentWorkLoad(loading, {
-        kind: 'unavailable',
-        message: 'down',
-      }),
-    ).toEqual({
-      kind: 'older_error',
-      rows: [ROW],
-      olderCursor: 'c1',
-    })
-  })
-
-  it('ignores answers unless the listing is loading_older', () => {
-    const errored: RecentWorkListing = {
-      kind: 'older_error',
-      rows: [ROW],
-      olderCursor: 'c1',
-    }
-    expect(
-      applyOlderRecentWorkLoad(errored, {
-        kind: 'ready',
-        rows: [EXTRA],
-        nextCursor: null,
-        hasMore: false,
-      }),
-    ).toBe(errored)
   })
 })

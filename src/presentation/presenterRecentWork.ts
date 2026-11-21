@@ -4,7 +4,6 @@ import type {
   ObservationHandle,
   RecentWorkListing,
 } from '../model'
-import { recentListingKey } from '../model'
 import { reconcileSelections, type SelectionFields } from './reconcileSelections'
 import type { NewTaskScreenState } from './screenState'
 import { beginOlderRecentWorkRetry } from './sidebarHistoryRetry'
@@ -69,15 +68,29 @@ export function resetRecentWorkOverlay(host: RecentWorkHost): void {
   })
 }
 
-/** Reset overlay when the first-page listing identity changes. */
-export function alignRecentWorkSession(
+/**
+ * Cancel in-flight older reads when the first page is reconnecting, retained,
+ * or empty — never reset the overlay just because row content changed.
+ */
+export function quietOlderOverlayForFirstPage(
   host: RecentWorkHost,
   firstPage: RecentWorkListing,
 ): void {
-  const key = recentListingKey(firstPage)
+  if (
+    firstPage.kind !== 'reconnecting' &&
+    firstPage.kind !== 'retained' &&
+    firstPage.kind !== 'empty'
+  ) {
+    return
+  }
   const session = host.getState().recentWorkSession
-  if (session !== null && session.listingKey === key) return
-  resetRecentWorkOverlay(host)
+  if (session === null) return
+  host.bumpOlderEpoch()
+  host.cancelOlderObservation()
+  if (session.phase.kind === 'idle') return
+  host.setState({
+    recentWorkSession: { ...session, phase: { kind: 'idle' } },
+  })
 }
 
 export function mergedReadyContext(
@@ -119,7 +132,7 @@ export function applyRecentWorkContext(
     return
   }
   const firstPage = load.sidebar.recentListing
-  alignRecentWorkSession(host, firstPage)
+  quietOlderOverlayForFirstPage(host, firstPage)
   host.publish({
     recentWorkFirstPage: firstPage,
     context: mergedReadyContext(

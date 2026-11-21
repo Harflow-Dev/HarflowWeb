@@ -3,18 +3,15 @@ import type {
   RecentWorkOlderLoad,
   SidebarEntry,
 } from '../model'
-import {
-  mergeRecentRows,
-  recentListingKey,
-  recentWorkRows,
-} from '../model'
+import { mergeRecentRows, recentWorkRows } from '../model'
+import { HISTORY_NOTE_OLDER_ERROR } from './sidebarHistoryCopy'
 
 /**
  * Session overlay for older Recent work pages and in-flight Retry chrome.
- * Keyed by the first-page listing identity so context re-emits keep appends.
+ * One listing per session — not keyed by row content — so a new top row on
+ * the first page does not drop appended older rows.
  */
 export type RecentWorkSessionState = {
-  readonly listingKey: string
   readonly olderRows: readonly SidebarEntry[]
   readonly nextCursor: string | null
   readonly hasMore: boolean
@@ -25,16 +22,13 @@ export type RecentWorkSessionState = {
 }
 
 export type RecentWorkUiCue = {
-  readonly focus: 'note' | 'retry' | { readonly rowId: string }
+  readonly focus: 'note' | 'retry' | 'section' | { readonly rowId: string }
   readonly announce: string | null
   readonly nonce: number
 }
 
-export function emptyRecentWorkSession(
-  listingKey: string,
-): RecentWorkSessionState {
+export function emptyRecentWorkSession(): RecentWorkSessionState {
   return {
-    listingKey,
     olderRows: [],
     nextCursor: null,
     hasMore: false,
@@ -42,13 +36,26 @@ export function emptyRecentWorkSession(
   }
 }
 
-/** Merge first-page listing with session older rows and Retry phase. */
+/**
+ * Merge first-page listing with session older rows and Retry phase.
+ * ready / older_error / loading_older: overlay phase + append.
+ * reconnecting: keep reconnecting note, append older rows, ignore phase.
+ * retained / empty: keep that page as drawn; do not append.
+ */
 export function mergeRecentListing(
   firstPage: RecentWorkListing,
   session: RecentWorkSessionState | null,
 ): RecentWorkListing {
-  const key = recentListingKey(firstPage)
-  if (session === null || session.listingKey !== key) return firstPage
+  if (session === null) return firstPage
+  if (firstPage.kind === 'retained' || firstPage.kind === 'empty') {
+    return firstPage
+  }
+  if (firstPage.kind === 'reconnecting') {
+    return {
+      kind: 'reconnecting',
+      rows: mergeRecentRows(firstPage.rows, session.olderRows),
+    }
+  }
   const rows = mergeRecentRows(recentWorkRows(firstPage), session.olderRows)
   if (session.phase.kind === 'loading_older') {
     return {
@@ -106,7 +113,7 @@ export function sessionApplyOlderLoad(
         phase: { kind: 'older_error', olderCursor: cursor },
       },
       focus: 'retry',
-      announce: 'Older work could not be loaded. Loaded work is retained.',
+      announce: HISTORY_NOTE_OLDER_ERROR,
       appendedRowId: null,
     }
   }
@@ -120,7 +127,7 @@ export function sessionApplyOlderLoad(
       hasMore: load.hasMore,
       phase: { kind: 'idle' },
     },
-    focus: appendedRowId !== null ? { rowId: appendedRowId } : 'note',
+    focus: appendedRowId !== null ? { rowId: appendedRowId } : 'section',
     announce: null,
     appendedRowId,
   }

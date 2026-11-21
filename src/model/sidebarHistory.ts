@@ -66,13 +66,6 @@ export function readyRecentListing(
   return { kind: 'ready', rows, nextCursor: null, hasMore: false }
 }
 
-/** Stable identity of a first-page listing (row ids in order). */
-export function recentListingKey(listing: RecentWorkListing): string {
-  return recentWorkRows(listing)
-    .map((row) => row.id)
-    .join('\0')
-}
-
 /** First-page rows, then older rows not already present (by id). */
 export function mergeRecentRows(
   firstPage: readonly SidebarEntry[],

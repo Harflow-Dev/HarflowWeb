@@ -14,6 +14,7 @@ type Ephemeral = {
 
 /**
  * Recent work history chrome and Retry focus/announce cues for the sidebar.
+ * Focus requests are cleared after one apply so collapse/expand does not steal.
  */
 export function useRecentWorkSidebar(
   presenter: AppPresenter,
@@ -50,5 +51,11 @@ export function useRecentWorkSidebar(
     }
     presenter.clearRecentWorkUiCue()
   }, [recentWorkCue, recentWorkCueNonce, ephemeral, presenter])
+  // Children apply focus in their effects first; then drop the request so a
+  // later remount (collapse/expand) does not steal focus again.
+  useEffect(() => {
+    if (recentWorkFocus === null) return
+    setRecentWorkFocus(null)
+  }, [recentWorkFocus])
   return { recentHistory, recentWorkFocus }
 }

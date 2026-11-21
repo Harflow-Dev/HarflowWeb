@@ -54,12 +54,17 @@ grant approvals, answer questions, or touch the task store.
   `older_error` → `loading_older` (the real in-flight / `sidebar/history-older`
   state), then back to `older_error` on failure or to ready with appended rows
   and `nextCursor`/`hasMore` on success. Older rows and Retry chrome live in
-  session state keyed by the first-page listing identity and merge across
-  context re-emits; dispose / listing-identity change cancels the in-flight
-  handle. Selection stays stable when the retained page omits the selected row
-  (no synthetic row). Reconnecting means the task-list-watch channel was lost —
-  the Web does not claim rows beyond what it has read. Running empty copy is
-  gated by `historySpecimen` so `empty-sidebar` stays a blank Running/Recent.
+  one session overlay (not keyed by row content) and merge across context
+  re-emits; reset only on start, dispose, scenario change, or a non-ready
+  context. Merge policy: `ready` (and fixture `older_error` /
+  `loading_older`) apply the overlay phase and append older rows; 
+  `reconnecting` keeps its note, appends older rows, and ignores Retry /
+  loading chrome (no older read starts or applies); `retained` / `empty`
+  keep that page as drawn with no append. Selection stays stable when the
+  retained page omits the selected row (no synthetic row). Reconnecting
+  means the task-list-watch channel was lost — the Web does not claim rows
+  beyond what it has read. Running empty copy is gated by `historySpecimen`
+  so `empty-sidebar` stays a blank Running/Recent.
   Preview Retry on `sidebar-history-error` always fails (mock answers
   unavailable); the success branch and the appended mock row (unmapped, so
   opening it shows the existing unavailable message) are reachable only from

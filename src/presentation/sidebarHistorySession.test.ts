@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { SidebarEntry } from '../model'
-import { recentListingKey } from '../model'
 import {
   emptyRecentWorkSession,
   mergeRecentListing,
   sessionApplyOlderLoad,
   sessionStartOlderRetry,
 } from './sidebarHistorySession'
+import { HISTORY_NOTE_OLDER_ERROR } from './sidebarHistoryCopy'
 
 const A: SidebarEntry = {
   id: 'a',
@@ -32,6 +32,14 @@ const C: SidebarEntry = {
   mappedTaskId: null,
   mappedParallelGroupId: null,
 }
+const TOP: SidebarEntry = {
+  id: 'top',
+  title: 'New finished',
+  meta: 'now',
+  glyph: 'done',
+  mappedTaskId: null,
+  mappedParallelGroupId: null,
+}
 
 describe('mergeRecentListing', () => {
   it('keeps first-page chrome when the session is idle without older rows', () => {
@@ -40,8 +48,7 @@ describe('mergeRecentListing', () => {
       rows: [A, B],
       olderCursor: 'c1',
     }
-    const session = emptyRecentWorkSession(recentListingKey(first))
-    expect(mergeRecentListing(first, session)).toEqual(first)
+    expect(mergeRecentListing(first, emptyRecentWorkSession())).toEqual(first)
   })
 
   it('deduplicates older rows behind the first page', () => {
@@ -52,7 +59,7 @@ describe('mergeRecentListing', () => {
       hasMore: false,
     }
     const session = {
-      ...emptyRecentWorkSession(recentListingKey(first)),
+      ...emptyRecentWorkSession(),
       olderRows: [B, C],
       nextCursor: 'c2',
       hasMore: true,
@@ -65,6 +72,31 @@ describe('mergeRecentListing', () => {
     })
   })
 
+  it('keeps appended older rows when a new top row arrives on the first page', () => {
+    const session = {
+      ...emptyRecentWorkSession(),
+      olderRows: [C],
+      nextCursor: null,
+      hasMore: false,
+    }
+    expect(
+      mergeRecentListing(
+        {
+          kind: 'ready',
+          rows: [TOP, A, B],
+          nextCursor: null,
+          hasMore: false,
+        },
+        session,
+      ),
+    ).toEqual({
+      kind: 'ready',
+      rows: [TOP, A, B, C],
+      nextCursor: null,
+      hasMore: false,
+    })
+  })
+
   it('applies loading_older and older_error phases over merged rows', () => {
     const first = {
       kind: 'older_error' as const,
@@ -72,7 +104,7 @@ describe('mergeRecentListing', () => {
       olderCursor: 'c1',
     }
     const loading = {
-      ...emptyRecentWorkSession(recentListingKey(first)),
+      ...emptyRecentWorkSession(),
       olderRows: [C],
       phase: { kind: 'loading_older' as const, olderCursor: 'c1' },
     }
@@ -80,6 +112,33 @@ describe('mergeRecentListing', () => {
       kind: 'loading_older',
       rows: [A, C],
       olderCursor: 'c1',
+    })
+  })
+
+  it('keeps reconnecting with older rows and ignores Retry / loading phase', () => {
+    const session = {
+      ...emptyRecentWorkSession(),
+      olderRows: [C],
+      phase: { kind: 'older_error' as const, olderCursor: 'c1' },
+    }
+    expect(
+      mergeRecentListing({ kind: 'reconnecting', rows: [A, B] }, session),
+    ).toEqual({
+      kind: 'reconnecting',
+      rows: [A, B, C],
+    })
+  })
+
+  it('does not append older rows onto retained or empty pages', () => {
+    const session = {
+      ...emptyRecentWorkSession(),
+      olderRows: [C],
+    }
+    expect(
+      mergeRecentListing({ kind: 'retained', rows: [A] }, session),
+    ).toEqual({ kind: 'retained', rows: [A] })
+    expect(mergeRecentListing({ kind: 'empty' }, session)).toEqual({
+      kind: 'empty',
     })
   })
 })
@@ -91,7 +150,7 @@ describe('session older retry', () => {
       rows: [A],
       olderCursor: 'c1',
     }
-    const session = emptyRecentWorkSession(recentListingKey(listing))
+    const session = emptyRecentWorkSession()
     const started = sessionStartOlderRetry(session, listing)
     expect(started?.phase).toEqual({
       kind: 'loading_older',
@@ -102,7 +161,7 @@ describe('session older retry', () => {
 
   it('applies success and failure only while loading_older for that cursor', () => {
     const session = {
-      ...emptyRecentWorkSession('a'),
+      ...emptyRecentWorkSession(),
       phase: { kind: 'loading_older' as const, olderCursor: 'c1' },
     }
     expect(
@@ -122,6 +181,7 @@ describe('session older retry', () => {
       olderCursor: 'c1',
     })
     expect(failed?.focus).toBe('retry')
+    expect(failed?.announce).toBe(HISTORY_NOTE_OLDER_ERROR)
     const ok = sessionApplyOlderLoad(session, 'c1', {
       kind: 'ready',
       rows: [C],
@@ -135,5 +195,19 @@ describe('session older retry', () => {
       phase: { kind: 'idle' },
     })
     expect(ok?.focus).toEqual({ rowId: 'c' })
+  })
+
+  it('focuses the Recent section when a successful older page has no rows', () => {
+    const session = {
+      ...emptyRecentWorkSession(),
+      phase: { kind: 'loading_older' as const, olderCursor: 'c1' },
+    }
+    const ok = sessionApplyOlderLoad(session, 'c1', {
+      kind: 'ready',
+      rows: [],
+      nextCursor: null,
+      hasMore: false,
+    })
+    expect(ok?.focus).toBe('section')
   })
 })

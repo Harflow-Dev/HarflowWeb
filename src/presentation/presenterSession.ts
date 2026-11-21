@@ -78,6 +78,8 @@ export class PresenterSession {
   }
 
   start(): void {
+    // Re-arm after React StrictMode cleanup dispose(); late results still
+    // require matching epochs.
     this.disposed = false
     this.observationEpoch += 1
     this.submissionEpoch += 1
@@ -97,6 +99,7 @@ export class PresenterSession {
     this.recentWork.reset()
     this.observation?.cancel()
     this.observation = null
+    // Keep React subscribers; StrictMode remounts reuse the same presenter.
   }
 
   retryOlderRecentWork(): void {

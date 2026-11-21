@@ -2,103 +2,11 @@ import { useEffect, useRef } from 'react'
 import type { ParallelGroupId, SidebarData, TaskId } from '../model'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
-import { Glyph } from './Glyph'
+import { TaskRow } from './sidebarTaskRow'
 
-type SidebarRow = SidebarData['running'][number]
-
-function glyphLabel(glyph: SidebarRow['glyph']): string {
-  switch (glyph) {
-    case 'running':
-      return 'Running'
-    case 'parallel':
-      return 'Parallel group, running'
-    case 'attention':
-      return 'Needs you'
-    case 'done':
-      return 'Done'
-    case 'failed':
-      return 'Failed'
-    case 'cancelled':
-      return 'Cancelled'
-    case 'workflow':
-      return 'Workflow'
-    default:
-      return 'Task'
-  }
-}
-
-function rowClassName(done: boolean, active: boolean): string {
-  if (active) {
-    return done ? 'hd-task-row hd-task-row--done is-active' : 'hd-task-row is-active'
-  }
-  return done ? 'hd-task-row hd-task-row--done' : 'hd-task-row'
-}
-
-function TaskRow({
-  row,
-  done,
-  active,
-  onOpenTask,
-  onOpenParallelGroup,
-  onUnavailable,
-}: {
-  row: SidebarRow
-  done: boolean
-  active: boolean
-  onOpenTask: (taskId: TaskId) => void
-  onOpenParallelGroup: (groupId: ParallelGroupId) => void
-  onUnavailable: (label: string) => void
-}) {
-  const groupId = row.mappedParallelGroupId
-  const taskId = row.mappedTaskId
-  const className = rowClassName(done, active)
-  if (groupId !== null) {
-    return (
-      <button
-        type="button"
-        className={className}
-        aria-current={active ? 'page' : undefined}
-        onClick={() => onOpenParallelGroup(groupId)}
-      >
-        <Glyph glyph={row.glyph} label={glyphLabel(row.glyph)} />
-        <span className="hd-task-row__title">{row.title}</span>
-        <span className="hd-task-row__meta">{row.meta}</span>
-      </button>
-    )
-  }
-  if (taskId !== null) {
-    return (
-      <button
-        type="button"
-        className={className}
-        data-history-row-id={row.id}
-        aria-current={active ? 'page' : undefined}
-        onClick={() => onOpenTask(taskId)}
-      >
-        <Glyph glyph={row.glyph} label={glyphLabel(row.glyph)} />
-        <span className="hd-task-row__title">{row.title}</span>
-        <span className="hd-task-row__meta">{row.meta}</span>
-      </button>
-    )
-  }
-  return (
-    <button
-      type="button"
-      className={rowClassName(done, false)}
-      data-history-row-id={row.id}
-      title="Unavailable in this slice"
-      aria-label={`${row.title} (unavailable in this slice)`}
-      onClick={() => onUnavailable(row.title)}
-    >
-      <Glyph glyph={row.glyph} label={glyphLabel(row.glyph)} />
-      <span className="hd-task-row__title" aria-hidden="true">
-        {row.title}
-      </span>
-      <span className="hd-task-row__meta" aria-hidden="true">
-        {row.meta}
-      </span>
-    </button>
-  )
+type HistoryFocus = {
+  readonly focus: RecentWorkUiCue['focus']
+  readonly nonce: number
 }
 
 function HistoryNote({
@@ -108,17 +16,22 @@ function HistoryNote({
 }: {
   chrome: RecentWorkHistoryChrome
   onRetryOlder: (() => void) | null
-  focusRequest: {
-    readonly focus: RecentWorkUiCue['focus']
-    readonly nonce: number
-  } | null
+  focusRequest: HistoryFocus | null
 }) {
   const noteRef = useRef<HTMLDivElement>(null)
   const retryRef = useRef<HTMLButtonElement>(null)
+  const appliedNonce = useRef<number | null>(null)
   useEffect(() => {
     if (focusRequest === null) return
-    if (focusRequest.focus === 'note') noteRef.current?.focus()
-    if (focusRequest.focus === 'retry') retryRef.current?.focus()
+    if (appliedNonce.current === focusRequest.nonce) return
+    if (focusRequest.focus === 'note') {
+      appliedNonce.current = focusRequest.nonce
+      noteRef.current?.focus()
+    }
+    if (focusRequest.focus === 'retry') {
+      appliedNonce.current = focusRequest.nonce
+      retryRef.current?.focus()
+    }
   }, [focusRequest])
   if (chrome.note === null) return null
   return (
@@ -167,10 +80,7 @@ export function TaskSection({
   emptyLabel?: string | null
   showCountZero?: boolean
   historyChrome?: RecentWorkHistoryChrome | null
-  historyFocus?: {
-    readonly focus: RecentWorkUiCue['focus']
-    readonly nonce: number
-  } | null
+  historyFocus?: HistoryFocus | null
   activeTaskId?: TaskId | null
   activeParallelGroupId?: ParallelGroupId | null
   onOpenTask: (taskId: TaskId) => void
@@ -178,11 +88,21 @@ export function TaskSection({
   onUnavailable: (label: string) => void
   onRetryOlder?: (() => void) | null
 }) {
+  const sectionRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const appliedNonce = useRef<number | null>(null)
   useEffect(() => {
-    const target = historyFocus?.focus
-    if (target === undefined || typeof target === 'string') return
+    if (historyFocus === null) return
+    if (appliedNonce.current === historyFocus.nonce) return
+    const target = historyFocus.focus
+    if (target === 'section') {
+      appliedNonce.current = historyFocus.nonce
+      sectionRef.current?.focus()
+      return
+    }
+    if (typeof target === 'string') return
     if (!('rowId' in target)) return
+    appliedNonce.current = historyFocus.nonce
     const node = listRef.current?.querySelector(
       `[data-history-row-id="${CSS.escape(target.rowId)}"]`,
     )
@@ -191,7 +111,12 @@ export function TaskSection({
   const showCount =
     count !== undefined && (count > 0 || (showCountZero && count === 0))
   return (
-    <section className="hd-section" aria-label={label}>
+    <section
+      ref={sectionRef}
+      className="hd-section"
+      aria-label={label}
+      tabIndex={historyChrome !== null ? -1 : undefined}
+    >
       <div className="hd-section__head">
         {label}{' '}
         {showCount ? <span className="hd-section__count">{count}</span> : null}

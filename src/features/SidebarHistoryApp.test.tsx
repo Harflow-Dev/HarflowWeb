@@ -162,6 +162,37 @@ describe('Sidebar history scenarios', () => {
     ).toContain(HISTORY_NOTE_OLDER_ERROR)
   })
 
+  it('does not re-steal focus after collapse and expand following a failed Retry', async () => {
+    const user = userEvent.setup()
+    const { held } = mountErrorWithHeldOlder()
+    await settle()
+    const sidebar = await screen.findByRole('complementary', { name: 'Sidebar' })
+    const recent = within(sidebar).getByRole('region', { name: 'Recent work' })
+    await user.click(
+      within(recent).getByRole('button', { name: HISTORY_RETRY_OLDER_LABEL }),
+    )
+    await act(async () => {
+      held.resolve({
+        kind: 'unavailable',
+        message: 'Older work could not be loaded.',
+      })
+      await Promise.resolve()
+    })
+    const retry = await within(recent).findByRole('button', {
+      name: HISTORY_RETRY_OLDER_LABEL,
+    })
+    expect(document.activeElement).toBe(retry)
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+    const expanded = await screen.findByRole('complementary', {
+      name: 'Sidebar',
+    })
+    const retryAgain = within(expanded).getByRole('button', {
+      name: HISTORY_RETRY_OLDER_LABEL,
+    })
+    expect(document.activeElement).not.toBe(retryAgain)
+  })
+
   it('reconnecting keeps rows without Retry and leaves New task inactive', async () => {
     const sidebar = await openScenario('sidebar-history-reconnecting')
     const recent = within(sidebar).getByRole('region', { name: 'Recent work' })

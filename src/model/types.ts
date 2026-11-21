@@ -73,8 +73,9 @@ export type SidebarData = {
    */
   readonly recentListing: import('./sidebarHistory').RecentWorkListing
   /**
-   * True only for approved sidebar/history-* specimens. Drives Running empty
-   * copy; ordinary scenarios leave Running unchanged when empty.
+   * Mock-only design-specimen flag for approved sidebar/history-* routes.
+   * Drives Running empty copy; ordinary scenarios leave Running unchanged
+   * when empty. Not a ctl catalog projection.
    */
   readonly historySpecimen?: boolean
   readonly needsYouCount: number

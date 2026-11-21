@@ -6,6 +6,7 @@ import {
   HISTORY_OLDER_CURSOR,
   HISTORY_OLDER_PAGE_ROWS,
   historyErrorSidebar,
+  historyReconnectingSidebar,
 } from '../adapters/mock/sidebarHistoryFixtures'
 import {
   createLoadContextUseCase,
@@ -16,8 +17,19 @@ import {
 import type {
   RecentWorkOlderLoad,
   RecentWorkOlderQuery,
+  SidebarEntry,
 } from '../model'
+import { HISTORY_NOTE_OLDER_ERROR } from './sidebarHistoryCopy'
 import { createNewTaskPresenter } from './presenter'
+
+const NEW_TOP: SidebarEntry = {
+  id: 'rec-new-top',
+  title: 'Ship truncation fix',
+  meta: '1m',
+  glyph: 'done',
+  mappedTaskId: null,
+  mappedParallelGroupId: null,
+}
 
 async function flush(): Promise<void> {
   for (let i = 0; i < 6; i += 1) await Promise.resolve()
@@ -103,7 +115,7 @@ describe('Retry older recent work', () => {
     })
     expect(presenter.getState().recentWorkUiCue?.focus).toBe('retry')
     expect(presenter.getState().recentWorkUiCue?.announce).toBe(
-      'Older work could not be loaded. Loaded work is retained.',
+      HISTORY_NOTE_OLDER_ERROR,
     )
     expect(queries).toHaveLength(1)
     presenter.dispose()
@@ -137,6 +149,64 @@ describe('Retry older recent work', () => {
       ...HISTORY_OLDER_PAGE_ROWS,
     ])
     expect(queries).toHaveLength(1)
+    presenter.dispose()
+  })
+
+  it('keeps appended rows when a new top row arrives on the first page', async () => {
+    const { presenter, mock } = harness(['ok'])
+    await flush()
+    presenter.retryOlderRecentWork()
+    await flush()
+    const withTop = historyErrorSidebar()
+    mock.publishContext(
+      readyContext({
+        ...withTop,
+        recentListing: {
+          kind: 'ready',
+          rows: [NEW_TOP, ...HISTORY_LOADED_RECENT],
+          nextCursor: null,
+          hasMore: false,
+        },
+      }),
+    )
+    await flush()
+    const listing = listingOf(presenter)
+    expect(listing.kind).toBe('ready')
+    if (listing.kind !== 'ready') return
+    expect(listing.rows).toEqual([
+      NEW_TOP,
+      ...HISTORY_LOADED_RECENT,
+      ...HISTORY_OLDER_PAGE_ROWS,
+    ])
+    presenter.dispose()
+  })
+
+  it('keeps reconnecting with older rows and no Retry after a successful retry', async () => {
+    const { presenter, mock } = harness(['ok'])
+    await flush()
+    presenter.retryOlderRecentWork()
+    await flush()
+    mock.publishContext(readyContext(historyReconnectingSidebar()))
+    await flush()
+    expect(listingOf(presenter)).toEqual({
+      kind: 'reconnecting',
+      rows: [...HISTORY_LOADED_RECENT, ...HISTORY_OLDER_PAGE_ROWS],
+    })
+    presenter.dispose()
+  })
+
+  it('shows reconnecting, not older_error, after a failed retry then reconnect', async () => {
+    const { presenter, mock } = harness(['fail'])
+    await flush()
+    presenter.retryOlderRecentWork()
+    await flush()
+    expect(listingOf(presenter).kind).toBe('older_error')
+    mock.publishContext(readyContext(historyReconnectingSidebar()))
+    await flush()
+    expect(listingOf(presenter)).toEqual({
+      kind: 'reconnecting',
+      rows: HISTORY_LOADED_RECENT,
+    })
     presenter.dispose()
   })
 

@@ -4,7 +4,6 @@ import type {
   RecentWorkListing,
   RecentWorkOlderLoad,
 } from '../model'
-import { recentListingKey } from '../model'
 import {
   emptyRecentWorkSession,
   sessionApplyOlderLoad,
@@ -26,20 +25,17 @@ export type RecentWorkRetryHost = {
   readonly retryOlder: RetryRecentWorkOlderUseCase
 }
 
-/** Ensure a session exists for the current first-page listing key. */
+/** Ensure a session overlay exists for this Recent work listing. */
 export function ensureRecentWorkSession(
-  listing: RecentWorkListing,
   session: RecentWorkSessionState | null,
 ): RecentWorkSessionState {
-  const key = recentListingKey(listing)
-  if (session !== null && session.listingKey === key) return session
-  return emptyRecentWorkSession(key)
+  return session ?? emptyRecentWorkSession()
 }
 
 export function beginOlderRecentWorkRetry(host: RecentWorkRetryHost): void {
   const listing = host.getListing()
   if (listing === null || listing.kind !== 'older_error') return
-  const session = ensureRecentWorkSession(listing, host.getSession())
+  const session = ensureRecentWorkSession(host.getSession())
   const started = sessionStartOlderRetry(session, listing)
   if (started === null) return
   const cursor = listing.olderCursor
@@ -61,6 +57,15 @@ function applyOlderAnswer(
   load: RecentWorkOlderLoad,
 ): void {
   if (host.isDisposed() || gen !== host.olderEpoch()) return
+  const listing = host.getListing()
+  if (
+    listing !== null &&
+    (listing.kind === 'reconnecting' ||
+      listing.kind === 'retained' ||
+      listing.kind === 'empty')
+  ) {
+    return
+  }
   const session = host.getSession()
   if (session === null) return
   const applied = sessionApplyOlderLoad(session, cursor, load)

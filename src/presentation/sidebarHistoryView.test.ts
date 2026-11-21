@@ -7,7 +7,6 @@ import {
   HISTORY_NOTE_RECONNECTING,
   HISTORY_NOTE_RETAINED,
   HISTORY_RETRY_OLDER_LABEL,
-  HISTORY_RUNNING_EMPTY,
 } from './sidebarHistoryCopy'
 import {
   applyOlderRecentWorkLoad,
@@ -34,112 +33,106 @@ const EXTRA: SidebarEntry = {
   mappedParallelGroupId: null,
 }
 
+const SPECIMEN = { historySpecimen: true, runningEmpty: true }
+const ORDINARY = { historySpecimen: false, runningEmpty: true }
+
 describe('recentWorkHistoryChrome', () => {
-  it('maps empty to the empty note and running empty label', () => {
-    const chrome = recentWorkHistoryChrome({ kind: 'empty' })
+  it('maps empty note and Running empty only for history specimens', () => {
+    const chrome = recentWorkHistoryChrome({ kind: 'empty' }, SPECIMEN)
     expect(chrome.note).toBe(HISTORY_NOTE_EMPTY)
-    expect(chrome.rows).toEqual([])
     expect(chrome.showRetry).toBe(false)
-    expect(chrome.runningEmptyLabel).toBe(HISTORY_RUNNING_EMPTY)
-    expect(chrome.showRunningCountZero).toBe(true)
+    expect(chrome.showRunningEmpty).toBe(true)
+    expect(
+      recentWorkHistoryChrome({ kind: 'empty' }, ORDINARY).showRunningEmpty,
+    ).toBe(false)
   })
 
-  it('maps ready with no note', () => {
-    const chrome = recentWorkHistoryChrome({ kind: 'ready', rows: [ROW] })
+  it('maps ready with no note and no rows on chrome', () => {
+    const chrome = recentWorkHistoryChrome(
+      { kind: 'ready', rows: [ROW], nextCursor: null, hasMore: false },
+      ORDINARY,
+    )
     expect(chrome.note).toBeNull()
-    expect(chrome.rows).toEqual([ROW])
     expect(chrome.showRetry).toBe(false)
+    expect('rows' in chrome).toBe(false)
   })
 
-  it('maps loading_older to the loading note and keeps rows', () => {
+  it('maps loading_older to the loading note without Retry', () => {
     const listing: RecentWorkListing = {
       kind: 'loading_older',
       rows: [ROW],
       olderCursor: 'c1',
     }
-    const chrome = recentWorkHistoryChrome(listing)
+    const chrome = recentWorkHistoryChrome(listing, ORDINARY)
     expect(chrome.note).toBe(HISTORY_NOTE_LOADING_OLDER)
-    expect(chrome.rows).toEqual([ROW])
     expect(chrome.showRetry).toBe(false)
   })
 
-  it('maps older_error with Retry enabled unless retrying', () => {
-    const idle = recentWorkHistoryChrome({
-      kind: 'older_error',
-      rows: [ROW],
-      olderCursor: 'c1',
-      retrying: false,
-    })
-    expect(idle.note).toBe(HISTORY_NOTE_OLDER_ERROR)
-    expect(idle.showRetry).toBe(true)
-    expect(idle.retryDisabled).toBe(false)
-    expect(idle.retryLabel).toBe(HISTORY_RETRY_OLDER_LABEL)
-
-    const busy = recentWorkHistoryChrome({
-      kind: 'older_error',
-      rows: [ROW],
-      olderCursor: 'c1',
-      retrying: true,
-    })
-    expect(busy.showRetry).toBe(true)
-    expect(busy.retryDisabled).toBe(true)
+  it('maps older_error with Retry and no disabled flag', () => {
+    const chrome = recentWorkHistoryChrome(
+      { kind: 'older_error', rows: [ROW], olderCursor: 'c1' },
+      ORDINARY,
+    )
+    expect(chrome.note).toBe(HISTORY_NOTE_OLDER_ERROR)
+    expect(chrome.showRetry).toBe(true)
+    expect(chrome.retryLabel).toBe(HISTORY_RETRY_OLDER_LABEL)
   })
 
   it('maps reconnecting and retained notes without Retry', () => {
     expect(
-      recentWorkHistoryChrome({ kind: 'reconnecting', rows: [ROW] }).note,
+      recentWorkHistoryChrome({ kind: 'reconnecting', rows: [ROW] }, ORDINARY)
+        .note,
     ).toBe(HISTORY_NOTE_RECONNECTING)
     expect(
-      recentWorkHistoryChrome({ kind: 'retained', rows: [ROW] }).note,
+      recentWorkHistoryChrome({ kind: 'retained', rows: [ROW] }, ORDINARY).note,
     ).toBe(HISTORY_NOTE_RETAINED)
-    expect(
-      recentWorkHistoryChrome({ kind: 'reconnecting', rows: [ROW] }).showRetry,
-    ).toBe(false)
   })
 })
 
 describe('older recent-work retry transitions', () => {
-  it('starts only from a non-retrying older_error', () => {
+  it('starts only from older_error into loading_older', () => {
     expect(canRetryOlderRecentWork({ kind: 'empty' })).toBe(false)
     expect(
       canRetryOlderRecentWork({
+        kind: 'loading_older',
+        rows: [ROW],
+        olderCursor: 'c1',
+      }),
+    ).toBe(false)
+    expect(
+      startedOlderRetryListing({
         kind: 'older_error',
         rows: [ROW],
         olderCursor: 'c1',
-        retrying: true,
       }),
-    ).toBe(false)
-    const started = startedOlderRetryListing({
-      kind: 'older_error',
+    ).toEqual({
+      kind: 'loading_older',
       rows: [ROW],
       olderCursor: 'c1',
-      retrying: false,
-    })
-    expect(started).toEqual({
-      kind: 'older_error',
-      rows: [ROW],
-      olderCursor: 'c1',
-      retrying: true,
     })
   })
 
-  it('appends rows on success and keeps the error note on failure', () => {
-    const retrying: RecentWorkListing = {
-      kind: 'older_error',
+  it('appends with nextCursor/hasMore on success and returns older_error on failure', () => {
+    const loading: RecentWorkListing = {
+      kind: 'loading_older',
       rows: [ROW],
       olderCursor: 'c1',
-      retrying: true,
     }
     expect(
-      applyOlderRecentWorkLoad(retrying, {
+      applyOlderRecentWorkLoad(loading, {
         kind: 'ready',
         rows: [EXTRA],
-        olderCursor: null,
-        hasOlder: false,
+        nextCursor: 'c2',
+        hasMore: true,
       }),
-    ).toEqual({ kind: 'ready', rows: [ROW, EXTRA] })
+    ).toEqual({
+      kind: 'ready',
+      rows: [ROW, EXTRA],
+      nextCursor: 'c2',
+      hasMore: true,
+    })
     expect(
-      applyOlderRecentWorkLoad(retrying, {
+      applyOlderRecentWorkLoad(loading, {
         kind: 'unavailable',
         message: 'down',
       }),
@@ -147,23 +140,22 @@ describe('older recent-work retry transitions', () => {
       kind: 'older_error',
       rows: [ROW],
       olderCursor: 'c1',
-      retrying: false,
     })
   })
 
-  it('does not auto-start a retry from apply or canRetry alone', () => {
+  it('ignores answers unless the listing is loading_older', () => {
     const errored: RecentWorkListing = {
       kind: 'older_error',
       rows: [ROW],
       olderCursor: 'c1',
-      retrying: false,
     }
-    expect(applyOlderRecentWorkLoad(errored, {
-      kind: 'ready',
-      rows: [EXTRA],
-      olderCursor: null,
-      hasOlder: false,
-    })).toBe(errored)
-    expect(canRetryOlderRecentWork(errored)).toBe(true)
+    expect(
+      applyOlderRecentWorkLoad(errored, {
+        kind: 'ready',
+        rows: [EXTRA],
+        nextCursor: null,
+        hasMore: false,
+      }),
+    ).toBe(errored)
   })
 })

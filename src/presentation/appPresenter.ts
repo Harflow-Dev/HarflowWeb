@@ -140,6 +140,7 @@ export type AppPresenter = {
   submit(): void
   /** Explicit Retry older work for the Recent work listing. */
   retryOlderRecentWork(): void
+  clearRecentWorkUiCue(): void
 }
 
 type Deps = {

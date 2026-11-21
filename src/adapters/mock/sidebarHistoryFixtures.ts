@@ -35,6 +35,7 @@ function historySidebar(
     needsYouCount: 2,
     coverageIncomplete: false,
     coverageNote: null,
+    historySpecimen: true,
     running,
     recentListing,
   }
@@ -45,13 +46,21 @@ export function historyEmptySidebar(): SidebarData {
   return historySidebar({ kind: 'empty' }, [])
 }
 
+/** Approved sidebar/history-older: loaded rows + Loading older work… */
+export function historyOlderSidebar(): SidebarData {
+  return historySidebar({
+    kind: 'loading_older',
+    rows: HISTORY_LOADED_RECENT,
+    olderCursor: HISTORY_OLDER_CURSOR,
+  })
+}
+
 /** Loaded rows + older-page failure; Retry re-reads HISTORY_OLDER_CURSOR. */
 export function historyErrorSidebar(): SidebarData {
   return historySidebar({
     kind: 'older_error',
     rows: HISTORY_LOADED_RECENT,
     olderCursor: HISTORY_OLDER_CURSOR,
-    retrying: false,
   })
 }
 
@@ -79,7 +88,7 @@ export function recentWorkOlderLoadFor(cursor: string): RecentWorkOlderLoad {
   return {
     kind: 'ready',
     rows: HISTORY_OLDER_PAGE_ROWS,
-    olderCursor: null,
-    hasOlder: false,
+    nextCursor: null,
+    hasMore: false,
   }
 }

@@ -97,6 +97,7 @@ export type ScenarioId =
   | 'sidebar-collapsed'
   | 'sidebar-minimum'
   | 'sidebar-history-empty'
+  | 'sidebar-history-older'
   | 'sidebar-history-error'
   | 'sidebar-history-reconnecting'
   | 'sidebar-history-retained'

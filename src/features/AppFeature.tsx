@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import {
   MockBadge,
   ParallelGroupCancelDialog,
@@ -17,19 +17,11 @@ import {
   taskDialogView,
   type AppPresenter,
 } from '../presentation'
-import { recentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
+import { AppFeatureMain } from './AppFeatureMain'
 import { mainLoadingLabel } from './mainLoadingLabel'
-import { NeedsYouMain } from './NeedsYouMain'
-import { NewTaskMain } from './NewTaskMain'
-import { ParallelGroupMain } from './ParallelGroupMain'
-import { PendingLaunchesMain } from './PendingLaunchesMain'
-import { ResourcesMain } from './ResourcesMain'
-import { SettingsMain } from './SettingsMain'
-import { StatisticsMain } from './StatisticsMain'
-import { TaskMainHost } from './TaskMainHost'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
-import { WorkflowRunMain } from './WorkflowRunMain'
-import { WorkflowsMain } from './WorkflowsMain'
+import { useRecentWorkSidebar } from './useRecentWorkSidebar'
+import { useSystemPrefersDark } from './useSystemPrefersDark'
 
 type Props = {
   readonly presenter: AppPresenter
@@ -69,9 +61,12 @@ export function AppFeature({ presenter }: Props) {
   const sidebar = ready
     ? sidebarWithApprovalGlyph(ready.sidebar, state.task)
     : null
-  const recentHistory = sidebar
-    ? recentWorkHistoryChrome(sidebar.recentListing)
-    : null
+  const { recentHistory, recentWorkFocus } = useRecentWorkSidebar(
+    presenter,
+    newTask,
+    sidebar,
+    ephemeral,
+  )
   const listingLoading =
     newTask.context.kind === 'loading' ||
     ready?.sidebarListingLoading === true
@@ -94,6 +89,7 @@ export function AppFeature({ presenter }: Props) {
           activeParallelGroupId={state.parallelGroup.groupId}
           sidebar={sidebar}
           recentHistory={recentHistory}
+          recentWorkFocus={recentWorkFocus}
           listingLoading={listingLoading}
           needsYou={needsYouBadge(state.needsYou.load)}
           needsYouLoading={state.needsYou.load.kind === 'loading'}
@@ -102,7 +98,9 @@ export function AppFeature({ presenter }: Props) {
           onNavigate={(route) => presenter.navigate(route)}
           onOpenTask={(taskId) => presenter.openTask(taskId)}
           onOpenParallelGroup={(groupId) => presenter.openParallelGroup(groupId)}
-          onUnavailable={(label) => ephemeral.show({ kind: 'unavailable', text: label })}
+          onUnavailable={(label) =>
+            ephemeral.show({ kind: 'unavailable', text: label })
+          }
           onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
           inert={dialogOpen}
           showPendingLaunches={showPendingLaunches}
@@ -114,95 +112,14 @@ export function AppFeature({ presenter }: Props) {
           }
           inert={dialogOpen || undefined}
         >
-          {state.route === 'parallel-group' ? (
-            <ParallelGroupMain
-              state={state.parallelGroup}
-              presenter={presenter}
-            />
-          ) : state.route === 'pending-launches' ? (
-            <PendingLaunchesMain
-              state={state.pendingLaunches}
-              presenter={presenter}
-            />
-          ) : state.workflowExecution.runId !== null &&
-            state.route === 'workflows' ? (
-            <WorkflowRunMain
-              state={state.workflowExecution}
-              onSelectNode={(id) => presenter.selectWorkflowRunNode(id)}
-              onViewMode={(mode) => presenter.setWorkflowRunViewMode(mode)}
-            />
-          ) : state.route === 'new-task' ? (
-            <NewTaskMain presenter={presenter} state={newTask} />
-          ) : state.route === 'workflows' ? (
-            <WorkflowsMain
-              state={state.workflows}
-              onOpenRun={(id) => presenter.openWorkflowRun(id)}
-              onCloseRun={() => presenter.closeWorkflowRun()}
-              onTask={(task) => presenter.setWorkflowRunTask(task)}
-              onGoal={(goal) => presenter.setWorkflowRunGoal(goal)}
-              onGoalOpen={(open) => presenter.setWorkflowRunGoalOpen(open)}
-              onRepository={(id) => presenter.selectWorkflowRunRepository(id)}
-              onOverride={(id) => presenter.selectWorkflowRunOverride(id)}
-              onUnavailable={(label) => ephemeral.show({ kind: 'unavailable', text: label })}
-              editor={state.workflowEditor}
-              onEdit={(id) => presenter.openWorkflowEditor(id)}
-              onCloseEditor={() => presenter.closeWorkflowEditor()}
-              onSelectNode={(id) => presenter.selectWorkflowNode(id)}
-            />
-          ) : state.route === 'resources' ? (
-            <ResourcesMain
-              state={state.resources}
-              onUnavailable={(label) => ephemeral.show({ kind: 'unavailable', text: label })}
-            />
-          ) : state.route === 'statistics' ? (
-            <StatisticsMain
-              state={state.statistics}
-              onSelectRange={(range) => presenter.selectStatisticsRange(range)}
-            />
-          ) : state.route === 'settings' ? (
-            <SettingsMain
-              section={state.settingsSection}
-              onSection={(section) => presenter.selectSettingsSection(section)}
-              appearance={newTask.appearance}
-              onAppearance={(appearance) => presenter.setAppearance(appearance)}
-              onUnavailable={(label) => ephemeral.show({ kind: 'unavailable', text: label })}
-              general={state.settingsGeneral.load}
-              harnesses={state.harnesses.load}
-              expandedHarnessId={state.harnesses.expandedId}
-              onExpandHarness={(id) => presenter.setExpandedHarness(id)}
-            />
-          ) : state.route === 'needs-you' ? (
-            <NeedsYouMain
-              state={state.needsYou}
-              onOpenTask={(taskId) => presenter.openTask(taskId)}
-              onOpenRun={(runId) => presenter.openWorkflowExecution(runId)}
-              onRespondTask={(itemId, decision) =>
-                presenter.respondNeedsYouTaskApproval(itemId, decision)
-              }
-              onRefreshTask={(itemId) =>
-                presenter.refreshNeedsYouTaskApproval(itemId)
-              }
-              onRespondCheckpoint={(itemId, decision) =>
-                presenter.answerNeedsYouCheckpoint(itemId, decision)
-              }
-              onRefreshCheckpoint={(itemId) =>
-                presenter.refreshNeedsYouCheckpoint(itemId)
-              }
-            />
-          ) : (
-            <TaskMainHost
-              state={state.task}
-              sidebar={ready?.sidebar ?? null}
-              mainElement={mainElement}
-              presenter={presenter}
-              onUnavailable={(label) =>
-                ephemeral.show({ kind: 'unavailable', text: label })
-              }
-              onAnnounce={(message) =>
-                ephemeral.show({ kind: 'announce', text: message })
-              }
-            />
-          )}
+          <AppFeatureMain
+            state={state}
+            presenter={presenter}
+            newTask={newTask}
+            sidebar={ready?.sidebar ?? null}
+            mainElement={mainElement}
+            ephemeral={ephemeral}
+          />
         </main>
         {cancelAllOpen ? (
           <ParallelGroupCancelDialog
@@ -241,18 +158,5 @@ export function AppFeature({ presenter }: Props) {
         loadingNote={mainLoadingLabel(state)}
       />
     </div>
-  )
-}
-
-function useSystemPrefersDark(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      if (typeof window === 'undefined') return () => undefined
-      const media = window.matchMedia('(prefers-color-scheme: dark)')
-      media.addEventListener('change', onChange)
-      return () => media.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
-    () => false,
   )
 }

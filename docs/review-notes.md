@@ -46,20 +46,24 @@ grant approvals, answer questions, or touch the task store.
   `new-task/centered-loading` (separate first-load path already covered by
   `new-task-loading`), and app-states / harness-runtime first loads.
 - **Sidebar Recent work history** (Design `70d94ef`, M04): `sidebar/history-empty`,
-  `history-error`, `history-reconnecting`, and `history-retained` are reachable
-  from `/preview` (`sidebar-history-*`). Recent work uses a discriminated
-  `RecentWorkListing` on `SidebarData`; note copy is presentation-only. Retry
-  older work is an explicit use case through `EnginePort.observeRecentWorkOlder`
-  (mock only from composition); the button disables while in flight; failure
-  keeps loaded rows and the error note. Selection stays stable when the retained
-  page omits the selected row (no synthetic row). Reconnecting means the
-  task-list-watch channel was lost — the Web does not claim rows beyond what it
-  has read. `sidebar/history-older` (“Loading older work…”) is modeled as
-  `loading_older` and is the in-flight retry surface; there is no separate
-  preview scenario that only shows the loading note without an error/retry path
-  in this slice. Empty-sidebar still uses the empty listing kind (same empty
-  notes as history-empty). No search, filters, or old task-level tabs.
-- `sidebar/history-older` is not yet a preview scenario; only its in-flight retry state exists.
+  `history-older`, `history-error`, `history-reconnecting`, and `history-retained`
+  are reachable from `/preview` (`sidebar-history-*`). Recent work uses a
+  discriminated `RecentWorkListing` on `SidebarData`; note copy is
+  presentation-only. Retry older work is an explicit use case through
+  `EnginePort.observeRecentWorkOlder` (mock only from composition): it moves
+  `older_error` → `loading_older` (the real in-flight / `sidebar/history-older`
+  state), then back to `older_error` on failure or to ready with appended rows
+  and `nextCursor`/`hasMore` on success. Older rows and Retry chrome live in
+  session state keyed by the first-page listing identity and merge across
+  context re-emits; dispose / listing-identity change cancels the in-flight
+  handle. Selection stays stable when the retained page omits the selected row
+  (no synthetic row). Reconnecting means the task-list-watch channel was lost —
+  the Web does not claim rows beyond what it has read. Running empty copy is
+  gated by `historySpecimen` so `empty-sidebar` stays a blank Running/Recent.
+  Preview Retry on `sidebar-history-error` always fails (mock answers
+  unavailable); the success branch and the appended mock row (unmapped, so
+  opening it shows the existing unavailable message) are reachable only from
+  tests. No search, filters, or old task-level tabs.
 - **Parallel group queued messages** (Design `2153ab1`, owner approval
   2026-11-12): `lane-messages-queued`, `lane-message-delivering`,
   `lane-message-uncertain`, and `lane-message-cancelled` are reachable from

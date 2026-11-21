@@ -198,7 +198,7 @@ export function emptySidebar(): SidebarData {
     coverageIncomplete: false,
     coverageNote: null,
     running: [],
-    recentListing: { kind: 'empty' },
+    recentListing: { kind: 'ready', rows: [], nextCursor: null, hasMore: false },
   }
 }
 
@@ -218,6 +218,6 @@ export function partialSidebar(): SidebarData {
         mappedParallelGroupId: null,
       },
     ],
-    recentListing: { kind: 'ready', rows: [] },
+    recentListing: { kind: 'ready', rows: [], nextCursor: null, hasMore: false },
   }
 }

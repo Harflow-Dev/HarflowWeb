@@ -12,15 +12,26 @@ import type {
   ObservationHandle,
   RepositoryId,
 } from '../model'
-import { reconcileSelections } from './reconcileSelections'
 import { withNewTaskCanSubmit } from './newTaskCanSubmit'
+import {
+  applyAccess,
+  applyApprovals,
+  applyEffort,
+  applyHarness,
+  applyModel,
+  applyNewTaskPrompt,
+  applyOpenMenu,
+  applyOptionsOpen,
+  applyRepository,
+  applyTurns,
+} from './presenterNewTaskEdits'
+import { RecentWorkOverlay } from './presenterRecentWorkOverlay'
+import { submitNewTask } from './presenterSubmission'
 import {
   initialScreenState,
   type NewTaskScreenState,
   type OpenMenu,
 } from './screenState'
-import { submitNewTask } from './presenterSubmission'
-import { beginOlderRecentWorkRetry } from './sidebarHistoryRetry'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 
 export type PresenterListener = (state: NewTaskScreenState) => void
@@ -33,20 +44,25 @@ type Deps = {
 
 export class PresenterSession {
   private state = initialScreenState()
-  /** Lifetime of the active context observation; independent of submissions. */
   private observationEpoch = 0
-  /** Identity of the in-flight start; independent of context observation. */
   private submissionEpoch = 0
-  /** Explicit Retry older work flight; independent of context observation. */
-  private olderEpoch = 0
   private disposed = false
   private observation: ObservationHandle | null = null
-  private olderObservation: ObservationHandle | null = null
   private readonly listeners = new Set<PresenterListener>()
   private readonly deps: Deps
+  private readonly recentWork: RecentWorkOverlay
 
   constructor(deps: Deps) {
     this.deps = deps
+    this.recentWork = new RecentWorkOverlay({
+      isDisposed: () => this.disposed,
+      getState: () => this.state,
+      setState: (partial) => {
+        this.state = this.withCanSubmit(partial)
+      },
+      publish: (partial) => this.publish(this.withCanSubmit(partial)),
+      retryOlder: deps.retryRecentWorkOlder,
+    })
   }
 
   subscribe(listener: PresenterListener): () => void {
@@ -62,11 +78,10 @@ export class PresenterSession {
   }
 
   start(): void {
-    // Re-arm after React StrictMode cleanup dispose(); late results still
-    // require matching epochs.
     this.disposed = false
     this.observationEpoch += 1
     this.submissionEpoch += 1
+    this.recentWork.reset()
     const observationGen = this.observationEpoch
     this.observation?.cancel()
     this.publish(this.withCanSubmit({ context: { kind: 'loading' } }))
@@ -79,31 +94,17 @@ export class PresenterSession {
     this.disposed = true
     this.observationEpoch += 1
     this.submissionEpoch += 1
-    this.olderEpoch += 1
+    this.recentWork.reset()
     this.observation?.cancel()
     this.observation = null
-    this.olderObservation?.cancel()
-    this.olderObservation = null
-    // Keep React subscribers; StrictMode remounts reuse the same presenter.
   }
 
-  /** Explicit Retry older work; no automatic retry. */
   retryOlderRecentWork(): void {
-    beginOlderRecentWorkRetry({
-      isDisposed: () => this.disposed,
-      getContext: () => this.state.context,
-      setContext: (context) => this.publish(this.withCanSubmit({ context })),
-      olderEpoch: () => this.olderEpoch,
-      bumpOlderEpoch: () => {
-        this.olderEpoch += 1
-        return this.olderEpoch
-      },
-      setOlderObservation: (handle) => {
-        this.olderObservation?.cancel()
-        this.olderObservation = handle
-      },
-      retryOlder: this.deps.retryRecentWorkOlder,
-    })
+    this.recentWork.retry()
+  }
+
+  clearRecentWorkUiCue(): void {
+    this.recentWork.clearCue()
   }
 
   setAppearance(appearance: Appearance): void {
@@ -131,91 +132,43 @@ export class PresenterSession {
   }
 
   setPrompt(prompt: string): void {
-    if (this.optionsLocked()) return
-    const clearOutcome =
-      this.state.submission.kind === 'accepted' ||
-      this.state.submission.kind === 'refused'
-    this.publish(
-      this.withCanSubmit({
-        prompt,
-        ...(clearOutcome ? { submission: { kind: 'idle' as const } } : {}),
-      }),
-    )
+    applyNewTaskPrompt(this.editHost(), prompt)
   }
 
   setOpenMenu(menu: OpenMenu): void {
-    if (this.optionsLocked() && menu !== null) return
-    this.publish(
-      this.withCanSubmit({
-        openMenu: menu,
-        optionsOpen: menu === null ? this.state.optionsOpen : false,
-      }),
-    )
+    applyOpenMenu(this.editHost(), menu)
   }
 
   setOptionsOpen(open: boolean): void {
-    if (this.optionsLocked() && open) return
-    this.publish(
-      this.withCanSubmit({
-        optionsOpen: open,
-        openMenu: open ? null : this.state.openMenu,
-      }),
-    )
+    applyOptionsOpen(this.editHost(), open)
   }
 
   setEffort(effort: EffortLevel): void {
-    if (!this.optionsLocked()) this.publish(this.withCanSubmit({ effort }))
+    applyEffort(this.editHost(), effort)
   }
 
   setTurns(turns: string): void {
-    if (!this.optionsLocked()) this.publish(this.withCanSubmit({ turns }))
+    applyTurns(this.editHost(), turns)
   }
 
   setApprovals(approvals: ApprovalsMode): void {
-    if (!this.optionsLocked()) this.publish(this.withCanSubmit({ approvals }))
+    applyApprovals(this.editHost(), approvals)
   }
 
   selectRepository(id: RepositoryId): void {
-    if (this.optionsLocked()) return
-    this.publish(this.withCanSubmit({ selectedRepositoryId: id, openMenu: null }))
+    applyRepository(this.editHost(), id)
   }
 
   selectHarness(id: HarnessId): void {
-    if (this.optionsLocked() || this.state.context.kind !== 'ready') return
-    const harness = this.state.context.composer.harnesses.find((h) => h.id === id)
-    if (!harness || !harness.available) return
-    const modelId = harness.defaultModelId ?? harness.models[0]?.id ?? null
-    const accessOk = harness.accessLevels.includes(this.state.selectedAccess)
-    this.publish(
-      this.withCanSubmit({
-        selectedHarnessId: id,
-        selectedModelId: modelId,
-        selectedAccess: accessOk
-          ? this.state.selectedAccess
-          : (harness.accessLevels[0] ?? 'read_only'),
-      }),
-    )
+    applyHarness(this.editHost(), id)
   }
 
   selectModel(id: ModelId): void {
-    if (this.optionsLocked()) return
-    this.publish(
-      this.withCanSubmit({
-        selectedModelId: id,
-        openMenu: null,
-      }),
-    )
+    applyModel(this.editHost(), id)
   }
 
   selectAccess(access: AccessLevel): void {
-    if (this.optionsLocked() || this.state.context.kind !== 'ready') return
-    const harness = this.state.context.composer.harnesses.find(
-      (h) => h.id === this.state.selectedHarnessId,
-    )
-    if (harness && !harness.accessLevels.includes(access)) return
-    const opt = this.state.context.composer.accessOptions.find((a) => a.id === access)
-    if (!opt?.available) return
-    this.publish(this.withCanSubmit({ selectedAccess: access, openMenu: null }))
+    applyAccess(this.editHost(), access)
   }
 
   submit(): void {
@@ -234,30 +187,23 @@ export class PresenterSession {
   }
 
   private applyContext(load: ContextLoad, gen: number): void {
-    if (this.disposed || gen !== this.observationEpoch) return
-    if (load.kind !== 'ready') {
-      this.publish(this.withCanSubmit({ context: load }))
-      return
-    }
-    const selections = reconcileSelections(load.composer, {
+    this.recentWork.applyContext(load, gen, this.observationEpoch, {
       selectedRepositoryId: this.state.selectedRepositoryId,
       selectedHarnessId: this.state.selectedHarnessId,
       selectedModelId: this.state.selectedModelId,
       selectedAccess: this.state.selectedAccess,
     })
-    this.publish(
-      this.withCanSubmit({
-        context: load,
-        ...selections,
-      }),
-    )
   }
 
-  private optionsLocked(): boolean {
-    return (
-      this.state.submission.kind === 'pending' ||
-      this.state.submission.kind === 'unknown'
-    )
+  private editHost() {
+    return {
+      getState: () => this.state,
+      optionsLocked: () =>
+        this.state.submission.kind === 'pending' ||
+        this.state.submission.kind === 'unknown',
+      publish: (partial: Partial<NewTaskScreenState>) =>
+        this.publish(this.withCanSubmit(partial)),
+    }
   }
 
   private withCanSubmit(partial: Partial<NewTaskScreenState>): NewTaskScreenState {

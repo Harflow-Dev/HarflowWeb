@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react'
 import type { ParallelGroupId, SidebarData, TaskId } from '../model'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
+import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import { Glyph } from './Glyph'
 
 type SidebarRow = SidebarData['running'][number]
@@ -69,6 +71,7 @@ function TaskRow({
       <button
         type="button"
         className={className}
+        data-history-row-id={row.id}
         aria-current={active ? 'page' : undefined}
         onClick={() => onOpenTask(taskId)}
       >
@@ -82,6 +85,7 @@ function TaskRow({
     <button
       type="button"
       className={rowClassName(done, false)}
+      data-history-row-id={row.id}
       title="Unavailable in this slice"
       aria-label={`${row.title} (unavailable in this slice)`}
       onClick={() => onUnavailable(row.title)}
@@ -100,19 +104,35 @@ function TaskRow({
 function HistoryNote({
   chrome,
   onRetryOlder,
+  focusRequest,
 }: {
   chrome: RecentWorkHistoryChrome
   onRetryOlder: (() => void) | null
+  focusRequest: {
+    readonly focus: RecentWorkUiCue['focus']
+    readonly nonce: number
+  } | null
 }) {
+  const noteRef = useRef<HTMLDivElement>(null)
+  const retryRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (focusRequest === null) return
+    if (focusRequest.focus === 'note') noteRef.current?.focus()
+    if (focusRequest.focus === 'retry') retryRef.current?.focus()
+  }, [focusRequest])
   if (chrome.note === null) return null
   return (
-    <div className="hd-m04-history-note caption">
+    <div
+      ref={noteRef}
+      tabIndex={-1}
+      className="hd-m04-history-note caption"
+    >
       {chrome.note}
       {chrome.showRetry ? (
         <button
+          ref={retryRef}
           type="button"
           className="hd-btn hd-btn--secondary hd-btn--sm"
-          disabled={chrome.retryDisabled}
           onClick={() => onRetryOlder?.()}
         >
           {chrome.retryLabel}
@@ -131,6 +151,7 @@ export function TaskSection({
   emptyLabel = null,
   showCountZero = false,
   historyChrome = null,
+  historyFocus = null,
   activeTaskId = null,
   activeParallelGroupId = null,
   onOpenTask,
@@ -146,6 +167,10 @@ export function TaskSection({
   emptyLabel?: string | null
   showCountZero?: boolean
   historyChrome?: RecentWorkHistoryChrome | null
+  historyFocus?: {
+    readonly focus: RecentWorkUiCue['focus']
+    readonly nonce: number
+  } | null
   activeTaskId?: TaskId | null
   activeParallelGroupId?: ParallelGroupId | null
   onOpenTask: (taskId: TaskId) => void
@@ -153,6 +178,16 @@ export function TaskSection({
   onUnavailable: (label: string) => void
   onRetryOlder?: (() => void) | null
 }) {
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const target = historyFocus?.focus
+    if (target === undefined || typeof target === 'string') return
+    if (!('rowId' in target)) return
+    const node = listRef.current?.querySelector(
+      `[data-history-row-id="${CSS.escape(target.rowId)}"]`,
+    )
+    if (node instanceof HTMLElement) node.focus()
+  }, [historyFocus])
   const showCount =
     count !== undefined && (count > 0 || (showCountZero && count === 0))
   return (
@@ -161,7 +196,7 @@ export function TaskSection({
         {label}{' '}
         {showCount ? <span className="hd-section__count">{count}</span> : null}
       </div>
-      <div className="hd-section__list">
+      <div ref={listRef} className="hd-section__list">
         {rows.length === 0 && emptyLabel !== null ? emptyLabel : null}
         {rows.map((row) => {
           const groupId = row.mappedParallelGroupId
@@ -188,7 +223,15 @@ export function TaskSection({
           </div>
         ) : null}
         {historyChrome !== null ? (
-          <HistoryNote chrome={historyChrome} onRetryOlder={onRetryOlder} />
+          <HistoryNote
+            chrome={historyChrome}
+            onRetryOlder={onRetryOlder}
+            focusRequest={
+              historyFocus?.focus === 'note' || historyFocus?.focus === 'retry'
+                ? historyFocus
+                : null
+            }
+          />
         ) : null}
       </div>
     </section>

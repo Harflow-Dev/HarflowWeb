@@ -1,47 +1,53 @@
 import type { RetryRecentWorkOlderUseCase } from '../application'
 import type {
-  ContextLoad,
   ObservationHandle,
   RecentWorkListing,
   RecentWorkOlderLoad,
 } from '../model'
+import { recentListingKey } from '../model'
 import {
-  applyOlderRecentWorkLoad,
-  startedOlderRetryListing,
-} from './sidebarHistoryView'
+  emptyRecentWorkSession,
+  sessionApplyOlderLoad,
+  sessionStartOlderRetry,
+  type RecentWorkSessionState,
+  type RecentWorkUiCue,
+} from './sidebarHistorySession'
 
-type Host = {
+export type RecentWorkRetryHost = {
   isDisposed(): boolean
-  getContext(): ContextLoad
-  setContext(context: ContextLoad): void
+  getListing(): RecentWorkListing | null
+  getSession(): RecentWorkSessionState | null
+  setSession(session: RecentWorkSessionState | null): void
+  publishMerged(): void
+  setUiCue(cue: Omit<RecentWorkUiCue, 'nonce'>): void
   olderEpoch(): number
   bumpOlderEpoch(): number
   setOlderObservation(handle: ObservationHandle | null): void
   readonly retryOlder: RetryRecentWorkOlderUseCase
 }
 
-/** Patch ready context sidebar listing; no-op for non-ready context. */
-export function withRecentListing(
-  context: ContextLoad,
+/** Ensure a session exists for the current first-page listing key. */
+export function ensureRecentWorkSession(
   listing: RecentWorkListing,
-): ContextLoad {
-  if (context.kind !== 'ready') return context
-  return {
-    ...context,
-    sidebar: { ...context.sidebar, recentListing: listing },
-  }
+  session: RecentWorkSessionState | null,
+): RecentWorkSessionState {
+  const key = recentListingKey(listing)
+  if (session !== null && session.listingKey === key) return session
+  return emptyRecentWorkSession(key)
 }
 
-export function beginOlderRecentWorkRetry(host: Host): void {
-  const context = host.getContext()
-  if (context.kind !== 'ready') return
-  const listing = context.sidebar.recentListing
-  const started = startedOlderRetryListing(listing)
+export function beginOlderRecentWorkRetry(host: RecentWorkRetryHost): void {
+  const listing = host.getListing()
+  if (listing === null || listing.kind !== 'older_error') return
+  const session = ensureRecentWorkSession(listing, host.getSession())
+  const started = sessionStartOlderRetry(session, listing)
   if (started === null) return
-  const cursor = started.olderCursor
+  const cursor = listing.olderCursor
   const gen = host.bumpOlderEpoch()
   host.setOlderObservation(null)
-  host.setContext(withRecentListing(context, started))
+  host.setSession(started)
+  host.publishMerged()
+  host.setUiCue({ focus: 'note', announce: null })
   const handle = host.retryOlder.observe({ olderCursor: cursor }, (load) => {
     applyOlderAnswer(host, gen, cursor, load)
   })
@@ -49,18 +55,17 @@ export function beginOlderRecentWorkRetry(host: Host): void {
 }
 
 function applyOlderAnswer(
-  host: Host,
+  host: RecentWorkRetryHost,
   gen: number,
   cursor: string,
   load: RecentWorkOlderLoad,
 ): void {
   if (host.isDisposed() || gen !== host.olderEpoch()) return
-  const context = host.getContext()
-  if (context.kind !== 'ready') return
-  const listing = context.sidebar.recentListing
-  if (listing.kind !== 'older_error' || !listing.retrying) return
-  if (listing.olderCursor !== cursor) return
-  host.setContext(
-    withRecentListing(context, applyOlderRecentWorkLoad(listing, load)),
-  )
+  const session = host.getSession()
+  if (session === null) return
+  const applied = sessionApplyOlderLoad(session, cursor, load)
+  if (applied === null) return
+  host.setSession(applied.session)
+  host.publishMerged()
+  host.setUiCue({ focus: applied.focus, announce: applied.announce })
 }

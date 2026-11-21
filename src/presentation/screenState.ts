@@ -4,9 +4,14 @@ import type {
   ContextLoad,
   HarnessId,
   ModelId,
+  RecentWorkListing,
   RepositoryId,
   TaskId,
 } from '../model'
+import type {
+  RecentWorkSessionState,
+  RecentWorkUiCue,
+} from './sidebarHistorySession'
 import {
   DEFAULT_APPROVALS,
   DEFAULT_EFFORT,
@@ -28,6 +33,15 @@ export type NewTaskScreenState = {
   readonly appearance: Appearance
   readonly sidebarCollapsed: boolean
   readonly context: ContextLoad
+  /**
+   * First-page Recent work listing from the last ready context (before session
+   * merge). Null when context is not ready.
+   */
+  readonly recentWorkFirstPage: RecentWorkListing | null
+  /** Older-page rows and Retry phase keyed by first-page listing identity. */
+  readonly recentWorkSession: RecentWorkSessionState | null
+  /** One-shot focus / StatusRegion cue after Retry transitions. */
+  readonly recentWorkUiCue: RecentWorkUiCue | null
   readonly prompt: string
   readonly selectedRepositoryId: RepositoryId | null
   readonly selectedHarnessId: HarnessId | null
@@ -49,6 +63,9 @@ export function initialScreenState(
     appearance,
     sidebarCollapsed: false,
     context: { kind: 'loading' },
+    recentWorkFirstPage: null,
+    recentWorkSession: null,
+    recentWorkUiCue: null,
     prompt: '',
     selectedRepositoryId: null,
     selectedHarnessId: null,

@@ -92,6 +92,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Sidebar collapsed | Design `sidebar/centered-collapsed` |
 | Sidebar minimum | Design `sidebar/centered-minimum` — preview frame 1000×620 |
 | Sidebar history empty | Approved `sidebar/history-empty` (Design `70d94ef`). No running work (count 0); no recent rows; empty notes; new-task main |
+| Sidebar history older | Approved `sidebar/history-older` (Design `70d94ef`). Loaded rows kept; Loading older work…; task/done for retry-budget; New task inactive |
 | Sidebar history error | Approved `sidebar/history-error` (Design `70d94ef`). Loaded rows kept; Retry older work; task/done for retry-budget; New task inactive |
 | Sidebar history reconnecting | Approved `sidebar/history-reconnecting` (Design `70d94ef`). Loaded rows kept; reconnect note; task/done; New task inactive |
 | Sidebar history retained | Approved `sidebar/history-retained` (Design `70d94ef`). Retained page is events-reader only; retry-budget stays selected off-page; task/done; New task inactive |

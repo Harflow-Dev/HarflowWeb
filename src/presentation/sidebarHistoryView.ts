@@ -1,5 +1,4 @@
-import type { RecentWorkListing, SidebarEntry } from '../model'
-import { recentWorkRows } from '../model'
+import type { RecentWorkListing } from '../model'
 import {
   HISTORY_NOTE_EMPTY,
   HISTORY_NOTE_LOADING_OLDER,
@@ -7,111 +6,97 @@ import {
   HISTORY_NOTE_RECONNECTING,
   HISTORY_NOTE_RETAINED,
   HISTORY_RETRY_OLDER_LABEL,
-  HISTORY_RUNNING_EMPTY,
 } from './sidebarHistoryCopy'
 
-/** Drawn chrome for the Recent work listing under the row list. */
+/** Drawn chrome for the Recent work note / Retry (rows come from the listing). */
 export type RecentWorkHistoryChrome = {
   readonly note: string | null
   readonly showRetry: boolean
-  readonly retryDisabled: boolean
   readonly retryLabel: string
-  readonly rows: readonly SidebarEntry[]
-  /** Running empty label when the listing is the empty history specimen. */
-  readonly runningEmptyLabel: string | null
-  /** Show Running count even when zero (history-empty). */
-  readonly showRunningCountZero: boolean
+  /**
+   * When true and Running is empty, show "No running work" and count 0.
+   * Set only for sidebar/history-* specimens.
+   */
+  readonly showRunningEmpty: boolean
+}
+
+export type RecentWorkChromeOptions = {
+  readonly historySpecimen: boolean
+  readonly runningEmpty: boolean
 }
 
 export function recentWorkHistoryChrome(
   listing: RecentWorkListing,
+  options: RecentWorkChromeOptions,
 ): RecentWorkHistoryChrome {
-  const rows = recentWorkRows(listing)
+  const showRunningEmpty =
+    options.historySpecimen && options.runningEmpty
   switch (listing.kind) {
     case 'empty':
-      return emptyChrome()
+      return chrome(HISTORY_NOTE_EMPTY, false, showRunningEmpty)
     case 'ready':
-      return noteChrome(null, rows)
+      return chrome(null, false, showRunningEmpty)
     case 'loading_older':
-      return noteChrome(HISTORY_NOTE_LOADING_OLDER, rows)
+      return chrome(HISTORY_NOTE_LOADING_OLDER, false, showRunningEmpty)
     case 'older_error':
-      return olderErrorChrome(rows, listing.retrying)
+      return chrome(HISTORY_NOTE_OLDER_ERROR, true, showRunningEmpty)
     case 'reconnecting':
-      return noteChrome(HISTORY_NOTE_RECONNECTING, rows)
+      return chrome(HISTORY_NOTE_RECONNECTING, false, showRunningEmpty)
     case 'retained':
-      return noteChrome(HISTORY_NOTE_RETAINED, rows)
+      return chrome(HISTORY_NOTE_RETAINED, false, showRunningEmpty)
   }
 }
 
-function emptyChrome(): RecentWorkHistoryChrome {
-  return {
-    note: HISTORY_NOTE_EMPTY,
-    showRetry: false,
-    retryDisabled: true,
-    retryLabel: HISTORY_RETRY_OLDER_LABEL,
-    rows: [],
-    runningEmptyLabel: HISTORY_RUNNING_EMPTY,
-    showRunningCountZero: true,
-  }
-}
-
-function noteChrome(
+function chrome(
   note: string | null,
-  rows: readonly SidebarEntry[],
+  showRetry: boolean,
+  showRunningEmpty: boolean,
 ): RecentWorkHistoryChrome {
   return {
     note,
-    showRetry: false,
-    retryDisabled: true,
+    showRetry,
     retryLabel: HISTORY_RETRY_OLDER_LABEL,
-    rows,
-    runningEmptyLabel: null,
-    showRunningCountZero: false,
-  }
-}
-
-function olderErrorChrome(
-  rows: readonly SidebarEntry[],
-  retrying: boolean,
-): RecentWorkHistoryChrome {
-  return {
-    note: HISTORY_NOTE_OLDER_ERROR,
-    showRetry: true,
-    retryDisabled: retrying,
-    retryLabel: HISTORY_RETRY_OLDER_LABEL,
-    rows,
-    runningEmptyLabel: null,
-    showRunningCountZero: false,
+    showRunningEmpty,
   }
 }
 
 /** Whether Retry older work can start from this listing. */
 export function canRetryOlderRecentWork(listing: RecentWorkListing): boolean {
-  return listing.kind === 'older_error' && !listing.retrying
+  return listing.kind === 'older_error'
 }
 
 /**
- * Marks an explicit older-page retry as in flight.
- * Null when retry cannot start (wrong kind or already in flight).
+ * Begin Retry: older_error → loading_older.
+ * Null when Retry cannot start (wrong kind or already loading).
  */
 export function startedOlderRetryListing(
   listing: RecentWorkListing,
 ): RecentWorkListing | null {
-  if (listing.kind !== 'older_error' || listing.retrying) return null
-  return { ...listing, retrying: true }
+  if (listing.kind !== 'older_error') return null
+  return {
+    kind: 'loading_older',
+    rows: listing.rows,
+    olderCursor: listing.olderCursor,
+  }
 }
 
-/** Apply an older-page answer onto a retrying older_error listing. */
+/** Apply an older-page answer onto a loading_older listing with the same cursor. */
 export function applyOlderRecentWorkLoad(
   listing: RecentWorkListing,
   load: import('../model').RecentWorkOlderLoad,
 ): RecentWorkListing {
-  if (listing.kind !== 'older_error' || !listing.retrying) return listing
+  if (listing.kind !== 'loading_older') return listing
   if (load.kind !== 'ready') {
-    return { ...listing, retrying: false }
+    return {
+      kind: 'older_error',
+      rows: listing.rows,
+      olderCursor: listing.olderCursor,
+    }
   }
   return {
     kind: 'ready',
     rows: [...listing.rows, ...load.rows],
+    nextCursor: load.nextCursor,
+    hasMore: load.hasMore,
   }
 }

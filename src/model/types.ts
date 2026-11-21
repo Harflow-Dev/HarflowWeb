@@ -72,6 +72,11 @@ export type SidebarData = {
    * `recentWorkRows(recentListing)`; selection may be absent from a retained page.
    */
   readonly recentListing: import('./sidebarHistory').RecentWorkListing
+  /**
+   * True only for approved sidebar/history-* specimens. Drives Running empty
+   * copy; ordinary scenarios leave Running unchanged when empty.
+   */
+  readonly historySpecimen?: boolean
   readonly needsYouCount: number
   /**
    * When true, Running/Recent may be incomplete.

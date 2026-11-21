@@ -7,7 +7,9 @@ import {
   type TaskId,
 } from '../model'
 import type { AppRoute } from '../presentation'
+import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
+import { HISTORY_RUNNING_EMPTY } from '../presentation/sidebarHistoryCopy'
 import { Icon } from './Icon'
 import { CollapsedRail, ExpandedNavItem } from './sidebarNav'
 import { NAV } from './sidebarNavConfig'
@@ -22,8 +24,13 @@ type Props = {
   readonly activeTaskId: TaskId | null
   readonly activeParallelGroupId: ParallelGroupId | null
   readonly sidebar: SidebarData | null
-  /** Mapped Recent work chrome (note / retry); null when listing is idle. */
+  /** Mapped Recent work chrome (note / retry); null when idle. */
   readonly recentHistory?: RecentWorkHistoryChrome | null
+  /** One-shot focus target after Retry transitions. */
+  readonly recentWorkFocus?: {
+    readonly focus: RecentWorkUiCue['focus']
+    readonly nonce: number
+  } | null
   /** Design `sidebar/loading` / cold-start listing: rows and Needs you count. */
   readonly listingLoading?: boolean
   /** Needs you observation is still loading: count slot is a placeholder. */
@@ -51,6 +58,7 @@ export function Sidebar({
   activeParallelGroupId,
   sidebar,
   recentHistory = null,
+  recentWorkFocus = null,
   listingLoading = false,
   needsYouLoading = false,
   needsYou,
@@ -66,8 +74,8 @@ export function Sidebar({
 }: Props) {
   const runningCount = sidebar?.running.length ?? 0
   const recentRows =
-    recentHistory?.rows ??
-    (sidebar !== null ? recentWorkRows(sidebar.recentListing) : [])
+    sidebar !== null ? recentWorkRows(sidebar.recentListing) : []
+  const showRunningEmpty = recentHistory?.showRunningEmpty === true
   const taskActiveId = activeRoute === 'task' ? activeTaskId : null
   const groupActiveId =
     activeRoute === 'parallel-group' ? activeParallelGroupId : null
@@ -132,8 +140,8 @@ export function Sidebar({
               label="Running"
               count={runningCount}
               rows={sidebar?.running ?? []}
-              emptyLabel={recentHistory?.runningEmptyLabel ?? null}
-              showCountZero={recentHistory?.showRunningCountZero ?? false}
+              emptyLabel={showRunningEmpty ? HISTORY_RUNNING_EMPTY : null}
+              showCountZero={showRunningEmpty}
               activeTaskId={taskActiveId}
               activeParallelGroupId={groupActiveId}
               onOpenTask={onOpenTask}
@@ -146,6 +154,7 @@ export function Sidebar({
               done
               coverageIncomplete={sidebar?.coverageIncomplete ?? false}
               historyChrome={recentHistory}
+              historyFocus={recentWorkFocus}
               activeTaskId={taskActiveId}
               activeParallelGroupId={groupActiveId}
               onOpenTask={onOpenTask}

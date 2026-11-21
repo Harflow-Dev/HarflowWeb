@@ -7,6 +7,7 @@ import type { ScenarioDefinition } from './scenarios'
 import {
   historyEmptySidebar,
   historyErrorSidebar,
+  historyOlderSidebar,
   historyReconnectingSidebar,
   historyRetainedSidebar,
 } from './sidebarHistoryFixtures'
@@ -28,7 +29,6 @@ function historyScenario(
     seed: openTask
       ? {
           openTaskId: RETRY_BUDGET_DONE_TASK_ID,
-          // task/done specimen: pane open on the completed fixture.
           eventsPaneOpen: true,
         }
       : undefined,
@@ -42,6 +42,13 @@ export const SIDEBAR_HISTORY_SCENARIOS: readonly ScenarioDefinition[] = [
     'Approved sidebar/history-empty (Design 70d94ef). No running work; no recent rows; empty notes; new-task main.',
     historyEmptySidebar(),
     false,
+  ),
+  historyScenario(
+    'sidebar-history-older',
+    'Sidebar history older',
+    'Approved sidebar/history-older (Design 70d94ef). Loaded rows kept; Loading older work…; task/done for retry-budget.',
+    historyOlderSidebar(),
+    true,
   ),
   historyScenario(
     'sidebar-history-error',

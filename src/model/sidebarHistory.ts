@@ -7,7 +7,14 @@ import type { SidebarEntry } from './types'
  */
 export type RecentWorkListing =
   | { readonly kind: 'empty' }
-  | { readonly kind: 'ready'; readonly rows: readonly SidebarEntry[] }
+  | {
+      readonly kind: 'ready'
+      readonly rows: readonly SidebarEntry[]
+      /** Contract `next_cursor`; null when no further older page. */
+      readonly nextCursor: string | null
+      /** Contract `has_more`. */
+      readonly hasMore: boolean
+    }
   | {
       readonly kind: 'loading_older'
       readonly rows: readonly SidebarEntry[]
@@ -17,7 +24,6 @@ export type RecentWorkListing =
       readonly kind: 'older_error'
       readonly rows: readonly SidebarEntry[]
       readonly olderCursor: string
-      readonly retrying: boolean
     }
   | {
       readonly kind: 'reconnecting'
@@ -48,8 +54,8 @@ export type RecentWorkOlderLoad =
   | {
       readonly kind: 'ready'
       readonly rows: readonly SidebarEntry[]
-      readonly olderCursor: string | null
-      readonly hasOlder: boolean
+      readonly nextCursor: string | null
+      readonly hasMore: boolean
     }
   | { readonly kind: 'unavailable'; readonly message: string }
 
@@ -57,5 +63,22 @@ export type RecentWorkOlderLoad =
 export function readyRecentListing(
   rows: readonly SidebarEntry[],
 ): RecentWorkListing {
-  return { kind: 'ready', rows }
+  return { kind: 'ready', rows, nextCursor: null, hasMore: false }
+}
+
+/** Stable identity of a first-page listing (row ids in order). */
+export function recentListingKey(listing: RecentWorkListing): string {
+  return recentWorkRows(listing)
+    .map((row) => row.id)
+    .join('\0')
+}
+
+/** First-page rows, then older rows not already present (by id). */
+export function mergeRecentRows(
+  firstPage: readonly SidebarEntry[],
+  olderRows: readonly SidebarEntry[],
+): readonly SidebarEntry[] {
+  const seen = new Set(firstPage.map((row) => row.id))
+  const extra = olderRows.filter((row) => !seen.has(row.id))
+  return extra.length === 0 ? firstPage : [...firstPage, ...extra]
 }

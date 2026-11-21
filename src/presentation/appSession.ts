@@ -256,6 +256,7 @@ export class AppSession {
   selectAccess(access: AccessLevel): void { this.children.newTask.selectAccess(access) }
   submit(): void { this.children.newTask.submit() }
   retryOlderRecentWork(): void { this.children.newTask.retryOlderRecentWork() }
+  clearRecentWorkUiCue(): void { this.children.newTask.clearRecentWorkUiCue() }
 
   /** Leaving the task route drops command lifecycle chrome seeded on it. */
   private setRoute(next: AppRoute): void {

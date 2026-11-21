@@ -1,0 +1,64 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+
+type Props = {
+  readonly children: ReactNode
+  /** Extra class on the scroll child (e.g. hd-scroll hd-m05-scroll). */
+  readonly scrollClassName: string
+  readonly scrollRef?: RefObject<HTMLDivElement | null>
+}
+
+function contentRemainsBelow(el: HTMLElement): boolean {
+  return el.scrollHeight - el.scrollTop - el.clientHeight > 1
+}
+
+/**
+ * Activity viewport above a fixed composer: detects whether more content
+ * remains below and draws a decorative 16-point fade (Design 9cfcc3f).
+ * ResizeObserver is optional — jsdom and older engines fall back to scroll
+ * and window resize listeners.
+ */
+export function ComposerEdgeViewport({
+  children,
+  scrollClassName,
+  scrollRef,
+}: Props) {
+  const localRef = useRef<HTMLDivElement>(null)
+  const ref = scrollRef ?? localRef
+  const [hasMore, setHasMore] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => setHasMore(contentRemainsBelow(el))
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    let resize: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      resize = new ResizeObserver(update)
+      resize.observe(el)
+    }
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      resize?.disconnect()
+    }
+  }, [ref])
+
+  return (
+    <div
+      className={`hd-composer-edge-viewport${hasMore ? ' has-more' : ''}`}
+    >
+      <div ref={ref} className={scrollClassName}>
+        {children}
+      </div>
+      <div className="hd-composer-edge-fade" aria-hidden="true" />
+    </div>
+  )
+}

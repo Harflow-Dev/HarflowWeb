@@ -5,6 +5,7 @@ import { applyTaskApprovalSeed } from './applyTaskApprovalSeed'
 import { applyTaskChangesSeed } from './applyTaskChangesSeed'
 import { applyTaskEventsSeed } from './applyTaskEventsSeed'
 import { applyTaskMessagingSeed } from './applyTaskMessagingSeed'
+import { applyTaskOpenChromeSeed } from './applyTaskOpenChromeSeed'
 import { applyTaskOverflowSeed } from './applyTaskOverflowSeed'
 
 type LoadProbe = {
@@ -63,19 +64,7 @@ export function applyTaskOpenSeed(
       )
     }
   }
-  if (seed.eventsFactsReveal !== undefined) {
-    const group = seed.eventsFactsReveal
-    // Reveal opens the Events pane itself; it does not wait for it.
-    afterTaskReady(presenter, whenLoaded, taskId, () =>
-      presenter.revealTaskEventsFacts(group),
-    )
-  }
-  if (seed.taskCommandChrome !== undefined) {
-    const chrome = seed.taskCommandChrome
-    afterTaskReady(presenter, whenLoaded, taskId, () =>
-      presenter.seedTaskCommandChrome(taskId, chrome),
-    )
-  }
+  applyTaskOpenChromeSeed(presenter, seed, whenLoaded, taskId)
   applyTaskEventsSeed(presenter, seed, whenLoaded)
   applyTaskMessagingSeed(presenter, seed, whenLoaded)
   applyTaskApprovalSeed(presenter, seed, whenLoaded)

@@ -33,7 +33,9 @@ describe('Task status preview scenarios', () => {
       expect(screen.getByText(TASK_NOTICES.stopping.title)).toBeInTheDocument()
     })
     expect(app.presenter.getState().task.commandChrome).toBe('stop-requested')
-    expect(screen.getByText('Stopping…')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Stopping…' }),
+    ).toBeDisabled()
   })
 
   it('seeds continue-started chrome after the task observation is ready', async () => {

@@ -174,9 +174,12 @@ export class TaskSession {
   }
 
   /** Open Events and expand a facts group (top-bar chip). */
-  revealEventsFacts(group: EventsFactsRevealId): void {
+  revealEventsFacts(
+    group: EventsFactsRevealId,
+    options?: { readonly moveFocus?: boolean },
+  ): void {
     if (this.closed) return
-    const opened = revealEventsFactsState(this.state, group)
+    const opened = revealEventsFactsState(this.state, group, options)
     this.publish(opened.next)
     this.paneMemory.remember(this.state)
     // Events already open and observed keeps its loaded pages.
@@ -186,6 +189,11 @@ export class TaskSession {
       !this.panes.hasEventsObservation()
     if (opened.observeChanges) this.panes.beginChanges()
     if (beginEvents) this.panes.beginEvents()
+  }
+
+  seedFollowUpDraft(draft: string): void {
+    if (this.closed) return
+    this.publish({ ...this.state, followUpDraft: draft })
   }
 
   seedTaskCommandChrome(id: TaskId, chrome: TaskCommandChrome): void {

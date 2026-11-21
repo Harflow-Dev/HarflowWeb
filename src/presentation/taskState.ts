@@ -95,12 +95,14 @@ export type TaskScreenState = {
    * Facts group to expand when chips open Events; null keeps all collapsed.
    * Cleared when the pane closes.
    */
-  readonly eventsFactsReveal: 'enforcement' | 'notices' | 'continuity' | null
+  readonly eventsFactsReveal: import('./taskTopbarChips').EventsFactsRevealId | null
   /**
    * Counts chip reveals for this task so a repeated click on the same chip
    * re-expands and refocuses a group the person collapsed.
    */
   readonly eventsFactsRevealSeq: number
+  /** Keyboard chip reveal moves focus; pointer reveal does not. */
+  readonly eventsFactsRevealFocus: boolean
   /**
    * Last known events document so records stay mounted while chrome updates.
    * Cleared on pane close / task switch — never reused across identities.
@@ -124,6 +126,8 @@ export type TaskScreenState = {
    * task) and kept across task identity resets.
    */
   readonly messagingCapability: MessagingCapabilityLoad
+  /** Seeded follow-up draft for running-composer-draft preview. */
+  readonly followUpDraft: string
 }
 
 /**
@@ -175,12 +179,14 @@ export function initialTaskState(): TaskScreenState {
     paneOpenedOnce: false,
     eventsFactsReveal: null,
     eventsFactsRevealSeq: 0,
+    eventsFactsRevealFocus: true,
     eventsList: null,
     eventsLoad: { kind: 'loading' },
     eventsEarlier: IDLE_EVENTS_EARLIER,
     messagingChrome: EMPTY_TASK_MESSAGING,
     approvalChrome: EMPTY_TASK_APPROVAL,
     messagingCapability: { kind: 'loading' },
+    followUpDraft: '',
   }
 }
 

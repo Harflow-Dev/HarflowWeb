@@ -247,7 +247,7 @@
 | Workflow run form | Design `workflows/run` Task, Goal, repository, saved orchestrator, and permissions preview | **Mock-only presentation** — session-local draft; final Run disabled; permission lines are fixture facts, not installed or qualified backends and not enforcement |
 | Workflow editor preview | Design `workflow-editor/node-selected` graph, standalone strip, and inspector | **Mock-only presentation** — read-only; two mapped definitions; editing, save, delete, connect, and run stay disabled |
 | Workflow run graph | Design `workflow-run/graph-needs-you` and `workflow-run/on-demand`, with the publish request and Call 2 model adapted to `needs-you/waiting` | **Mock-only presentation** — one mapped run id, distinct from the Nightly definition id; branch, requester, repository, and publish action come from the shared Nightly snapshot; Security reviewer selection is presentation state and does not change the observation's selected node; Close returns to the Open pull request detail; a missing or mismatched node id shows that default detail; Pause, Cancel, Approve, Reject, goal edits, the node composer, and Open task stay disabled; the canvas zoom control stays disabled at 70% with its own explanation that this mock does not zoom; recovery and the later locked Orchestrator strip card are omitted |
-| Workflow run Parallel | Design `workflow-run/parallel` at HarflowDesign `f2a30d7e625ae448588dc844e0dec16eb980eeee` | **Mock-only presentation** — Graph/Parallel is presentation state on the same Nightly observation; lanes and the orchestrator footer (`Orchestrator is choosing the next node…`, `Decision attempts: 1 / 3`) come from that observation only; missing or empty lanes fall back to Graph without borrowing and disable Parallel with its own explanation; close/reopen resets to Graph; lane composers, lane actions, Pause, Cancel, Approve, Reject, Revise goal, More actions, Zoom, and unmapped Open task stay disabled |
+| Workflow run Parallel | Design `workflow-run/parallel` at HarflowDesign `f2a30d7e625ae448588dc844e0dec16eb980eeee` | **Mock-only presentation** — Graph/Parallel is presentation state on the same Nightly observation; lanes and the orchestrator footer (`Orchestrator is choosing the next node…`, `Decision attempts: 1 / 3`) come from that observation only; missing or empty lanes fall back to Graph without borrowing and disable Parallel with its own explanation; close/reopen resets to Graph; lane composers, lane actions, Pause, Cancel, Approve, Reject, Revise goal, Zoom, and unmapped Open task stay disabled; run top bar has no More actions (Design `9cfcc3f`) |
 | Parallel group (legacy lanes) | Design `parallel-group/lanes` at HarflowDesign `17739e4` (`v2/scripts/screens-parallel-group.js`) | **Mock-only presentation** — Running sidebar row “Review preload bridge” opens `observeParallelGroup` for `parallel-group-preload-bridge`; harness titles, findings end rows, shared 320pt wide floor, View prompt unavailable (no stored prompts); leave/reopen cancels the observation |
 | Parallel group lane decisions | Design `2153ab1d963709d8fbe77cd0bfd678292202a863` (`v2/scripts/states-parallel-lanes.js`, `v2/styles/parallel-lanes.css`); approval `4ff7d83`; `lane-history-boundary` follows `4ff7d83` (no “Available captured history”) | **Mock-only** — titled lanes (`lanes-titled` and family), Open task menu, View prompt reveal, Cancel-all dialog at app level over the inert sidebar and main (confirm unavailable), settled/failed/cancelled/taken-over/activity/history/empty/two-lanes/`loading-two` (member count null), plus 1000×620 twins; badge tone, Cancel all, and View prompt derived in presentation, not domain fields; Send / Cancel-all confirm / Load current activity stay unavailable (no mutation); workflow-run Parallel lanes (D21) unchanged — follow-up |
 | Parallel group queued messages | Design `2153ab1` states `lane-messages-queued`, `lane-message-delivering`, `lane-message-uncertain`, `lane-message-cancelled` (`states-parallel-lanes.js` `queue` / `runningWith`; styles from `messages-screen.css` under `.hd-msgq-host` and `m05-proposal.css` `hd-m05-caption`); owner approval 2026-11-12 | **Mock-only** — observed queue on the running lane (id, text, delivery, taskId fence); presentation derives caption / Cancel / delivery outcome; cancelled outcome is seeded session chrome, scoped to the running lane (a typed kind mapped to its copy in presentation, shown only in the lane it names); Cancel stays unavailable (no mutation); no 1000×620 drawings |
@@ -384,14 +384,15 @@
   mock stays at 70%. It is not the Pause and Cancel explanation. The design
   control is present and is not marked disabled; neither changes the scale.
 - Docs checker stays disabled. No inspector state is approved for it.
-  recovery, Pause, Cancel run, Approve, Reject, Revise goal, and More actions
-  stay disabled.
+  recovery, Pause, Cancel run, Approve, and Reject stay disabled. More actions
+  was removed from the run top bar (Design `workflow-run/topbar-no-more` /
+  `9cfcc3f`).
 - Parallel view pin: HarflowDesign `f2a30d7e625ae448588dc844e0dec16eb980eeee`
   `v2/scripts/screens-workflow-run.js` state `workflow-run/parallel`. Lane
   titles and body copy follow that specimen. The specimen topbar shows
-  Running / `Run started 02:00 · HarflowMCP`; this mock keeps the Nightly
-  Needs you / `Step 2 of 4 · 06:31` observation chrome when toggling views
-  (smaller change than inventing a second run status). Specimen lane model
+  Running / `Run started 02:00 · HarflowMCP`; the mock Nightly observation
+  uses the same started line (Design `9cfcc3f`), with Needs you status when
+  toggling views. Specimen lane model
   `Codex · gpt-6` is adapted to the Nightly snapshot `Codex · gpt-6-astra`.
   Lane titles stay the Parallel specimen names and are not rewritten to the
   graph node titles. The Parallel footer working line and decision-attempts

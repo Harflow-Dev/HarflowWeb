@@ -29,26 +29,16 @@ function bindNavigation(session: AppSession): Pick<
   }
 }
 
-function bindTaskChrome(session: AppSession): Pick<
+function bindTaskPane(session: AppSession): Pick<
   AppPresenter,
   | 'setTaskChangesPaneOpen'
   | 'selectTaskChangedEntry'
   | 'selectTaskChangesTurn'
   | 'setTaskRepositoryExpanded'
-  | 'seedTaskCommandChrome'
-  | 'setTaskOverflowMenuOpen'
-  | 'openTaskDialog'
-  | 'closeTaskDialog'
-  | 'seedTaskOverflowChrome'
-  | 'seedTaskChangesChrome'
   | 'setTaskPaneTab'
   | 'revealTaskEventsFacts'
   | 'loadTaskEarlierEvents'
-  | 'seedTaskMessagingChrome'
-  | 'cancelTaskQueuedMessage'
-  | 'seedTaskApprovalChrome'
-  | 'respondTaskApproval'
-  | 'refreshTaskApproval'
+  | 'seedTaskChangesChrome'
 > {
   return {
     setTaskChangesPaneOpen: (open) => session.setTaskChangesPaneOpen(open),
@@ -56,18 +46,38 @@ function bindTaskChrome(session: AppSession): Pick<
     selectTaskChangesTurn: (taskId) => session.selectTaskChangesTurn(taskId),
     setTaskRepositoryExpanded: (root, expanded) =>
       session.setTaskRepositoryExpanded(root, expanded),
+    setTaskPaneTab: (tab) => session.setTaskPaneTab(tab),
+    revealTaskEventsFacts: (group, options) =>
+      session.revealTaskEventsFacts(group, options),
+    loadTaskEarlierEvents: () => session.loadTaskEarlierEvents(),
+    seedTaskChangesChrome: (id, chrome) =>
+      session.seedTaskChangesChrome(id, chrome),
+  }
+}
+
+function bindTaskCommands(session: AppSession): Pick<
+  AppPresenter,
+  | 'seedTaskCommandChrome'
+  | 'seedFollowUpDraft'
+  | 'setTaskOverflowMenuOpen'
+  | 'openTaskDialog'
+  | 'closeTaskDialog'
+  | 'seedTaskOverflowChrome'
+  | 'seedTaskMessagingChrome'
+  | 'cancelTaskQueuedMessage'
+  | 'seedTaskApprovalChrome'
+  | 'respondTaskApproval'
+  | 'refreshTaskApproval'
+> {
+  return {
     seedTaskCommandChrome: (id, c) => session.seedTaskCommandChrome(id, c),
+    seedFollowUpDraft: (draft) => session.seedFollowUpDraft(draft),
     setTaskOverflowMenuOpen: (open) => session.setTaskOverflowMenuOpen(open),
     openTaskDialog: (dialog, opener) =>
       session.openTaskDialog(dialog, opener),
     closeTaskDialog: () => session.closeTaskDialog(),
     seedTaskOverflowChrome: (id, chrome) =>
       session.seedTaskOverflowChrome(id, chrome),
-    seedTaskChangesChrome: (id, chrome) =>
-      session.seedTaskChangesChrome(id, chrome),
-    setTaskPaneTab: (tab) => session.setTaskPaneTab(tab),
-    revealTaskEventsFacts: (group) => session.revealTaskEventsFacts(group),
-    loadTaskEarlierEvents: () => session.loadTaskEarlierEvents(),
     seedTaskMessagingChrome: (id, seed) =>
       session.seedTaskMessagingChrome(id, seed),
     cancelTaskQueuedMessage: (messageId) =>
@@ -197,7 +207,8 @@ export function bindAppPresenter(session: AppSession): AppPresenter {
     dispose: () => session.dispose(),
     ...bindNavigation(session),
     ...bindWorkflowSurfaces(session),
-    ...bindTaskChrome(session),
+    ...bindTaskPane(session),
+    ...bindTaskCommands(session),
     ...bindNeedsYou(session),
     ...bindComposer(session),
   }

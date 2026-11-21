@@ -22,6 +22,7 @@ import {
   EVENTS_NOT_ENFORCED,
   EVENTS_YES,
 } from './taskEventsCopy'
+import { eventsReportedGroup } from './taskEventsReported'
 
 export type EventsFactPair = {
   readonly term: string
@@ -47,6 +48,16 @@ export type EventsFactsGroupView =
       readonly title: string
       readonly paragraphs: readonly string[]
       readonly caption: string
+    }
+  | {
+      readonly id: 'reported'
+      readonly title: string
+      readonly resultParagraphs: readonly string[] | null
+      readonly caption: string
+      readonly tiles: readonly {
+        readonly label: string
+        readonly value: string
+      }[]
     }
 
 /** Header meta's first two ` · ` parts (harness · model). */
@@ -182,5 +193,7 @@ export function eventsFactsGroups(
       caption: EVENTS_CONTINUITY_CAPTION,
     })
   }
+  const reported = eventsReportedGroup(observation)
+  if (reported) groups.push(reported)
   return groups
 }

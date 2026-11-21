@@ -13,6 +13,7 @@ function settledComposer(showSendNow = false): TaskStatusComposer {
     hint: TASK_COMPOSER.hintDefault,
     stopMode: 'hidden',
     showSendNow,
+    trailingSlot: false,
   }
 }
 
@@ -26,6 +27,7 @@ function runningComposer(
     hint: TASK_COMPOSER.hintDefault,
     stopMode,
     showSendNow,
+    trailingSlot: true,
   }
 }
 
@@ -33,14 +35,28 @@ function lockedComposer(
   placeholder: string,
   stopMode: TaskComposerStopMode = 'hidden',
 ): TaskStatusComposer {
-  return { placeholder, locked: true, hint: '', stopMode, showSendNow: false }
+  return {
+    placeholder,
+    locked: true,
+    hint: '',
+    stopMode,
+    showSendNow: false,
+    trailingSlot: false,
+  }
 }
 
 /** messaging.v1 unsupported: no placeholder, no hint, no Send now. */
 function messagingLockedComposer(
   stopMode: TaskComposerStopMode,
 ): TaskStatusComposer {
-  return { placeholder: '', locked: true, hint: '', stopMode, showSendNow: false }
+  return {
+    placeholder: '',
+    locked: true,
+    hint: '',
+    stopMode,
+    showSendNow: false,
+    trailingSlot: true,
+  }
 }
 
 export function composerFor(
@@ -78,9 +94,8 @@ export function composerFor(
       chrome === 'stop-requested' ? 'stopping' : 'stop'
     // An engine that reports no messaging.v1 locks the follow-up input. While
     // the capability is still loading the prior shell stays (no Send now), so
-    // Send now never flashes in and then disappears. Once the capability is
-    // ready and supported, every running task shows Send now (owner decision
-    // 2026-11-19; see docs/review-notes.md).
+    // Send now never flashes in and then disappears. Once ready and supported,
+    // Send now is also draft-dependent (Design 9cfcc3f; see review-notes).
     if (messaging.kind === 'ready' && !messaging.supported) {
       return messagingLockedComposer(stopMode)
     }

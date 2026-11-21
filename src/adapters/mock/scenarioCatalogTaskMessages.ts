@@ -51,7 +51,7 @@ export const TASK_MESSAGES_SCENARIOS: readonly ScenarioDefinition[] = [
   messageScenario(
     'message-queued',
     'Task · Messages queued',
-    'Approved task/message-queued (Design 7de89a4). Two Queued bubbles with Cancel; Send now beside Send.',
+    'Approved task/message-queued (Design 7de89a4 / 9cfcc3f). Two Queued bubbles with Cancel; Send now only when the draft has text.',
     MESSAGE_QUEUED_TASK_ID,
   ),
   messageScenario(

@@ -12,6 +12,7 @@ import {
   QUEUE_SELECTED_CHROME,
   TASK_CHANGES_SCENARIOS,
 } from './scenarioCatalogTaskChanges'
+import { DESIGN_APPROVED_SCENARIOS } from './scenarioCatalogDesignApproved'
 import { TASK_EVENTS_SCENARIOS } from './scenarioCatalogTaskEvents'
 import { SIDEBAR_HISTORY_SCENARIOS } from './scenarioCatalogSidebarHistory'
 import { NEEDS_YOU_APPROVAL_SCENARIOS } from './scenarioCatalogNeedsYouApprovals'
@@ -232,4 +233,5 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
   ...TASK_MESSAGES_SCENARIOS,
   ...TASK_APPROVAL_SCENARIOS,
   ...NEEDS_YOU_APPROVAL_SCENARIOS,
+  ...DESIGN_APPROVED_SCENARIOS,
 ]

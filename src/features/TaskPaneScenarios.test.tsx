@@ -164,19 +164,36 @@ describe('topbar-facts chips', () => {
     ['Show 2 notices', 'notices'],
     ['Observation resumed after a restart. Show details.', 'continuity'],
     ['Can edit this repo. Show what was enforced.', 'enforcement'],
-  ])('chip "%s" expands the %s group and focuses its summary', async (label, group) => {
+  ])('pointer chip "%s" expands %s without moving focus', async (label, group) => {
     const user = userEvent.setup()
     await mountScenario('topbar-facts', WIDE)
-    await user.click(screen.getByRole('button', { name: label }))
+    const chip = screen.getByRole('button', { name: label })
+    chip.focus()
+    await user.click(chip)
     expect(expandedGroups()).toContain(group)
     const summary = document.querySelector<HTMLElement>(
       `details[data-group="${group}"] > summary`,
+    )
+    expect(summary).toHaveAttribute('data-m05-focus')
+    expect(summary).not.toHaveFocus()
+    expect(chip).toHaveFocus()
+  })
+
+  it('keyboard chip reveal moves focus to the section summary', async () => {
+    const user = userEvent.setup()
+    await mountScenario('topbar-facts', WIDE)
+    const chip = screen.getByRole('button', { name: 'Show 2 notices' })
+    chip.focus()
+    await user.keyboard('{Enter}')
+    expect(expandedGroups()).toContain('notices')
+    const summary = document.querySelector<HTMLElement>(
+      'details[data-group="notices"] > summary',
     )
     expect(summary).toHaveFocus()
     expect(summary).toHaveAttribute('data-m05-focus')
   })
 
-  it('re-expands and refocuses after the user collapsed the group', async () => {
+  it('re-expands after collapse; keyboard reveal refocuses the summary', async () => {
     const user = userEvent.setup()
     await mountScenario('topbar-facts', WIDE)
     const chip = screen.getByRole('button', { name: 'Show 2 notices' })
@@ -188,7 +205,8 @@ describe('topbar-facts chips', () => {
     const summary = details.querySelector('summary') as HTMLElement
     await user.click(summary)
     expect(details.open).toBe(false)
-    await user.click(chip)
+    chip.focus()
+    await user.keyboard('{Enter}')
     const reopened = document.querySelector<HTMLDetailsElement>(
       'details[data-group="notices"]',
     ) as HTMLDetailsElement

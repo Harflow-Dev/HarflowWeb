@@ -45,6 +45,7 @@ export function TaskChangesHost({
       eventsEarlier={state.eventsEarlier}
       eventsFactsReveal={state.eventsFactsReveal}
       eventsFactsRevealSeq={state.eventsFactsRevealSeq}
+      eventsFactsRevealFocus={state.eventsFactsRevealFocus}
       onSelectTab={onSelectTab}
       onLoadEarlier={onLoadEarlier}
     />

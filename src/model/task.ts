@@ -36,6 +36,17 @@ export type TaskSummary = {
   readonly segments: readonly AgentSegment[]
 }
 
+/**
+ * Current-run usage from task status (`usage.input_tokens` /
+ * `usage.output_tokens`, `total_cost_usd`). Omit fields the engine did not
+ * report; `costUsd: null` draws Unavailable.
+ */
+export type TaskUsage = {
+  readonly inputTokens?: number
+  readonly outputTokens?: number
+  readonly costUsd?: number | null
+}
+
 /** Closed engine task status vocabulary. */
 export type EngineTaskStatus =
   | 'running'
@@ -171,6 +182,8 @@ export type TaskObservation = {
   readonly conversation?: TaskConversation
   readonly failure?: TaskFailureExplanation
   readonly summary?: TaskSummary
+  /** Current agent-run usage when the status snapshot reports it. */
+  readonly usage?: TaskUsage
   readonly transcript: TranscriptObservation
   /**
    * Which right-pane surface this observation supports.

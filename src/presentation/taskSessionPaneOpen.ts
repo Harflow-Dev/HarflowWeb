@@ -95,6 +95,7 @@ export function eventsObservationDesired(state: TaskScreenState): boolean {
 export function revealEventsFactsState(
   state: TaskScreenState,
   group: EventsFactsRevealId,
+  options?: { readonly moveFocus?: boolean },
 ): {
   readonly next: TaskScreenState
   readonly observeChanges: boolean
@@ -105,6 +106,7 @@ export function revealEventsFactsState(
   const revealed = {
     eventsFactsReveal: group,
     eventsFactsRevealSeq: state.eventsFactsRevealSeq + 1,
+    eventsFactsRevealFocus: options?.moveFocus !== false,
   }
   if (!state.changesPaneOpen) {
     const opened = openedChangesPaneState({ ...state, ...revealed }, 'events', true)

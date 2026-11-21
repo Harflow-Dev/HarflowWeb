@@ -124,7 +124,18 @@ export type NewTaskScenarioSeed = {
   /** Active pane tab after the pane opens (M05 Changes ↔ Events). */
   readonly paneTab?: 'changes' | 'events'
   /** Expand an Events facts group (top-bar chip reveal). */
-  readonly eventsFactsReveal?: 'enforcement' | 'notices' | 'continuity'
+  readonly eventsFactsReveal?:
+    | 'enforcement'
+    | 'notices'
+    | 'continuity'
+    | 'reported'
+  /**
+   * When seeding a facts reveal, move keyboard focus to the section summary.
+   * Pointer-style reveals leave focus where it was (Design 9cfcc3f). Default true.
+   */
+  readonly eventsFactsRevealFocus?: boolean
+  /** Initial follow-up draft for running-composer-draft. */
+  readonly followUpDraft?: string
   /** Seed Changes-pane selection / expansion after the pane is open. */
   readonly changesChrome?: TaskChangesChromeSeed
   /**
@@ -145,6 +156,8 @@ export type NewTaskScenarioSeed = {
   /** Select a node after the editor observation is ready (e.g. orchestrator). */
   readonly openWorkflowEditorNodeId?: string
   readonly openWorkflowExecutionId?: string
+  /** Select a graph / on-demand node after the run observation is ready. */
+  readonly openWorkflowExecutionNodeId?: string
   readonly openParallelGroupId?: string
   /** Parallel group chrome after the group observation is ready. */
   readonly parallelGroupShowPrompt?: boolean

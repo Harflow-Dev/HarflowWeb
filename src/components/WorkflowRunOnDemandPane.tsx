@@ -1,4 +1,5 @@
 import type { InlineRun, WorkflowRunOnDemand, WorkflowRunOnDemandCall } from '../model'
+import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { Icon } from './Icon'
 import { RUN_CALL_UNAVAILABLE_ID, RUN_TOOL_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
@@ -25,21 +26,22 @@ export function WorkflowRunOnDemandPane({ detail, onClose }: Props) {
           <Icon name="x" size="sm" />
         </button>
       </div>
-      <div
-        className="hd-scroll hd-thin-scroll"
-        style={{
-          padding: 'var(--space-4)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <p className="body" style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          {detail.introduction}
-        </p>
-        <CallList detail={detail} />
-        {call ? <ShownCall call={call} /> : null}
-      </div>
+      <ComposerEdgeViewport scrollClassName="hd-scroll hd-thin-scroll">
+        <div
+          style={{
+            padding: 'var(--space-4)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'var(--space-4)',
+          }}
+        >
+          <p className="body" style={{ margin: 0, color: 'var(--text-secondary)' }}>
+            {detail.introduction}
+          </p>
+          <CallList detail={detail} />
+          {call ? <ShownCall call={call} /> : null}
+        </div>
+      </ComposerEdgeViewport>
       <NodeComposer title={detail.title} />
     </aside>
   )
@@ -171,7 +173,13 @@ function InlineRuns({ runs }: { readonly runs: readonly InlineRun[] }) {
 
 function NodeComposer({ title }: { readonly title: string }) {
   return (
-    <div style={{ flex: 'none', padding: 'var(--space-3)', borderTop: '1px solid var(--border)' }}>
+    <div
+      style={{
+        flex: 'none',
+        padding: 'var(--space-1) var(--space-3) var(--space-3)',
+        borderTop: '1px solid var(--border)',
+      }}
+    >
       <form
         className="hd-composer"
         aria-label="Message this node"

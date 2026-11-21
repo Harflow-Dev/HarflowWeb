@@ -11,6 +11,7 @@ import {
   LaneGlyph,
   LanePrompt,
 } from './ParallelGroupLaneParts'
+import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import {
   PARALLEL_GROUP_LANE_EXPLANATION,
   PARALLEL_GROUP_LANE_UNAVAILABLE_ID,
@@ -138,7 +139,7 @@ export function ParallelGroupLane({
           ) : null}
         </span>
       </div>
-      <div className="hd-lane__body">
+      <ComposerEdgeViewport scrollClassName="hd-lane__body">
         {showPrompt ? <LanePrompt prompt={lane.prompt} /> : null}
         {lane.historyBoundary ? (
           <HistoryBoundary message={lane.historyBoundary} />
@@ -152,7 +153,7 @@ export function ParallelGroupLane({
         )}
         <ParallelGroupQueuedMessages tail={queueTail} />
         {lane.end ? <LaneEndRow end={lane.end} /> : null}
-      </div>
+      </ComposerEdgeViewport>
       {lane.status === 'pending' ? null : (
         <div className="hd-lane__foot">
           <form

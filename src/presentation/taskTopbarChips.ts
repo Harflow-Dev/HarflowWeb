@@ -2,7 +2,11 @@ import type { TaskObservation } from '../model'
 import { EVENTS_FREEDOM_LABELS } from './taskEventsCopy'
 import { taskEngineStatus } from './taskObservation'
 
-export type EventsFactsRevealId = 'enforcement' | 'notices' | 'continuity'
+export type EventsFactsRevealId =
+  | 'enforcement'
+  | 'notices'
+  | 'continuity'
+  | 'reported'
 
 export type TaskTopbarChip = {
   readonly id: EventsFactsRevealId

@@ -110,7 +110,7 @@ export function nightlyAuditRun(): WorkflowRunObservation {
     definitionId: NIGHTLY_DEFINITION_ID,
     title: 'Nightly dependency audit',
     statusLabel: 'Needs you',
-    progressLabel: 'Step 2 of 4 · 06:31',
+    progressLabel: 'Run started 02:00 · HarflowMCP',
     graphLabel: 'Workflow steps: Scan lockfiles, Draft upgrade plan, Open pull request, Notify',
     boardWidth: 790,
     boardHeight: 620,

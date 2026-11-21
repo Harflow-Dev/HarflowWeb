@@ -99,6 +99,7 @@ export type AppPresenter = {
   selectTaskChangesTurn(taskId: TaskId): void
   setTaskRepositoryExpanded(repositoryRoot: string, expanded: boolean): void
   seedTaskCommandChrome(taskId: TaskId, chrome: TaskCommandChrome): void
+  seedFollowUpDraft(draft: string): void
   setTaskOverflowMenuOpen(open: boolean): void
   openTaskDialog(
     dialog: TaskDialogKind,
@@ -108,7 +109,10 @@ export type AppPresenter = {
   seedTaskOverflowChrome(taskId: TaskId, chrome: TaskOverflowChrome): void
   seedTaskChangesChrome(taskId: TaskId, chrome: TaskChangesChrome): void
   setTaskPaneTab(tab: 'changes' | 'events'): void
-  revealTaskEventsFacts(group: 'enforcement' | 'notices' | 'continuity'): void
+  revealTaskEventsFacts(
+    group: import('./taskTopbarChips').EventsFactsRevealId,
+    options?: { readonly moveFocus?: boolean },
+  ): void
   loadTaskEarlierEvents(): void
   /** Cancel a queued task message in the mock; returns false when refused. */
   cancelTaskQueuedMessage(messageId: string): boolean

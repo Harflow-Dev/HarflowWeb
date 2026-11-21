@@ -6,6 +6,8 @@ type Options = {
   readonly showPane: boolean
   readonly eventsFactsReveal: string | null
   readonly eventsFactsRevealSeq: number
+  /** Pointer reveals leave focus; keyboard reveals move it. */
+  readonly moveFocus?: boolean
   readonly taskId: string | null
   /** Changes when the pane body changes, so a pending focus is retried. */
   readonly paneContent: string
@@ -81,7 +83,7 @@ function useOverlayEscape(options: Options): void {
   }, [overlay, blocked, onToggleChangesPane])
 }
 
-/** Focus the revealed facts summary once per reveal, when it exists. */
+/** Focus the revealed facts summary once per keyboard reveal, when it exists. */
 function useRevealFocus(options: Options): void {
   const {
     showPane,
@@ -98,7 +100,15 @@ function useRevealFocus(options: Options): void {
     const summary = document.querySelector<HTMLElement>('[data-m05-focus]')
     if (!summary) return
     focusedReveal.current = key
-    summary.focus({ preventScroll: true })
     summary.scrollIntoView?.({ block: 'nearest' })
-  }, [showPane, eventsFactsReveal, eventsFactsRevealSeq, taskId, paneContent])
+    if (options.moveFocus === false) return
+    summary.focus({ preventScroll: true })
+  }, [
+    showPane,
+    eventsFactsReveal,
+    eventsFactsRevealSeq,
+    taskId,
+    paneContent,
+    options.moveFocus,
+  ])
 }

@@ -8,6 +8,7 @@ import {
   CHANGES_ATTRIBUTION,
   INCOMPLETE_NOTE,
   MULTI_TAB_CAPTION,
+  SAME_PATH_CAPTION,
   TASK_LEVEL_NOT_CAPTURED_REASON,
   TURNS_CAPTION,
   UNMERGED_CAPTION,
@@ -103,10 +104,13 @@ export function TaskChangesCapture({
           {observation.repositories.map((repo) => (
             <TaskChangesRepoBlock
               key={repo.repositoryRoot}
+              taskId={observation.taskId}
               repo={repo}
               expanded={expandedRepos.includes(repo.repositoryRoot)}
               count={changesRepositoryCountLabel(observation, repo)}
               selectedEntry={selectedEntry}
+              text={text}
+              loadingText={loadingText}
               summaryLayout={summaryLayout}
               onToggleRepo={onToggleRepo}
               onSelectEntry={onSelectEntry}
@@ -116,14 +120,9 @@ export function TaskChangesCapture({
           {showsTaskLevelNotCapturedReasons(observation) ? (
             <ChangesReasonsList items={[TASK_LEVEL_NOT_CAPTURED_REASON]} />
           ) : null}
-          <TaskChangesDiffBlock
-            selectedEntry={selectedEntry}
-            text={text}
-            textPanels={null}
-            loadingText={loadingText}
-            samePathCaption={selectedScopeSeparate(observation, selectedEntry)}
-            onUnavailable={onUnavailable}
-          />
+          {selectedScopeSeparate(observation, selectedEntry) ? (
+            <p className="hd-m05-caption">{SAME_PATH_CAPTION}</p>
+          ) : null}
           <CaptureCaptions
             observation={observation}
             summaryLayout={summaryLayout}

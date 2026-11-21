@@ -117,16 +117,34 @@ grant approvals, answer questions, or touch the task store.
   `undeliverable` (superseded entries); a queued or delivering record without
   `text` (the contract makes text optional); messaging unavailable on a settled
   task (the composer there is unchanged).
-- **Owner decision 2026-11-19: Send now on every running task when
-  messaging.v1 is supported.** The approved running-task design states (e.g.
-  `task/running-stop`, `pane-running-*`, `topbar-*`) predate this and draw no
-  Send now; this is a known, accepted difference until the design is updated.
-  Send now shows whenever the capability is ready and supported, regardless of
-  the status `messages` ledger (the engine always emits it). While the
+- **Owner decision 2026-11-19 / amended 2026-11-21 (Design `9cfcc3f`): Send now
+  on running tasks when messaging.v1 is supported and the draft has text.**
+  The 2026-11-19 decision put Send now on every running task once messaging was
+  ready and supported. Design `task/running-composer-empty` and
+  `task/running-composer-draft` (approved 2026-11-21) make Send now also
+  draft-dependent: empty or whitespace-only drafts hide it; a nonblank draft
+  shows the disabled Send now beside the trailing queued Send. Older running
+  drawings (`task/running-stop`, `pane-running-*`, `topbar-*`) that omit Send
+  now remain accepted differences for those routes until redrawn. While the
   capability is loading the composer stays unchanged (no flash of Send now).
-  Settled tasks keep the standard composer without Send now. The approval-base
-  drawing also predates that decision; approval scenarios keep Send now when
-  messaging is ready (accepted difference, same as other running tasks).
+  Settled tasks keep the standard composer without Send now. Approval scenarios
+  follow the same draft-dependent rule when messaging is ready.
+- **Owner decision 2026-11-21 (Design `9cfcc3f`): running composer trailing
+  slot.** Icon-only Stop occupies the trailing send slot when the draft is
+  empty; a nonblank draft replaces it with queued Send. Cancel on the Stop
+  confirmation returns focus to that trailing control and keeps the draft.
+  Pending launches keep the separate secondary Stop (not the trailing slot).
+- **Owner decision 2026-11-21 (Design `9cfcc3f`): Events reported result and
+  usage.** The Events tab adds a facts group sourced only from modeled
+  `elapsedSeconds` and optional `usage` (`inputTokens`, `outputTokens`,
+  `costUsd`) plus `summary` prose when the activity feed has no Summary
+  separator. `costUsd: null` draws Cost as Unavailable. No other design
+  metrics are invented; if a drawing adds fields without a contract source,
+  omit them here.
+- **Owner decision 2026-11-21 (Design `9cfcc3f`): composer edge.** Activity
+  viewports above a fixed composer use a 4-point top inset and a decorative
+  16-point bottom fade (`aria-hidden`, pointer-events none) while more
+  content remains below; the fade clears at the end or on a short feed.
 - **Task screen approval states** (Design `56b49cb`, owner approval 2026-11-15):
   six `task/approval-*` scenarios are reachable from `/preview`. The ledger row
   uses contract field names; respond refusals (`not_current`, `already_answered`,
@@ -318,9 +336,15 @@ grant approvals, answer questions, or touch the task store.
   `new-task-loading` defer that observation to show the Design count slot.
 - Loading skeletons mirror the loaded Web chrome where it differs from the
   Design drawing: workflow run top bar (segmented Graph/Parallel, Pause with
-  icon, Cancel run, More actions), workflow editor top bar (More actions,
-  icons, working Back), task top bar (disabled Toggle right pane), and five
-  Resources cards (the loaded mock renders five harnesses).
+  icon, Cancel run — no More actions per Design `workflow-run/topbar-no-more`
+  / `9cfcc3f`), workflow editor top bar (More actions, icons, working Back),
+  task top bar (disabled Toggle right pane), and five Resources cards (the
+  loaded mock renders five harnesses).
+- **Owner decision 2026-11-20 / Design `9cfcc3f`: workflow run top bar.** The
+  run meta line is `Run started {time} · {repo}` (not `Step N of M`). Pause and
+  Cancel run remain; More actions is removed from the run top bar and its
+  loading skeleton. The Running sidebar row for a live workflow shows elapsed
+  time (e.g. `06:31`) instead of a step fraction (`2/4`).
 - Busy skeleton groups carry a visually hidden loading label (plain text, not
   a live region). `StatusRegion` stays the single polite live region and
   announces the main screen's first-load label ("Loading workflows", …) from

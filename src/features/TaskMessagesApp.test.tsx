@@ -45,10 +45,16 @@ function composer(): HTMLElement {
 }
 
 describe('Task screen queued message scenarios', () => {
-  it('shows Send now on a running task with no queued messages', async () => {
+  it('hides Send now on a running task until the draft has text', async () => {
+    const user = userEvent.setup()
     await mount('task-running')
+    const form = composer()
     expect(
-      within(composer()).getByRole('button', { name: 'Send now' }),
+      within(form).queryByRole('button', { name: 'Send now' }),
+    ).toBeNull()
+    await user.type(within(form).getByLabelText('Message this task'), 'Hello')
+    expect(
+      within(form).getByRole('button', { name: 'Send now' }),
     ).toBeDisabled()
   })
 
@@ -59,7 +65,8 @@ describe('Task screen queued message scenarios', () => {
     ).toBeNull()
   })
 
-  it('message-queued draws two Queued bubbles with Cancel and Send now', async () => {
+  it('message-queued draws two Queued bubbles with Cancel; Send now only with draft text', async () => {
+    const user = userEvent.setup()
     await mount('message-queued')
     const root = transcript()
     expect(within(root).getAllByText(QUEUED_MESSAGE_COPY.captionQueued)).toHaveLength(
@@ -77,7 +84,15 @@ describe('Task screen queued message scenarios', () => {
         name: `Cancel queued message: ${MSG_SECOND}`,
       }),
     ).toBeEnabled()
-    const sendNow = within(composer()).getByRole('button', {
+    const form = composer()
+    expect(
+      within(form).queryByRole('button', {
+        name: QUEUED_MESSAGE_COPY.sendNowLabel,
+      }),
+    ).toBeNull()
+    expect(within(form).getByRole('button', { name: 'Stop task' })).toBeInTheDocument()
+    await user.type(within(form).getByLabelText('Message this task'), 'Ping')
+    const sendNow = within(form).getByRole('button', {
       name: QUEUED_MESSAGE_COPY.sendNowLabel,
     })
     expect(sendNow).toBeDisabled()
@@ -168,7 +183,7 @@ describe('Task screen queued message scenarios', () => {
     expect(
       within(form).queryByRole('button', { name: QUEUED_MESSAGE_COPY.sendNowLabel }),
     ).toBeNull()
-    expect(within(form).getByRole('button', { name: /Send follow-up/ })).toBeDisabled()
+    expect(within(form).getByRole('button', { name: 'Stop task' })).toBeInTheDocument()
   })
 
   it('message-queued-settled draws two Cancel bubbles with a standard composer', async () => {

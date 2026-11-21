@@ -1,0 +1,97 @@
+import { act, cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ComposerEdgeViewport } from './ComposerEdgeViewport'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+function mountViewport() {
+  const { container } = render(
+    <ComposerEdgeViewport scrollClassName="hd-scroll">
+      <div>feed</div>
+    </ComposerEdgeViewport>,
+  )
+  const viewport = container.querySelector('.hd-composer-edge-viewport')
+  const scroll = container.querySelector('.hd-scroll') as HTMLDivElement
+  const fade = container.querySelector('.hd-composer-edge-fade')
+  return { viewport, scroll, fade }
+}
+
+function stubScrollMetrics(
+  scroll: HTMLDivElement,
+  metrics: {
+    readonly scrollHeight: number
+    readonly clientHeight: number
+    readonly scrollTop: number
+  },
+): void {
+  Object.defineProperty(scroll, 'scrollHeight', {
+    value: metrics.scrollHeight,
+    configurable: true,
+  })
+  Object.defineProperty(scroll, 'clientHeight', {
+    value: metrics.clientHeight,
+    configurable: true,
+  })
+  Object.defineProperty(scroll, 'scrollTop', {
+    value: metrics.scrollTop,
+    configurable: true,
+    writable: true,
+  })
+}
+
+describe('ComposerEdgeViewport', () => {
+  it('adds has-more while content remains below and clears it at the end', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn()
+        disconnect = vi.fn()
+        unobserve = vi.fn()
+      },
+    )
+
+    const { viewport, scroll, fade } = mountViewport()
+    expect(fade).toHaveAttribute('aria-hidden', 'true')
+    expect(viewport).not.toHaveClass('has-more')
+
+    stubScrollMetrics(scroll, {
+      scrollHeight: 400,
+      clientHeight: 200,
+      scrollTop: 0,
+    })
+    act(() => {
+      scroll.dispatchEvent(new Event('scroll'))
+    })
+    expect(viewport).toHaveClass('has-more')
+
+    stubScrollMetrics(scroll, {
+      scrollHeight: 400,
+      clientHeight: 200,
+      scrollTop: 200,
+    })
+    act(() => {
+      scroll.dispatchEvent(new Event('scroll'))
+    })
+    expect(viewport).not.toHaveClass('has-more')
+  })
+
+  it('works without ResizeObserver via scroll and window resize', () => {
+    // No ResizeObserver stub — jsdom falls back to scroll / window resize.
+    const { viewport, scroll, fade } = mountViewport()
+    expect(fade).toHaveAttribute('aria-hidden', 'true')
+    expect(viewport).not.toHaveClass('has-more')
+
+    stubScrollMetrics(scroll, {
+      scrollHeight: 500,
+      clientHeight: 120,
+      scrollTop: 0,
+    })
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(viewport).toHaveClass('has-more')
+  })
+})

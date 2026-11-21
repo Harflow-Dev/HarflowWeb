@@ -257,9 +257,12 @@ describe('M05 task status unavailable commands', () => {
     const user = userEvent.setup()
     const app = await mount('task-owner-lost')
     const before = app.presenter.getState().task
-    const main = screen.getByRole('main')
-    const stopTask = within(main).getByRole('button', { name: 'Stop task' })
-    const refresh = within(main).getByRole('button', { name: 'Refresh' })
+    // Design keeps the running composer Stop alongside the banner Stop.
+    const banner = screen.getByRole('group', {
+      name: 'The process watching this run is gone',
+    })
+    const stopTask = within(banner).getByRole('button', { name: 'Stop task' })
+    const refresh = within(banner).getByRole('button', { name: 'Refresh' })
     expect(stopTask).not.toHaveAttribute('aria-disabled')
     expect(refresh).toHaveAttribute('aria-describedby', TASK_REFRESH_UNAVAILABLE_ID)
     expect(
@@ -338,7 +341,9 @@ describe('M05 task status unavailable commands', () => {
     })
     expect(app.presenter.getState().task.commandChrome).toBe(null)
     expect(screen.queryByText('Stop requested')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Stop task' }),
+    ).toBeInTheDocument()
   })
 
   it('boots continue-started through PreviewShell seeding', async () => {

@@ -1,5 +1,6 @@
 import type { InlineRun } from '../model'
 import type { WorkflowRunLane, WorkflowRunLaneBlock } from '../presentation'
+import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { Icon, type IconName } from './Icon'
 import {
   RUN_LANE_UNAVAILABLE_ID,
@@ -52,7 +53,7 @@ export function WorkflowRunLane({
           <Icon name="more" />
         </button>
       </div>
-      <div className="hd-lane__body">
+      <ComposerEdgeViewport scrollClassName="hd-lane__body">
         {lane.blocks.map((block, index) => (
           <LaneBlock
             key={`${lane.id}-${index}`}
@@ -62,7 +63,7 @@ export function WorkflowRunLane({
             animateWorking={animateWorking}
           />
         ))}
-      </div>
+      </ComposerEdgeViewport>
       {lane.status === 'pending' ? null : (
         <div className="hd-lane__foot">
           <form

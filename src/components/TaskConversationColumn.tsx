@@ -9,6 +9,7 @@ import {
   type TaskMessagingChrome,
   type TaskStatusView,
 } from '../presentation'
+import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { ConversationItems } from './TaskConversationItems'
 import { Icon } from './Icon'
 import { QueuedMessageBubbles } from './QueuedMessageBubbles'
@@ -68,7 +69,7 @@ export function TaskConversationColumn({
         )
 
   return (
-    <div className="hd-scroll hd-m05-scroll">
+    <ComposerEdgeViewport scrollClassName="hd-scroll hd-m05-scroll">
       <div className={`hd-transcript${hasMessaging ? ' hd-msgq-host' : ''}`}>
         {body.kind === 'notStarted' ? (
           <div className="hd-m05-request">
@@ -134,6 +135,6 @@ export function TaskConversationColumn({
           />
         ) : null}
       </div>
-    </div>
+    </ComposerEdgeViewport>
   )
 }

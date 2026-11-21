@@ -80,3 +80,22 @@ export function changesRowIsDisabled(args: {
   if (args.content.reason === 'path_too_long') return true
   return false
 }
+
+/**
+ * Whether the row can expand an inline stored diff (Design changes-inline).
+ * Name-only, binary, omitted, and path-cut rows stay non-disclosable.
+ */
+export function changesRowIsDisclosable(args: {
+  readonly content: TaskChangesContent
+  readonly pathTruncated: boolean
+  readonly binary: boolean
+  readonly status: TaskChangesRowStatus
+}): boolean {
+  if (changesRowIsDisabled(args)) return false
+  if (args.binary || args.content.state === 'binary') return false
+  if (args.content.state === 'omitted_size') return false
+  if (args.content.state === 'not_captured') return false
+  return (
+    args.content.state === 'available' || args.content.state === 'truncated'
+  )
+}

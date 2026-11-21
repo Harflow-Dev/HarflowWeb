@@ -3,7 +3,10 @@ import { Icon } from './Icon'
 
 type Props = {
   readonly chips: readonly TaskTopbarChip[]
-  readonly onReveal: (id: TaskTopbarChip['id']) => void
+  readonly onReveal: (
+    id: TaskTopbarChip['id'],
+    options?: { readonly moveFocus?: boolean },
+  ) => void
 }
 
 /** Access / notices / continuity chips that open Events facts groups. */
@@ -18,7 +21,9 @@ export function TaskTopbarChips({ chips, onReveal }: Props) {
           className="hd-m05-chip"
           title={chip.ariaLabel}
           aria-label={chip.ariaLabel}
-          onClick={() => onReveal(chip.id)}
+          onClick={(event) =>
+            onReveal(chip.id, { moveFocus: event.detail === 0 })
+          }
         >
           <Icon name={chip.icon} size="sm" />
           {chip.label !== null ? (

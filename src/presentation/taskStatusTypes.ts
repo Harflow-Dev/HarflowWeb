@@ -82,10 +82,16 @@ export type TaskStatusComposer = {
   readonly hint: string
   readonly stopMode: TaskComposerStopMode
   /**
-   * Draw disabled Send now beside Send when messaging.v1 is offered on a
-   * running task. No send-now behaviour in this mock.
+   * Messaging.v1 is ready and supported on a running task. The composer draws
+   * Send now only when this is true and the trimmed draft has text (Design
+   * 9cfcc3f running-composer). No send-now behaviour in this mock.
    */
   readonly showSendNow: boolean
+  /**
+   * Running (and stopping) composers put Stop / Send in the trailing icon
+   * slot. Pending keeps a separate secondary Stop.
+   */
+  readonly trailingSlot: boolean
 }
 
 /** Which surface fills the task column below the top bar. */

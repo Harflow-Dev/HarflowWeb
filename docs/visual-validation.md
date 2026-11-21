@@ -589,8 +589,10 @@ Same CDP clip + `sips` verification.
 | `02-graph-needs-you-dark.png` | workflow-run/graph-needs-you | 1280×800 | dark, sidebar expanded |
 
 Observed: title “Nightly dependency audit”, Needs you badge, and
-“Step 2 of 4 · 06:31”. Graph is current. Parallel, Pause, Cancel run, More
-actions, and Revise goal stay disabled. In that capture the standalone
+“Run started 02:00 · HarflowMCP” (Design `9cfcc3f`; older drawings said
+“Step 2 of 4 · 06:31”). Graph is current. Parallel, Pause, and Cancel run
+stay disabled; More actions is absent. Revise goal stays disabled. In that
+capture the standalone
 on-demand nodes were disabled. Security reviewer is selectable in the
 on-demand capture below. Docs checker stays disabled. The canvas now also
 shows a disabled zoom control labelled 70% at its bottom-right. These
@@ -636,13 +638,13 @@ state `workflow-run/parallel`.
 | `01-parallel-light.png` | workflow-run/parallel | 1280×800 | light |
 | `02-parallel-dark.png` | workflow-run/parallel | 1280×800 | dark |
 
-Observed: Nightly title with Needs you / Step 2 of 4 · 06:31 (not the
-specimen Running chrome). Parallel is current. Three lanes — Scan Python
+Observed: Nightly title with Needs you / Run started 02:00 · HarflowMCP
+(Design `9cfcc3f`). Parallel is current. Three lanes — Scan Python
 deps (done, Codex · gpt-6-astra), Scan npm deps (running), Draft upgrade PR
 (pending) — stay reachable. Footer shows “Orchestrator is choosing the next
 node…” and “Decision attempts: 1 / 3” from the observation. Document
-scrollWidth equals clientWidth (1280). Pause, Cancel, More actions, lane
-actions, and lane send stay disabled.
+scrollWidth equals clientWidth (1280). Pause, Cancel, lane actions, and
+lane send stay disabled; More actions is absent.
 
 ## Workflow run on-demand — verified 1280×800 captures
 

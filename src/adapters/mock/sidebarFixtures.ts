@@ -31,7 +31,7 @@ export const POPULATED_RUNNING: readonly SidebarEntry[] = [
   {
     id: 'run-3',
     title: 'Nightly dependency audit',
-    meta: '2/4',
+    meta: '06:31',
     glyph: 'attention',
     mappedTaskId: null,
     mappedParallelGroupId: null,

@@ -35,23 +35,25 @@ describe('taskStatusView', () => {
   const SUPPORTED = { kind: 'ready', supported: true } as const
   const UNSUPPORTED = { kind: 'ready', supported: false } as const
 
-  it('shows Send now on a running task with no messages ledger when messaging.v1 is supported', () => {
+  it('marks messaging eligible on a running task when messaging.v1 is supported', () => {
     const view = taskStatusView(
       baseObservation({ statusRead: RUNNING }),
       null,
       SUPPORTED,
     )
     expect(view.composer.showSendNow).toBe(true)
+    expect(view.composer.trailingSlot).toBe(true)
     expect(view.composer.locked).toBe(false)
   })
 
-  it('shows Send now on a running task with an empty ledger', () => {
+  it('marks messaging eligible on a running task with an empty ledger', () => {
     const view = taskStatusView(
       baseObservation({ statusRead: RUNNING, messages: [] }),
       null,
       SUPPORTED,
     )
     expect(view.composer.showSendNow).toBe(true)
+    expect(view.composer.trailingSlot).toBe(true)
   })
 
   it('keeps the prior shell without Send now while the capability is loading', () => {

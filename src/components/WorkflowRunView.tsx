@@ -101,16 +101,6 @@ export function WorkflowRunView({
         />
         <DisabledBar label="Pause" icon="pause" />
         <DisabledBar label="Cancel run" />
-        <button
-          type="button"
-          className="hd-btn hd-btn--icon hd-btn--sm"
-          aria-label="More actions"
-          disabled
-          aria-disabled="true"
-          aria-describedby={RUN_UNAVAILABLE_ID}
-        >
-          <Icon name="more" />
-        </button>
       </div>
       {activeView === 'parallel' && run.parallel && run.parallel.lanes.length > 0 ? (
         <WorkflowRunParallelView parallel={run.parallel} />

@@ -304,9 +304,11 @@ describe('M05 banner drawing', () => {
 
   it('uses the drawn button emphasis and icons', async () => {
     await mount('task-owner-lost')
-    const main = screen.getByRole('main')
-    const stop = within(main).getByRole('button', { name: 'Stop task' })
-    const refresh = within(main).getByRole('button', { name: 'Refresh' })
+    const banner = screen.getByRole('group', {
+      name: 'The process watching this run is gone',
+    })
+    const stop = within(banner).getByRole('button', { name: 'Stop task' })
+    const refresh = within(banner).getByRole('button', { name: 'Refresh' })
     expect(stop).toHaveClass('hd-btn--danger')
     expect(refresh).toHaveClass('hd-btn--ghost')
     expect(refresh.querySelector('.hd-i')).toBeNull()

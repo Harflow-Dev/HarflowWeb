@@ -21,8 +21,16 @@ import {
   TASK_EVENTS_PAGE_ERROR_ID,
   TASK_EVENTS_PAGE_ID,
   TASK_EVENTS_POPULATED_ID,
+  TASK_EVENTS_RESULT_USAGE_ID,
 } from './taskEventsFixtureIds'
+import { resultUsageExtra } from './taskEventsResultUsage'
 import { retryBudgetSummary } from './taskSummaryFixture'
+
+const SAMPLE_USAGE = {
+  inputTokens: 12430,
+  outputTokens: 2104,
+  costUsd: null,
+} as const
 
 const ACCESS_EDIT = 'edit_repo' as const
 const REPO_WEB = {
@@ -52,6 +60,7 @@ function completedEvents(
     exitObserved: true,
     conversation: doneConversation(),
     summary: retryBudgetSummary(),
+    usage: SAMPLE_USAGE,
     transcript: retryBudgetDoneTranscript(),
     detailsPane: 'changes',
     repository: REPO_WEB,
@@ -81,25 +90,33 @@ function runningEvents(
   }
 }
 
+function pendingEventsObservation(): TaskObservation {
+  return {
+    taskId: TASK_EVENTS_NOT_STARTED_ID,
+    title: 'Run the nightly dependency audit',
+    headerMeta: 'Claude · Opus 5.5 · HarflowMCP',
+    statusRead: { kind: 'observed', status: 'pending' },
+    launchWait: 'resources',
+    transcript: pendingEmptyTranscript(),
+    detailsPane: 'changes',
+    repository: REPO_MCP,
+    accessLevel: ACCESS_EDIT,
+  }
+}
+
 export function taskEventsTaskObservations(): readonly TaskObservation[] {
   return [
     completedEvents(TASK_EVENTS_POPULATED_ID, {
       notices: POPULATED_NOTICES,
       turnCount: 3,
     }),
+    completedEvents(
+      TASK_EVENTS_RESULT_USAGE_ID,
+      resultUsageExtra(POPULATED_NOTICES),
+    ),
     completedEvents(TASK_EVENTS_PAGE_ID),
     completedEvents(TASK_EVENTS_PAGE_ERROR_ID),
-    {
-      taskId: TASK_EVENTS_NOT_STARTED_ID,
-      title: 'Run the nightly dependency audit',
-      headerMeta: 'Claude · Opus 5.5 · HarflowMCP',
-      statusRead: { kind: 'observed', status: 'pending' },
-      launchWait: 'resources',
-      transcript: pendingEmptyTranscript(),
-      detailsPane: 'changes',
-      repository: REPO_MCP,
-      accessLevel: ACCESS_EDIT,
-    },
+    pendingEventsObservation(),
     runningEvents(TASK_EVENTS_LOADING_ID),
     runningEvents(TASK_EVENTS_EMPTY_ID),
     completedEvents(TASK_EVENTS_ERROR_ID),

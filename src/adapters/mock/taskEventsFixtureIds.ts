@@ -24,3 +24,6 @@ export const TASK_EVENTS_EMPTY_ID = asTaskId(
 export const TASK_EVENTS_ERROR_ID = asTaskId(
   '7be02d91-5a3c-4e8f-b1d6-0c42a9e73f07',
 )
+export const TASK_EVENTS_RESULT_USAGE_ID = asTaskId(
+  '7be02d91-5a3c-4e8f-b1d6-0c42a9e73f08',
+)

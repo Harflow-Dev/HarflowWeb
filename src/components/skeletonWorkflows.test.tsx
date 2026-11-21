@@ -54,7 +54,9 @@ describe('Workflow loading skeletons', () => {
     expect(screen.getByLabelText('Loading workflow graph')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled()
     expect(screen.getByText(/Loading workflow run/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'More actions' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel run' })).toBeDisabled()
     expect(screen.getByRole('textbox', { name: 'Message this node' })).toBeDisabled()
     expect(screen.getByLabelText('Loading selected node')).toBeInTheDocument()
 

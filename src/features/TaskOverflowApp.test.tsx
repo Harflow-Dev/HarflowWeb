@@ -237,7 +237,7 @@ describe('Task Stop and takeover dialogs', () => {
   it('opens Stop from the composer and menu, with focus trap and return', async () => {
     const user = userEvent.setup()
     await mount('task-running-stop')
-    const composerStop = screen.getByRole('button', { name: 'Stop' })
+    const composerStop = screen.getByRole('button', { name: 'Stop task' })
     await user.click(composerStop)
     const dialog = screen.getByRole('dialog', {
       name: TASK_OVERFLOW_COPY.stopDialogTitle,
@@ -255,6 +255,9 @@ describe('Task Stop and takeover dialogs', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(composerStop).toHaveFocus()
+    expect(
+      screen.getByLabelText('Message this task'),
+    ).toHaveValue('')
 
     await user.click(screen.getByRole('button', { name: 'More actions' }))
     await user.click(screen.getByRole('menuitem', { name: /Stop task/ }))
@@ -268,12 +271,17 @@ describe('Task Stop and takeover dialogs', () => {
   it('opens Stop from the owner-lost banner', async () => {
     const user = userEvent.setup()
     await mount('task-owner-lost')
-    await user.click(screen.getByRole('button', { name: 'Stop task' }))
+    // Design state-owner-lost draws banner Stop and the running composer Stop.
+    const banner = screen.getByRole('group', {
+      name: 'The process watching this run is gone',
+    })
+    const bannerStop = within(banner).getByRole('button', { name: 'Stop task' })
+    await user.click(bannerStop)
     expect(
       screen.getByRole('dialog', { name: TASK_OVERFLOW_COPY.stopDialogTitle }),
     ).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(screen.getByRole('button', { name: 'Stop task' })).toHaveFocus()
+    expect(bannerStop).toHaveFocus()
   })
 
   it('seeds the earlier-turns dialog with the derived list', async () => {

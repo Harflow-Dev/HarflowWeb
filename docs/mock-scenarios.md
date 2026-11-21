@@ -173,8 +173,8 @@ populated fixture and shows a single “Mock engine” badge.
 | Transcript capacity | Design `task/transcript-capacity` |
 | Transcript sources | Design `task/transcript-sources` — tool disclosure in the transcript; unsupported stub only in Events |
 | Transcript · Events | Any of the eight with `/events` (hash `#task/transcript-*/events` or scenario id `transcript-*/events`) opens Events at load. Pinned transcript completed states omit Summary; `task/done` keeps its fixture summary. |
-| Task · Running tasks (all) | Owner decision 2026-11-19: once the messaging capability is observed, every running-task scenario shows a disabled Send now beside Send (messaging.v1 defaults to supported); approved running drawings predate this and omit it. `message-unsupported` still locks the composer |
-| Task · Messages queued | Approved `task/message-queued` (Design `7de89a4`). Two Queued bubbles with Cancel; Send now beside Send |
+| Task · Running tasks (all) | Owner decision 2026-11-19 / Design `9cfcc3f`: once messaging.v1 is ready and supported, a running task shows disabled Send now only when the trimmed draft has text; empty drafts keep the icon-only Stop trailing slot. Older running drawings that omit Send now remain accepted differences. `message-unsupported` still locks the composer |
+| Task · Messages queued | Approved `task/message-queued` (Design `7de89a4`). Two Queued bubbles with Cancel; Send now only when the draft has text (Design `9cfcc3f`) |
 | Task · Message delivering | Approved `task/message-delivering` (Design `7de89a4`). Queued caption, no Cancel; delivery outcome |
 | Task · Message delivered | Approved `task/message-delivered` (Design `7de89a4`). No bubble; Message delivered outcome |
 | Task · Message cancelled | Approved `task/message-cancelled` (Design `7de89a4`). Remaining queued bubble; cancelled outcome |
@@ -199,6 +199,25 @@ First-load skeleton scenarios live in `src/adapters/mock/scenarioCatalogLoading.
 M05 G-DIFF Changes scenarios (including `task-changes-loading`) live in
 `src/adapters/mock/scenarioCatalogTaskChanges.ts`.
 M05 Events tab scenarios live in `src/adapters/mock/scenarioCatalogTaskEvents.ts`.
+Owner-approved Design `9cfcc3f` companions live in
+`src/adapters/mock/scenarioCatalogDesignApproved.ts`:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `task-running-composer-empty` | `task/running-composer-empty` | Icon-only Stop in the trailing slot |
+| `task-running-composer-draft` | `task/running-composer-draft` | Queued Send + draft-dependent Send now |
+| `task-changes-inline` | `task/changes-inline` | File rows expand stored diffs inline |
+| `task-events-result-usage` | `task/events-result-usage` | Reported result and usage in Events |
+| `task-events-usage` | `task/events-usage` | Reported usage when activity already has Summary |
+| `task-composer-edge` | `task/composer-edge` | Activity fade while more content remains below |
+| `task-composer-edge-end` | `task/composer-edge-end` | Fade clears at the last message |
+| `task-composer-edge-short` | `task/composer-edge-short` | Short feed; composer anchored; no fade |
+| `task-composer-edge-embedded` | `task/composer-edge-embedded` | Shared conversation boundary |
+| `parallel-group-composer-edge` | `parallel-group/composer-edge` | Lane activity above its fixed composer |
+| `workflow-run-composer-edge-parallel` | `workflow-run/composer-edge-parallel` | Task lane composer edge |
+| `workflow-run-composer-edge-graph` | `workflow-run/composer-edge-graph` | On-demand worker composer edge |
+| `workflow-run-topbar-no-more` | `workflow-run/topbar-no-more` | Run started line; no More actions; sidebar elapsed |
+
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.
 M05 G-ADAPTIVE pane layout and top-bar content scenarios live in

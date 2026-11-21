@@ -31,7 +31,10 @@ type Props = {
   readonly paneToggleRef: RefObject<HTMLButtonElement | null>
   readonly moreRef: RefObject<HTMLButtonElement | null>
   readonly onToggleChangesPane: (open: boolean) => void
-  readonly onRevealEventsFacts: (group: EventsFactsRevealId) => void
+  readonly onRevealEventsFacts: (
+    group: EventsFactsRevealId,
+    options?: { readonly moveFocus?: boolean },
+  ) => void
   readonly onToggleOverflowMenu: () => void
   readonly onCloseOverflowMenu: () => void
   readonly onOpenDialog: (

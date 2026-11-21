@@ -851,17 +851,15 @@ describe('AppFeature navigation', () => {
     )
     expect(await screen.findByText('Running tests…')).toBeInTheDocument()
 
-    const stop = screen.getByRole('button', { name: 'Stop' })
+    const stop = screen.getByRole('button', { name: 'Stop task' })
     expect(stop).not.toHaveAttribute('aria-disabled')
     await user.click(stop)
     expect(
       screen.getByRole('dialog', { name: 'Stop this task?' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', {
-        name: 'Send follow-up (unavailable in this slice)',
-      }),
-    ).toBeDisabled()
+      screen.queryByRole('button', { name: 'Send now' }),
+    ).toBeNull()
     expect(starts).toHaveLength(0)
   })
 
@@ -1084,6 +1082,9 @@ describe('AppFeature navigation', () => {
     expect(
       within(main).queryByRole('button', { name: 'Stop' }),
     ).not.toBeInTheDocument()
+    expect(
+      within(main).queryByRole('button', { name: 'Stop task' }),
+    ).not.toBeInTheDocument()
     expect(within(main).queryByText(/^Running /)).not.toBeInTheDocument()
     expect(main.querySelector('.hd-badge--running')).toBeNull()
     expect(main.querySelector('.hd-working')).toBeNull()
@@ -1160,6 +1161,9 @@ describe('AppFeature navigation', () => {
     expect(
       within(main).queryByRole('button', { name: 'Stop' }),
     ).not.toBeInTheDocument()
+    expect(
+      within(main).queryByRole('button', { name: 'Stop task' }),
+    ).not.toBeInTheDocument()
   })
 
   it('opens the completed task with summary and without running/failure chrome', async () => {
@@ -1193,6 +1197,9 @@ describe('AppFeature navigation', () => {
     expect(within(main).queryByRole('alert')).not.toBeInTheDocument()
     expect(
       within(main).queryByRole('button', { name: 'Stop' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(main).queryByRole('button', { name: 'Stop task' }),
     ).not.toBeInTheDocument()
     expect(
       within(main).queryByRole('button', {

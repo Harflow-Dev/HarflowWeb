@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   type ReactNode,
-  type RefObject,
 } from 'react'
 import { TaskPage } from '../components'
 import { TaskLoadingPage } from '../components/skeleton'
@@ -11,7 +10,6 @@ import { TaskMainTopbar } from './TaskMainTopbar'
 import { usePaneLayoutMode } from './usePaneLayoutMode'
 import { useTaskPaneOverlay } from './useTaskPaneOverlay'
 import {
-  recentWorkRows,
   type SidebarData,
   type TaskChangesEntryRef,
   type TaskId,
@@ -22,7 +20,11 @@ import {
 } from '../presentation'
 import { loadingPaneTab } from '../presentation/taskSessionPaneOpen'
 import type { EventsFactsRevealId } from '../presentation/taskTopbarChips'
-import { focusDialogOpener } from './taskOverflowActions'
+import {
+  resolveKnownTitle,
+  runningInListing,
+  useDialogFocusReturn,
+} from './taskMainFocus'
 
 type Props = {
   readonly state: TaskScreenState
@@ -36,7 +38,10 @@ type Props = {
   readonly onSelectChangesTurn: (taskId: TaskId) => void
   readonly onToggleChangesRepo: (root: string, expanded: boolean) => void
   readonly onSelectPaneTab: (tab: 'changes' | 'events') => void
-  readonly onRevealEventsFacts: (group: EventsFactsRevealId) => void
+  readonly onRevealEventsFacts: (
+    group: EventsFactsRevealId,
+    options?: { readonly moveFocus?: boolean },
+  ) => void
   readonly onLoadEarlierEvents: () => void
   readonly onToggleOverflowMenu: () => void
   readonly onCloseOverflowMenu: () => void
@@ -106,6 +111,7 @@ export function TaskMain({
     showPane,
     eventsFactsReveal: state.eventsFactsReveal,
     eventsFactsRevealSeq: state.eventsFactsRevealSeq,
+    moveFocus: state.eventsFactsRevealFocus,
     taskId: state.selectedTaskId,
     // The facts group mounts once the Events body leaves its loading state.
     paneContent: `${state.paneTab}:${state.eventsLoad.kind}`,
@@ -213,58 +219,8 @@ export function TaskMain({
         onBannerStop={() => onOpenDialog('stop', 'banner-stop')}
         composerStopRef={composerStopRef}
         bannerStopRef={bannerStopRef}
+        followUpDraft={state.followUpDraft}
       />
     </>
-  )
-}
-
-function resolveKnownTitle(
-  state: TaskScreenState,
-  sidebar: SidebarData | null,
-): string | null {
-  if (state.load.kind === 'ready') {
-    return state.load.observation.title
-  }
-  if (!state.selectedTaskId || !sidebar) return null
-  const rows = [
-    ...sidebar.running,
-    ...recentWorkRows(sidebar.recentListing),
-  ]
-  const match = rows.find((row) => row.mappedTaskId === state.selectedTaskId)
-  return match?.title ?? null
-}
-
-/** Returns focus to the control that opened a task dialog once it closes. */
-function useDialogFocusReturn(
-  state: TaskScreenState,
-  moreRef: RefObject<HTMLButtonElement | null>,
-  composerStopRef: RefObject<HTMLButtonElement | null>,
-  bannerStopRef: RefObject<HTMLButtonElement | null>,
-): void {
-  const wasDialog = useRef(false)
-  const openerWhileOpen = useRef<TaskDialogOpener | null>(null)
-  useEffect(() => {
-    if (state.dialog !== null) {
-      openerWhileOpen.current = state.dialogOpener
-    }
-    if (wasDialog.current && state.dialog === null) {
-      const opener = openerWhileOpen.current
-      queueMicrotask(() => {
-        focusDialogOpener(opener, moreRef, composerStopRef, bannerStopRef)
-      })
-      openerWhileOpen.current = null
-    }
-    wasDialog.current = state.dialog !== null
-  }, [state.dialog, state.dialogOpener, moreRef, composerStopRef, bannerStopRef])
-}
-
-/** The listing places this task under Running (see `loadingPaneTab`). */
-function runningInListing(
-  state: TaskScreenState,
-  sidebar: SidebarData | null,
-): boolean {
-  return (
-    sidebar?.running.some((row) => row.mappedTaskId === state.selectedTaskId) ??
-    false
   )
 }

@@ -1904,3 +1904,83 @@ body,
   overflow-wrap: anywhere;
   font-family: var(--font-mono, ui-monospace, monospace);
 }
+
+/* Composer edge (Design 9cfcc3f / f345556): 4pt inset + optional fade. */
+.hd-composer-edge-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hd-composer-edge-viewport > .hd-scroll,
+.hd-composer-edge-viewport > .hd-lane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hd-composer-edge-fade {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: var(--space-4);
+  height: var(--space-4);
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+}
+
+.hd-composer-edge-viewport.has-more > .hd-composer-edge-fade {
+  display: block;
+}
+
+.hd-lane__foot {
+  padding-top: var(--space-1);
+}
+
+/* Changes inline disclosure (Design 9cfcc3f). */
+.hd-m05-inline > button.hd-m05-file {
+  width: 100%;
+}
+
+.hd-m05-inline[aria-expanded='true'] > button .hd-i-chevron-right,
+.hd-m05-inline > button[aria-expanded='true'] .hd-i-chevron-right {
+  transform: rotate(90deg);
+}
+
+.hd-m05-inline__diff {
+  padding: 0 6px 8px;
+}
+
+.hd-m05-inline > button:focus-visible,
+.hd-m05-facts > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.hd-m05-usage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 6px;
+}
+
+.hd-m05-usage .hd-stat {
+  padding: 8px;
+}
+
+.hd-m05-usage .hd-stat__value {
+  font-size: 16px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.hd-m05-composer-proposal [hidden] {
+  display: none;
+}
+
+.hd-m05-composer-proposal .hd-composer__send[aria-disabled='true']:not(:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}

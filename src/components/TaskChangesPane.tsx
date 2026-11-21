@@ -42,8 +42,14 @@ export type TaskChangesPaneProps = {
   readonly eventsLoad?: TaskEventsLoad
   readonly eventsList?: TaskEventsObservation | null
   readonly eventsEarlier?: EventsEarlierState
-  readonly eventsFactsReveal?: 'enforcement' | 'notices' | 'continuity' | null
+  readonly eventsFactsReveal?:
+    | 'enforcement'
+    | 'notices'
+    | 'continuity'
+    | 'reported'
+    | null
   readonly eventsFactsRevealSeq?: number
+  readonly eventsFactsRevealFocus?: boolean
   readonly onSelectTab: (tab: 'changes' | 'events') => void
   readonly onLoadEarlier: () => void
 }
@@ -72,6 +78,7 @@ export function TaskChangesPane({
   eventsEarlier = IDLE_EVENTS_EARLIER,
   eventsFactsReveal = null,
   eventsFactsRevealSeq = 0,
+  eventsFactsRevealFocus = true,
   onSelectTab,
   onLoadEarlier,
 }: TaskChangesPaneProps) {
@@ -111,6 +118,7 @@ export function TaskChangesPane({
             earlier={eventsEarlier}
             factsReveal={eventsFactsReveal}
             factsRevealSeq={eventsFactsRevealSeq}
+            factsRevealFocus={eventsFactsRevealFocus}
             onLoadEarlier={onLoadEarlier}
             onUnavailable={onUnavailable}
           />

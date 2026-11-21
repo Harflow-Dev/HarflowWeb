@@ -23,8 +23,14 @@ type Props = {
   readonly load: TaskEventsLoad
   readonly list: TaskEventsObservation | null
   readonly earlier: EventsEarlierState
-  readonly factsReveal?: 'enforcement' | 'notices' | 'continuity' | null
+  readonly factsReveal?:
+    | 'enforcement'
+    | 'notices'
+    | 'continuity'
+    | 'reported'
+    | null
   readonly factsRevealSeq?: number
+  readonly factsRevealFocus?: boolean
   readonly onLoadEarlier: () => void
   readonly onUnavailable: (label: string) => void
 }
@@ -39,6 +45,7 @@ export function TaskEventsM05Body({
   earlier,
   factsReveal = null,
   factsRevealSeq = 0,
+  factsRevealFocus = true,
   onLoadEarlier,
   onUnavailable,
 }: Props) {
@@ -87,6 +94,7 @@ export function TaskEventsM05Body({
           observation={taskObservation}
           reveal={factsReveal}
           revealSeq={factsRevealSeq}
+          revealMovesFocus={factsRevealFocus}
         />
         <TaskEventsRecords
           observation={unavailableHistory(taskObservation.taskId)}
@@ -110,6 +118,7 @@ export function TaskEventsM05Body({
         observation={taskObservation}
         reveal={factsReveal}
         revealSeq={factsRevealSeq}
+        revealMovesFocus={factsRevealFocus}
       />
       <TaskEventsRecords
         observation={observation}

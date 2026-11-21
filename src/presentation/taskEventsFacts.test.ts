@@ -18,14 +18,29 @@ import {
   EVENTS_CONTINUITY_TEXT,
   EVENTS_EXIT_DASH,
   EVENTS_EXIT_NOT_OBSERVED,
+  EVENTS_FACTS_USAGE,
   EVENTS_NO_NOTICES,
+  EVENTS_USAGE_DURATION,
 } from './taskEventsCopy'
 
 describe('events factsGroups presentation', () => {
   it('maps Task, enforcement, notices count, and omits Continuity by default', () => {
     const observation = populatedEventsTaskObservation()
     const groups = eventsFactsGroups(observation)
-    expect(groups.map((g) => g.id)).toEqual(['task', 'enforcement', 'notices'])
+    expect(groups.map((g) => g.id)).toEqual([
+      'task',
+      'enforcement',
+      'notices',
+      'reported',
+    ])
+    const reported = groups.find((g) => g.id === 'reported')
+    expect(reported?.id).toBe('reported')
+    if (reported?.id !== 'reported') throw new Error('expected reported')
+    expect(reported.title).toBe(EVENTS_FACTS_USAGE)
+    expect(reported.resultParagraphs).toBeNull()
+    expect(reported.tiles.some((t) => t.label === EVENTS_USAGE_DURATION)).toBe(
+      true,
+    )
     const task = taskFactPairs(observation)
     expect(task).toEqual([
       { term: 'Status', value: 'Done 21:04' },
@@ -63,7 +78,15 @@ describe('events factsGroups presentation', () => {
 
   it('uses Not observed when exitObserved is false and 1 turn when omitted', () => {
     const populated = populatedEventsTaskObservation()
-    const { turnCount: _turns, notices: _notices, ...rest } = populated
+    const {
+      turnCount: _turns,
+      notices: _notices,
+      usage: _usage,
+      elapsedSeconds: _elapsed,
+      summary: _summary,
+      ...rest
+    } = populated
+    // No usage / elapsed / summary → reported group stays omitted.
     const observation = {
       ...rest,
       exitObserved: false,

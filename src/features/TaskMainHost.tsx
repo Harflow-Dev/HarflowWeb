@@ -35,7 +35,9 @@ export function TaskMainHost({
         presenter.setTaskRepositoryExpanded(root, expanded)
       }
       onSelectPaneTab={(tab) => presenter.setTaskPaneTab(tab)}
-      onRevealEventsFacts={(group) => presenter.revealTaskEventsFacts(group)}
+      onRevealEventsFacts={(group, options) =>
+        presenter.revealTaskEventsFacts(group, options)
+      }
       onLoadEarlierEvents={() => presenter.loadTaskEarlierEvents()}
       onToggleOverflowMenu={() =>
         presenter.setTaskOverflowMenuOpen(!state.overflowMenuOpen)

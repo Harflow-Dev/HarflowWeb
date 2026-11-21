@@ -46,7 +46,7 @@ describe('minimum window 1000×620', () => {
     await boot('workflow-run-parallel-minimum')
     expect(await screen.findByLabelText('Parallel lanes')).toBeInTheDocument()
     const meta = await screen.findByRole('note')
-    expect(meta).toHaveTextContent('Step 2 of 4 · 06:31')
+    expect(meta).toHaveTextContent('Run started 02:00 · HarflowMCP')
     expect(meta).toHaveAttribute('tabindex', '0')
   })
 

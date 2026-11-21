@@ -3,13 +3,16 @@ import {
   eventsFactsGroups,
   type EventsFactsGroupView,
 } from '../presentation/taskEventsFacts'
+import { EVENTS_REPORTED_RESULT_HEADING } from '../presentation/taskEventsCopy'
 import { Icon } from './Icon'
 
 type Props = {
   readonly observation: TaskObservation
-  readonly reveal?: 'enforcement' | 'notices' | 'continuity' | null
+  readonly reveal?: 'enforcement' | 'notices' | 'continuity' | 'reported' | null
   /** Changes on every chip reveal so a collapsed group opens again. */
   readonly revealSeq?: number
+  /** Kept for call-site compatibility; focus is owned by useTaskPaneOverlay. */
+  readonly revealMovesFocus?: boolean
 }
 
 /** Collapsed facts groups at the top of the M05 Events tab. */
@@ -39,7 +42,11 @@ function FactsGroup({
   readonly reveal: boolean
 }) {
   return (
-    <details className="hd-m05-facts" data-group={group.id} open={reveal || undefined}>
+    <details
+      className="hd-m05-facts"
+      data-group={group.id}
+      open={reveal || undefined}
+    >
       <summary tabIndex={0} {...(reveal ? { 'data-m05-focus': '' } : {})}>
         <Icon name="chevron-right" size="sm" />
         <span>{group.title}</span>
@@ -77,6 +84,9 @@ function FactsGroupBody({ group }: { readonly group: EventsFactsGroupView }) {
       </>
     )
   }
+  if (group.id === 'reported') {
+    return <ReportedBody group={group} />
+  }
   return (
     <>
       <dl>
@@ -86,6 +96,36 @@ function FactsGroupBody({ group }: { readonly group: EventsFactsGroupView }) {
       </dl>
       {group.caption ? (
         <p className="hd-m05-caption">{group.caption}</p>
+      ) : null}
+    </>
+  )
+}
+
+function ReportedBody({
+  group,
+}: {
+  readonly group: Extract<EventsFactsGroupView, { id: 'reported' }>
+}) {
+  return (
+    <>
+      {group.resultParagraphs ? (
+        <>
+          <h3 className="hd-m05-h">{EVENTS_REPORTED_RESULT_HEADING}</h3>
+          {group.resultParagraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </>
+      ) : null}
+      <p className="hd-m05-caption">{group.caption}</p>
+      {group.tiles.length > 0 ? (
+        <div className="hd-m05-usage">
+          {group.tiles.map((tile) => (
+            <div key={tile.label} className="hd-stat">
+              <span className="hd-stat__label">{tile.label}</span>
+              <span className="hd-stat__value">{tile.value}</span>
+            </div>
+          ))}
+        </div>
       ) : null}
     </>
   )

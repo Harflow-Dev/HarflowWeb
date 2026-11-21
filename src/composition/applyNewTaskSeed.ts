@@ -63,11 +63,21 @@ export function applyNewTaskSeed(
     }
   }
   if (seed.openWorkflowExecutionId !== undefined) {
-    presenter.openWorkflowExecution(
-      asWorkflowRunId(seed.openWorkflowExecutionId),
-    )
+    const runId = asWorkflowRunId(seed.openWorkflowExecutionId)
+    presenter.openWorkflowExecution(runId)
     if (seed.workflowRunView === 'parallel') {
       presenter.setWorkflowRunViewMode('parallel')
+    }
+    if (seed.openWorkflowExecutionNodeId !== undefined) {
+      const nodeId = asWorkflowNodeId(seed.openWorkflowExecutionNodeId)
+      whenLoaded(
+        presenter,
+        (state) => ({
+          open: state.workflowExecution.runId === runId,
+          kind: state.workflowExecution.load.kind,
+        }),
+        () => presenter.selectWorkflowRunNode(nodeId),
+      )
     }
   }
   applyParallelGroupSeed(presenter, seed, whenLoaded)

@@ -5,6 +5,8 @@ import {
   type TaskChangesRow,
   type TaskChangesScope,
   type TaskChangesScopeId,
+  type TaskChangesTextObservation,
+  type TaskId,
 } from '../model'
 import {
   CLEAN_BILL_NOTE,
@@ -20,6 +22,7 @@ import { scopeUnmergedUnknown } from '../presentation/taskChangesScopes'
 import { formatScopeCount } from '../presentation/taskChangesCounts'
 import {
   changesRowIsDisabled,
+  changesRowIsDisclosable,
   changesRowStateLabel,
   changesStatusLetter,
 } from '../presentation/taskChangesRowLabels'
@@ -28,29 +31,36 @@ import {
   changesEntriesEqual,
   scopeTitle,
 } from '../presentation/taskChangesFormat'
+import { shortTaskId } from '../presentation/taskId'
 import { ChangesAction, ChangesTagView } from './TaskChangesChrome'
+import { TaskChangesInlineDiff } from './TaskChangesInlineDiff'
+import { Icon } from './Icon'
 
 type Props = {
+  readonly taskId: TaskId
   readonly repo: TaskChangesRepository
   readonly scopeId: TaskChangesScopeId
   readonly scope: TaskChangesScope
   readonly selectedEntry: TaskChangesEntryRef | null
+  readonly text: TaskChangesTextObservation | null
+  readonly loadingText: boolean
   readonly onSelectEntry: (entry: TaskChangesEntryRef) => void
   readonly onUnavailable: (label: string) => void
 }
 
 export function TaskChangesScope({
+  taskId,
   repo,
   scopeId,
   scope,
   selectedEntry,
+  text,
+  loadingText,
   onSelectEntry,
   onUnavailable,
 }: Props) {
   const tag = scopeTag(scope)
   const note = scopeNote(repo, scopeId, scope)
-  // Row-limit scopes keep the truncated tag; paging "Showing N of M" is only
-  // for available scopes with more pages still to read (design multi).
   const showMore =
     !scope.rowsTruncated &&
     scope.state === 'available' &&
@@ -67,6 +77,7 @@ export function TaskChangesScope({
       {scope.rows.map((row) => (
         <FileRow
           key={`${scopeId}:${changesRowKey(row)}`}
+          taskId={taskId}
           repo={repo}
           scopeId={scopeId}
           row={row}
@@ -74,7 +85,10 @@ export function TaskChangesScope({
             selectedEntry,
             taskChangesRowEntry(repo.repositoryRoot, scopeId, row),
           )}
+          text={text}
+          loadingText={loadingText}
           onSelectEntry={onSelectEntry}
+          onUnavailable={onUnavailable}
         />
       ))}
       {showMore ? (
@@ -90,48 +104,111 @@ export function TaskChangesScope({
 }
 
 function FileRow({
+  taskId,
   repo,
   scopeId,
   row,
   selected,
+  text,
+  loadingText,
   onSelectEntry,
+  onUnavailable,
 }: {
+  readonly taskId: TaskId
   readonly repo: TaskChangesRepository
   readonly scopeId: TaskChangesScopeId
   readonly row: TaskChangesRow
   readonly selected: boolean
+  readonly text: TaskChangesTextObservation | null
+  readonly loadingText: boolean
   readonly onSelectEntry: (entry: TaskChangesEntryRef) => void
+  readonly onUnavailable: (label: string) => void
 }) {
+  const entry = taskChangesRowEntry(repo.repositoryRoot, scopeId, row)
+  const disclosable = changesRowIsDisclosable(row)
   const disabled = changesRowIsDisabled(row)
   const state = changesRowStateLabel(row)
-  const selectedClass = selected ? ' is-selected' : ''
+  const identity = rowIdentity(taskId, repo, scopeId, row)
   const dimClass = disabled ? ' hd-m05-file--dim' : ''
-  return (
-    <button
-      type="button"
-      className={`hd-file hd-m05-file${selectedClass}${dimClass}`}
-      disabled={disabled}
-      aria-current={selected ? 'true' : undefined}
-      onClick={() =>
-        onSelectEntry(taskChangesRowEntry(repo.repositoryRoot, scopeId, row))
-      }
-    >
-      <span
-        className={`hd-m05-status hd-m05-status--${row.status}`}
-        title={row.status}
+
+  if (!disclosable) {
+    return (
+      <div
+        className={`hd-file hd-m05-file${dimClass}`}
+        data-row-identity={identity}
       >
-        {changesStatusLetter(row.status)}
-        <span className="hd-sr"> {row.status}</span>
-      </span>
-      <span className="hd-file__path">{changesDisplayPath(row)}</span>
-      {state ? <span className="hd-m05-rowstate">{state}</span> : null}
-      {row.additions === null ? null : (
-        <>
-          <span className="hd-file__add">+{row.additions}</span>
-          <span className="hd-file__del">{`\u2212${row.deletions ?? 0}`}</span>
-        </>
-      )}
-    </button>
+        <RowGlyph row={row} />
+        <span className="hd-file__path">{changesDisplayPath(row)}</span>
+        {state ? <span className="hd-m05-rowstate">{state}</span> : null}
+        <RowCounts row={row} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="hd-m05-inline" data-row-identity={identity}>
+      <button
+        type="button"
+        className={`hd-file hd-m05-file${selected ? ' is-selected' : ''}`}
+        aria-expanded={selected}
+        disabled={disabled}
+        onClick={() => onSelectEntry(entry)}
+      >
+        <Icon name="chevron-right" size="sm" />
+        <RowGlyph row={row} />
+        <span className="hd-file__path">{changesDisplayPath(row)}</span>
+        <RowCounts row={row} />
+      </button>
+      {selected ? (
+        <div className="hd-m05-inline__diff">
+          <TaskChangesInlineDiff
+            entry={entry}
+            text={
+              text !== null && changesEntriesEqual(text.entry, entry)
+                ? text
+                : null
+            }
+            loadingText={loadingText}
+            onUnavailable={onUnavailable}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function RowGlyph({ row }: { readonly row: TaskChangesRow }) {
+  return (
+    <span
+      className={`hd-m05-status hd-m05-status--${row.status}`}
+      title={row.status}
+    >
+      {changesStatusLetter(row.status)}
+      <span className="hd-sr"> {row.status}</span>
+    </span>
+  )
+}
+
+function RowCounts({ row }: { readonly row: TaskChangesRow }) {
+  if (row.additions === null) return null
+  return (
+    <>
+      <span className="hd-file__add">+{row.additions}</span>
+      <span className="hd-file__del">{`\u2212${row.deletions ?? 0}`}</span>
+    </>
+  )
+}
+
+function rowIdentity(
+  taskId: TaskId,
+  repo: TaskChangesRepository,
+  scopeId: TaskChangesScopeId,
+  row: TaskChangesRow,
+): string {
+  const path = changesDisplayPath(row)
+  const repoName = repo.repositoryRoot.split('/').pop() ?? repo.repositoryRoot
+  return [shortTaskId(taskId), repoName, scopeTitle(scopeId), path, ''].join(
+    '|',
   )
 }
 

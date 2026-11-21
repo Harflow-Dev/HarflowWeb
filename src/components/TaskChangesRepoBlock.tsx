@@ -1,4 +1,9 @@
-import type { TaskChangesEntryRef, TaskChangesRepository } from '../model'
+import type {
+  TaskChangesEntryRef,
+  TaskChangesRepository,
+  TaskChangesTextObservation,
+  TaskId,
+} from '../model'
 import {
   CHANGES_ATTRIBUTION,
   CONFLICTS_MAY_EXIST_NOTE,
@@ -16,11 +21,14 @@ import { ChangesPaneNote, ChangesTagView } from './TaskChangesChrome'
 import { TaskChangesScope } from './TaskChangesScope'
 
 type Props = {
+  readonly taskId: TaskId
   readonly repo: TaskChangesRepository
   readonly expanded: boolean
   /** Summary count drawn on the repository row; null draws none. */
   readonly count: string | null
   readonly selectedEntry: TaskChangesEntryRef | null
+  readonly text: TaskChangesTextObservation | null
+  readonly loadingText: boolean
   /** Summary layout: attribution lives at pane level, no per-repository Provenance. */
   readonly summaryLayout: boolean
   readonly onToggleRepo: (repositoryRoot: string, expanded: boolean) => void
@@ -29,10 +37,13 @@ type Props = {
 }
 
 export function TaskChangesRepoBlock({
+  taskId,
   repo,
   expanded,
   count,
   selectedEntry,
+  text,
+  loadingText,
   summaryLayout,
   onToggleRepo,
   onSelectEntry,
@@ -55,8 +66,11 @@ export function TaskChangesRepoBlock({
         {count !== null ? <span className="hd-tab__count">{count}</span> : null}
       </summary>
       <RepoBody
+        taskId={taskId}
         repo={repo}
         selectedEntry={selectedEntry}
+        text={text}
+        loadingText={loadingText}
         summaryLayout={summaryLayout}
         onSelectEntry={onSelectEntry}
         onUnavailable={onUnavailable}
@@ -66,8 +80,11 @@ export function TaskChangesRepoBlock({
 }
 
 function RepoBody({
+  taskId,
   repo,
   selectedEntry,
+  text,
+  loadingText,
   summaryLayout,
   onSelectEntry,
   onUnavailable,
@@ -88,20 +105,26 @@ function RepoBody({
       )}
       {committed ? (
         <TaskChangesScope
+          taskId={taskId}
           repo={repo}
           scopeId="committed_range"
           scope={committed}
           selectedEntry={selectedEntry}
+          text={text}
+          loadingText={loadingText}
           onSelectEntry={onSelectEntry}
           onUnavailable={onUnavailable}
         />
       ) : null}
       {working ? (
         <TaskChangesScope
+          taskId={taskId}
           repo={repo}
           scopeId="working_tree"
           scope={working}
           selectedEntry={selectedEntry}
+          text={text}
+          loadingText={loadingText}
           onSelectEntry={onSelectEntry}
           onUnavailable={onUnavailable}
         />

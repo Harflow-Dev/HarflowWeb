@@ -88,28 +88,45 @@ export function failedConversation(): TaskConversation {
   }
 }
 
+function doneConversationItems(withSummary: boolean): TaskConversation['items'] {
+  const body = [
+    agent([text("I'll read the delivery queue and its tests first.")]),
+    tool('file', [text('Read 6 files')]),
+    tool('pencil', [text('Edited '), code('harflow_web/delivery/queue.py')]),
+    tool(
+      'terminal',
+      [text('Ran '), code('pytest tests/test_delivery_queue.py')],
+      [{ text: '11 passed' }],
+    ),
+  ] as const
+  if (!withSummary) return [...body]
+  return [
+    ...body,
+    { kind: 'separator', label: 'Summary' },
+    agent([
+      text(
+        'Deliveries now have a retry budget of 5 attempts per hour per target. When the budget is spent, the delivery is marked ',
+      ),
+      code('exhausted'),
+      text('.'),
+    ]),
+  ]
+}
+
 export function doneConversation(): TaskConversation {
   return {
     request:
       'Add a retry budget to the delivery queue so a failing webhook stops after 5 attempts per hour instead of retrying forever.',
-    items: [
-      agent([text("I'll read the delivery queue and its tests first.")]),
-      tool('file', [text('Read 6 files')]),
-      tool('pencil', [text('Edited '), code('harflow_web/delivery/queue.py')]),
-      tool(
-        'terminal',
-        [text('Ran '), code('pytest tests/test_delivery_queue.py')],
-        [{ text: '11 passed' }],
-      ),
-      { kind: 'separator', label: 'Summary' },
-      agent([
-        text(
-          'Deliveries now have a retry budget of 5 attempts per hour per target. When the budget is spent, the delivery is marked ',
-        ),
-        code('exhausted'),
-        text('.'),
-      ]),
-    ],
+    items: doneConversationItems(true),
+  }
+}
+
+/** Done activity without a Summary separator (Events result+usage specimen). */
+export function doneConversationWithoutSummary(): TaskConversation {
+  return {
+    request:
+      'Add a retry budget to the delivery queue so a failing webhook stops after 5 attempts per hour instead of retrying forever.',
+    items: doneConversationItems(false),
   }
 }
 

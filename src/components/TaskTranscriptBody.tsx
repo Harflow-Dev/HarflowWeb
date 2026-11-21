@@ -42,6 +42,7 @@ type Props = {
   readonly onBannerStop?: () => void
   readonly composerStopRef?: RefObject<HTMLButtonElement | null>
   readonly bannerStopRef?: RefObject<HTMLButtonElement | null>
+  readonly followUpDraft?: string
 }
 
 /** Ready task column + optional Events pane (extracted from TaskPage). */
@@ -64,6 +65,7 @@ export function TaskTranscriptBody({
   onBannerStop,
   composerStopRef,
   bannerStopRef,
+  followUpDraft = '',
 }: Props) {
   const statusView = taskStatusView(
     observation,
@@ -143,6 +145,7 @@ export function TaskTranscriptBody({
       <TaskFollowUp
         composer={statusView.composer}
         onUnavailable={onUnavailable}
+        initialDraft={followUpDraft}
         {...(onStop ? { onStop } : {})}
         {...(composerStopRef ? { stopRef: composerStopRef } : {})}
       />

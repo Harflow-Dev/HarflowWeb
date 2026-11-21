@@ -66,15 +66,6 @@ function RunViewActions({
       >
         Cancel run
       </button>
-      <button
-        type="button"
-        className="hd-btn hd-btn--icon hd-btn--sm"
-        aria-label="More actions"
-        disabled
-        aria-disabled="true"
-      >
-        <Icon name="more" />
-      </button>
     </>
   )
 }

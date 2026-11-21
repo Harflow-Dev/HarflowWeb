@@ -51,6 +51,19 @@ export type ScenarioId =
   | 'task-events-loading'
   | 'task-events-empty'
   | 'task-events-error'
+  | 'task-events-result-usage'
+  | 'task-events-usage'
+  | 'task-running-composer-empty'
+  | 'task-running-composer-draft'
+  | 'task-changes-inline'
+  | 'task-composer-edge'
+  | 'task-composer-edge-end'
+  | 'task-composer-edge-short'
+  | 'task-composer-edge-embedded'
+  | 'parallel-group-composer-edge'
+  | 'workflow-run-composer-edge-parallel'
+  | 'workflow-run-composer-edge-graph'
+  | 'workflow-run-topbar-no-more'
   | TaskPaneTopbarScenarioId
   | TaskMessagesScenarioId
   | TaskApprovalsScenarioId

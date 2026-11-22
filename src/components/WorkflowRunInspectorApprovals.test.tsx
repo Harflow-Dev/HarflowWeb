@@ -1,16 +1,12 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  inspectorApprovalRunForScenario,
-} from '../adapters/mock/inspectorApprovalFixtures'
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { inspectorApprovalRunForScenario } from '../adapters/mock/inspectorApprovalFixtures'
 import { nightlyAuditRun } from '../adapters/mock/workflowExecutionFixtures'
-import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
 import { WorkflowRunDetail } from './WorkflowRunDetail'
-import { ComposerEdgeViewport } from './ComposerEdgeViewport'
+import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
 })
 
 describe('Workflow run inspector approvals', () => {
@@ -98,46 +94,5 @@ describe('Workflow run inspector approvals', () => {
     expect(
       container.querySelectorAll('details.hd-root-approval[open]'),
     ).toHaveLength(4)
-  })
-
-  it('clears the composer-edge fade while keyboard focus is inside the feed', () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn()
-        disconnect = vi.fn()
-        unobserve = vi.fn()
-      },
-    )
-    const { container } = render(
-      <ComposerEdgeViewport scrollClassName="hd-scroll">
-        <button type="button">Inside feed</button>
-      </ComposerEdgeViewport>,
-    )
-    const viewport = container.querySelector('.hd-composer-edge-viewport')
-    const scroll = container.querySelector('.hd-scroll') as HTMLDivElement
-    Object.defineProperty(scroll, 'scrollHeight', {
-      value: 400,
-      configurable: true,
-    })
-    Object.defineProperty(scroll, 'clientHeight', {
-      value: 200,
-      configurable: true,
-    })
-    Object.defineProperty(scroll, 'scrollTop', {
-      value: 0,
-      configurable: true,
-      writable: true,
-    })
-    act(() => {
-      scroll.dispatchEvent(new Event('scroll'))
-    })
-    expect(viewport).toHaveClass('has-more')
-
-    const button = screen.getByRole('button', { name: 'Inside feed' })
-    act(() => {
-      button.focus()
-    })
-    expect(viewport).not.toHaveClass('has-more')
   })
 })

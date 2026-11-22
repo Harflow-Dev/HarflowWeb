@@ -60,6 +60,8 @@ export type WorkflowInspectorApproval = {
   readonly defaultOpen?: boolean
   /** Seeded settled outcome (answered-elsewhere specimen). */
   readonly settledDecision?: WorkflowInspectorApprovalDecision
+  /** Unix seconds for the settled result time line (fixture fact). */
+  readonly settledAt?: number
 }
 
 /** Queued reply bubble inside the inspector scroll (node-message-queued). */

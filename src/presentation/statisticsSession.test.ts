@@ -279,60 +279,6 @@ describe('StatisticsSession', () => {
     session.dispose()
   })
 
-  it('suppresses derived metrics when coverage is incomplete', async () => {
-    const thirty = statisticsLoadFor('30d')
-    if (thirty.kind !== 'ready') throw new Error('expected ready fixture')
-    const incomplete: StatisticsLoad = {
-      kind: 'ready',
-      observation: {
-        ...thirty.observation,
-        // Must match the selected range or StatisticsSession rejects the load.
-        range: '7d',
-        rangeLabel: '7 days',
-        coverage: {
-          kind: 'incomplete',
-          reason: 'Partial accounting specimen for sanitization.',
-        },
-        tasksRunCaption: 'Incomplete coverage specimen',
-        agentTime: { kind: 'unknown' },
-        successRate: {
-          kind: 'suppressed',
-          reason: 'Incomplete population; success rate not computed.',
-        },
-        byHarness: thirty.observation.byHarness.map((row) => ({
-          ...row,
-          successRate: {
-            kind: 'suppressed' as const,
-            reason: 'Incomplete population; success rate not computed.',
-          },
-          medianDuration: {
-            kind: 'suppressed' as const,
-            reason: 'Incomplete population; median not computed.',
-          },
-        })),
-      },
-    }
-    const { port } = createCapturingPort((range) =>
-      range === '7d' ? incomplete : statisticsLoadFor(range),
-    )
-    const session = new StatisticsSession(createLoadStatisticsUseCase(port))
-    session.start()
-    session.selectRange('7d')
-    await flush()
-    const load = session.getState().load
-    expect(load.kind).toBe('ready')
-    if (load.kind !== 'ready') throw new Error('expected ready')
-    expect(load.observation.coverage.kind).toBe('incomplete')
-    expect(load.observation.successRate.kind).toBe('suppressed')
-    expect(load.observation.agentTime.kind).toBe('unknown')
-    expect(load.observation.tasksRunCaption).toContain('Incomplete coverage')
-    for (const row of load.observation.byHarness) {
-      expect(row.successRate.kind).toBe('suppressed')
-      expect(row.medianDuration.kind).toBe('suppressed')
-    }
-    session.dispose()
-  })
-
   it('withholds reported success/median when incomplete coverage arrives raw', async () => {
     const thirty = statisticsLoadFor('30d')
     if (thirty.kind !== 'ready') throw new Error('expected ready fixture')

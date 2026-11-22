@@ -522,14 +522,13 @@ grant approvals, answer questions, or touch the task store.
   The Period selector offers only **7 days** and **30 days**, with **30 days**
   selected by default. `All time` is removed from the Web model
   (`StatisticsRangeId`), fixtures, scenarios, and tests. Design route
-  `statistics/all-time` is retired and opens `statistics/overview`. The loading
-  skeleton chrome allowlist matches (no All time label). Incomplete-coverage
-  sanitization remains for partial-accounting specimens; it is no longer tied
-  to an All time range.
+  `statistics/all-time` is retired and opens `statistics/overview`.
+  Incomplete-coverage sanitization remains for partial-accounting specimens; it
+  is no longer tied to an All time range.
 - **Selected workflow inspector approvals** (Design `cc96337`, owner decision
   recorded at `be78fa4`): expandable `hd-root-approval` cards share the
   inspector scroll with goal/call/activity content; the task header and
-  composer stay anchored.   Mock Approve once / Reject replace the acted-on
+  composer stay anchored. Mock Approve once / Reject replace the acted-on
   controls with `Answered in Harflow · {decision}` and focus the result.
   Expanding one card does not collapse another (`open` is seeded from
   `defaultOpen` and toggled per card). On-demand states insert cards
@@ -544,6 +543,9 @@ grant approvals, answer questions, or touch the task store.
   — Web does not render the orchestrator steering pane (see Known deviations
   on steering). Reuses `APPROVAL_COPY` / `hd-approval*` styling; mock fields
   stay within the drawn request surface (no invented checkpoint wire fields).
+  The settled inspector card's third line ("This request already has an answer.
+  This response did not change it.") follows the drawing's answered-elsewhere
+  specimen, not an actual refusal; the semantic question belongs in Design.
 - Running-task view implements `task/running`: slim header, transcript,
   expandable tools, working indication, follow-up composer shell with Stop.
 - Failed-task view implements `task/failed`: failed badge, diagnostic transcript,

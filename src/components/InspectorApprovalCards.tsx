@@ -5,15 +5,14 @@ import type {
 } from '../model'
 import {
   INSPECTOR_APPROVAL_SECTION_LABEL,
-  INSPECTOR_APPROVAL_SETTLED_AT,
   inspectorApprovalResultTitle,
 } from '../presentation/inspectorApprovalCopy'
 import { APPROVAL_COPY } from '../presentation/taskApprovalCopy'
+import { formatApprovalTimeUtc } from '../presentation/taskApprovalTime'
 import { Icon } from './Icon'
 
 type Props = {
   readonly approvals: readonly WorkflowInspectorApproval[]
-  readonly sectionLabel?: string
 }
 
 /**
@@ -21,14 +20,16 @@ type Props = {
  * Expanding one card does not collapse another. A mock decision replaces
  * the acted-on controls with "Answered in Harflow · {decision}" and focuses it.
  */
-export function InspectorApprovalCards({
-  approvals,
-  sectionLabel = INSPECTOR_APPROVAL_SECTION_LABEL,
-}: Props) {
+export function InspectorApprovalCards({ approvals }: Props) {
   if (approvals.length === 0) return null
   return (
-    <section className="hd-root-approvals" aria-label={sectionLabel}>
-      <span className="hd-inspector__label">{sectionLabel.toUpperCase()}</span>
+    <section
+      className="hd-root-approvals"
+      aria-label={INSPECTOR_APPROVAL_SECTION_LABEL}
+    >
+      <span className="hd-inspector__label">
+        {INSPECTOR_APPROVAL_SECTION_LABEL.toUpperCase()}
+      </span>
       {approvals.map((request) => (
         <InspectorApprovalCard key={request.id} request={request} />
       ))}
@@ -92,7 +93,7 @@ function InspectorApprovalCard({
       {decision !== null ? (
         <SettledResult
           decision={decision}
-          showAnsweredElsewhere={seeded !== null}
+          settledAt={seeded !== null ? (request.settledAt ?? null) : null}
           resultRef={resultRef}
         />
       ) : (
@@ -137,11 +138,11 @@ function DecisionActions({
 
 function SettledResult({
   decision,
-  showAnsweredElsewhere,
+  settledAt,
   resultRef,
 }: {
   readonly decision: WorkflowInspectorApprovalDecision
-  readonly showAnsweredElsewhere: boolean
+  readonly settledAt: number | null
   readonly resultRef: RefObject<HTMLDivElement | null>
 }) {
   return (
@@ -154,9 +155,9 @@ function SettledResult({
       <p className="hd-approval__result-title">
         {inspectorApprovalResultTitle(decision)}
       </p>
-      {showAnsweredElsewhere ? (
+      {settledAt !== null ? (
         <>
-          <p>{INSPECTOR_APPROVAL_SETTLED_AT}</p>
+          <p>{formatApprovalTimeUtc(settledAt)}</p>
           <p>{APPROVAL_COPY.alreadyAnswered}</p>
         </>
       ) : null}

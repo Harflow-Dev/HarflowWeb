@@ -1,4 +1,8 @@
-import type { WorkflowRunOnDemand } from '../model'
+import type {
+  WorkflowInspectorApproval,
+  WorkflowRunOnDemand,
+  WorkflowRunOnDemandCall,
+} from '../model'
 import { partitionQueuedMessages, queuedMessageView } from '../presentation'
 import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { Icon } from './Icon'
@@ -80,8 +84,8 @@ function InspectorCallWithApprovals({
   call,
   approvals,
 }: {
-  readonly call: NonNullable<ReturnType<typeof highlightedCall>>
-  readonly approvals: NonNullable<WorkflowRunOnDemand['inspectorApprovals']>
+  readonly call: WorkflowRunOnDemandCall
+  readonly approvals: readonly WorkflowInspectorApproval[]
 }) {
   // Design states-inspector-approvals.js inserts cards immediately after the
   // Call 2 caption inside the activity block (user/agent/tool follow; Done gone).

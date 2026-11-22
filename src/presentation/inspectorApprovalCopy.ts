@@ -11,6 +11,4 @@ export function inspectorApprovalResultTitle(
   return `${APPROVAL_COPY.byMonitor} · ${decision}`
 }
 
-export const INSPECTOR_APPROVAL_SETTLED_AT = 'Oct 14, 2026, 5:46 PM'
-
 export const INSPECTOR_APPROVAL_SECTION_LABEL = 'Task approval requests'

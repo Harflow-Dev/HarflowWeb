@@ -65,8 +65,12 @@ function stackedRequests(
   return rows.map(([id, title, command, body], index) =>
     request(id, title, source, command, body, {
       defaultOpen: expanded.includes(index),
-      settledDecision:
-        settledFirst && index === 0 ? ('approve' as const) : undefined,
+      ...(settledFirst && index === 0
+        ? {
+            settledDecision: 'approve' as const,
+            settledAt: 1792000005,
+          }
+        : {}),
     }),
   )
 }

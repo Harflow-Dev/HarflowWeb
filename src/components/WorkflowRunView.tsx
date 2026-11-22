@@ -22,6 +22,10 @@ import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
 import { WorkflowRunParallelView } from './WorkflowRunParallelView'
 import { WorkflowRunViewToggle } from './WorkflowRunViewToggle'
 import {
+  PARALLEL_GROUP_QUEUED_CANCEL_EXPLANATION,
+  PARALLEL_GROUP_QUEUED_CANCEL_UNAVAILABLE_ID,
+} from './parallelGroupUnavailable'
+import {
   RUN_CALL_UNAVAILABLE_ID,
   RUN_LANE_UNAVAILABLE_ID,
   RUN_PARALLEL_UNAVAILABLE_ID,
@@ -85,6 +89,9 @@ export function WorkflowRunView({
       </p>
       <p id={RUN_PARALLEL_UNAVAILABLE_ID} className="hd-sr">
         {WORKFLOW_RUN_PARALLEL_EXPLANATION}
+      </p>
+      <p id={PARALLEL_GROUP_QUEUED_CANCEL_UNAVAILABLE_ID} className="hd-sr">
+        {PARALLEL_GROUP_QUEUED_CANCEL_EXPLANATION}
       </p>
       <div className="hd-topbar">
         <span className="hd-topbar__title">{run.title}</span>

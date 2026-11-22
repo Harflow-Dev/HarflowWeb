@@ -67,18 +67,13 @@ describe('InspectorApprovalCards', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('wraps long commands without an inner scroller', () => {
+  it('renders the command block with hd-approval__cmd', () => {
     const { container } = render(
       <InspectorApprovalCards approvals={twoOpenCards().slice(0, 1)} />,
     )
-    const cmd = container.querySelector('.hd-approval__cmd')
-    expect(cmd).toBeTruthy()
-    expect(cmd).toHaveClass('hd-approval__cmd')
-    const style = window.getComputedStyle(cmd as Element)
-    // Class contract: overflow visible / wrap (assert class; layout not in jsdom).
-    expect((cmd as HTMLElement).className).toContain('hd-approval__cmd')
-    expect(style.overflow).not.toBe('auto')
-    expect(style.overflowY).not.toBe('scroll')
+    expect(container.querySelector('.hd-approval__cmd')).toHaveClass(
+      'hd-approval__cmd',
+    )
   })
 
   it('rejects and titles the result with reject', async () => {

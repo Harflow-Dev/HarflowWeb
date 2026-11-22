@@ -186,8 +186,8 @@ export class AppSession extends AppSessionCollaborators {
   retryOlderRecentWork(): void {
     this.children.newTask.retryOlderRecentWork()
   }
-  clearRecentWorkUiCue(): void {
-    this.children.newTask.clearRecentWorkUiCue()
+  clearRecentWorkUiCue(nonce?: number): void {
+    this.children.newTask.clearRecentWorkUiCue(nonce)
   }
 
   /** Leaving the task route drops command lifecycle chrome seeded on it. */

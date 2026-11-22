@@ -20,6 +20,7 @@ type Props = {
  */
 export function TaskFollowUp({
   composer,
+  onUnavailable,
   onStop,
   stopRef,
   initialDraft = '',
@@ -29,8 +30,9 @@ export function TaskFollowUp({
   const draft = editedDraft ?? initialDraft
   const hasText = draft.trim().length > 0
   const offerSendNow = composer.showSendNow && hasText
+  // Stop stays while messaging is loading or unsupported, even with a draft.
   const trailingIsSend =
-    composer.trailingSlot && composer.stopMode === 'stop' && hasText
+    composer.showSendNow && composer.stopMode === 'stop' && hasText
 
   return (
     <div
@@ -48,7 +50,7 @@ export function TaskFollowUp({
         aria-label="Follow-up"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!hasText) return
+          onUnavailable?.('Send')
         }}
       >
         <label className="hd-sr" htmlFor="followup">
@@ -75,6 +77,7 @@ export function TaskFollowUp({
           trailingIsSend={trailingIsSend}
           stopRef={stopRef}
           onStop={onStop}
+          onUnavailable={onUnavailable}
         />
       </form>
     </div>

@@ -124,9 +124,10 @@ grant approvals, answer questions, or touch the task store.
   ready and supported. Design `task/running-composer-empty` and
   `task/running-composer-draft` (approved 2026-11-21) make Send now also
   draft-dependent: empty or whitespace-only drafts hide it; a nonblank draft
-  shows Send now beside the trailing queued Send. Both look enabled (Send uses
-  `aria-disabled="false"`; Send now is not natively disabled) and stay unwired
-  in the mock — earlier slices greying them was a bug relative to the drawing.
+  shows Send now beside the trailing queued Send. Both look enabled and stay
+  unwired in the mock (activation calls `onUnavailable('Send')` /
+  `onUnavailable('Send now')`); earlier slices greying them was a bug relative
+  to the drawing.
   Older running drawings (`task/running-stop`, `pane-running-*`, `topbar-*`)
   that omit Send now remain accepted differences for those routes until
   redrawn. While the capability is loading the composer stays unchanged (no
@@ -135,16 +136,32 @@ grant approvals, answer questions, or touch the task store.
   is ready.
 - **Owner decision 2026-11-21 (Design `9cfcc3f`): running composer trailing
   slot.** Icon-only Stop occupies the trailing send slot when the draft is
-  empty; a nonblank draft replaces it with queued Send. Cancel on the Stop
-  confirmation returns focus to that trailing control and keeps the draft.
-  Pending launches keep the separate secondary Stop (not the trailing slot).
+  empty **and messaging is supported** (or while messaging is still loading /
+  unsupported — typing a draft must not replace Stop with Send until
+  `showSendNow` is true). A nonblank draft replaces Stop with queued Send only
+  when messaging.v1 is ready and supported. With a non-empty draft, Stop is
+  reachable only from the overflow menu; Cancel on the Stop confirmation
+  returns focus to the control that opened the dialog (More, or the trailing
+  Stop when the draft was empty) and keeps the draft — Web reading of the
+  decision text. Pending launches keep the separate secondary Stop (not the
+  trailing slot). The Stopping trailing control stays focusable via
+  `aria-disabled` (not the native `disabled` attribute). The textarea locks
+  while stopMode is stopping.
 - **Owner decision 2026-11-21 (Design `9cfcc3f`): Events reported result and
-  usage.** The Events tab adds a facts group sourced only from modeled
-  `elapsedSeconds` and optional `usage` (`inputTokens`, `outputTokens`,
-  `costUsd`) plus `summary` prose when the activity feed has no Summary
-  separator. `costUsd: null` draws Cost as Unavailable. No other design
-  metrics are invented; if a drawing adds fields without a contract source,
-  omit them here.
+  usage.** Settled tasks only (done / failed / cancelled). The Events tab adds
+  a facts group sourced from engine-reported `usage` (`inputTokens`,
+  `outputTokens`, `costUsd`) and/or `summary` prose when the activity feed has
+  no Summary separator. The badge clock `elapsedSeconds` may appear as Duration
+  **alongside** those fields; Duration never opens the section alone. Title is
+  "Reported result and usage" when Result prose is shown, otherwise "Reported
+  usage". The Reported group starts open whenever it is shown. `costUsd: null`
+  draws Cost as Unavailable. No other design metrics are invented; if a drawing
+  adds fields without a contract source, omit them here.
+- **Owner decision 2026-11-21 (Design `9cfcc3f`): top-bar chip reveal focus.**
+  Pointer reveal from any top-bar chip expands the matching Events facts group
+  without moving keyboard focus; keyboard reveal expands and moves focus to the
+  group summary. The decision covers the toolbar generally; Web keeps that
+  behaviour.
 - **Owner decision 2026-11-21 (Design `9cfcc3f`): composer edge.** Activity
   viewports above a fixed composer use a 4-point top inset and a decorative
   16-point bottom fade (`aria-hidden`, pointer-events none) while more
@@ -788,6 +805,10 @@ grant approvals, answer questions, or touch the task store.
   chrome or wait for an approved Changes/Artifacts design.
 - Settings persistence, behaviour preferences, runtime updates, and task-store
   actions remain out of this slice.
+- Changes rows with `not_captured` reasons `patch_failed`,
+  `patch_alignment_failed`, `capture_timeout`, and `output_ceiling` had no
+  existing designed copy in this repository; Web uses neutral
+  `No text · <reason in words>` until Design supplies wording.
 
 ## What this does not claim
 

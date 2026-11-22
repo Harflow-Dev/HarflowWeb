@@ -39,7 +39,7 @@ export type NewTaskPresenter = {
   selectAccess(access: AccessLevel): void
   submit(): void
   retryOlderRecentWork(): void
-  clearRecentWorkUiCue(): void
+  clearRecentWorkUiCue(nonce?: number): void
 }
 
 type Deps = {
@@ -70,6 +70,6 @@ export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
     selectAccess: (access) => session.selectAccess(access),
     submit: () => session.submit(),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
-    clearRecentWorkUiCue: () => session.clearRecentWorkUiCue(),
+    clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),
   }
 }

@@ -106,8 +106,8 @@ export class PresenterSession {
     this.recentWork.retry()
   }
 
-  clearRecentWorkUiCue(): void {
-    this.recentWork.clearCue()
+  clearRecentWorkUiCue(nonce?: number): void {
+    this.recentWork.clearCue(nonce)
   }
 
   setAppearance(appearance: Appearance): void {

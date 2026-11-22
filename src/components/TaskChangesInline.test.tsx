@@ -78,7 +78,9 @@ describe('TaskChanges inline disclosure', () => {
     const identity = committed.closest('[data-row-identity]')
     expect(identity).toHaveAttribute(
       'data-row-identity',
-      expect.stringContaining(`|HarflowWeb|Committed|${QUEUE_PY_PATH}|`),
+      expect.stringContaining(
+        `|~/Code/Harflow/HarflowWeb|Committed|${QUEUE_PY_PATH}`,
+      ),
     )
     await user.click(committed)
     expect(onSelectEntry).toHaveBeenCalledWith(QUEUE_ENTRY)

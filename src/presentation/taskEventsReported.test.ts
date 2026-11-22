@@ -41,7 +41,7 @@ describe('eventsReportedGroup', () => {
       }),
     )
     expect(group?.title).toBe(EVENTS_FACTS_USAGE)
-    expect(group?.resultParagraphs).toBeNull()
+    expect(group?.resultSegments).toBeNull()
     expect(group?.tiles.map((t) => t.label)).toEqual([
       'Duration',
       'Input tokens',
@@ -68,10 +68,37 @@ describe('eventsReportedGroup', () => {
       }),
     )
     expect(group?.title).toBe(EVENTS_FACTS_RESULT_USAGE)
-    expect(group?.resultParagraphs).toEqual(['Result body.'])
+    expect(group?.resultSegments).toEqual([
+      { kind: 'paragraph', text: 'Result body.' },
+    ])
   })
 
-  it('omits the group when there is no summary, usage, or elapsed value', () => {
+  it('omits the group on a running task even with a badge clock', () => {
+    expect(
+      eventsReportedGroup(
+        base({
+          statusRead: { kind: 'observed', status: 'running' },
+          elapsedSeconds: 252,
+          usage: { inputTokens: 10, outputTokens: 2, costUsd: 0.01 },
+          conversation: { request: 'x', items: [] },
+        }),
+      ),
+    ).toBeNull()
+  })
+
+  it('omits the group when settled with no usage and no summary', () => {
+    expect(
+      eventsReportedGroup(
+        base({
+          statusRead: { kind: 'observed', status: 'completed' },
+          elapsedSeconds: 1264,
+          conversation: { request: 'x', items: [] },
+        }),
+      ),
+    ).toBeNull()
+  })
+
+  it('omits the group when there is no summary or usage', () => {
     expect(
       eventsReportedGroup(
         base({

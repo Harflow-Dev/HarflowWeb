@@ -9,6 +9,7 @@ import {
   EVENTS_USAGE_OUTPUT,
   EVENTS_USAGE_UNAVAILABLE,
 } from './taskEventsCopy'
+import { taskIsSettled } from './taskObservation'
 
 /** True when the activity feed already carries a Summary separator. */
 function activityAlreadyHasSummary(observation: TaskObservation): boolean {
@@ -24,11 +25,15 @@ export type ReportedUsageTile = {
   readonly value: string
 }
 
+export type ReportedResultSegment =
+  | { readonly kind: 'paragraph'; readonly text: string }
+  | { readonly kind: 'list'; readonly items: readonly string[] }
+
 export type EventsReportedGroupView = {
   readonly id: 'reported'
   readonly title: string
   /** Summary prose when the transcript does not already show Summary. */
-  readonly resultParagraphs: readonly string[] | null
+  readonly resultSegments: readonly ReportedResultSegment[] | null
   readonly caption: string
   readonly tiles: readonly ReportedUsageTile[]
 }
@@ -45,20 +50,41 @@ export function formatTokenCount(value: number): string {
   return value.toLocaleString('en-US')
 }
 
-function summaryParagraphs(summary: TaskSummary): readonly string[] {
-  return summary.segments.flatMap((segment) => {
+function summarySegments(
+  summary: TaskSummary,
+): readonly ReportedResultSegment[] {
+  return summary.segments.map((segment) => {
     if (segment.kind === 'paragraph') {
-      return [segment.runs.map((run) => run.value).join('')]
+      return {
+        kind: 'paragraph' as const,
+        text: segment.runs.map((run) => run.value).join(''),
+      }
     }
-    return segment.items.map((item) => item.map((run) => run.value).join(''))
+    return {
+      kind: 'list' as const,
+      items: segment.items.map((item) =>
+        item.map((run) => run.value).join(''),
+      ),
+    }
   })
+}
+
+/** Engine-reported usage or cost fields (not the badge clock). */
+function hasEngineReportedUsage(usage: TaskUsage | undefined): boolean {
+  if (usage === undefined) return false
+  return (
+    usage.inputTokens !== undefined ||
+    usage.outputTokens !== undefined ||
+    'costUsd' in usage
+  )
 }
 
 function usageTiles(
   observation: TaskObservation,
+  includeDuration: boolean,
 ): readonly ReportedUsageTile[] {
   const tiles: ReportedUsageTile[] = []
-  if (observation.elapsedSeconds !== undefined) {
+  if (includeDuration && observation.elapsedSeconds !== undefined) {
     tiles.push({
       label: EVENTS_USAGE_DURATION,
       value: formatUsageDuration(observation.elapsedSeconds),
@@ -90,24 +116,27 @@ function usageTiles(
 }
 
 /**
- * Reported result and usage for the Events tab. Omits the Result body when
- * the activity feed already carries Summary (events-usage). Uses only modeled
- * status fields; invents nothing.
+ * Reported result and usage for the Events tab. Settled tasks only. Omits the
+ * Result body when the activity feed already carries Summary (events-usage).
+ * Duration is the badge clock and never opens the section on its own.
  */
 export function eventsReportedGroup(
   observation: TaskObservation,
 ): EventsReportedGroupView | null {
-  const tiles = usageTiles(observation)
+  if (!taskIsSettled(observation)) return null
   const summaryShown = activityAlreadyHasSummary(observation)
-  const resultParagraphs =
+  const resultSegments =
     !summaryShown && observation.summary
-      ? summaryParagraphs(observation.summary)
+      ? summarySegments(observation.summary)
       : null
-  if (tiles.length === 0 && resultParagraphs === null) return null
+  const hasUsage = hasEngineReportedUsage(observation.usage)
+  if (!hasUsage && resultSegments === null) return null
+  const tiles = usageTiles(observation, hasUsage || resultSegments !== null)
   return {
     id: 'reported',
-    title: summaryShown ? EVENTS_FACTS_USAGE : EVENTS_FACTS_RESULT_USAGE,
-    resultParagraphs,
+    title:
+      resultSegments !== null ? EVENTS_FACTS_RESULT_USAGE : EVENTS_FACTS_USAGE,
+    resultSegments,
     caption: EVENTS_REPORTED_CAPTION,
     tiles,
   }

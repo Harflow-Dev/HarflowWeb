@@ -4,6 +4,7 @@ import {
   type EventsFactsGroupView,
 } from '../presentation/taskEventsFacts'
 import { EVENTS_REPORTED_RESULT_HEADING } from '../presentation/taskEventsCopy'
+import type { ReportedResultSegment } from '../presentation/taskEventsReported'
 import { Icon } from './Icon'
 
 type Props = {
@@ -41,11 +42,13 @@ function FactsGroup({
   readonly group: EventsFactsGroupView
   readonly reveal: boolean
 }) {
+  // Reported starts open whenever shown (Design m05-proposal eventsProposal).
+  const open = group.id === 'reported' || reveal
   return (
     <details
       className="hd-m05-facts"
       data-group={group.id}
-      open={reveal || undefined}
+      open={open || undefined}
     >
       <summary tabIndex={0} {...(reveal ? { 'data-m05-focus': '' } : {})}>
         <Icon name="chevron-right" size="sm" />
@@ -108,11 +111,11 @@ function ReportedBody({
 }) {
   return (
     <>
-      {group.resultParagraphs ? (
+      {group.resultSegments ? (
         <>
           <h3 className="hd-m05-h">{EVENTS_REPORTED_RESULT_HEADING}</h3>
-          {group.resultParagraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {group.resultSegments.map((segment, index) => (
+            <ReportedSegment key={index} segment={segment} />
           ))}
         </>
       ) : null}
@@ -129,6 +132,23 @@ function ReportedBody({
       ) : null}
     </>
   )
+}
+
+function ReportedSegment({
+  segment,
+}: {
+  readonly segment: ReportedResultSegment
+}) {
+  if (segment.kind === 'list') {
+    return (
+      <ul className="hd-m05-list">
+        {segment.items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+  return <p>{segment.text}</p>
 }
 
 function FactPair({

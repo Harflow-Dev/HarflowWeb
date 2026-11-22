@@ -746,6 +746,46 @@ describe('TaskSession', () => {
     session.dispose()
   })
 
+  it('collapses then immediately re-expands the same Changes row', async () => {
+    const { port, publish, publishChanges } = createDeferredPort()
+    const session = sessionFor(port)
+    session.start()
+    session.openTask(RETRY_BUDGET_DONE_TASK_ID)
+    publish(RETRY_BUDGET_DONE_TASK_ID, taskLoadFor(RETRY_BUDGET_DONE_TASK_ID))
+    session.setChangesPaneOpen(true)
+    const queryNull = defaultChangesQuery(RETRY_BUDGET_DONE_TASK_ID)
+    publishChanges(queryNull, taskChangesLoadFor(queryNull))
+
+    session.selectChangedEntry(QUEUE_ENTRY)
+    const queryQueue: TaskChangesQuery = {
+      taskId: RETRY_BUDGET_DONE_TASK_ID,
+      selectedEntry: QUEUE_ENTRY,
+      turnTaskId: null,
+    }
+    publishChanges(queryQueue, taskChangesLoadFor(queryQueue))
+    expect(session.getState().selectedChangeEntry).toEqual(QUEUE_ENTRY)
+    const ready = session.getState().changesLoad
+    expect(ready.kind).toBe('ready')
+    if (ready.kind === 'ready') {
+      expect(ready.observation.text?.entry).toEqual(QUEUE_ENTRY)
+    }
+
+    session.selectChangedEntry(QUEUE_ENTRY)
+    expect(session.getState().selectedChangeEntry).toBeNull()
+    const collapsed = session.getState().changesLoad
+    expect(collapsed.kind).toBe('ready')
+    if (collapsed.kind === 'ready') {
+      expect(collapsed.observation.text).toBeNull()
+    }
+
+    session.selectChangedEntry(QUEUE_ENTRY)
+    expect(session.getState().selectedChangeEntry).toEqual(QUEUE_ENTRY)
+    expect(session.getState().changesLoad.kind).toBe('loading')
+    publishChanges(queryQueue, taskChangesLoadFor(queryQueue))
+    expect(session.getState().selectedChangeEntry).toEqual(QUEUE_ENTRY)
+    session.dispose()
+  })
+
   it('closes Changes and rejects old callbacks when switching tasks', async () => {
     const { port, publish, publishChanges, captureChangesCallback } =
       createDeferredPort()

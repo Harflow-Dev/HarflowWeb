@@ -22,7 +22,10 @@ import {
   EVENTS_NOT_ENFORCED,
   EVENTS_YES,
 } from './taskEventsCopy'
-import { eventsReportedGroup } from './taskEventsReported'
+import {
+  eventsReportedGroup,
+  type ReportedResultSegment,
+} from './taskEventsReported'
 
 export type EventsFactPair = {
   readonly term: string
@@ -52,7 +55,7 @@ export type EventsFactsGroupView =
   | {
       readonly id: 'reported'
       readonly title: string
-      readonly resultParagraphs: readonly string[] | null
+      readonly resultSegments: readonly ReportedResultSegment[] | null
       readonly caption: string
       readonly tiles: readonly {
         readonly label: string

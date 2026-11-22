@@ -52,7 +52,7 @@ export function useRecentWorkSidebar(
       if (announce !== null) {
         ephemeral.show({ kind: 'announce', text: announce })
       }
-      presenter.clearRecentWorkUiCue()
+      presenter.clearRecentWorkUiCue(recentWorkCueNonce)
     })
   }, [recentWorkCue, recentWorkCueNonce, ephemeral, presenter])
   return { recentHistory, recentWorkFocus }

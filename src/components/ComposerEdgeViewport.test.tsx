@@ -94,4 +94,42 @@ describe('ComposerEdgeViewport', () => {
     })
     expect(viewport).toHaveClass('has-more')
   })
+
+  it('turns the fade on when content grows past the fold without a scroll', () => {
+    const observers: Array<{ callback: ResizeObserverCallback }> = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        callback: ResizeObserverCallback
+        observe = vi.fn()
+        disconnect = vi.fn()
+        unobserve = vi.fn()
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback
+          observers.push({ callback })
+        }
+      },
+    )
+
+    const { viewport, scroll } = mountViewport()
+    stubScrollMetrics(scroll, {
+      scrollHeight: 120,
+      clientHeight: 120,
+      scrollTop: 0,
+    })
+    act(() => {
+      observers[0]?.callback([], {} as ResizeObserver)
+    })
+    expect(viewport).not.toHaveClass('has-more')
+
+    stubScrollMetrics(scroll, {
+      scrollHeight: 400,
+      clientHeight: 120,
+      scrollTop: 0,
+    })
+    act(() => {
+      observers[0]?.callback([], {} as ResizeObserver)
+    })
+    expect(viewport).toHaveClass('has-more')
+  })
 })

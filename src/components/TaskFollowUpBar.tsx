@@ -14,6 +14,7 @@ type BarProps = {
   readonly trailingIsSend: boolean
   readonly stopRef?: RefObject<HTMLButtonElement | null>
   readonly onStop?: () => void
+  readonly onUnavailable?: (label: string) => void
 }
 
 /** Composer action bar: hint, Send now, trailing Stop/Send or secondary Stop. */
@@ -23,6 +24,7 @@ export function TaskFollowUpBar({
   trailingIsSend,
   stopRef,
   onStop,
+  onUnavailable,
 }: BarProps) {
   const hint = composer.trailingSlot
     ? offerSendNow
@@ -50,6 +52,7 @@ export function TaskFollowUpBar({
           title={QUEUED_MESSAGE_COPY.sendNowTitle}
           onClick={(event) => {
             event.preventDefault()
+            onUnavailable?.('Send now')
           }}
         >
           {QUEUED_MESSAGE_COPY.sendNowLabel}
@@ -61,6 +64,7 @@ export function TaskFollowUpBar({
           trailingIsSend={trailingIsSend}
           stopRef={stopRef}
           onStop={onStop}
+          onUnavailable={onUnavailable}
         />
       ) : (
         <button
@@ -123,11 +127,13 @@ function TrailingSlot({
   trailingIsSend,
   stopRef,
   onStop,
+  onUnavailable,
 }: {
   readonly composer: TaskStatusComposer
   readonly trailingIsSend: boolean
   readonly stopRef?: RefObject<HTMLButtonElement | null>
   readonly onStop?: () => void
+  readonly onUnavailable?: (label: string) => void
 }) {
   if (composer.stopMode === 'stopping') {
     return (
@@ -139,7 +145,9 @@ function TrailingSlot({
         aria-describedby={TASK_STOP_UNAVAILABLE_ID}
         aria-label="Stopping…"
         title="Stopping…"
-        disabled
+        onClick={(event) => {
+          event.preventDefault()
+        }}
       >
         <Icon name="stop" />
       </button>
@@ -155,9 +163,9 @@ function TrailingSlot({
         className="hd-composer__send"
         aria-label="Send"
         title="Send"
-        aria-disabled="false"
         onClick={(event) => {
           event.preventDefault()
+          onUnavailable?.('Send')
         }}
       >
         <Icon name="arrow-up" />

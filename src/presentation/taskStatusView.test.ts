@@ -99,6 +99,7 @@ describe('taskStatusView', () => {
     )
     expect(view.notice?.title).toBe('Stop requested')
     expect(view.composer.stopMode).toBe('stopping')
+    expect(view.composer.locked).toBe(true)
     expect(view.badge.label).toBe('Running 04:12')
   })
 

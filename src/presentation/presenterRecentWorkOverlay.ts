@@ -40,8 +40,10 @@ export class RecentWorkOverlay {
     runOlderRecentWorkRetry(this.host())
   }
 
-  clearCue(): void {
-    if (this.bag.getState().recentWorkUiCue === null) return
+  clearCue(nonce?: number): void {
+    const cue = this.bag.getState().recentWorkUiCue
+    if (cue === null) return
+    if (nonce !== undefined && cue.nonce !== nonce) return
     this.bag.publish({ recentWorkUiCue: null })
   }
 

@@ -145,13 +145,14 @@ function FileRow({
     )
   }
 
+  const diffId = `changes-diff-${identity.replace(/\|/g, '-')}`
   return (
     <div className="hd-m05-inline" data-row-identity={identity}>
       <button
         type="button"
         className={`hd-file hd-m05-file${selected ? ' is-selected' : ''}`}
         aria-expanded={selected}
-        disabled={disabled}
+        aria-controls={diffId}
         onClick={() => onSelectEntry(entry)}
       >
         <Icon name="chevron-right" size="sm" />
@@ -159,8 +160,12 @@ function FileRow({
         <span className="hd-file__path">{changesDisplayPath(row)}</span>
         <RowCounts row={row} />
       </button>
-      {selected ? (
-        <div className="hd-m05-inline__diff">
+      <div
+        className="hd-m05-inline__diff"
+        id={diffId}
+        hidden={!selected}
+      >
+        {selected ? (
           <TaskChangesInlineDiff
             entry={entry}
             text={
@@ -171,8 +176,8 @@ function FileRow({
             loadingText={loadingText}
             onUnavailable={onUnavailable}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -206,8 +211,7 @@ function rowIdentity(
   row: TaskChangesRow,
 ): string {
   const path = changesDisplayPath(row)
-  const repoName = repo.repositoryRoot.split('/').pop() ?? repo.repositoryRoot
-  return [shortTaskId(taskId), repoName, scopeTitle(scopeId), path, ''].join(
+  return [shortTaskId(taskId), repo.repositoryRoot, scopeTitle(scopeId), path].join(
     '|',
   )
 }

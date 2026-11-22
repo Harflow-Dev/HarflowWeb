@@ -99,6 +99,9 @@ export function composerFor(
     if (messaging.kind === 'ready' && !messaging.supported) {
       return messagingLockedComposer(stopMode)
     }
+    if (stopMode === 'stopping') {
+      return { ...runningComposer('stopping', false), locked: true }
+    }
     const showSendNow = messaging.kind === 'ready' && messaging.supported
     return runningComposer(stopMode, showSendNow)
   }

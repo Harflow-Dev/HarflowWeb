@@ -63,4 +63,12 @@ describe('TaskEventsFacts reported section', () => {
     expect(screen.queryByRole('heading', { name: 'Result' })).toBeNull()
     expect(screen.getByText(EVENTS_REPORTED_CAPTION)).toBeInTheDocument()
   })
+
+  it('starts the Reported group open without a chip reveal', () => {
+    render(<TaskEventsFacts observation={populatedEventsTaskObservation()} />)
+    const group = document.querySelector(
+      'details[data-group="reported"]',
+    ) as HTMLDetailsElement | null
+    expect(group?.open).toBe(true)
+  })
 })

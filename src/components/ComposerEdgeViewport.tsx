@@ -21,9 +21,9 @@ function contentRemainsBelow(el: HTMLElement): boolean {
 
 /**
  * Activity viewport above a fixed composer: detects whether more content
- * remains below and draws a decorative 16-point fade (Design 9cfcc3f).
- * ResizeObserver is optional — jsdom and older engines fall back to scroll
- * and window resize listeners.
+ * remains below and draws a decorative 16-point bottom fade (Design 9cfcc3f).
+ * ResizeObserver / MutationObserver are optional — jsdom and older engines
+ * fall back to scroll and window resize listeners.
  */
 export function ComposerEdgeViewport({
   children,
@@ -48,14 +48,28 @@ export function ComposerEdgeViewport({
     el.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     let resize: ResizeObserver | null = null
+    let mutate: MutationObserver | null = null
+    const content = el.firstElementChild
     if (typeof ResizeObserver !== 'undefined') {
       resize = new ResizeObserver(update)
       resize.observe(el)
+      if (content instanceof Element) resize.observe(content)
+    } else if (
+      typeof MutationObserver !== 'undefined' &&
+      content instanceof Element
+    ) {
+      mutate = new MutationObserver(update)
+      mutate.observe(content, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      })
     }
     return () => {
       el.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
       resize?.disconnect()
+      mutate?.disconnect()
     }
   }, [ref, scrollToEndOnMount])
 

@@ -37,7 +37,7 @@ describe('events factsGroups presentation', () => {
     expect(reported?.id).toBe('reported')
     if (reported?.id !== 'reported') throw new Error('expected reported')
     expect(reported.title).toBe(EVENTS_FACTS_USAGE)
-    expect(reported.resultParagraphs).toBeNull()
+    expect(reported.resultSegments).toBeNull()
     expect(reported.tiles.some((t) => t.label === EVENTS_USAGE_DURATION)).toBe(
       true,
     )

@@ -271,6 +271,61 @@ describe('row content-state labels', () => {
     expect(
       changesRowStateLabel(
         row({
+          path: 'scratch/',
+          status: 'untracked',
+          additions: null,
+          deletions: null,
+          content: contentState('available', null, null),
+        }),
+      ),
+    ).toBe('Directory · name only')
+    expect(
+      changesRowStateLabel(
+        row({
+          path: 'broken.patch',
+          status: 'modified',
+          additions: null,
+          deletions: null,
+          content: contentState('not_captured', 'patch_failed', null),
+        }),
+      ),
+    ).toBe('No text · patch failed')
+    expect(
+      changesRowStateLabel(
+        row({
+          path: 'align.patch',
+          status: 'modified',
+          additions: null,
+          deletions: null,
+          content: contentState('not_captured', 'patch_alignment_failed', null),
+        }),
+      ),
+    ).toBe('No text · patch alignment failed')
+    expect(
+      changesRowStateLabel(
+        row({
+          path: 'slow.txt',
+          status: 'modified',
+          additions: null,
+          deletions: null,
+          content: contentState('not_captured', 'capture_timeout', null),
+        }),
+      ),
+    ).toBe('No text · capture timeout')
+    expect(
+      changesRowStateLabel(
+        row({
+          path: 'huge.txt',
+          status: 'modified',
+          additions: null,
+          deletions: null,
+          content: contentState('not_captured', 'output_ceiling', null),
+        }),
+      ),
+    ).toBe('No text · output ceiling')
+    expect(
+      changesRowStateLabel(
+        row({
           path: 'big.txt',
           status: 'modified',
           additions: 1,

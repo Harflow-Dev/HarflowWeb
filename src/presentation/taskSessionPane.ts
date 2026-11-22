@@ -52,12 +52,26 @@ export function selectedEntryState(
   hasObservation: boolean,
 ): TaskScreenState | null {
   if (!state.changesPaneOpen) return null
-  // Inline disclosure: activating the open row collapses it.
+  // Inline disclosure: activating the open row collapses it. Drop that entry's
+  // loaded text so a quick re-expand is not blocked by the ready early-return,
+  // without forcing a full Changes list reload.
   if (changesEntriesEqual(entry, state.selectedChangeEntry)) {
+    const changesLoad =
+      state.changesLoad.kind === 'ready' &&
+      changesEntriesEqual(
+        state.changesLoad.observation.text?.entry ?? null,
+        entry,
+      )
+        ? {
+            kind: 'ready' as const,
+            observation: { ...state.changesLoad.observation, text: null },
+          }
+        : state.changesLoad
     return {
       ...state,
       changesQueryEntry: null,
       selectedChangeEntry: null,
+      changesLoad,
     }
   }
   if (

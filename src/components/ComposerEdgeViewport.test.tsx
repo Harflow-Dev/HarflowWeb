@@ -96,7 +96,8 @@ describe('ComposerEdgeViewport', () => {
   })
 
   it('turns the fade on when content grows past the fold without a scroll', () => {
-    const observers: Array<{ callback: ResizeObserverCallback }> = []
+    const resizeObservers: Array<{ callback: ResizeObserverCallback }> = []
+    const mutationObservers: Array<{ callback: MutationCallback }> = []
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -106,7 +107,20 @@ describe('ComposerEdgeViewport', () => {
         unobserve = vi.fn()
         constructor(callback: ResizeObserverCallback) {
           this.callback = callback
-          observers.push({ callback })
+          resizeObservers.push({ callback })
+        }
+      },
+    )
+    vi.stubGlobal(
+      'MutationObserver',
+      class {
+        callback: MutationCallback
+        observe = vi.fn()
+        disconnect = vi.fn()
+        takeRecords = vi.fn(() => [])
+        constructor(callback: MutationCallback) {
+          this.callback = callback
+          mutationObservers.push({ callback })
         }
       },
     )
@@ -118,7 +132,7 @@ describe('ComposerEdgeViewport', () => {
       scrollTop: 0,
     })
     act(() => {
-      observers[0]?.callback([], {} as ResizeObserver)
+      resizeObservers[0]?.callback([], {} as ResizeObserver)
     })
     expect(viewport).not.toHaveClass('has-more')
 
@@ -128,7 +142,11 @@ describe('ComposerEdgeViewport', () => {
       scrollTop: 0,
     })
     act(() => {
-      observers[0]?.callback([], {} as ResizeObserver)
+      mutationObservers[0]?.callback([], {
+        disconnect: vi.fn(),
+        observe: vi.fn(),
+        takeRecords: vi.fn(() => []),
+      } as unknown as MutationObserver)
     })
     expect(viewport).toHaveClass('has-more')
   })

@@ -13,7 +13,6 @@ import {
   taskStatusView,
 } from '../presentation'
 import { mergeTranscriptObservation } from '../presentation/transcriptMerge'
-import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { TaskConversationColumn } from './TaskConversationColumn'
 import { TaskEventsPane } from './TaskEventsPane'
 import { TaskFailureBanner } from './TaskFailureBanner'
@@ -105,10 +104,7 @@ export function TaskTranscriptBody({
   const column = (
     <>
       {statusView.body.kind === 'transcript' ? (
-        <ComposerEdgeViewport
-          scrollClassName="hd-scroll hd-m05-scroll"
-          scrollToEndOnMount={composerEdgeScrollEnd}
-        >
+        <>
           <TranscriptSurface
             transcript={displayed}
             onReadingChange={onReadingChange}
@@ -133,7 +129,7 @@ export function TaskTranscriptBody({
           {taskShowsSummary(observation) && observation.summary ? (
             <TaskSummarySection summary={observation.summary} />
           ) : null}
-        </ComposerEdgeViewport>
+        </>
       ) : (
         <TaskConversationColumn
           observation={observation}

@@ -166,6 +166,12 @@ grant approvals, answer questions, or touch the task store.
   viewports above a fixed composer use a 4-point top inset and a decorative
   16-point bottom fade (`aria-hidden`, pointer-events none) while more
   content remains below; the fade clears at the end or on a short feed.
+  Conversation columns and workflow lanes use `ComposerEdgeViewport`. The
+  legacy `body.kind === 'transcript'` branch keeps `TranscriptSurface`'s own
+  `.hd-d2b-history` scroller (request pinned; New / Rebase / Earlier /
+  jump-to-latest write that element) and deliberately omits the fade — wrapping
+  it broke anchoring; exposing an external scrollRef without changing that DOM
+  was not a clean fit this round.
 - **Task screen approval states** (Design `56b49cb`, owner approval 2026-11-15):
   six `task/approval-*` scenarios are reachable from `/preview`. The ledger row
   uses contract field names; respond refusals (`not_current`, `already_answered`,
@@ -807,8 +813,11 @@ grant approvals, answer questions, or touch the task store.
   actions remain out of this slice.
 - Changes rows with `not_captured` reasons `patch_failed`,
   `patch_alignment_failed`, `capture_timeout`, and `output_ceiling` had no
-  existing designed copy in this repository; Web uses neutral
-  `No text · <reason in words>` until Design supplies wording.
+  existing designed copy in this repository; Web uses interim
+  `No text · patch failed`, `No text · patch alignment failed`,
+  `No text · time limit` (aligned with Truncated · time limit), and
+  `No text · output ceiling`. These labels need a Design follow-up before
+  claiming specimen fidelity.
 
 ## What this does not claim
 

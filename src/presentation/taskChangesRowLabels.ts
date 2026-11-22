@@ -45,7 +45,7 @@ function notCapturedReasonLabel(reason: string): string | null {
   if (reason === 'patch_alignment_failed') {
     return 'No text · patch alignment failed'
   }
-  if (reason === 'capture_timeout') return 'No text · capture timeout'
+  if (reason === 'capture_timeout') return 'No text · time limit'
   if (reason === 'output_ceiling') return 'No text · output ceiling'
   return null
 }

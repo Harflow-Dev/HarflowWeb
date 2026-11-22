@@ -146,11 +146,12 @@ describe('TaskFollowUp trailing slot', () => {
     expect(within(form).getByLabelText('Message this task')).toHaveValue(kept)
   })
 
-  it('submitting an empty draft does nothing harmful', () => {
+  it('submitting an empty draft does nothing', () => {
     const onUnavailable = vi.fn()
     render(<TaskFollowUp composer={running} onUnavailable={onUnavailable} />)
     const form = screen.getByRole('form', { name: 'Follow-up' })
     fireEvent.submit(form)
+    expect(onUnavailable).not.toHaveBeenCalled()
     expect(within(form).getByLabelText('Message this task')).toHaveValue('')
     expect(within(form).getByRole('button', { name: 'Stop task' })).toBeInTheDocument()
   })

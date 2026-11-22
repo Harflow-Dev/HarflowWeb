@@ -50,6 +50,7 @@ export function TaskFollowUp({
         aria-label="Follow-up"
         onSubmit={(event) => {
           event.preventDefault()
+          if (!hasText) return
           onUnavailable?.('Send')
         }}
       >

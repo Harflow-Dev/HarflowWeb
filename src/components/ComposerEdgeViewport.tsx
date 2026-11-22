@@ -49,20 +49,18 @@ export function ComposerEdgeViewport({
     window.addEventListener('resize', update)
     let resize: ResizeObserver | null = null
     let mutate: MutationObserver | null = null
-    const content = el.firstElementChild
     if (typeof ResizeObserver !== 'undefined') {
       resize = new ResizeObserver(update)
       resize.observe(el)
-      if (content instanceof Element) resize.observe(content)
-    } else if (
-      typeof MutationObserver !== 'undefined' &&
-      content instanceof Element
-    ) {
+    }
+    if (typeof MutationObserver !== 'undefined') {
       mutate = new MutationObserver(update)
-      mutate.observe(content, {
+      mutate.observe(el, {
         childList: true,
         subtree: true,
         characterData: true,
+        attributes: true,
+        attributeFilter: ['open'],
       })
     }
     return () => {

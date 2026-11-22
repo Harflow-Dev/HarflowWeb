@@ -746,6 +746,30 @@ describe('TaskSession', () => {
     session.dispose()
   })
 
+  it('collapses while a diff is loading and reaches a ready list', async () => {
+    const { port, publish, publishChanges } = createDeferredPort()
+    const session = sessionFor(port)
+    session.start()
+    session.openTask(RETRY_BUDGET_DONE_TASK_ID)
+    publish(RETRY_BUDGET_DONE_TASK_ID, taskLoadFor(RETRY_BUDGET_DONE_TASK_ID))
+    session.setChangesPaneOpen(true)
+    const queryNull = defaultChangesQuery(RETRY_BUDGET_DONE_TASK_ID)
+    publishChanges(queryNull, taskChangesLoadFor(queryNull))
+
+    session.selectChangedEntry(QUEUE_ENTRY)
+    expect(session.getState().changesLoad.kind).toBe('loading')
+    session.selectChangedEntry(QUEUE_ENTRY)
+    expect(session.getState().selectedChangeEntry).toBeNull()
+    expect(session.getState().changesQueryEntry).toBeNull()
+    publishChanges(queryNull, taskChangesLoadFor(queryNull))
+    const load = session.getState().changesLoad
+    expect(load.kind).toBe('ready')
+    if (load.kind === 'ready') {
+      expect(load.observation.text).toBeNull()
+    }
+    session.dispose()
+  })
+
   it('collapses then immediately re-expands the same Changes row', async () => {
     const { port, publish, publishChanges } = createDeferredPort()
     const session = sessionFor(port)
@@ -777,12 +801,52 @@ describe('TaskSession', () => {
     if (collapsed.kind === 'ready') {
       expect(collapsed.observation.text).toBeNull()
     }
+    publishChanges(queryNull, taskChangesLoadFor(queryNull))
 
     session.selectChangedEntry(QUEUE_ENTRY)
     expect(session.getState().selectedChangeEntry).toEqual(QUEUE_ENTRY)
     expect(session.getState().changesLoad.kind).toBe('loading')
     publishChanges(queryQueue, taskChangesLoadFor(queryQueue))
     expect(session.getState().selectedChangeEntry).toEqual(QUEUE_ENTRY)
+    session.dispose()
+  })
+
+  it('applies a live list update after a collapse', async () => {
+    const { port, publish, publishChanges } = createDeferredPort()
+    const session = sessionFor(port)
+    session.start()
+    session.openTask(RETRY_BUDGET_DONE_TASK_ID)
+    publish(RETRY_BUDGET_DONE_TASK_ID, taskLoadFor(RETRY_BUDGET_DONE_TASK_ID))
+    session.setChangesPaneOpen(true)
+    const queryNull = defaultChangesQuery(RETRY_BUDGET_DONE_TASK_ID)
+    publishChanges(queryNull, taskChangesLoadFor(queryNull))
+
+    session.selectChangedEntry(QUEUE_ENTRY)
+    const queryQueue: TaskChangesQuery = {
+      taskId: RETRY_BUDGET_DONE_TASK_ID,
+      selectedEntry: QUEUE_ENTRY,
+      turnTaskId: null,
+    }
+    publishChanges(queryQueue, taskChangesLoadFor(queryQueue))
+    session.selectChangedEntry(QUEUE_ENTRY)
+    expect(session.getState().changesQueryEntry).toBeNull()
+
+    const updated = taskChangesLoadFor(queryNull)
+    if (updated.kind !== 'ready') throw new Error('expected ready list')
+    const nextList = {
+      ...updated,
+      observation: {
+        ...updated.observation,
+        observedAt: '2099-01-01T00:00:00.000Z',
+      },
+    }
+    publishChanges(queryNull, nextList)
+    const load = session.getState().changesLoad
+    expect(load.kind).toBe('ready')
+    if (load.kind === 'ready') {
+      expect(load.observation.observedAt).toBe('2099-01-01T00:00:00.000Z')
+      expect(load.observation.text).toBeNull()
+    }
     session.dispose()
   })
 

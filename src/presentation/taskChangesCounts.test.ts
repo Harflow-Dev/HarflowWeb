@@ -311,7 +311,7 @@ describe('row content-state labels', () => {
           content: contentState('not_captured', 'capture_timeout', null),
         }),
       ),
-    ).toBe('No text · capture timeout')
+    ).toBe('No text · time limit')
     expect(
       changesRowStateLabel(
         row({

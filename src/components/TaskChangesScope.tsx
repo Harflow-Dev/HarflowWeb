@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import {
   taskChangesRowEntry,
   type TaskChangesEntryRef,
@@ -130,6 +131,7 @@ function FileRow({
   const state = changesRowStateLabel(row)
   const identity = rowIdentity(taskId, repo, scopeId, row)
   const dimClass = disabled ? ' hd-m05-file--dim' : ''
+  const diffId = useId()
 
   if (!disclosable) {
     return (
@@ -145,7 +147,6 @@ function FileRow({
     )
   }
 
-  const diffId = `changes-diff-${identity.replace(/\|/g, '-')}`
   return (
     <div className="hd-m05-inline" data-row-identity={identity}>
       <button

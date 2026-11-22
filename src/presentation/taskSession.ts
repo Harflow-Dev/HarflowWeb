@@ -46,7 +46,6 @@ import {
   openedPaneState,
   revealEventsFactsState,
 } from './taskSessionPaneOpen'
-import { changesEntriesEqual } from './taskSessionChanges'
 import {
   cancelledQueuedMessageState,
   seededMessagingChromeState,
@@ -246,14 +245,11 @@ export class TaskSession {
   }
 
   selectChangedEntry(entry: TaskChangesEntryRef): void {
-    const collapsing = changesEntriesEqual(
-      entry,
-      this.state.selectedChangeEntry,
-    )
     const has = this.panes.hasChangesObservation()
     if (this.commit(nextSelectedEntryState(this.state, entry, has))) {
-      // Collapse only clears selection/text; do not re-query the list.
-      if (!collapsing) this.panes.beginChanges()
+      // Collapse clears selection/text then re-observes the list with no
+      // entry so live updates keep applying; expand loads that entry's text.
+      this.panes.beginChanges()
     }
   }
 

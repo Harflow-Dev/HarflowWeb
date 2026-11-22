@@ -17,8 +17,9 @@ export const TASK_TOPBAR_RESOURCE_ID = asTaskId(
 export const TASK_TOPBAR_MINIMUM_ID = asTaskId(
   '7be02d91-5a3c-4e8f-b1d6-0c42a9e73f0b',
 )
+// f08 is TASK_EVENTS_RESULT_USAGE_ID — do not reuse it in BY_ID merges.
 export const TASK_PANE_RUNNING_OPEN_ID = asTaskId(
-  '7be02d91-5a3c-4e8f-b1d6-0c42a9e73f08',
+  '7be02d91-5a3c-4e8f-b1d6-0c42a9e73f0c',
 )
 
 function runningBase(

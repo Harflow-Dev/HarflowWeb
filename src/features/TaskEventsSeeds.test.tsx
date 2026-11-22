@@ -3,9 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { PreviewShell } from '../composition'
 import {
   EVENTS_EMPTY_ROWS,
+  EVENTS_FACTS_RESULT_USAGE,
+  EVENTS_FACTS_USAGE,
   EVENTS_HISTORY_UNAVAILABLE,
   EVENTS_NOT_STARTED,
   EVENTS_PAGE_ERROR,
+  EVENTS_REPORTED_CAPTION,
 } from '../presentation/taskEventsCopy'
 
 afterEach(() => {
@@ -72,5 +75,47 @@ describe('Events scenario seeds reach the screen', () => {
     expect(
       within(pane).getByText(EVENTS_HISTORY_UNAVAILABLE.body),
     ).toBeInTheDocument()
+  })
+
+  it('result-usage opens the completed retry-budget task with reported tiles', async () => {
+    const pane = await openScenario('task-events-result-usage')
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByText('Add retry budget to delivery queue'),
+    ).toBeInTheDocument()
+    expect(within(pane).getByText(EVENTS_FACTS_RESULT_USAGE)).toBeInTheDocument()
+    expect(within(pane).getByText(EVENTS_REPORTED_CAPTION)).toBeInTheDocument()
+    expect(
+      within(pane).getByText(
+        /Updated the delivery queue to enforce a retry budget/,
+      ),
+    ).toBeInTheDocument()
+    expect(within(pane).getByText('21m 04s')).toBeInTheDocument()
+    expect(within(pane).getByText('12,430')).toBeInTheDocument()
+    expect(within(pane).getByText('2,104')).toBeInTheDocument()
+    expect(within(pane).getByText('Unavailable')).toBeInTheDocument()
+    const reported = pane.querySelector(
+      'details[data-group="reported"]',
+    ) as HTMLDetailsElement | null
+    expect(reported?.open).toBe(true)
+  })
+
+  it('usage opens the completed retry-budget task with usage only', async () => {
+    const pane = await openScenario('task-events-usage')
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByText('Add retry budget to delivery queue'),
+    ).toBeInTheDocument()
+    expect(within(pane).getByText(EVENTS_FACTS_USAGE)).toBeInTheDocument()
+    expect(within(pane).getByText(EVENTS_REPORTED_CAPTION)).toBeInTheDocument()
+    expect(within(pane).getByText('21m 04s')).toBeInTheDocument()
+    expect(within(pane).getByText('12,430')).toBeInTheDocument()
+    expect(within(pane).getByText('2,104')).toBeInTheDocument()
+    expect(within(pane).getByText('Unavailable')).toBeInTheDocument()
+    expect(
+      within(pane).queryByText(
+        /Updated the delivery queue to enforce a retry budget/,
+      ),
+    ).toBeNull()
   })
 })

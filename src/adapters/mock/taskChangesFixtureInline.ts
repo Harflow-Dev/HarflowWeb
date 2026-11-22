@@ -5,6 +5,7 @@ import {
   taskChangesEntriesEqual,
   type TaskChangesEntryRef,
   type TaskChangesObservation,
+  type TaskChangesRow,
   type TaskChangesTextObservation,
   type TaskId,
 } from '../../model'
@@ -34,6 +35,66 @@ import {
 import { parseDiffLines, textObservation } from './taskChangesFixtureSamples'
 import { configChunkText, queueText } from './taskChangesFixtureText'
 
+function inlineCommittedRows(): readonly TaskChangesRow[] {
+  return [
+    row({
+      path: QUEUE_PY_PATH,
+      status: 'modified',
+      additions: 24,
+      deletions: 3,
+    }),
+    row({
+      path: CONFIG_PY_PATH,
+      status: 'modified',
+      additions: 2,
+      deletions: 0,
+    }),
+    row({
+      path: TEST_QUEUE_PATH,
+      status: 'added',
+      additions: 31,
+      deletions: 0,
+    }),
+    row({
+      path: RETRY_PY_PATH,
+      status: 'modified',
+      additions: 3,
+      deletions: 1,
+    }),
+    row({
+      path: OLD_PY_PATH,
+      status: 'modified',
+      additions: 1,
+      deletions: 1,
+    }),
+  ]
+}
+
+function inlineWorkingRows(): readonly TaskChangesRow[] {
+  return [
+    row({
+      path: QUEUE_PY_PATH,
+      status: 'modified',
+      additions: 1,
+      deletions: 1,
+    }),
+    row({
+      path: NOTES_DIR_PATH,
+      status: 'untracked',
+      additions: null,
+      deletions: null,
+      content: contentState('not_captured', 'untracked', null),
+    }),
+    row({
+      path: LOGO_PNG_PATH,
+      status: 'modified',
+      additions: null,
+      deletions: null,
+      content: contentState('binary', null, null),
+    }),
+  ]
+}
+
 export function inlineDoc(taskId: TaskId): TaskChangesObservation {
   return observation({
     taskId,
@@ -42,63 +103,11 @@ export function inlineDoc(taskId: TaskId): TaskChangesObservation {
         repositoryRoot: HARFLOW_WEB_ROOT,
         committed: committedScope({
           rowCount: 5,
-          rows: [
-            row({
-              path: QUEUE_PY_PATH,
-              status: 'modified',
-              additions: 24,
-              deletions: 3,
-            }),
-            row({
-              path: CONFIG_PY_PATH,
-              status: 'modified',
-              additions: 2,
-              deletions: 0,
-            }),
-            row({
-              path: TEST_QUEUE_PATH,
-              status: 'added',
-              additions: 31,
-              deletions: 0,
-            }),
-            row({
-              path: RETRY_PY_PATH,
-              status: 'modified',
-              additions: 3,
-              deletions: 1,
-            }),
-            row({
-              path: OLD_PY_PATH,
-              status: 'modified',
-              additions: 1,
-              deletions: 1,
-            }),
-          ],
+          rows: inlineCommittedRows(),
         }),
         working: workingScope({
           rowCount: 3,
-          rows: [
-            row({
-              path: QUEUE_PY_PATH,
-              status: 'modified',
-              additions: 1,
-              deletions: 1,
-            }),
-            row({
-              path: NOTES_DIR_PATH,
-              status: 'untracked',
-              additions: null,
-              deletions: null,
-              content: contentState('not_captured', 'untracked', null),
-            }),
-            row({
-              path: LOGO_PNG_PATH,
-              status: 'modified',
-              additions: null,
-              deletions: null,
-              content: contentState('binary', null, null),
-            }),
-          ],
+          rows: inlineWorkingRows(),
         }),
       }),
     ],

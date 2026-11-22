@@ -21,6 +21,7 @@ import {
   RETRY_ENTRY,
   RETRY_PY_PATH,
   SAME_PATH_WORKING,
+  TEST_ENTRY,
   TEST_QUEUE_PATH,
   committedScope,
   contentAvailable,

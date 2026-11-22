@@ -64,6 +64,10 @@ export type ScenarioId =
   | 'workflow-run-composer-edge-parallel'
   | 'workflow-run-composer-edge-graph'
   | 'workflow-run-topbar-no-more'
+  | 'workflow-run-inspector-approvals-single'
+  | 'workflow-run-inspector-approvals'
+  | 'workflow-run-inspector-approvals-expanded'
+  | 'workflow-run-inspector-approvals-settled'
   | TaskPaneTopbarScenarioId
   | TaskMessagesScenarioId
   | TaskApprovalsScenarioId

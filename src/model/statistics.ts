@@ -1,7 +1,7 @@
 import type { HarnessId } from './ids'
 
-/** Approved range selector ids from statistics/overview. */
-export type StatisticsRangeId = '7d' | '30d' | 'all'
+/** Approved range selector ids (owner 2026-11-21: 7 days and 30 days only). */
+export type StatisticsRangeId = '7d' | '30d'
 
 export const STATISTICS_RANGES: readonly {
   readonly id: StatisticsRangeId
@@ -9,7 +9,6 @@ export const STATISTICS_RANGES: readonly {
 }[] = [
   { id: '7d', label: '7 days' },
   { id: '30d', label: '30 days' },
-  { id: 'all', label: 'All time' },
 ]
 
 /**

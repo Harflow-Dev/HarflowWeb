@@ -108,7 +108,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Workflows list | Approved `workflows/list` definition rows |
 | Workflows empty | Approved `workflows/empty` specimen |
 | Resources slots | Approved `resources/slots` harness cards + waiting list |
-| Statistics overview | Approved `statistics/overview` ranges (7d + 30d populated; All time incomplete) |
+| Statistics overview | Approved `statistics/overview` ranges (7 days + 30 days only; 30 days default). Design `be78fa4` retired `statistics/all-time` → overview |
 | Task running | Approved `task/running-stop` (M05). Legacy id — same seed as **Task · running stop** |
 | Task failed | Approved `task/failed-continue` (M05). Legacy id — same seed as **Task · failed continue** |
 | Task done | Opens the retry-budget task (`task-retry-budget-done`) with its summary and the read-only Changes pane open. Same single-file Changes document as **Task · Changes · one repository** |
@@ -217,6 +217,20 @@ Owner-approved Design `9cfcc3f` companions live in
 | `workflow-run-composer-edge-parallel` | `workflow-run/composer-edge-parallel` | Task lane composer edge |
 | `workflow-run-composer-edge-graph` | `workflow-run/composer-edge-graph` | On-demand worker composer edge |
 | `workflow-run-topbar-no-more` | `workflow-run/topbar-no-more` | Run started line; no More actions; sidebar elapsed |
+
+Selected workflow inspector approval scenarios (Design `cc96337` / owner
+decision recorded at `be78fa4`) live in
+`src/adapters/mock/scenarioCatalogInspectorApprovals.ts`:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-run-inspector-approvals-single` | `workflow-run/inspector-approvals-single` | One expandable request on Open pull request; shared scroll; no composer |
+| `workflow-run-inspector-approvals` | `workflow-run/inspector-approvals` | Five requests (first open), queued reply + Cancel, blank composer (no Send now) |
+| `workflow-run-inspector-approvals-expanded` | `workflow-run/inspector-approvals-expanded` | Several cards open; long commands wrap with no inner scroller |
+| `workflow-run-inspector-approvals-settled` | `workflow-run/inspector-approvals-settled` | First card answered elsewhere (`Answered in Harflow · approve`) |
+
+`workflow-run/inspector-approvals-steering` is out of scope: Web does not render
+the orchestrator steering pane.
 
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.

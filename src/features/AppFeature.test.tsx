@@ -691,6 +691,12 @@ describe('AppFeature navigation', () => {
       screen.getByRole('table', { name: /Tasks per day for 30 days/ }),
     ).toBeInTheDocument()
 
+    const period = screen.getByRole('group', { name: 'Period' })
+    expect(within(period).getByRole('button', { name: '7 days' })).toBeInTheDocument()
+    expect(within(period).getByRole('button', { name: '30 days' })).toBeInTheDocument()
+    expect(within(period).queryByRole('button', { name: 'All time' })).toBeNull()
+    expect(presenter.getState().statistics.selectedRange).toBe('30d')
+
     await user.click(screen.getByRole('button', { name: '7 days' }))
     expect(await screen.findByText('76')).toBeInTheDocument()
     expect(screen.queryByText('284')).not.toBeInTheDocument()
@@ -698,16 +704,8 @@ describe('AppFeature navigation', () => {
     expect(screen.getByText('$0.00')).toBeInTheDocument()
     expect(starts).toHaveLength(0)
 
-    await user.click(screen.getByRole('button', { name: 'All time' }))
-    expect(await screen.findByText(/Incomplete coverage/)).toBeInTheDocument()
-    expect(
-      screen.getByText('Retained history (not all-time)'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText('91%')).not.toBeInTheDocument()
-    expect(screen.queryByText('06:12')).not.toBeInTheDocument()
-
     await user.click(screen.getByRole('button', { name: 'Resources' }))
-    expect(presenter.getState().statistics.selectedRange).toBe('all')
+    expect(presenter.getState().statistics.selectedRange).toBe('7d')
     expect(starts).toHaveLength(0)
   })
 

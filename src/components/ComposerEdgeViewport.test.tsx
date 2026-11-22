@@ -78,6 +78,26 @@ describe('ComposerEdgeViewport', () => {
     expect(viewport).not.toHaveClass('has-more')
   })
 
+  it('clears has-more while keyboard focus is inside the feed', () => {
+    const { viewport, scroll } = mountViewport()
+    stubScrollMetrics(scroll, {
+      scrollHeight: 400,
+      clientHeight: 200,
+      scrollTop: 0,
+    })
+    const focusable = document.createElement('button')
+    focusable.textContent = 'row'
+    scroll.appendChild(focusable)
+    act(() => {
+      scroll.dispatchEvent(new Event('scroll'))
+    })
+    expect(viewport).toHaveClass('has-more')
+    act(() => {
+      focusable.focus()
+    })
+    expect(viewport).not.toHaveClass('has-more')
+  })
+
   it('works without ResizeObserver via scroll and window resize', () => {
     // No ResizeObserver stub — jsdom falls back to scroll / window resize.
     const { viewport, scroll, fade } = mountViewport()

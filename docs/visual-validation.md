@@ -1051,8 +1051,8 @@ Events tab) under `previously-approved-recaptures/`. Transcript closed and
   preview-grid capture trap described above.
 - No approved specimen for over-limit, permission-denied, or unsupported harness
   semantics; those were not invented in UI or fixtures.
-- Statistics “All time” incomplete retained-history treatment is intentional and
-  not a claim of visual approval for an all-time populated specimen.
+- Statistics All time was retired (Design `be78fa4`); the Period control offers
+  only 7 days and 30 days (30 days default).
 - No public ctl statistics or transcript contract; success rate / median / cost
   and transcript blocks are fixture facts with explicit coverage gates.
 - Running-, failed-, and completed-task captures omit specimen right-pane /

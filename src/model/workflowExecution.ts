@@ -41,6 +41,33 @@ export type WorkflowRunApproval = {
   readonly access: string
 }
 
+/** Mock inspector decision (Design selected-inspector-approvals). */
+export type WorkflowInspectorApprovalDecision = 'approve' | 'reject'
+
+/**
+ * Expandable task-approval request in the selected workflow inspector.
+ * Card fields mirror the Design specimen; the mock does not invent contract
+ * fields beyond the drawn request surface.
+ */
+export type WorkflowInspectorApproval = {
+  readonly id: string
+  readonly title: string
+  readonly source: string
+  readonly body: string
+  readonly command: string
+  readonly access: string
+  /** Seed this card open (independent of siblings). */
+  readonly defaultOpen?: boolean
+  /** Seeded settled outcome (answered-elsewhere specimen). */
+  readonly settledDecision?: WorkflowInspectorApprovalDecision
+}
+
+/** Queued reply bubble inside the inspector scroll (node-message-queued). */
+export type WorkflowRunQueuedReply = {
+  readonly id: string
+  readonly text: string
+}
+
 export type WorkflowRunDetail = {
   readonly title: string
   readonly statusLabel: string
@@ -50,6 +77,8 @@ export type WorkflowRunDetail = {
   readonly message: string
   readonly tools: readonly WorkflowRunTool[]
   readonly approval: WorkflowRunApproval
+  /** When set, replaces the single publish card with expandable requests. */
+  readonly inspectorApprovals?: readonly WorkflowInspectorApproval[]
 }
 
 /** One recorded call label. Rows are not a selection control. */
@@ -80,6 +109,10 @@ export type WorkflowRunOnDemand = {
   readonly introduction: string
   readonly calls: readonly WorkflowRunCallRow[]
   readonly call: WorkflowRunOnDemandCall
+  /** Expandable approval requests in this node's inspector scroll. */
+  readonly inspectorApprovals?: readonly WorkflowInspectorApproval[]
+  /** Queued outgoing reply at the bottom of the same scroll. */
+  readonly queuedReply?: WorkflowRunQueuedReply
 }
 
 /** Lane status for the read-only Parallel run view. */

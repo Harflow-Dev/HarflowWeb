@@ -1,5 +1,6 @@
 import type { WorkflowRunDetail as Detail, WorkflowRunTool } from '../model'
 import { Icon } from './Icon'
+import { InspectorApprovalCards } from './InspectorApprovalCards'
 import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
 type Props = {
@@ -8,6 +9,13 @@ type Props = {
 
 /** Selected Open pull request pane. Approve, reject, and goal edits stay disabled. */
 export function WorkflowRunDetail({ detail }: Props) {
+  const expandable = detail.inspectorApprovals
+  const trailing =
+    expandable && expandable.length > 0 ? (
+      <InspectorApprovalCards approvals={expandable} />
+    ) : (
+      <PublishApproval detail={detail} />
+    )
   return (
     <aside className="hd-pane" style={{ width: 460 }} aria-label="Selected step">
       <div className="hd-pane__head">
@@ -20,6 +28,7 @@ export function WorkflowRunDetail({ detail }: Props) {
       </div>
       <div
         className="hd-scroll hd-thin-scroll"
+        data-inspector-scroll=""
         style={{
           padding: 'var(--space-4) var(--space-4) var(--space-6)',
           display: 'flex',
@@ -35,7 +44,7 @@ export function WorkflowRunDetail({ detail }: Props) {
         {detail.tools.map((tool) => (
           <ToolRow key={tool.id} tool={tool} />
         ))}
-        <Approval detail={detail} />
+        {trailing}
       </div>
     </aside>
   )
@@ -114,7 +123,7 @@ function ToolRow({ tool }: { readonly tool: WorkflowRunTool }) {
   )
 }
 
-function Approval({ detail }: { readonly detail: Detail }) {
+function PublishApproval({ detail }: { readonly detail: Detail }) {
   const approval = detail.approval
   return (
     <div className="hd-approval" role="group" aria-label="Approval needed" style={{ flex: 'none' }}>

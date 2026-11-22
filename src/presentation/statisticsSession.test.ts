@@ -280,10 +280,41 @@ describe('StatisticsSession', () => {
   })
 
   it('suppresses derived metrics when coverage is incomplete', async () => {
-    const { port } = createCapturingPort()
+    const thirty = statisticsLoadFor('30d')
+    if (thirty.kind !== 'ready') throw new Error('expected ready fixture')
+    const incomplete: StatisticsLoad = {
+      kind: 'ready',
+      observation: {
+        ...thirty.observation,
+        coverage: {
+          kind: 'incomplete',
+          reason: 'Partial accounting specimen for sanitization.',
+        },
+        tasksRunCaption: 'Incomplete coverage specimen',
+        agentTime: { kind: 'unknown' },
+        successRate: {
+          kind: 'suppressed',
+          reason: 'Incomplete population; success rate not computed.',
+        },
+        byHarness: thirty.observation.byHarness.map((row) => ({
+          ...row,
+          successRate: {
+            kind: 'suppressed' as const,
+            reason: 'Incomplete population; success rate not computed.',
+          },
+          medianDuration: {
+            kind: 'suppressed' as const,
+            reason: 'Incomplete population; median not computed.',
+          },
+        })),
+      },
+    }
+    const { port } = createCapturingPort((range) =>
+      range === '7d' ? incomplete : statisticsLoadFor(range),
+    )
     const session = new StatisticsSession(createLoadStatisticsUseCase(port))
     session.start()
-    session.selectRange('all')
+    session.selectRange('7d')
     await flush()
     const load = session.getState().load
     expect(load.kind).toBe('ready')
@@ -291,7 +322,7 @@ describe('StatisticsSession', () => {
     expect(load.observation.coverage.kind).toBe('incomplete')
     expect(load.observation.successRate.kind).toBe('suppressed')
     expect(load.observation.agentTime.kind).toBe('unknown')
-    expect(load.observation.tasksRunCaption).toContain('not all-time')
+    expect(load.observation.tasksRunCaption).toContain('Incomplete coverage')
     for (const row of load.observation.byHarness) {
       expect(row.successRate.kind).toBe('suppressed')
       expect(row.medianDuration.kind).toBe('suppressed')
@@ -306,13 +337,13 @@ describe('StatisticsSession', () => {
       kind: 'ready',
       observation: {
         ...thirty.observation,
-        range: 'all',
-        rangeLabel: 'All time',
+        range: '7d',
+        rangeLabel: '7 days',
         coverage: {
           kind: 'incomplete',
           reason: 'Deliberately incomplete with reported metrics attached.',
         },
-        tasksRunCaption: 'Retained history (not all-time)',
+        tasksRunCaption: 'Incomplete coverage specimen',
         successRate: {
           kind: 'reported',
           percent: 91,
@@ -332,11 +363,11 @@ describe('StatisticsSession', () => {
       },
     }
     const { port } = createCapturingPort((range) =>
-      range === 'all' ? poisoned : statisticsLoadFor(range),
+      range === '7d' ? poisoned : statisticsLoadFor(range),
     )
     const session = new StatisticsSession(createLoadStatisticsUseCase(port))
     session.start()
-    session.selectRange('all')
+    session.selectRange('7d')
     await flush()
     const load = session.getState().load
     expect(load.kind).toBe('ready')
@@ -355,6 +386,16 @@ describe('StatisticsSession', () => {
       expect(row.successRate.kind).toBe('suppressed')
       expect(row.medianDuration.kind).toBe('suppressed')
     }
+    session.dispose()
+  })
+
+  it('offers only 7 days and 30 days with 30 days selected by default', async () => {
+    const { port, rangesObserved } = createCapturingPort()
+    const session = new StatisticsSession(createLoadStatisticsUseCase(port))
+    session.start()
+    await flush()
+    expect(session.getState().selectedRange).toBe('30d')
+    expect(rangesObserved()).toEqual(['30d'])
     session.dispose()
   })
 

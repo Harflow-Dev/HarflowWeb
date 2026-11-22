@@ -33,19 +33,32 @@ export function ComposerEdgeViewport({
 }: Props) {
   const localRef = useRef<HTMLDivElement>(null)
   const ref = scrollRef ?? localRef
-  const [hasMore, setHasMore] = useState(false)
+  const [contentBelow, setContentBelow] = useState(false)
+  const [feedFocused, setFeedFocused] = useState(false)
   const didScrollEnd = useRef(false)
+  // Design selected-inspector-approvals: clear the fade at end or while
+  // keyboard focus is inside the feed.
+  const hasMore = contentBelow && !feedFocused
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const update = () => setHasMore(contentRemainsBelow(el))
+    const update = () => setContentBelow(contentRemainsBelow(el))
+    const onFocusIn = () => setFeedFocused(true)
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget
+      if (next instanceof Node && el.contains(next)) return
+      setFeedFocused(false)
+      update()
+    }
     if (scrollToEndOnMount && !didScrollEnd.current) {
       el.scrollTop = el.scrollHeight
       didScrollEnd.current = true
     }
     update()
     el.addEventListener('scroll', update, { passive: true })
+    el.addEventListener('focusin', onFocusIn)
+    el.addEventListener('focusout', onFocusOut)
     window.addEventListener('resize', update)
     let resize: ResizeObserver | null = null
     let mutate: MutationObserver | null = null
@@ -65,6 +78,8 @@ export function ComposerEdgeViewport({
     }
     return () => {
       el.removeEventListener('scroll', update)
+      el.removeEventListener('focusin', onFocusIn)
+      el.removeEventListener('focusout', onFocusOut)
       window.removeEventListener('resize', update)
       resize?.disconnect()
       mutate?.disconnect()

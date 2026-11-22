@@ -518,8 +518,29 @@ grant approvals, answer questions, or touch the task store.
   and median duration are fixture facts when coverage is complete. Incomplete
   coverage is sanitized in presentation so reported success/median cannot reach
   the UI. There is no public ctl statistics contract in this slice.
-- “All time” uses incomplete retained-history coverage rather than inventing
-  all-time engine totals (retained history ≠ all-time).
+- **Owner decision 2026-11-21 (Design `be78fa4`): Statistics period amendment.**
+  The Period selector offers only **7 days** and **30 days**, with **30 days**
+  selected by default. `All time` is removed from the Web model
+  (`StatisticsRangeId`), fixtures, scenarios, and tests. Design route
+  `statistics/all-time` is retired and opens `statistics/overview`. The loading
+  skeleton chrome allowlist matches (no All time label). Incomplete-coverage
+  sanitization remains for partial-accounting specimens; it is no longer tied
+  to an All time range.
+- **Selected workflow inspector approvals** (Design `cc96337`, owner decision
+  recorded at `be78fa4`): expandable `hd-root-approval` cards share the
+  inspector scroll with goal/call/activity content; the task header and
+  composer stay anchored. Mock Approve once / Reject replace the acted-on
+  controls with `Answered in Harflow · {decision}` and focus the result.
+  Expanding one card does not collapse another. Long commands use
+  `overflow-wrap` / no inner scroller. Queued replies use the shared
+  `QueuedMessageBubbles` (Cancel unavailable). Composer edge fade clears at
+  end **or** while keyboard focus is inside the feed. Blank node composer has
+  no Send now. Scenarios:
+  `workflow-run-inspector-approvals-single`, `…-approvals`, `…-expanded`,
+  `…-settled`. **Out of scope:** `workflow-run/inspector-approvals-steering`
+  — Web does not render the orchestrator steering pane (see Known deviations
+  on steering). Reuses `APPROVAL_COPY` / `hd-approval*` styling; mock fields
+  stay within the drawn request surface (no invented checkpoint wire fields).
 - Running-task view implements `task/running`: slim header, transcript,
   expandable tools, working indication, follow-up composer shell with Stop.
 - Failed-task view implements `task/failed`: failed badge, diagnostic transcript,

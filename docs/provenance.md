@@ -147,9 +147,8 @@
   - `workflows/empty/light` and `/dark`
   - `resources/slots/light` and `/dark` (populated, full-with-waiters, zero-holder,
     and not-installed cards; waiting list)
-  - `statistics/overview/light` and `/dark` (range selector retained; 7-day and
-    30-day populated fixtures; All time selects retained-history incomplete
-    coverage rather than inventing all-time totals)
+  - `statistics/overview/light` and `/dark` (range selector: 7 days and 30 days
+    only, 30 days default per Design `be78fa4`; All time retired)
   - `task/running/light` and `/dark` (slim header, transcript surface rows,
     expandable tool disclosures, follow-up composer shell — send/stop
     unavailable; no right pane for this mapped fixture)
@@ -293,8 +292,9 @@
   facts** for review, not computed engine semantics.
 - Success rate and median duration are **suppressed** when coverage is
   incomplete; the client does not derive them from partial populations.
-- “All time” cannot present retained mock history as all-time history; the All
-  time selection uses incomplete coverage with an explicit retained-window note.
+- All time was retired (Design `be78fa4`, 2026-11-21). Incomplete-coverage
+  sanitization remains for partial-accounting specimens without an All time
+  range.
 - Missing cost (`unavailable`) stays distinct from observed zero cost. Cost is
   never inferred from token counts.
 - Harness row labels are fixture presentation labels, not installed/qualified

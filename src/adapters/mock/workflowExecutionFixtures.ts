@@ -9,6 +9,7 @@ import {
   type WorkflowRunOnDemand,
   type WorkflowRunOnDemandCall,
 } from '../../model'
+import { inspectorApprovalRunForScenario } from './inspectorApprovalFixtures'
 import {
   NIGHTLY_PUBLISH_SNAPSHOT,
   NIGHTLY_REQUESTER_MODEL,
@@ -185,6 +186,10 @@ export function workflowExecutionLoadForScenario(
       }
     })
     return { kind: 'ready', run: { ...load.run, onDemand } }
+  }
+  const inspector = inspectorApprovalRunForScenario(load.run, scenarioId)
+  if (inspector !== null) {
+    return { kind: 'ready', run: inspector }
   }
   return load
 }

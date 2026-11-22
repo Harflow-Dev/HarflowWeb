@@ -1,6 +1,6 @@
 /**
  * Deterministic statistics fixtures from HarflowDesign
- * 3643d083… v2/scripts/screens-statistics.js state statistics/overview.
+ * statistics/overview (ranges: 7 days + 30 days; All time retired be78fa4).
  * Mock-only presentation — not a public ctl statistics catalog.
  */
 import type {
@@ -23,9 +23,6 @@ const PROVENANCE_30D =
 
 const PROVENANCE_7D =
   'Mock fixture for the 7-day range; distinct totals from the 30-day specimen.'
-
-const PROVENANCE_ALL =
-  'Mock retained-history window only — not all-time engine history.'
 
 function sumDaily(daily: readonly DailyTaskBucket[]): {
   tasks: number
@@ -123,41 +120,10 @@ function observation7d(): StatisticsObservation {
   })
 }
 
-/**
- * Selecting "All time" must not present retained history as all-time.
- * Incomplete coverage is enforced again in presentation sanitization.
- * This fixture deliberately keeps reported harness metrics so sanitization
- * is not fixture-dependent; session tests also supply a worse case.
- */
-function observationAllRetained(): StatisticsObservation {
-  const retained = observation30d()
-  return {
-    ...retained,
-    range: 'all',
-    rangeLabel: 'All time',
-    coverage: {
-      kind: 'incomplete',
-      reason:
-        'Retained mock history is a bounded window, not all-time engine history.',
-    },
-    provenance: PROVENANCE_ALL,
-    tasksRun: 412,
-    tasksRunCaption: 'Retained history (not all-time)',
-    // Intentionally leave reported success/median from retained rows —
-    // presentation must suppress them for incomplete coverage.
-    agentTime: { kind: 'unknown' },
-    reportedCost: {
-      kind: 'unavailable',
-      caption: 'Cost coverage incomplete for the retained window',
-    },
-  }
-}
-
 export function statisticsObservationFor(
   range: StatisticsRangeId,
 ): StatisticsObservation {
   if (range === '7d') return observation7d()
-  if (range === 'all') return observationAllRetained()
   return observation30d()
 }
 

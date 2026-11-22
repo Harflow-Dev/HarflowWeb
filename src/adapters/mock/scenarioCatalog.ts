@@ -2,6 +2,7 @@ import { asTaskId } from '../../model'
 import { emptySidebar, partialSidebar } from './fixtures'
 import { emptyNeedsYouLoad } from './needsYouFixtures'
 import { accepted, base, readyContext } from './scenarioBase'
+import { CAPACITY_SCENARIOS } from './scenarioCatalogCapacity'
 import { CENTERED_SCENARIOS } from './scenarioCatalogCentered'
 import { LOADING_SCENARIOS } from './scenarioCatalogLoading'
 import { MINIMUM_SCENARIOS } from './scenarioCatalogMinimum'
@@ -219,6 +220,7 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
     holdStart: false,
   }),
   ...LOADING_SCENARIOS,
+  ...CAPACITY_SCENARIOS,
   ...MINIMUM_SCENARIOS,
   ...CENTERED_SCENARIOS,
   ...SIDEBAR_HISTORY_SCENARIOS,

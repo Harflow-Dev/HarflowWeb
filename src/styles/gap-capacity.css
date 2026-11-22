@@ -1,0 +1,29 @@
+/* Resources and Statistics capacity states (Design be78fa4). Tokens only. */
+
+.hd-meter__cell.hd-gap-cell--over {
+  outline: 1.5px solid var(--warning);
+  outline-offset: 1px;
+}
+
+.hd-gap-holder-note {
+  padding: 0 var(--space-2);
+  color: var(--warning);
+}
+
+.hd-gap-banner {
+  margin-bottom: var(--space-4);
+  align-items: center;
+}
+
+.hd-gap-empty--failed .hd-empty__icon {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+.hd-gap-stat-note {
+  margin: var(--space-2) 0 0;
+}
+
+.hd-stat__value.hd-gap-stat-value--unavailable {
+  color: var(--text-tertiary);
+}

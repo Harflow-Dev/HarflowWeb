@@ -36,9 +36,27 @@ export class ResourcesSession {
     this.observationEpoch += 1
     const gen = this.observationEpoch
     this.observation?.cancel()
-    this.publish({ load: { kind: 'loading' } })
+    this.publish({ load: { kind: 'loading' }, retryInFlight: false })
     this.observation = this.loadResources.observe((load) =>
       this.applyLoad(load, gen),
+    )
+  }
+
+  /**
+   * Explicit Retry: re-observes through LoadResourcesUseCase.
+   * Disabled while in flight; stale keeps last-good data on failure.
+   */
+  retry(): void {
+    if (this.disposed || this.state.retryInFlight) return
+    const current = this.state.load
+    if (current.kind !== 'unavailable' && current.kind !== 'stale') return
+    this.observationEpoch += 1
+    const gen = this.observationEpoch
+    this.observation?.cancel()
+    this.observation = null
+    this.publish({ load: current, retryInFlight: true })
+    this.observation = this.loadResources.observe((load) =>
+      this.applyRetry(load, gen, current),
     )
   }
 
@@ -51,7 +69,34 @@ export class ResourcesSession {
 
   private applyLoad(load: ResourcesLoad, gen: number): void {
     if (this.disposed || gen !== this.observationEpoch) return
-    this.publish({ load })
+    this.publish({ load, retryInFlight: false })
+  }
+
+  private applyRetry(
+    load: ResourcesLoad,
+    gen: number,
+    previous: ResourcesLoad,
+  ): void {
+    if (this.disposed || gen !== this.observationEpoch) return
+    if (
+      previous.kind === 'stale' &&
+      (load.kind === 'unavailable' || load.kind === 'stale')
+    ) {
+      const reason =
+        load.kind === 'stale'
+          ? load.reason
+          : load.message.trim() || previous.reason
+      this.publish({
+        load: {
+          kind: 'stale',
+          observation: previous.observation,
+          reason,
+        },
+        retryInFlight: false,
+      })
+      return
+    }
+    this.publish({ load, retryInFlight: false })
   }
 
   private publish(next: ResourcesScreenState): void {

@@ -134,6 +134,8 @@ function bindComposer(session: AppSession): Pick<
   | 'cycleAppearance'
   | 'setSidebarCollapsed'
   | 'selectStatisticsRange'
+  | 'retryResources'
+  | 'retryStatistics'
   | 'selectSettingsSection'
   | 'setExpandedHarness'
 > {
@@ -155,6 +157,8 @@ function bindComposer(session: AppSession): Pick<
     cycleAppearance: () => session.cycleAppearance(),
     setSidebarCollapsed: (collapsed) => session.setSidebarCollapsed(collapsed),
     selectStatisticsRange: (range) => session.selectStatisticsRange(range),
+    retryResources: () => session.retryResources(),
+    retryStatistics: () => session.retryStatistics(),
     selectSettingsSection: (section) => session.selectSettingsSection(section),
     setExpandedHarness: (id) => session.setExpandedHarness(id),
   }

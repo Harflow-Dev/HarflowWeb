@@ -139,6 +139,16 @@ export class AppSession extends AppSessionCollaborators {
     this.children.statistics.selectRange(range)
   }
 
+  /** Explicit Resources Retry (unavailable / stale). */
+  retryResources(): void {
+    this.children.resources.retry()
+  }
+
+  /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
+  retryStatistics(): void {
+    this.children.statistics.retry()
+  }
+
   selectSettingsSection(section: SettingsSection): void {
     if (this.settingsSection === section) return
     this.settingsSection = section

@@ -22,9 +22,9 @@ const INCOMPLETE_MEDIAN: MedianDuration = {
  * carries them. Cost and task counts are left unchanged (unknown ≠ zero).
  */
 export function sanitizeStatisticsLoad(load: StatisticsLoad): StatisticsLoad {
-  if (load.kind !== 'ready') return load
+  if (load.kind !== 'ready' && load.kind !== 'stale') return load
   return {
-    kind: 'ready',
+    ...load,
     observation: sanitizeStatisticsObservation(load.observation),
   }
 }

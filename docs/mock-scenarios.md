@@ -108,7 +108,19 @@ populated fixture and shows a single “Mock engine” badge.
 | Workflows list | Approved `workflows/list` definition rows |
 | Workflows empty | Approved `workflows/empty` specimen |
 | Resources slots | Approved `resources/slots` harness cards + waiting list |
+| Resources not enabled | Approved `resources/not-enabled` (Design `be78fa4`). Opens Resources |
+| Resources unsupported | Approved `resources/unsupported` (Design `be78fa4`). Names `phase-slots.v1`; opens Resources |
+| Resources unavailable | Approved `resources/unavailable` (Design `be78fa4`). Retry; opens Resources |
+| Resources unavailable · permission | Approved `resources/unavailable-permission` (Design `be78fa4`). Engine message; opens Resources |
+| Resources empty | Approved `resources/empty` (Design `be78fa4`). Opens Resources |
+| Resources stale | Approved `resources/stale` (Design `be78fa4`). Last observations + Retry; opens Resources |
+| Resources over capacity | Approved `resources/over-capacity` (Design `be78fa4`). `used > capacity` on Codex; opens Resources |
 | Statistics overview | Approved `statistics/overview` ranges (7 days + 30 days only; 30 days default). Design `be78fa4` retired `statistics/all-time` → overview |
+| Statistics empty | Approved `statistics/empty` (Design `be78fa4`). Opens Statistics |
+| Statistics error | Approved `statistics/error` (Design `be78fa4`). Retry; opens Statistics |
+| Statistics stale | Approved `statistics/stale` (Design `be78fa4`). Last snapshot + Retry refresh; opens Statistics |
+| Statistics partial accounting | Approved `statistics/partial-accounting` (Design `be78fa4`). Cost Unavailable; opens Statistics |
+| Statistics unsupported | Approved `statistics/unsupported` (Design `be78fa4`). Opens Statistics |
 | Task running | Approved `task/running-stop` (M05). Legacy id — same seed as **Task · running stop** |
 | Task failed | Approved `task/failed-continue` (M05). Legacy id — same seed as **Task · failed continue** |
 | Task done | Opens the retry-budget task (`task-retry-budget-done`) with its summary and the read-only Changes pane open. Same single-file Changes document as **Task · Changes · one repository** |
@@ -196,6 +208,9 @@ Needs you approval scenarios (`needs-you/approval-*`, Design `56b49cb`) live in
 | `needs-you-checkpoint-stale` | `needs-you/checkpoint-stale` | Seeded `attention_checkpoint_stale` on the publish card; Refresh returns a new token; waiting 3 |
 
 First-load skeleton scenarios live in `src/adapters/mock/scenarioCatalogLoading.ts`.
+Resources and Statistics capacity states (`resources-*` / `statistics-*` gap
+routes, Design `be78fa4`) live in
+`src/adapters/mock/scenarioCatalogCapacity.ts`.
 M05 G-DIFF Changes scenarios (including `task-changes-loading`) live in
 `src/adapters/mock/scenarioCatalogTaskChanges.ts`.
 M05 Events tab scenarios live in `src/adapters/mock/scenarioCatalogTaskEvents.ts`.

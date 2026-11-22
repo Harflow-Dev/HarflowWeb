@@ -11,6 +11,7 @@ export type ResourceSlotHolder = {
 /**
  * Installed harness with known capacity.
  * `used: 0` is a real observation — never invent zeros for unknown capacity.
+ * Over-capacity (`used > capacity`) is derived in presentation.
  */
 export type InstalledResourceHarness = {
   readonly kind: 'installed'
@@ -48,10 +49,24 @@ export type ResourcesObservation = {
   readonly waiting: readonly ResourceWaitingTask[]
 }
 
+/**
+ * Resource slots load (phase-slots.v1).
+ * Over-capacity is not a load kind — derive from installed `used > capacity`.
+ * Permission refusals stay folded into `unavailable` with the engine message.
+ */
 export type ResourcesLoad =
   | { readonly kind: 'loading' }
+  | { readonly kind: 'not_enabled' }
+  | { readonly kind: 'unsupported' }
   | { readonly kind: 'unavailable'; readonly message: string }
+  | { readonly kind: 'empty' }
   | {
       readonly kind: 'ready'
       readonly observation: ResourcesObservation
+    }
+  | {
+      readonly kind: 'stale'
+      readonly observation: ResourcesObservation
+      /** Engine refresh failure text; presentation prefixes the Mac stale banner. */
+      readonly reason: string
     }

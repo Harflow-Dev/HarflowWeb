@@ -5,6 +5,7 @@ import './styles/tokens.css'
 import './styles/hd-bundle.css'
 import './styles/skeleton.css'
 import './styles/approval-states.css'
+import './styles/gap-capacity.css'
 import './styles/app.css'
 
 const root = document.getElementById('root')

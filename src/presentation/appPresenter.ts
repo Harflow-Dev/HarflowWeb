@@ -127,6 +127,10 @@ export type AppPresenter = {
   answerNeedsYouCheckpoint(itemId: string, decision: ApprovalDecision): void
   refreshNeedsYouCheckpoint(itemId: string): void
   selectStatisticsRange(range: StatisticsRangeId): void
+  /** Explicit Resources Retry (unavailable / stale). */
+  retryResources(): void
+  /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
+  retryStatistics(): void
   selectSettingsSection(section: SettingsSection): void
   setExpandedHarness(id: string | null): void
   setAppearance(appearance: Appearance): void

@@ -90,6 +90,7 @@ export function AppFeatureMain({
     return (
       <ResourcesMain
         state={state.resources}
+        onRetry={() => presenter.retryResources()}
         onUnavailable={(label) =>
           ephemeral.show({ kind: 'unavailable', text: label })
         }
@@ -101,6 +102,7 @@ export function AppFeatureMain({
       <StatisticsMain
         state={state.statistics}
         onSelectRange={(range) => presenter.selectStatisticsRange(range)}
+        onRetry={() => presenter.retryStatistics()}
       />
     )
   }

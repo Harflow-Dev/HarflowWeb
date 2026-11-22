@@ -19,6 +19,16 @@ export type StatisticsCoverage =
   | { readonly kind: 'complete' }
   | { readonly kind: 'incomplete'; readonly reason: string }
 
+/**
+ * Contract `accounting_coverage` plus the snapshot execution-record count.
+ * Presentation derives Complete / Partial / Unavailable from available vs eligible.
+ */
+export type AccountingCoverage = {
+  readonly availableExecutions: number
+  readonly eligibleExecutions: number
+  readonly executionRecords: number
+}
+
 /** Fixture-reported cost: observed zero is distinct from unavailable/missing. */
 export type ReportedCost =
   | { readonly kind: 'reported'; readonly amountUsd: number }
@@ -82,6 +92,7 @@ export type StatisticsObservation = {
   readonly range: StatisticsRangeId
   readonly rangeLabel: string
   readonly coverage: StatisticsCoverage
+  readonly accountingCoverage: AccountingCoverage
   /** Where these mock numbers come from (design specimen / retained window). */
   readonly provenance: string
   readonly units: {
@@ -102,10 +113,22 @@ export type StatisticsObservation = {
   readonly byHarness: readonly HarnessStatisticsRow[]
 }
 
+/**
+ * Statistics overview load (statistics-page.v1).
+ * Partial accounting is observation data under ready/stale, not a load kind.
+ */
 export type StatisticsLoad =
   | { readonly kind: 'loading' }
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'unsupported' }
   | { readonly kind: 'unavailable'; readonly message: string }
   | {
       readonly kind: 'ready'
       readonly observation: StatisticsObservation
+    }
+  | {
+      readonly kind: 'stale'
+      readonly observation: StatisticsObservation
+      /** Fixture reason after the Mac stale prefix. */
+      readonly reason: string
     }

@@ -1049,8 +1049,10 @@ Events tab) under `previously-approved-recaptures/`. Transcript closed and
 - Empty workflows and resources screenshots used `/preview` with the scenario
   panel hidden. Statistics and running-task verification use `/` to avoid the
   preview-grid capture trap described above.
-- No approved specimen for over-limit, permission-denied, or unsupported harness
-  semantics; those were not invented in UI or fixtures.
+- Approved Resources/Statistics capacity states (Design `be78fa4`) are reachable
+  from `/preview` (`resources-*` / `statistics-*` gap routes). Over-capacity,
+  unsupported, unavailable (including permission message), empty, and stale are
+  drawn; release/repair/configuration stay unavailable.
 - Statistics All time was retired (Design `be78fa4`); the Period control offers
   only 7 days and 30 days (30 days default).
 - No public ctl statistics or transcript contract; success rate / median / cost

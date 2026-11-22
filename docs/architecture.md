@@ -127,9 +127,16 @@ inspector scroll with the shared thin scrollbar; scrolling does not change
 selection. The locked orchestrator inspector is read-only fixture data for
 that definition. It has no delete control and no edge.
 Resources are read-only slot observation (usage, holders, waiters) — not
-administration, install, release, repair, or configuration. Statistics are
-read-only overview observations for an explicit typed range — not billing,
-filesystem, or invented engine metrics. Task transcripts are mock presentation
+administration, install, release, repair, or configuration. Load kinds cover
+loading, not enabled, unsupported, unavailable (engine message; permission
+refusals stay here), empty, ready, and stale (last-good observation + reason).
+Over-capacity is derived when installed `used > capacity`. Explicit Retry
+re-observes through `LoadResourcesUseCase` and is disabled while in flight.
+Statistics are read-only overview observations for an explicit typed range —
+not billing, filesystem, or invented engine metrics. Load kinds cover loading,
+empty, unsupported, unavailable (error), ready, and stale; partial accounting
+is observation `accountingCoverage` under ready/stale. Explicit Retry /
+Retry refresh re-observe through `LoadStatisticsUseCase`. Task transcripts are mock presentation
 evidence for an explicit task id — not a public ctl transcript protocol, and
 not follow-up / cancel / retry / copy-resume / approval / steering commands.
 Task changes are mock recorded-repository observations — not Git, patch apply,

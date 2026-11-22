@@ -58,13 +58,40 @@ export class StatisticsSession {
     this.beginObservation(range)
   }
 
+  /**
+   * Explicit Retry / Retry refresh: re-observes the selected range.
+   * Disabled while in flight; stale keeps last-good data on failure.
+   */
+  retry(): void {
+    if (this.disposed || this.state.retryInFlight) return
+    const current = this.state.load
+    if (current.kind !== 'unavailable' && current.kind !== 'stale') return
+    const range = this.state.selectedRange
+    this.observationEpoch += 1
+    const gen = this.observationEpoch
+    this.observation?.cancel()
+    this.observation = null
+    this.publish({
+      selectedRange: range,
+      load: current,
+      retryInFlight: true,
+    })
+    this.observation = this.loadStatistics.observe(range, (load) =>
+      this.applyRetry(load, gen, range, current),
+    )
+  }
+
   private beginObservation(range: StatisticsRangeId): void {
     this.observationEpoch += 1
     const gen = this.observationEpoch
     this.observation?.cancel()
     this.observation = null
     // Drop prior numbers immediately so a new range label never keeps stale totals.
-    this.publish({ selectedRange: range, load: { kind: 'loading' } })
+    this.publish({
+      selectedRange: range,
+      load: { kind: 'loading' },
+      retryInFlight: false,
+    })
     this.observation = this.loadStatistics.observe(range, (load) =>
       this.applyLoad(load, gen, range),
     )
@@ -77,12 +104,56 @@ export class StatisticsSession {
   ): void {
     if (this.disposed || gen !== this.observationEpoch) return
     if (expectedRange !== this.state.selectedRange) return
-    if (load.kind === 'ready' && load.observation.range !== expectedRange) {
+    if (
+      (load.kind === 'ready' || load.kind === 'stale') &&
+      load.observation.range !== expectedRange
+    ) {
       return
     }
     this.publish({
       selectedRange: this.state.selectedRange,
       load: sanitizeStatisticsLoad(load),
+      retryInFlight: false,
+    })
+  }
+
+  private applyRetry(
+    load: StatisticsLoad,
+    gen: number,
+    expectedRange: StatisticsRangeId,
+    previous: StatisticsLoad,
+  ): void {
+    if (this.disposed || gen !== this.observationEpoch) return
+    if (expectedRange !== this.state.selectedRange) return
+    if (
+      (load.kind === 'ready' || load.kind === 'stale') &&
+      load.observation.range !== expectedRange
+    ) {
+      return
+    }
+    if (
+      previous.kind === 'stale' &&
+      (load.kind === 'unavailable' || load.kind === 'stale')
+    ) {
+      const reason =
+        load.kind === 'stale'
+          ? load.reason
+          : load.message.trim() || previous.reason
+      this.publish({
+        selectedRange: this.state.selectedRange,
+        load: {
+          kind: 'stale',
+          observation: previous.observation,
+          reason,
+        },
+        retryInFlight: false,
+      })
+      return
+    }
+    this.publish({
+      selectedRange: this.state.selectedRange,
+      load: sanitizeStatisticsLoad(load),
+      retryInFlight: false,
     })
   }
 

@@ -45,6 +45,20 @@ export {
 } from './resourcesState'
 export { ResourcesSession } from './resourcesSession'
 export {
+  resourcesScreenView,
+  resourcesMeterView,
+  resourcesOvercommittedNote,
+  type ResourcesScreenView,
+  type ResourcesMeterView,
+  type ResourcesMeterCellKind,
+} from './resourcesView'
+export {
+  RESOURCES_RETRY_LABEL,
+  RESOURCES_OVERCOMMITTED_NOTE,
+  resourcesStaleBannerText,
+  resourcesUnavailableMessage,
+} from './resourcesCopy'
+export {
   initialSettingsGeneralState,
   type SettingsGeneralScreenState,
 } from './settingsGeneralState'
@@ -54,6 +68,20 @@ export {
   type StatisticsScreenState,
 } from './statisticsState'
 export { StatisticsSession } from './statisticsSession'
+export {
+  statisticsScreenView,
+  statisticsCostValue,
+  statisticsCostValueIsUnavailable,
+  isPartialAccounting,
+  type StatisticsScreenView,
+} from './statisticsView'
+export {
+  STATISTICS_RETRY_LABEL,
+  STATISTICS_RETRY_REFRESH_LABEL,
+  STATISTICS_COST_UNAVAILABLE,
+  statisticsStaleBannerText,
+  statisticsUsageAccountingLine,
+} from './statisticsCopy'
 export {
   sanitizeStatisticsLoad,
   sanitizeStatisticsObservation,

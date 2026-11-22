@@ -3,17 +3,45 @@ import type {
   StatisticsObservation,
   SuccessRateMetric,
 } from '../model'
+import {
+  statisticsCostValue,
+  statisticsCostValueIsUnavailable,
+} from '../presentation/statisticsView'
 import { StatisticsChart } from './StatisticsChart'
+import { StatisticsStaleBanner } from './StatisticsCapacityChrome'
 import { StatisticsTable } from './StatisticsTable'
 
 type Props = {
   readonly observation: StatisticsObservation
+  readonly staleBanner: string | null
+  readonly showRetry: boolean
+  readonly retryLabel: string
+  readonly retryDisabled: boolean
+  readonly onRetry: (() => void) | null
+  readonly usageAccountingLine: string | null
 }
 
-/** Ready-state body only — heading/range live in StatisticsMain. */
-export function StatisticsPage({ observation }: Props) {
+/** Ready/stale body only — heading/range live in StatisticsMain. */
+export function StatisticsPage({
+  observation,
+  staleBanner,
+  showRetry,
+  retryLabel,
+  retryDisabled,
+  onRetry,
+  usageAccountingLine,
+}: Props) {
   return (
     <>
+      {staleBanner !== null ? (
+        <StatisticsStaleBanner
+          text={staleBanner}
+          showRetry={showRetry}
+          retryLabel={retryLabel}
+          retryDisabled={retryDisabled}
+          onRetry={onRetry}
+        />
+      ) : null}
       {observation.coverage.kind === 'incomplete' ? (
         <p
           className="caption hd-faint"
@@ -49,10 +77,16 @@ export function StatisticsPage({ observation }: Props) {
         />
         <StatTile
           label="Reported cost"
-          value={costValue(observation.reportedCost)}
+          value={statisticsCostValue(observation.reportedCost)}
           delta={costDelta(observation.reportedCost)}
+          unavailable={statisticsCostValueIsUnavailable(
+            observation.reportedCost,
+          )}
         />
       </div>
+      {usageAccountingLine !== null ? (
+        <p className="caption hd-faint hd-gap-stat-note">{usageAccountingLine}</p>
+      ) : null}
       <StatisticsChart observation={observation} />
       <StatisticsTable observation={observation} />
     </>
@@ -63,15 +97,20 @@ function StatTile({
   label,
   value,
   delta,
+  unavailable = false,
 }: {
   readonly label: string
   readonly value: string
   readonly delta: string
+  readonly unavailable?: boolean
 }) {
+  const valueClass = unavailable
+    ? 'hd-stat__value hd-gap-stat-value--unavailable'
+    : 'hd-stat__value'
   return (
     <div className="hd-stat">
       <span className="hd-stat__label">{label}</span>
-      <span className="hd-stat__value">{value}</span>
+      <span className={valueClass}>{value}</span>
       <span className="hd-stat__delta">{delta}</span>
     </div>
   )
@@ -85,11 +124,6 @@ function successValue(metric: SuccessRateMetric): string {
 function successDelta(metric: SuccessRateMetric): string {
   if (metric.kind === 'suppressed') return metric.reason
   return metric.caption
-}
-
-function costValue(cost: CostHeadline): string {
-  if (cost.kind === 'unavailable') return '—'
-  return `$${cost.amountUsd.toFixed(2)}`
 }
 
 function costDelta(cost: CostHeadline): string {

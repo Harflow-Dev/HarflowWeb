@@ -51,6 +51,7 @@ function completeObservation(args: {
   readonly byHarness: readonly HarnessStatisticsRow[]
   readonly agentTimeDisplay: string
   readonly reportedCost: StatisticsObservation['reportedCost']
+  readonly accountingCoverage: StatisticsObservation['accountingCoverage']
   readonly chartAxisStart: string
   readonly chartAxisMid: string
   readonly chartAxisEnd: string
@@ -60,6 +61,7 @@ function completeObservation(args: {
     range: args.range,
     rangeLabel: args.rangeLabel,
     coverage: { kind: 'complete' },
+    accountingCoverage: args.accountingCoverage,
     provenance: args.provenance,
     units: { tasks: 'count', duration: 'display-string', cost: 'usd' },
     tasksRun: population.tasks,
@@ -94,6 +96,12 @@ function observation30d(): StatisticsObservation {
       amountUsd: 182.4,
       caption: "as reported by harness; 3 harnesses don't report cost",
     },
+    // Overview specimen: cost reported for some harnesses; accounting complete.
+    accountingCoverage: {
+      availableExecutions: 284,
+      eligibleExecutions: 284,
+      executionRecords: 340,
+    },
     chartAxisStart: 'Oct 5',
     chartAxisMid: 'Oct 20',
     chartAxisEnd: 'Nov 3',
@@ -113,6 +121,11 @@ function observation7d(): StatisticsObservation {
       kind: 'partial',
       amountUsd: 42.1,
       caption: 'as reported by harness; some harnesses do not report cost',
+    },
+    accountingCoverage: {
+      availableExecutions: 76,
+      eligibleExecutions: 76,
+      executionRecords: 90,
     },
     chartAxisStart: 'Oct 28',
     chartAxisMid: 'Oct 31',

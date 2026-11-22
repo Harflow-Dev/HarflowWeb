@@ -512,12 +512,26 @@ grant approvals, answer questions, or touch the task store.
   mutation from those controls.
 - Workflows list shows definition title, description, and node count only — no
   invented run status (matches screen-inventory note).
-- Resources shows slot usage, holders, and waiters only — no over-limit,
-  permission-denied, unsupported, release, repair, or configuration semantics.
+- Resources shows slot usage, holders, and waiters. Approved capacity states
+  (Design `be78fa4`, decision "Workflow and capacity states") are reachable from
+  `/preview`: `resources/not-enabled`, `unsupported`, `unavailable`,
+  `unavailable-permission`, `empty`, `stale`, and `over-capacity`. Permission
+  refusals stay folded into unavailable with the engine message (owner decision
+  12). Over-capacity is derived from installed `used > capacity` (value suffix,
+  outlined over cell, "Phase capacity is overcommitted"). Retry on unavailable
+  and stale is an explicit `LoadResources` re-observe (disabled while in
+  flight); stale keeps last-good data on failure. Release, repair, install, and
+  configuration stay unavailable.
 - Statistics shows fixture overview totals for typed ranges only. Success rate
   and median duration are fixture facts when coverage is complete. Incomplete
   coverage is sanitized in presentation so reported success/median cannot reach
-  the UI. There is no public ctl statistics contract in this slice.
+  the UI. Approved capacity states (Design `be78fa4`) are reachable from
+  `/preview`: `statistics/empty`, `error`, `stale`, `partial-accounting`, and
+  `unsupported`. Partial accounting draws Reported cost as **Unavailable**
+  (never `$0`) and the usage-accounting line from contract
+  `accounting_coverage` counts. Retry / Retry refresh re-observe the selected
+  range; stale keeps the last complete snapshot on failure. There is no live
+  public ctl statistics adapter in this slice.
 - **Owner decision 2026-11-21 (Design `be78fa4`): Statistics period amendment.**
   The Period selector offers only **7 days** and **30 days**, with **30 days**
   selected by default. `All time` is removed from the Web model

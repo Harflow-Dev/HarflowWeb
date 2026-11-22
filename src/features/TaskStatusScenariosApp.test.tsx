@@ -33,9 +33,10 @@ describe('Task status preview scenarios', () => {
       expect(screen.getByText(TASK_NOTICES.stopping.title)).toBeInTheDocument()
     })
     expect(app.presenter.getState().task.commandChrome).toBe('stop-requested')
+    // Stopping stays focusable (aria-disabled) so focus can return to the slot.
     expect(
       screen.getByRole('button', { name: 'Stopping…' }),
-    ).toBeDisabled()
+    ).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('seeds continue-started chrome after the task observation is ready', async () => {

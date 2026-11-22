@@ -36,7 +36,8 @@ function twoOpenCards(): readonly WorkflowInspectorApproval[] {
 }
 
 describe('InspectorApprovalCards', () => {
-  it('keeps several cards independently expanded', () => {
+  it('keeps several cards independently expanded', async () => {
+    const user = userEvent.setup()
     const { container } = render(
       <InspectorApprovalCards approvals={twoOpenCards()} />,
     )
@@ -44,7 +45,10 @@ describe('InspectorApprovalCards', () => {
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveAttribute('open')
     expect(cards[1]).toHaveAttribute('open')
-    ;(cards[0] as HTMLDetailsElement).open = false
+    const firstSummary = cards[0]?.querySelector('summary')
+    if (!firstSummary) throw new Error('missing summary')
+    await user.click(firstSummary)
+    expect(cards[0]).not.toHaveAttribute('open')
     expect(cards[1]).toHaveAttribute('open')
   })
 

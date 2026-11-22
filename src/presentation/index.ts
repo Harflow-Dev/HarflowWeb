@@ -115,11 +115,6 @@ export { type TaskMessagingSeed } from './taskSessionMessaging'
 export { sidebarWithApprovalGlyph } from './sidebarApprovalGlyph'
 export { APPROVAL_COPY, APPROVAL_MAC_COPY } from './taskApprovalCopy'
 export {
-  INSPECTOR_APPROVAL_SECTION_LABEL,
-  INSPECTOR_APPROVAL_SETTLED_AT,
-  inspectorApprovalResultTitle,
-} from './inspectorApprovalCopy'
-export {
   taskApprovalCardView,
   type TaskApprovalCardMode,
   type TaskApprovalCardView,

@@ -286,6 +286,9 @@ describe('StatisticsSession', () => {
       kind: 'ready',
       observation: {
         ...thirty.observation,
+        // Must match the selected range or StatisticsSession rejects the load.
+        range: '7d',
+        rangeLabel: '7 days',
         coverage: {
           kind: 'incomplete',
           reason: 'Partial accounting specimen for sanitization.',

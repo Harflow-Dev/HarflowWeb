@@ -5,11 +5,12 @@ import { Icon } from './Icon'
 import { InspectorApprovalCards } from './InspectorApprovalCards'
 import { QueuedMessageBubbles } from './QueuedMessageBubbles'
 import {
+  CallActivityBody,
   CallList,
-  highlightedCall,
   NodeComposer,
   ShownCall,
 } from './workflowRunOnDemandParts'
+import { highlightedCall } from './workflowRunOnDemandSelect'
 
 type Props = {
   readonly detail: WorkflowRunOnDemand
@@ -20,6 +21,7 @@ type Props = {
 export function WorkflowRunOnDemandPane({ detail, onClose }: Props) {
   const call = highlightedCall(detail)
   const approvals = detail.inspectorApprovals ?? []
+  const withInlineApprovals = approvals.length > 0
   const queued = detail.queuedReply
   const hostClass = queued ? 'hd-pane hd-msgq-host' : 'hd-pane'
   return (
@@ -56,15 +58,47 @@ export function WorkflowRunOnDemandPane({ detail, onClose }: Props) {
             {detail.introduction}
           </p>
           <CallList detail={detail} />
-          {call ? <ShownCall call={call} /> : null}
-          {approvals.length > 0 ? (
-            <InspectorApprovalCards approvals={approvals} />
-          ) : null}
+          {withInlineApprovals && call ? (
+            <InspectorCallWithApprovals call={call} approvals={approvals} />
+          ) : (
+            <>
+              {call ? <ShownCall call={call} /> : null}
+              {withInlineApprovals ? (
+                <InspectorApprovalCards approvals={approvals} />
+              ) : null}
+            </>
+          )}
           {queued ? <InspectorQueuedReply id={queued.id} text={queued.text} /> : null}
         </div>
       </ComposerEdgeViewport>
       <NodeComposer title={detail.title} />
     </aside>
+  )
+}
+
+function InspectorCallWithApprovals({
+  call,
+  approvals,
+}: {
+  readonly call: NonNullable<ReturnType<typeof highlightedCall>>
+  readonly approvals: NonNullable<WorkflowRunOnDemand['inspectorApprovals']>
+}) {
+  // Design states-inspector-approvals.js inserts cards immediately after the
+  // Call 2 caption inside the activity block (user/agent/tool follow; Done gone).
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--space-3)',
+        paddingTop: 'var(--space-3)',
+        borderTop: '1px solid var(--border)',
+      }}
+    >
+      <span className="caption hd-faint">{call.caption}</span>
+      <InspectorApprovalCards approvals={approvals} />
+      <CallActivityBody call={call} />
+    </div>
   )
 }
 

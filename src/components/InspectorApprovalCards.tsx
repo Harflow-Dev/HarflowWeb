@@ -4,11 +4,11 @@ import type {
   WorkflowInspectorApprovalDecision,
 } from '../model'
 import {
-  APPROVAL_COPY,
   INSPECTOR_APPROVAL_SECTION_LABEL,
   INSPECTOR_APPROVAL_SETTLED_AT,
   inspectorApprovalResultTitle,
-} from '../presentation'
+} from '../presentation/inspectorApprovalCopy'
+import { APPROVAL_COPY } from '../presentation/taskApprovalCopy'
 import { Icon } from './Icon'
 
 type Props = {
@@ -44,6 +44,9 @@ function InspectorApprovalCard({
   const seeded = request.settledDecision ?? null
   const [decision, setDecision] =
     useState<WorkflowInspectorApprovalDecision | null>(seeded)
+  // Controlled so the fixture defaultOpen renders an `open` attribute; each
+  // card keeps its own open state (toggling one does not collapse another).
+  const [open, setOpen] = useState(request.defaultOpen === true)
   const resultRef = useRef<HTMLDivElement | null>(null)
   const [focusSeq, setFocusSeq] = useState(0)
 
@@ -64,7 +67,10 @@ function InspectorApprovalCard({
           ? 'hd-approval hd-root-approval hd-approval--settled'
           : 'hd-approval hd-root-approval'
       }
-      defaultOpen={request.defaultOpen === true}
+      open={open}
+      onToggle={(event) => {
+        setOpen(event.currentTarget.open)
+      }}
     >
       <summary className="hd-approval__head">
         <Icon name="hand" size="sm" />

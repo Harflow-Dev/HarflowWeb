@@ -5,13 +5,6 @@ import {
   RUN_TOOL_UNAVAILABLE_ID,
 } from './workflowRunUnavailable'
 
-export function highlightedCall(
-  detail: WorkflowRunOnDemand,
-): WorkflowRunOnDemandCall | null {
-  const row = detail.calls.find((item) => item.id === detail.call.id && item.highlighted)
-  return row ? detail.call : null
-}
-
 export function CallList({ detail }: { readonly detail: WorkflowRunOnDemand }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
@@ -94,18 +87,32 @@ function DisabledOpenTask() {
   )
 }
 
+const CALL_SECTION_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--space-3)',
+  paddingTop: 'var(--space-3)',
+  borderTop: '1px solid var(--border)',
+} as const
+
+/** Full call body (caption + activity). Default on-demand inspector. */
 export function ShownCall({ call }: { readonly call: WorkflowRunOnDemandCall }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--space-3)',
-        paddingTop: 'var(--space-3)',
-        borderTop: '1px solid var(--border)',
-      }}
-    >
+    <div style={CALL_SECTION_STYLE}>
       <span className="caption hd-faint">{call.caption}</span>
+      <CallActivityBody call={call} />
+    </div>
+  )
+}
+
+/** User / agent / tool rows under a call caption (or under inserted approvals). */
+export function CallActivityBody({
+  call,
+}: {
+  readonly call: WorkflowRunOnDemandCall
+}) {
+  return (
+    <>
       <div className="hd-msg-user">{call.userMessage}</div>
       <div className="hd-msg-agent">
         <p>
@@ -147,7 +154,7 @@ export function ShownCall({ call }: { readonly call: WorkflowRunOnDemandCall }) 
           <span>{call.result}</span>
         </div>
       ) : null}
-    </div>
+    </>
   )
 }
 

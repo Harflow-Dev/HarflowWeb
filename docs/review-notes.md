@@ -529,9 +529,12 @@ grant approvals, answer questions, or touch the task store.
 - **Selected workflow inspector approvals** (Design `cc96337`, owner decision
   recorded at `be78fa4`): expandable `hd-root-approval` cards share the
   inspector scroll with goal/call/activity content; the task header and
-  composer stay anchored. Mock Approve once / Reject replace the acted-on
+  composer stay anchored.   Mock Approve once / Reject replace the acted-on
   controls with `Answered in Harflow · {decision}` and focus the result.
-  Expanding one card does not collapse another. Long commands use
+  Expanding one card does not collapse another (`open` is seeded from
+  `defaultOpen` and toggled per card). On-demand states insert cards
+  immediately after the Call 2 caption (Design `states-inspector-approvals.js`);
+  call activity follows the cards; the Done row is omitted. Long commands use
   `overflow-wrap` / no inner scroller. Queued replies use the shared
   `QueuedMessageBubbles` (Cancel unavailable). Composer edge fade clears at
   end **or** while keyboard focus is inside the feed. Blank node composer has

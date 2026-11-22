@@ -1,60 +1,5 @@
+import { CapacityRetryButton } from './CapacityChrome'
 import { Icon, type IconName } from './Icon'
-
-export function StatisticsRetryButton({
-  label,
-  disabled,
-  onRetry,
-  small = false,
-}: {
-  readonly label: string
-  readonly disabled: boolean
-  readonly onRetry: (() => void) | null
-  readonly small?: boolean
-}) {
-  const size = small ? ' hd-btn--sm' : ''
-  return (
-    <button
-      type="button"
-      className={`hd-btn hd-btn--secondary${size}`}
-      disabled={disabled}
-      aria-disabled={disabled}
-      onClick={() => {
-        if (!disabled) onRetry?.()
-      }}
-    >
-      {label}
-    </button>
-  )
-}
-
-export function StatisticsStaleBanner({
-  text,
-  showRetry,
-  retryLabel,
-  retryDisabled,
-  onRetry,
-}: {
-  readonly text: string
-  readonly showRetry: boolean
-  readonly retryLabel: string
-  readonly retryDisabled: boolean
-  readonly onRetry: (() => void) | null
-}) {
-  return (
-    <div className="hd-banner hd-banner--warning hd-gap-banner" role="status">
-      <Icon name="alert" size="sm" />
-      <div className="hd-banner__body">{text}</div>
-      {showRetry ? (
-        <StatisticsRetryButton
-          label={retryLabel}
-          disabled={retryDisabled}
-          onRetry={onRetry}
-          small
-        />
-      ) : null}
-    </div>
-  )
-}
 
 type EmptyProps = {
   readonly title: string
@@ -87,7 +32,7 @@ export function StatisticsEmptyBody({
         <span className="hd-empty__title">{title}</span>
         {text !== null ? <span className="hd-empty__text">{text}</span> : null}
         {showRetry ? (
-          <StatisticsRetryButton
+          <CapacityRetryButton
             label={retryLabel}
             disabled={retryDisabled}
             onRetry={onRetry}

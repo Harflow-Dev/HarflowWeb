@@ -8,13 +8,15 @@ import {
   statisticsUnsupportedLoad,
 } from '../adapters/mock/statisticsCapacityFixtures'
 import { statisticsLoadFor } from '../adapters/mock/statisticsFixtures'
+import { sanitizeStatisticsObservation } from './sanitizeStatistics'
 import {
   STATISTICS_COST_UNAVAILABLE,
   STATISTICS_EMPTY_TITLE,
   STATISTICS_ERROR_TITLE,
   STATISTICS_RETRY_REFRESH_LABEL,
-  STATISTICS_STALE_BANNER_PREFIX,
+  STATISTICS_STALE_BANNER_LEAD,
   STATISTICS_UNSUPPORTED_TITLE,
+  statisticsStaleBannerText,
 } from './statisticsCopy'
 import {
   isPartialAccounting,
@@ -38,13 +40,26 @@ describe('statisticsScreenView', () => {
       title: STATISTICS_UNSUPPORTED_TITLE,
       showRetry: false,
     })
-    expect(statisticsScreenView(statisticsErrorLoad('30d'), false)).toMatchObject({
+    const error = statisticsScreenView(statisticsErrorLoad('30d'), false)
+    expect(error).toMatchObject({
       kind: 'empty',
       emptyKind: 'error',
       title: STATISTICS_ERROR_TITLE,
+      text: null,
       failed: true,
       showRetry: true,
-      retryDisabled: false,
+    })
+  })
+
+  it('keeps a distinct engine message under the fixed error title', () => {
+    const view = statisticsScreenView(
+      { kind: 'unavailable', message: 'History ownership could not be verified.' },
+      false,
+    )
+    expect(view).toMatchObject({
+      kind: 'empty',
+      title: STATISTICS_ERROR_TITLE,
+      text: 'History ownership could not be verified.',
     })
   })
 
@@ -58,7 +73,10 @@ describe('statisticsScreenView', () => {
     })
     if (idle.kind !== 'populated') throw new Error('expected populated')
     expect(idle.staleBanner).toBe(
-      STATISTICS_STALE_BANNER_PREFIX + STATISTICS_STALE_REASON,
+      `${STATISTICS_STALE_BANNER_LEAD}: ${STATISTICS_STALE_REASON}`,
+    )
+    expect(statisticsStaleBannerText('')).toBe(
+      `${STATISTICS_STALE_BANNER_LEAD}.`,
     )
     expect(
       statisticsScreenView(statisticsStaleLoad('30d'), true),
@@ -72,29 +90,46 @@ describe('statisticsScreenView', () => {
       staleBanner: null,
       showRetry: false,
       usageAccountingLine: null,
-      showPartialAccountingNote: false,
     })
   })
 })
 
 describe('statistics partial accounting', () => {
-  it('never shows $0 for unavailable reported cost and draws the Partial line', () => {
+  it('sanitizes a partial $0 headline to Unavailable and draws the Partial line', () => {
     const load = statisticsPartialAccountingLoad('30d')
     expect(load.kind).toBe('ready')
     if (load.kind !== 'ready') throw new Error('expected ready')
     expect(isPartialAccounting(load.observation.accountingCoverage)).toBe(true)
-    expect(statisticsCostValue(load.observation.reportedCost)).toBe(
+    expect(load.observation.reportedCost).toEqual({
+      kind: 'partial',
+      amountUsd: 0,
+      caption:
+        'reported by 2 of 5 harnesses; the rest are left out, not counted as zero',
+    })
+    const sanitized = sanitizeStatisticsObservation(load.observation)
+    expect(sanitized.reportedCost.kind).toBe('unavailable')
+    expect(statisticsCostValue(sanitized.reportedCost)).toBe(
       STATISTICS_COST_UNAVAILABLE,
     )
-    expect(statisticsCostValue(load.observation.reportedCost)).not.toContain('$')
-    const view = statisticsScreenView(load, false)
-    expect(view).toMatchObject({
-      kind: 'populated',
-      showPartialAccountingNote: true,
-    })
+    expect(statisticsCostValue(sanitized.reportedCost)).not.toContain('$')
+    const view = statisticsScreenView(
+      { kind: 'ready', observation: sanitized },
+      false,
+    )
+    expect(view).toMatchObject({ kind: 'populated' })
     if (view.kind !== 'populated') throw new Error('expected populated')
     expect(view.usageAccountingLine).toBe(
       'Retained history only. Usage accounting: Partial · 212 of 284 independent executions · 340 execution records.',
     )
+  })
+
+  it('does not treat available 0 as Partial', () => {
+    expect(
+      isPartialAccounting({
+        availableExecutions: 0,
+        eligibleExecutions: 10,
+        executionRecords: 10,
+      }),
+    ).toBe(false)
   })
 })

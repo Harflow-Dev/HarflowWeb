@@ -10,11 +10,9 @@ import {
   resourcesOvercommittedNote,
   type ResourcesMeterCellKind,
 } from '../presentation/resourcesView'
+import { CapacityStaleBanner } from './CapacityChrome'
 import { Icon } from './Icon'
-import {
-  ResourcesPageHead,
-  ResourcesStaleBanner,
-} from './ResourcesCapacityChrome'
+import { ResourcesPageHead } from './ResourcesCapacityChrome'
 
 type Props = {
   readonly observation: ResourcesObservation
@@ -39,7 +37,7 @@ export function ResourcesPage({
     <div className="hd-page">
       <ResourcesPageHead />
       {staleBanner !== null ? (
-        <ResourcesStaleBanner
+        <CapacityStaleBanner
           text={staleBanner}
           showRetry={showRetry}
           retryLabel={retryLabel}

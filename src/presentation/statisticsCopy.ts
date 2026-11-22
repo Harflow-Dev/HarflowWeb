@@ -16,8 +16,11 @@ export const STATISTICS_UNSUPPORTED_TITLE =
 export const STATISTICS_UNSUPPORTED_TEXT =
   'The installed runtime does not provide the statistics history. Update the Harflow runtime.'
 
-export const STATISTICS_STALE_BANNER_PREFIX =
-  'Showing the last complete snapshot. Refresh failed: '
+/** Lead before optional ": {reason}"; bare form ends with a period. */
+export const STATISTICS_STALE_BANNER_LEAD =
+  'Showing the last complete snapshot. Refresh failed'
+export const STATISTICS_STALE_BANNER_DEFAULT = `${STATISTICS_STALE_BANNER_LEAD}.`
+
 export const STATISTICS_RETRY_LABEL = 'Retry'
 export const STATISTICS_RETRY_REFRESH_LABEL = 'Retry refresh'
 
@@ -26,31 +29,30 @@ export const STATISTICS_RETAINED_HISTORY_ONLY = 'Retained history only.'
 export const STATISTICS_USAGE_ACCOUNTING_LABEL = 'Usage accounting'
 
 export function statisticsStaleBannerText(reason: string): string {
-  return STATISTICS_STALE_BANNER_PREFIX + reason
+  const trimmed = reason.trim()
+  if (trimmed.length === 0) return STATISTICS_STALE_BANNER_DEFAULT
+  return `${STATISTICS_STALE_BANNER_LEAD}: ${trimmed}`
 }
 
-/** Mac/design: Complete | Partial | Unavailable from available vs eligible. */
-export function statisticsAccountingState(
-  available: number,
-  eligible: number,
-): 'Complete' | 'Partial' | 'Unavailable' {
-  if (available <= 0) return 'Unavailable'
-  if (available >= eligible) return 'Complete'
-  return 'Partial'
+/**
+ * Reason kept on a failed stale refresh. Empty / error-title messages fall back
+ * to the default banner reason (no dangling "Refresh failed: ").
+ */
+export function statisticsStaleRetryReason(engineMessage: string): string {
+  const trimmed = engineMessage.trim()
+  if (trimmed.length === 0 || trimmed === STATISTICS_ERROR_TITLE) return ''
+  return trimmed
 }
 
+/** Drawn only when isPartialAccounting is true, so the state word is always Partial. */
 export function statisticsUsageAccountingLine(args: {
   readonly availableExecutions: number
   readonly eligibleExecutions: number
   readonly executionRecords: number
 }): string {
-  const state = statisticsAccountingState(
-    args.availableExecutions,
-    args.eligibleExecutions,
-  )
   return (
     `${STATISTICS_RETAINED_HISTORY_ONLY} ${STATISTICS_USAGE_ACCOUNTING_LABEL}: ` +
-    `${state} · ${args.availableExecutions} of ${args.eligibleExecutions} ` +
+    `Partial · ${args.availableExecutions} of ${args.eligibleExecutions} ` +
     `independent executions · ${args.executionRecords} execution records.`
   )
 }

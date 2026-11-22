@@ -4,6 +4,7 @@ import type {
   StatisticsLoad,
   StatisticsRangeId,
 } from '../model'
+import { statisticsStaleRetryReason } from './statisticsCopy'
 import { sanitizeStatisticsLoad } from './sanitizeStatistics'
 import {
   initialStatisticsState,
@@ -123,6 +124,7 @@ export class StatisticsSession {
     expectedRange: StatisticsRangeId,
     previous: StatisticsLoad,
   ): void {
+    if (load.kind === 'loading') return
     if (this.disposed || gen !== this.observationEpoch) return
     if (expectedRange !== this.state.selectedRange) return
     if (
@@ -138,7 +140,7 @@ export class StatisticsSession {
       const reason =
         load.kind === 'stale'
           ? load.reason
-          : load.message.trim() || previous.reason
+          : statisticsStaleRetryReason(load.message)
       this.publish({
         selectedRange: this.state.selectedRange,
         load: {

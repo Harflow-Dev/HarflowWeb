@@ -3,12 +3,9 @@ import type {
   StatisticsObservation,
   SuccessRateMetric,
 } from '../model'
-import {
-  statisticsCostValue,
-  statisticsCostValueIsUnavailable,
-} from '../presentation/statisticsView'
+import { statisticsCostValue } from '../presentation/statisticsView'
+import { CapacityStaleBanner } from './CapacityChrome'
 import { StatisticsChart } from './StatisticsChart'
-import { StatisticsStaleBanner } from './StatisticsCapacityChrome'
 import { StatisticsTable } from './StatisticsTable'
 
 type Props = {
@@ -34,7 +31,7 @@ export function StatisticsPage({
   return (
     <>
       {staleBanner !== null ? (
-        <StatisticsStaleBanner
+        <CapacityStaleBanner
           text={staleBanner}
           showRetry={showRetry}
           retryLabel={retryLabel}
@@ -79,9 +76,7 @@ export function StatisticsPage({
           label="Reported cost"
           value={statisticsCostValue(observation.reportedCost)}
           delta={costDelta(observation.reportedCost)}
-          unavailable={statisticsCostValueIsUnavailable(
-            observation.reportedCost,
-          )}
+          unavailable={observation.reportedCost.kind === 'unavailable'}
         />
       </div>
       {usageAccountingLine !== null ? (

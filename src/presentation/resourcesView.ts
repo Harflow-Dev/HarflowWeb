@@ -24,7 +24,6 @@ export type ResourcesMeterView = {
   readonly valueText: string
   readonly ariaLabel: string
   readonly cells: readonly ResourcesMeterCellKind[]
-  readonly overCapacity: boolean
 }
 
 export type ResourcesEmptyKind =
@@ -138,7 +137,6 @@ export function resourcesMeterView(
     valueText,
     ariaLabel,
     cells: meterCells(card),
-    overCapacity,
   }
 }
 

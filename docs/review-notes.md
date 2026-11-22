@@ -531,7 +531,9 @@ grant approvals, answer questions, or touch the task store.
   (never `$0`) and the usage-accounting line from contract
   `accounting_coverage` counts. Retry / Retry refresh re-observe the selected
   range; stale keeps the last complete snapshot on failure. There is no live
-  public ctl statistics adapter in this slice.
+  public ctl statistics adapter in this slice. The unavailable cost headline
+  reads **Unavailable** (not `—`) for every ready and stale state, matching
+  the per-harness table.
 - **Owner decision 2026-11-21 (Design `be78fa4`): Statistics period amendment.**
   The Period selector offers only **7 days** and **30 days**, with **30 days**
   selected by default. `All time` is removed from the Web model

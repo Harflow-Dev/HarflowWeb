@@ -1,137 +1,140 @@
 import { describe, expect, it } from 'vitest'
-import { idleObservation } from '../adapters/mock/mockObservation'
 import {
   resourcesStaleLoad,
   resourcesUnavailableLoad,
 } from '../adapters/mock/resourceCapacityFixtures'
 import { populatedResourcesLoad } from '../adapters/mock/resourceFixtures'
-import { stubCapabilityPorts } from '../adapters/mock/stubCapabilityPorts'
+import { createLoadResourcesUseCase } from '../application'
+import type { ResourcesLoad } from '../model'
 import {
-  createLoadResourcesUseCase,
-  type EnginePort,
-} from '../application'
-import {
-  asObservationId,
-  asTaskId,
-  type ObservationHandle,
-  type ResourcesLoad,
-  type StartTaskRequest,
-} from '../model'
+  flushMicrotasks,
+  noopObservation,
+  stubEnginePort,
+} from '../test/stubEnginePort'
 import { ResourcesSession } from './resourcesSession'
 
-function stubPort(
-  observeResources: (
-    onUpdate: (load: ResourcesLoad) => void,
-  ) => ObservationHandle,
-): EnginePort {
-  return {
-    observeContext: () => noopHandle('ctx'),
-    observeWorkflows: () => noopHandle('wf'),
-    observeWorkflowRun: () => noopHandle('workflow-run'),
-    observeWorkflowEditor: () => noopHandle('workflow-editor'),
-    observeWorkflowExecution: () => noopHandle('workflow-execution'),
-    observeResources,
-    observeParallelGroup: () => noopHandle('parallel-group'),
-    ...stubCapabilityPorts(),
-    observeStatistics: () => noopHandle('stats'),
-    observeTask: () => noopHandle('task'),
-    observeTaskChanges: () => noopHandle('changes'),
-    observeTaskEventsOlder: () => idleObservation(),
-    observeRecentWorkOlder: () => idleObservation(),
-    observeTaskEvents: () => noopHandle('events'),
-    observeHarnesses: () => noopHandle('harnesses'),
-    observeSettingsGeneral: () => noopHandle('settings-general'),
-    observeNeedsYou: () => noopHandle('needs'),
-    async startTask(_request: StartTaskRequest) {
-      return { kind: 'accepted', taskId: asTaskId('unused') }
-    },
-    async respondTaskApproval() {
-      return { kind: 'unknown', message: 'stub' }
-    },
-    async refreshTaskApproval() {
-      return null
-    },
-    async answerWorkflowAttentionCheckpoint() {
-      return { kind: 'unknown' as const }
-    },
-    async refreshWorkflowAttentionCheckpoint() {
-      return { kind: 'failed' as const }
-    },
-  }
-}
-
-function noopHandle(id: string): ObservationHandle {
-  return { id: asObservationId(id), cancel() {} }
-}
-
-async function flush(): Promise<void> {
-  await Promise.resolve()
-  await Promise.resolve()
-  await Promise.resolve()
-  await Promise.resolve()
-}
-
 describe('ResourcesSession retry', () => {
-  it('is explicit, ignored while in flight, and keeps stale data on failure', async () => {
+  it('is explicit, calls observe once on double Retry, and keeps stale data on failure', async () => {
     const stale = resourcesStaleLoad()
     let first = true
     let resolveHeld: ((load: ResourcesLoad) => void) | null = null
-    const port = stubPort((onUpdate) => {
-      if (first) {
-        first = false
-        queueMicrotask(() => onUpdate(stale))
-        return noopHandle('res-first')
-      }
-      let active = true
-      void new Promise<ResourcesLoad>((resolve) => {
-        resolveHeld = resolve
-      }).then((load) => {
-        if (active) onUpdate(load)
-      })
-      return {
-        id: asObservationId('res-held'),
-        cancel() {
-          active = false
-        },
-      }
+    let observeCount = 0
+    const port = stubEnginePort({
+      observeResources(onUpdate) {
+        observeCount += 1
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('res-first')
+        }
+        let active = true
+        void new Promise<ResourcesLoad>((resolve) => {
+          resolveHeld = resolve
+        }).then((load) => {
+          if (active) onUpdate(load)
+        })
+        return {
+          id: noopObservation('res-held').id,
+          cancel() {
+            active = false
+          },
+        }
+      },
     })
     const session = new ResourcesSession(createLoadResourcesUseCase(port))
     session.start()
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().load.kind).toBe('stale')
     if (session.getState().load.kind !== 'stale') throw new Error('stale')
     const holdersBefore = session.getState().load.observation.harnesses
+    expect(observeCount).toBe(1)
 
     session.retry()
-    expect(session.getState().retryInFlight).toBe(true)
     session.retry()
+    expect(observeCount).toBe(2)
     expect(session.getState().retryInFlight).toBe(true)
 
     resolveHeld?.(resourcesUnavailableLoad())
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
     if (session.getState().load.kind !== 'stale') throw new Error('stale')
     expect(session.getState().load.observation.harnesses).toEqual(holdersBefore)
   })
 
-  it('replaces unavailable with ready after a successful Retry', async () => {
-    const sequence = [resourcesUnavailableLoad(), populatedResourcesLoad()]
-    let index = 0
-    const port = stubPort((onUpdate) => {
-      const load = sequence[Math.min(index, sequence.length - 1)]!
-      index += 1
-      queueMicrotask(() => onUpdate(load))
-      return noopHandle(`res-seq-${index}`)
+  it('ignores loading mid-retry and keeps stale data until a result', async () => {
+    const stale = resourcesStaleLoad()
+    let push: ((load: ResourcesLoad) => void) | null = null
+    let first = true
+    const port = stubEnginePort({
+      observeResources(onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('res-first')
+        }
+        push = onUpdate
+        return noopObservation('res-retry')
+      },
     })
     const session = new ResourcesSession(createLoadResourcesUseCase(port))
     session.start()
-    await flush()
+    await flushMicrotasks()
+    session.retry()
+    expect(session.getState().retryInFlight).toBe(true)
+    push?.({ kind: 'loading' })
+    expect(session.getState().retryInFlight).toBe(true)
+    expect(session.getState().load.kind).toBe('stale')
+    push?.(resourcesUnavailableLoad())
+    expect(session.getState().retryInFlight).toBe(false)
+    expect(session.getState().load.kind).toBe('stale')
+  })
+
+  it('replaces unavailable with ready after a successful Retry', async () => {
+    const sequence = [resourcesUnavailableLoad(), populatedResourcesLoad()]
+    let index = 0
+    const port = stubEnginePort({
+      observeResources(onUpdate) {
+        const load = sequence[Math.min(index, sequence.length - 1)]!
+        index += 1
+        queueMicrotask(() => onUpdate(load))
+        return noopObservation(`res-seq-${index}`)
+      },
+    })
+    const session = new ResourcesSession(createLoadResourcesUseCase(port))
+    session.start()
+    await flushMicrotasks()
     expect(session.getState().load.kind).toBe('unavailable')
     session.retry()
-    await flush()
+    await flushMicrotasks()
     expect(index).toBe(2)
     expect(session.getState().load.kind).toBe('ready')
     expect(session.getState().retryInFlight).toBe(false)
+  })
+
+  it('ignores a late retry answer after dispose', async () => {
+    const stale = resourcesStaleLoad()
+    let push: ((load: ResourcesLoad) => void) | null = null
+    let first = true
+    const port = stubEnginePort({
+      observeResources(onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('res-first')
+        }
+        push = onUpdate
+        return noopObservation('res-retry')
+      },
+    })
+    const session = new ResourcesSession(createLoadResourcesUseCase(port))
+    session.start()
+    await flushMicrotasks()
+    session.retry()
+    expect(session.getState().retryInFlight).toBe(true)
+    session.dispose()
+    push?.(populatedResourcesLoad())
+    expect(session.getState().load.kind).toBe('stale')
+    expect(session.getState().retryInFlight).toBe(true)
   })
 })

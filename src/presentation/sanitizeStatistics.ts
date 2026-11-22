@@ -5,6 +5,7 @@ import type {
   StatisticsObservation,
   SuccessRateMetric,
 } from '../model'
+import { isPartialAccounting } from './statisticsView'
 
 const INCOMPLETE_SUCCESS: SuccessRateMetric = {
   kind: 'suppressed',
@@ -19,7 +20,8 @@ const INCOMPLETE_MEDIAN: MedianDuration = {
 /**
  * Presentation invariant: incomplete populations never surface reported
  * success rates or median durations, even if a type-valid observation
- * carries them. Cost and task counts are left unchanged (unknown ≠ zero).
+ * carries them. Partial accountingCoverage forces reportedCost to unavailable
+ * (never $0); complete accounting may still show a partial $ amount.
  */
 export function sanitizeStatisticsLoad(load: StatisticsLoad): StatisticsLoad {
   if (load.kind !== 'ready' && load.kind !== 'stale') return load
@@ -32,12 +34,27 @@ export function sanitizeStatisticsLoad(load: StatisticsLoad): StatisticsLoad {
 export function sanitizeStatisticsObservation(
   observation: StatisticsObservation,
 ): StatisticsObservation {
-  if (observation.coverage.kind !== 'incomplete') return observation
-  return {
-    ...observation,
-    successRate: suppressSuccess(observation.successRate),
-    byHarness: observation.byHarness.map(suppressHarnessDerived),
+  let next = observation
+  if (observation.coverage.kind === 'incomplete') {
+    next = {
+      ...next,
+      successRate: suppressSuccess(observation.successRate),
+      byHarness: observation.byHarness.map(suppressHarnessDerived),
+    }
   }
+  if (
+    isPartialAccounting(next.accountingCoverage) &&
+    next.reportedCost.kind !== 'unavailable'
+  ) {
+    next = {
+      ...next,
+      reportedCost: {
+        kind: 'unavailable',
+        caption: next.reportedCost.caption,
+      },
+    }
+  }
+  return next
 }
 
 function suppressSuccess(metric: SuccessRateMetric): SuccessRateMetric {

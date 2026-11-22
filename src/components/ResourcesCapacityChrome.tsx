@@ -1,3 +1,4 @@
+import { CapacityRetryButton } from './CapacityChrome'
 import { Icon } from './Icon'
 
 export function ResourcesPageHead() {
@@ -14,62 +15,6 @@ export function ResourcesPageHead() {
         free slot before it starts.
       </p>
     </>
-  )
-}
-
-export function ResourcesRetryButton({
-  label,
-  disabled,
-  onRetry,
-  small = false,
-}: {
-  readonly label: string
-  readonly disabled: boolean
-  readonly onRetry: (() => void) | null
-  readonly small?: boolean
-}) {
-  const size = small ? ' hd-btn--sm' : ''
-  return (
-    <button
-      type="button"
-      className={`hd-btn hd-btn--secondary${size}`}
-      disabled={disabled}
-      aria-disabled={disabled}
-      onClick={() => {
-        if (!disabled) onRetry?.()
-      }}
-    >
-      {label}
-    </button>
-  )
-}
-
-export function ResourcesStaleBanner({
-  text,
-  showRetry,
-  retryLabel,
-  retryDisabled,
-  onRetry,
-}: {
-  readonly text: string
-  readonly showRetry: boolean
-  readonly retryLabel: string
-  readonly retryDisabled: boolean
-  readonly onRetry: (() => void) | null
-}) {
-  return (
-    <div className="hd-banner hd-banner--warning hd-gap-banner" role="status">
-      <Icon name="alert" size="sm" />
-      <div className="hd-banner__body">{text}</div>
-      {showRetry ? (
-        <ResourcesRetryButton
-          label={retryLabel}
-          disabled={retryDisabled}
-          onRetry={onRetry}
-          small
-        />
-      ) : null}
-    </div>
   )
 }
 
@@ -101,7 +46,7 @@ export function ResourcesEmptyPage({
           <span className="hd-empty__title">{title}</span>
           <span className="hd-empty__text">{text}</span>
           {showRetry ? (
-            <ResourcesRetryButton
+            <CapacityRetryButton
               label={retryLabel}
               disabled={retryDisabled}
               onRetry={onRetry}

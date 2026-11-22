@@ -1,137 +1,179 @@
 import { describe, expect, it } from 'vitest'
-import { idleObservation } from '../adapters/mock/mockObservation'
 import {
   statisticsErrorLoad,
   statisticsStaleLoad,
 } from '../adapters/mock/statisticsCapacityFixtures'
 import { statisticsLoadFor } from '../adapters/mock/statisticsFixtures'
-import { stubCapabilityPorts } from '../adapters/mock/stubCapabilityPorts'
+import { createLoadStatisticsUseCase } from '../application'
+import type { StatisticsLoad } from '../model'
 import {
-  createLoadStatisticsUseCase,
-  type EnginePort,
-} from '../application'
+  flushMicrotasks,
+  noopObservation,
+  stubEnginePort,
+} from '../test/stubEnginePort'
 import {
-  asObservationId,
-  asTaskId,
-  type ObservationHandle,
-  type StartTaskRequest,
-  type StatisticsLoad,
-  type StatisticsRangeId,
-} from '../model'
+  STATISTICS_STALE_BANNER_DEFAULT,
+  statisticsStaleBannerText,
+} from './statisticsCopy'
 import { StatisticsSession } from './statisticsSession'
 
-function stubPort(
-  observeStatistics: (
-    range: StatisticsRangeId,
-    onUpdate: (load: StatisticsLoad) => void,
-  ) => ObservationHandle,
-): EnginePort {
-  return {
-    observeContext: () => noopHandle('ctx'),
-    observeWorkflows: () => noopHandle('wf'),
-    observeWorkflowRun: () => noopHandle('workflow-run'),
-    observeWorkflowEditor: () => noopHandle('workflow-editor'),
-    observeWorkflowExecution: () => noopHandle('workflow-execution'),
-    observeResources: () => noopHandle('res'),
-    observeParallelGroup: () => noopHandle('parallel-group'),
-    ...stubCapabilityPorts(),
-    observeStatistics,
-    observeTask: () => noopHandle('task'),
-    observeTaskChanges: () => noopHandle('changes'),
-    observeTaskEventsOlder: () => idleObservation(),
-    observeRecentWorkOlder: () => idleObservation(),
-    observeTaskEvents: () => noopHandle('events'),
-    observeHarnesses: () => noopHandle('harnesses'),
-    observeSettingsGeneral: () => noopHandle('settings-general'),
-    observeNeedsYou: () => noopHandle('needs'),
-    async startTask(_request: StartTaskRequest) {
-      return { kind: 'accepted', taskId: asTaskId('unused') }
-    },
-    async respondTaskApproval() {
-      return { kind: 'unknown', message: 'stub' }
-    },
-    async refreshTaskApproval() {
-      return null
-    },
-    async answerWorkflowAttentionCheckpoint() {
-      return { kind: 'unknown' as const }
-    },
-    async refreshWorkflowAttentionCheckpoint() {
-      return { kind: 'failed' as const }
-    },
-  }
-}
-
-function noopHandle(id: string): ObservationHandle {
-  return { id: asObservationId(id), cancel() {} }
-}
-
-async function flush(): Promise<void> {
-  await Promise.resolve()
-  await Promise.resolve()
-  await Promise.resolve()
-  await Promise.resolve()
-}
-
 describe('StatisticsSession retry', () => {
-  it('is explicit, ignored while in flight, and keeps stale data on failure', async () => {
+  it('is explicit, calls observe once on double Retry, and keeps stale data on failure', async () => {
     const stale = statisticsStaleLoad('30d')
     let first = true
     let resolveHeld: ((load: StatisticsLoad) => void) | null = null
-    const port = stubPort((_range, onUpdate) => {
-      if (first) {
-        first = false
-        queueMicrotask(() => onUpdate(stale))
-        return noopHandle('stats-first')
-      }
-      let active = true
-      void new Promise<StatisticsLoad>((resolve) => {
-        resolveHeld = resolve
-      }).then((load) => {
-        if (active) onUpdate(load)
-      })
-      return {
-        id: asObservationId('stats-held'),
-        cancel() {
-          active = false
-        },
-      }
+    let observeCount = 0
+    const port = stubEnginePort({
+      observeStatistics(_range, onUpdate) {
+        observeCount += 1
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('stats-first')
+        }
+        let active = true
+        void new Promise<StatisticsLoad>((resolve) => {
+          resolveHeld = resolve
+        }).then((load) => {
+          if (active) onUpdate(load)
+        })
+        return {
+          id: noopObservation('stats-held').id,
+          cancel() {
+            active = false
+          },
+        }
+      },
     })
     const session = new StatisticsSession(createLoadStatisticsUseCase(port))
     session.start()
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().load.kind).toBe('stale')
     if (session.getState().load.kind !== 'stale') throw new Error('stale')
     const tasksBefore = session.getState().load.observation.tasksRun
+    expect(observeCount).toBe(1)
 
     session.retry()
-    expect(session.getState().retryInFlight).toBe(true)
     session.retry()
+    expect(observeCount).toBe(2)
     expect(session.getState().retryInFlight).toBe(true)
 
     resolveHeld?.(statisticsErrorLoad('30d'))
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
     if (session.getState().load.kind !== 'stale') throw new Error('stale')
     expect(session.getState().load.observation.tasksRun).toBe(tasksBefore)
+    expect(session.getState().load.reason).toBe('')
+    expect(statisticsStaleBannerText(session.getState().load.reason)).toBe(
+      STATISTICS_STALE_BANNER_DEFAULT,
+    )
+  })
+
+  it('ignores loading mid-retry and keeps stale data until a result', async () => {
+    const stale = statisticsStaleLoad('30d')
+    let push: ((load: StatisticsLoad) => void) | null = null
+    let first = true
+    const port = stubEnginePort({
+      observeStatistics(_range, onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('stats-first')
+        }
+        push = onUpdate
+        return noopObservation('stats-retry')
+      },
+    })
+    const session = new StatisticsSession(createLoadStatisticsUseCase(port))
+    session.start()
+    await flushMicrotasks()
+    session.retry()
+    expect(session.getState().retryInFlight).toBe(true)
+    push?.({ kind: 'loading' })
+    expect(session.getState().retryInFlight).toBe(true)
+    expect(session.getState().load.kind).toBe('stale')
+    push?.(statisticsErrorLoad('30d'))
+    expect(session.getState().retryInFlight).toBe(false)
+    expect(session.getState().load.kind).toBe('stale')
+  })
+
+  it('ignores a late retry answer after a range change mid-retry', async () => {
+    const stale = statisticsStaleLoad('30d')
+    let push: ((load: StatisticsLoad) => void) | null = null
+    let first = true
+    const port = stubEnginePort({
+      observeStatistics(range, onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('stats-first')
+        }
+        if (range === '30d') {
+          push = onUpdate
+          return noopObservation('stats-retry-30d')
+        }
+        queueMicrotask(() => onUpdate(statisticsLoadFor('7d')))
+        return noopObservation('stats-7d')
+      },
+    })
+    const session = new StatisticsSession(createLoadStatisticsUseCase(port))
+    session.start()
+    await flushMicrotasks()
+    session.retry()
+    expect(session.getState().retryInFlight).toBe(true)
+    session.selectRange('7d')
+    await flushMicrotasks()
+    expect(session.getState().selectedRange).toBe('7d')
+    expect(session.getState().load.kind).toBe('ready')
+    push?.(statisticsLoadFor('30d'))
+    expect(session.getState().selectedRange).toBe('7d')
+    expect(session.getState().load.kind).toBe('ready')
+    if (session.getState().load.kind !== 'ready') throw new Error('ready')
+    expect(session.getState().load.observation.range).toBe('7d')
+  })
+
+  it('ignores a late retry answer after dispose', async () => {
+    const stale = statisticsStaleLoad('30d')
+    let push: ((load: StatisticsLoad) => void) | null = null
+    let first = true
+    const port = stubEnginePort({
+      observeStatistics(_range, onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(stale))
+          return noopObservation('stats-first')
+        }
+        push = onUpdate
+        return noopObservation('stats-retry')
+      },
+    })
+    const session = new StatisticsSession(createLoadStatisticsUseCase(port))
+    session.start()
+    await flushMicrotasks()
+    session.retry()
+    session.dispose()
+    push?.(statisticsLoadFor('30d'))
+    expect(session.getState().load.kind).toBe('stale')
   })
 
   it('replaces error with ready after a successful Retry', async () => {
     const sequence = [statisticsErrorLoad('30d'), statisticsLoadFor('30d')]
     let index = 0
-    const port = stubPort((_range, onUpdate) => {
-      const load = sequence[Math.min(index, sequence.length - 1)]!
-      index += 1
-      queueMicrotask(() => onUpdate(load))
-      return noopHandle(`stats-seq-${index}`)
+    const port = stubEnginePort({
+      observeStatistics(_range, onUpdate) {
+        const load = sequence[Math.min(index, sequence.length - 1)]!
+        index += 1
+        queueMicrotask(() => onUpdate(load))
+        return noopObservation(`stats-seq-${index}`)
+      },
     })
     const session = new StatisticsSession(createLoadStatisticsUseCase(port))
     session.start()
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().load.kind).toBe('unavailable')
     session.retry()
-    await flush()
+    await flushMicrotasks()
     expect(session.getState().load.kind).toBe('ready')
     expect(session.getState().retryInFlight).toBe(false)
   })

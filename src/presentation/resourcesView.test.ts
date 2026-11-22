@@ -104,7 +104,6 @@ describe('resources over-capacity derivation', () => {
     expect(codex.used).toBe(3)
     expect(codex.capacity).toBe(2)
     const meter = resourcesMeterView(codex)
-    expect(meter.overCapacity).toBe(true)
     expect(meter.valueText).toBe('3 of 2 in use · above capacity')
     expect(meter.ariaLabel).toBe('3 of 2 in use, above capacity')
     expect(meter.cells).toEqual(['used', 'used', 'over', 'waiting'])

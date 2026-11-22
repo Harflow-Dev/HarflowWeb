@@ -39,7 +39,6 @@ export type StatisticsScreenView =
       readonly retryLabel: string
       readonly retryDisabled: boolean
       readonly usageAccountingLine: string | null
-      readonly showPartialAccountingNote: boolean
     }
 
 export function statisticsScreenView(
@@ -81,10 +80,13 @@ function errorView(
   message: string,
   retryInFlight: boolean,
 ): StatisticsScreenView {
+  const trimmed = message.trim()
+  const text =
+    trimmed.length > 0 && trimmed !== STATISTICS_ERROR_TITLE ? trimmed : null
   return emptyView(
     'error',
-    message.trim() || STATISTICS_ERROR_TITLE,
-    null,
+    STATISTICS_ERROR_TITLE,
+    text,
     true,
     true,
     retryInFlight,
@@ -107,7 +109,6 @@ function populatedView(
     usageAccountingLine: partial
       ? statisticsUsageAccountingLine(load.observation.accountingCoverage)
       : null,
-    showPartialAccountingNote: partial,
   }
 }
 
@@ -137,10 +138,10 @@ export function statisticsCostValue(cost: CostHeadline): string {
   return `$${cost.amountUsd.toFixed(2)}`
 }
 
-export function statisticsCostValueIsUnavailable(cost: CostHeadline): boolean {
-  return cost.kind === 'unavailable'
-}
-
+/**
+ * True only when some, but not all, eligible executions reported accounting.
+ * `available 0 / eligible > 0` is not Partial — no usage-accounting line is drawn.
+ */
 export function isPartialAccounting(coverage: AccountingCoverage): boolean {
   return (
     coverage.availableExecutions > 0 &&

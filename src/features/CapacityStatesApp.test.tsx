@@ -1,6 +1,13 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
+import {
+  resourcesUnavailableLoad,
+} from '../adapters/mock/resourceCapacityFixtures'
 import { PreviewShell } from '../composition'
+import { createAppUseCases } from '../composition/createAppUseCases'
+import type { ResourcesLoad } from '../model'
+import { createAppPresenter } from '../presentation'
 import {
   RESOURCES_EMPTY_TITLE,
   RESOURCES_NOT_ENABLED_TITLE,
@@ -15,6 +22,12 @@ import {
   STATISTICS_RETRY_REFRESH_LABEL,
   STATISTICS_UNSUPPORTED_TITLE,
 } from '../presentation/statisticsCopy'
+import {
+  flushMicrotasks,
+  noopObservation,
+  stubEnginePort,
+} from '../test/stubEnginePort'
+import { AppFeature } from './AppFeature'
 
 afterEach(() => {
   cleanup()
@@ -90,6 +103,50 @@ describe('Resources capacity scenarios', () => {
     ).toBeTruthy()
     expect(within(card).getByText(RESOURCES_OVERCOMMITTED_NOTE)).toBeTruthy()
     expect(within(card).getByText('Regenerate API client')).toBeTruthy()
+  })
+
+  it('Retry on unavailable reaches the presenter and stays in flight until answered', async () => {
+    let first = true
+    let resolveRetry: ((load: ResourcesLoad) => void) | null = null
+    const port = stubEnginePort({
+      observeResources(onUpdate) {
+        if (first) {
+          first = false
+          queueMicrotask(() => onUpdate(resourcesUnavailableLoad()))
+          return noopObservation('res-first')
+        }
+        let active = true
+        void new Promise<ResourcesLoad>((resolve) => {
+          resolveRetry = resolve
+        }).then((load) => {
+          if (active) onUpdate(load)
+        })
+        return {
+          id: noopObservation('res-retry').id,
+          cancel() {
+            active = false
+          },
+        }
+      },
+    })
+    const presenter = createAppPresenter(createAppUseCases(port))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    act(() => {
+      presenter.navigate('resources')
+    })
+    expect(await screen.findByText(RESOURCES_UNAVAILABLE_TITLE)).toBeTruthy()
+    const retry = screen.getByRole('button', { name: 'Retry' })
+    await userEvent.click(retry)
+    expect(presenter.getState().resources.retryInFlight).toBe(true)
+    expect(retry).toBeDisabled()
+    await act(async () => {
+      resolveRetry?.(resourcesUnavailableLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().resources.retryInFlight).toBe(false)
   })
 })
 

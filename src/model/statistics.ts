@@ -20,12 +20,14 @@ export type StatisticsCoverage =
   | { readonly kind: 'incomplete'; readonly reason: string }
 
 /**
- * Contract `accounting_coverage` plus the snapshot execution-record count.
- * Presentation derives Complete / Partial / Unavailable from available vs eligible.
+ * Contract `accounting_coverage` (`available_executions` / `eligible_executions`)
+ * plus a derived count of execution items in the snapshot (not a contract field).
+ * Presentation draws a Partial usage line when available is between 0 and eligible.
  */
 export type AccountingCoverage = {
   readonly availableExecutions: number
   readonly eligibleExecutions: number
+  /** Derived count of execution items in the snapshot — not a contract field. */
   readonly executionRecords: number
 }
 

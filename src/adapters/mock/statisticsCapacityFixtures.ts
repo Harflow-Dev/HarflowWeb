@@ -12,13 +12,11 @@ export function statisticsEmptyLoad(
   return { kind: 'empty' }
 }
 
+/** Empty engine message — presentation draws the fixed error title. */
 export function statisticsErrorLoad(
   _range: StatisticsRangeId,
 ): StatisticsLoad {
-  return {
-    kind: 'unavailable',
-    message: 'History is incomplete or unavailable. No totals are shown.',
-  }
+  return { kind: 'unavailable', message: '' }
 }
 
 export function statisticsUnsupportedLoad(
@@ -37,7 +35,10 @@ export function statisticsStaleLoad(range: StatisticsRangeId): StatisticsLoad {
   }
 }
 
-/** Partial accounting: cost Unavailable (never $0); Partial · 212 of 284 · 340. */
+/**
+ * Partial accountingCoverage with a partial $0 headline — sanitize forces
+ * Unavailable before the UI sees it.
+ */
 export function statisticsPartialAccountingLoad(
   range: StatisticsRangeId,
 ): StatisticsLoad {
@@ -47,7 +48,8 @@ export function statisticsPartialAccountingLoad(
     observation: {
       ...base,
       reportedCost: {
-        kind: 'unavailable',
+        kind: 'partial',
+        amountUsd: 0,
         caption:
           'reported by 2 of 5 harnesses; the rest are left out, not counted as zero',
       },

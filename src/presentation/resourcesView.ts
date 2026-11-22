@@ -58,42 +58,62 @@ export function resourcesScreenView(
   retryInFlight: boolean,
 ): ResourcesScreenView {
   if (load.kind === 'loading') return { kind: 'loading' }
-  if (load.kind === 'not_enabled') {
-    return emptyView(
-      'not_enabled',
-      RESOURCES_NOT_ENABLED_TITLE,
-      RESOURCES_NOT_ENABLED_TEXT,
-      false,
-      retryInFlight,
-    )
-  }
-  if (load.kind === 'unsupported') {
-    return emptyView(
-      'unsupported',
-      RESOURCES_UNSUPPORTED_TITLE,
-      RESOURCES_UNSUPPORTED_TEXT,
-      false,
-      retryInFlight,
-    )
-  }
-  if (load.kind === 'empty') {
-    return emptyView(
-      'empty',
-      RESOURCES_EMPTY_TITLE,
-      RESOURCES_EMPTY_TEXT,
-      false,
-      retryInFlight,
-    )
-  }
+  if (load.kind === 'not_enabled') return notEnabledView(retryInFlight)
+  if (load.kind === 'unsupported') return unsupportedView(retryInFlight)
+  if (load.kind === 'empty') return emptySlotsView(retryInFlight)
   if (load.kind === 'unavailable') {
-    return emptyView(
-      'unavailable',
-      RESOURCES_UNAVAILABLE_TITLE,
-      resourcesUnavailableMessage(load.message),
-      true,
-      retryInFlight,
-    )
+    return unavailableView(load.message, retryInFlight)
   }
+  return populatedView(load, retryInFlight)
+}
+
+function notEnabledView(retryInFlight: boolean): ResourcesScreenView {
+  return emptyView(
+    'not_enabled',
+    RESOURCES_NOT_ENABLED_TITLE,
+    RESOURCES_NOT_ENABLED_TEXT,
+    false,
+    retryInFlight,
+  )
+}
+
+function unsupportedView(retryInFlight: boolean): ResourcesScreenView {
+  return emptyView(
+    'unsupported',
+    RESOURCES_UNSUPPORTED_TITLE,
+    RESOURCES_UNSUPPORTED_TEXT,
+    false,
+    retryInFlight,
+  )
+}
+
+function emptySlotsView(retryInFlight: boolean): ResourcesScreenView {
+  return emptyView(
+    'empty',
+    RESOURCES_EMPTY_TITLE,
+    RESOURCES_EMPTY_TEXT,
+    false,
+    retryInFlight,
+  )
+}
+
+function unavailableView(
+  message: string,
+  retryInFlight: boolean,
+): ResourcesScreenView {
+  return emptyView(
+    'unavailable',
+    RESOURCES_UNAVAILABLE_TITLE,
+    resourcesUnavailableMessage(message),
+    true,
+    retryInFlight,
+  )
+}
+
+function populatedView(
+  load: Extract<ResourcesLoad, { kind: 'ready' | 'stale' }>,
+  retryInFlight: boolean,
+): ResourcesScreenView {
   return {
     kind: 'populated',
     observation: load.observation,

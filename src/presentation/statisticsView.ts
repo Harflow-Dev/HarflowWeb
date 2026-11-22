@@ -47,42 +47,54 @@ export function statisticsScreenView(
   retryInFlight: boolean,
 ): StatisticsScreenView {
   if (load.kind === 'loading') return { kind: 'loading' }
-  if (load.kind === 'empty') {
-    return {
-      kind: 'empty',
-      emptyKind: 'empty',
-      title: STATISTICS_EMPTY_TITLE,
-      text: STATISTICS_EMPTY_TEXT,
-      failed: false,
-      showRetry: false,
-      retryLabel: STATISTICS_RETRY_LABEL,
-      retryDisabled: retryInFlight,
-    }
-  }
-  if (load.kind === 'unsupported') {
-    return {
-      kind: 'empty',
-      emptyKind: 'unsupported',
-      title: STATISTICS_UNSUPPORTED_TITLE,
-      text: STATISTICS_UNSUPPORTED_TEXT,
-      failed: false,
-      showRetry: false,
-      retryLabel: STATISTICS_RETRY_LABEL,
-      retryDisabled: retryInFlight,
-    }
-  }
+  if (load.kind === 'empty') return emptyHistoryView(retryInFlight)
+  if (load.kind === 'unsupported') return unsupportedView(retryInFlight)
   if (load.kind === 'unavailable') {
-    return {
-      kind: 'empty',
-      emptyKind: 'error',
-      title: load.message.trim() || STATISTICS_ERROR_TITLE,
-      text: null,
-      failed: true,
-      showRetry: true,
-      retryLabel: STATISTICS_RETRY_LABEL,
-      retryDisabled: retryInFlight,
-    }
+    return errorView(load.message, retryInFlight)
   }
+  return populatedView(load, retryInFlight)
+}
+
+function emptyHistoryView(retryInFlight: boolean): StatisticsScreenView {
+  return emptyView(
+    'empty',
+    STATISTICS_EMPTY_TITLE,
+    STATISTICS_EMPTY_TEXT,
+    false,
+    false,
+    retryInFlight,
+  )
+}
+
+function unsupportedView(retryInFlight: boolean): StatisticsScreenView {
+  return emptyView(
+    'unsupported',
+    STATISTICS_UNSUPPORTED_TITLE,
+    STATISTICS_UNSUPPORTED_TEXT,
+    false,
+    false,
+    retryInFlight,
+  )
+}
+
+function errorView(
+  message: string,
+  retryInFlight: boolean,
+): StatisticsScreenView {
+  return emptyView(
+    'error',
+    message.trim() || STATISTICS_ERROR_TITLE,
+    null,
+    true,
+    true,
+    retryInFlight,
+  )
+}
+
+function populatedView(
+  load: Extract<StatisticsLoad, { kind: 'ready' | 'stale' }>,
+  retryInFlight: boolean,
+): StatisticsScreenView {
   const partial = isPartialAccounting(load.observation.accountingCoverage)
   return {
     kind: 'populated',
@@ -96,6 +108,26 @@ export function statisticsScreenView(
       ? statisticsUsageAccountingLine(load.observation.accountingCoverage)
       : null,
     showPartialAccountingNote: partial,
+  }
+}
+
+function emptyView(
+  emptyKind: StatisticsEmptyKind,
+  title: string,
+  text: string | null,
+  failed: boolean,
+  showRetry: boolean,
+  retryInFlight: boolean,
+): StatisticsScreenView {
+  return {
+    kind: 'empty',
+    emptyKind,
+    title,
+    text,
+    failed,
+    showRetry,
+    retryLabel: STATISTICS_RETRY_LABEL,
+    retryDisabled: retryInFlight,
   }
 }
 

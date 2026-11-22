@@ -96,9 +96,10 @@ grant approvals, answer questions, or touch the task store.
   `message-unsupported` seeds it unavailable. Cancel removes a queued message
   in the mock, focuses the outcome line (only in response to Cancel, never on
   remount), and announces through `StatusRegion` (the outcome paragraph is not
-  a live region). Send now is drawn disabled with its title and has no mock
-  behaviour. Shared presentation with Parallel lanes lives in
-  `presentation/queuedMessages.ts`.
+  a live region). Send now stays unwired in the mock (click does nothing) but
+  is drawn enabled-looking with its title when eligible, matching Design
+  `9cfcc3f` `task/running-composer-draft`. Shared presentation with Parallel
+  lanes lives in `presentation/queuedMessages.ts`.
   Command outcomes are session chrome, not ledger facts: the send-now
   `refusal {code, message}` exists only on the send acknowledgement
   (`ctl-messaging-queued.json`), so it is held per message id and seeded for
@@ -123,12 +124,15 @@ grant approvals, answer questions, or touch the task store.
   ready and supported. Design `task/running-composer-empty` and
   `task/running-composer-draft` (approved 2026-11-21) make Send now also
   draft-dependent: empty or whitespace-only drafts hide it; a nonblank draft
-  shows the disabled Send now beside the trailing queued Send. Older running
-  drawings (`task/running-stop`, `pane-running-*`, `topbar-*`) that omit Send
-  now remain accepted differences for those routes until redrawn. While the
-  capability is loading the composer stays unchanged (no flash of Send now).
-  Settled tasks keep the standard composer without Send now. Approval scenarios
-  follow the same draft-dependent rule when messaging is ready.
+  shows Send now beside the trailing queued Send. Both look enabled (Send uses
+  `aria-disabled="false"`; Send now is not natively disabled) and stay unwired
+  in the mock — earlier slices greying them was a bug relative to the drawing.
+  Older running drawings (`task/running-stop`, `pane-running-*`, `topbar-*`)
+  that omit Send now remain accepted differences for those routes until
+  redrawn. While the capability is loading the composer stays unchanged (no
+  flash of Send now). Settled tasks keep the standard composer without Send
+  now. Approval scenarios follow the same draft-dependent rule when messaging
+  is ready.
 - **Owner decision 2026-11-21 (Design `9cfcc3f`): running composer trailing
   slot.** Icon-only Stop occupies the trailing send slot when the draft is
   empty; a nonblank draft replaces it with queued Send. Cancel on the Stop

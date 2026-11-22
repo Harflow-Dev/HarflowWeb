@@ -129,6 +129,13 @@ function DiffMore({
     )
   }
   if (text.content.state === 'truncated' && text.content.reason === 'file_limit') {
+    if (text.returnedBytes >= text.totalBytes) {
+      return (
+        <div className="hd-m05-more">
+          <span className="caption hd-faint">Stored text ends here</span>
+        </div>
+      )
+    }
     const end = formatStoredKiB(text.returnedBytes)
     return (
       <div className="hd-m05-more">

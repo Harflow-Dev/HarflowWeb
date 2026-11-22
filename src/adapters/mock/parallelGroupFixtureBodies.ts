@@ -86,6 +86,43 @@ export function claudeCodeWorkingBlocks(): readonly WorkflowRunLaneBlock[] {
   return [{ kind: 'working', text: 'Reading src/preload/bridge.ts…' }]
 }
 
+/** Design states-composer-edge.js synthetic activity before the working row. */
+export function composerEdgeActivityBlocks(): readonly WorkflowRunLaneBlock[] {
+  const once: readonly WorkflowRunLaneBlock[] = [
+    {
+      kind: 'agent',
+      runs: [
+        {
+          kind: 'text',
+          value:
+            'Checking the remaining changes and their effect on the current task.',
+        },
+      ],
+    },
+    {
+      kind: 'agent',
+      runs: [
+        {
+          kind: 'text',
+          value:
+            'The validation is still running. I will report the result when it finishes.',
+        },
+      ],
+    },
+    {
+      kind: 'agent',
+      runs: [
+        {
+          kind: 'text',
+          value:
+            'Reviewing the next section of the activity before the final check.',
+        },
+      ],
+    },
+  ]
+  return [...once, ...once, ...once, ...once]
+}
+
 function codexFindingsLegacy(): WorkflowRunLaneBlock[] {
   return [
     {

@@ -22,6 +22,10 @@ export function appSessionTaskCommands(children: AppChildSessions, emit: Emit) {
       children.task.seedFollowUpDraft(draft)
       emit()
     },
+    seedComposerEdgeScrollEnd(scrollEnd: boolean): void {
+      children.task.seedComposerEdgeScrollEnd(scrollEnd)
+      emit()
+    },
     setTaskOverflowMenuOpen(open: boolean): void {
       children.task.setOverflowMenuOpen(open)
     },

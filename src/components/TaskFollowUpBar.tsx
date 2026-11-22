@@ -47,8 +47,10 @@ export function TaskFollowUpBar({
         <button
           type="button"
           className="hd-btn hd-btn--ghost hd-btn--sm"
-          disabled
           title={QUEUED_MESSAGE_COPY.sendNowTitle}
+          onClick={(event) => {
+            event.preventDefault()
+          }}
         >
           {QUEUED_MESSAGE_COPY.sendNowLabel}
         </button>
@@ -144,7 +146,8 @@ function TrailingSlot({
     )
   }
   if (trailingIsSend) {
-    // aria-disabled only: Cancel on Stop confirmation must return focus here.
+    // Enabled-looking (Design running-composer-draft); still unwired in the mock.
+    // Keep the control focusable so Cancel on Stop confirmation can return here.
     return (
       <button
         ref={stopRef}
@@ -152,7 +155,7 @@ function TrailingSlot({
         className="hd-composer__send"
         aria-label="Send"
         title="Send"
-        aria-disabled="true"
+        aria-disabled="false"
         onClick={(event) => {
           event.preventDefault()
         }}

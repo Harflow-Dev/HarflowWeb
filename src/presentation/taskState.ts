@@ -128,6 +128,8 @@ export type TaskScreenState = {
   readonly messagingCapability: MessagingCapabilityLoad
   /** Seeded follow-up draft for running-composer-draft preview. */
   readonly followUpDraft: string
+  /** Preview: scroll the composer-edge viewport to the end on mount. */
+  readonly composerEdgeScrollEnd: boolean
 }
 
 /**
@@ -187,6 +189,7 @@ export function initialTaskState(): TaskScreenState {
     approvalChrome: EMPTY_TASK_APPROVAL,
     messagingCapability: { kind: 'loading' },
     followUpDraft: '',
+    composerEdgeScrollEnd: false,
   }
 }
 

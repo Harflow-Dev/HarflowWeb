@@ -1,6 +1,8 @@
 import { asTaskId } from '../../model'
 
 export const TASK_CHANGES_SINGLE_ID = asTaskId('task-changes-single')
+/** Design 9cfcc3f task/changes-inline (8 rows, same-path scopes). */
+export const TASK_CHANGES_INLINE_ID = asTaskId('task-changes-inline')
 export const TASK_CHANGES_MULTI_ID = asTaskId('task-changes-multi')
 export const TASK_CHANGES_MULTI_LIMITED_ID = asTaskId(
   'task-changes-multi-limited',

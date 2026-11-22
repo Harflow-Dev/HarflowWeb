@@ -31,6 +31,10 @@ export const OBSERVED_AT = todayAt(10, 42)
 export const QUEUE_PY_PATH = 'harflow_web/delivery/queue.py'
 export const CONFIG_PY_PATH = 'harflow_web/config.py'
 export const TEST_QUEUE_PATH = 'tests/test_delivery_queue.py'
+export const RETRY_PY_PATH = 'harflow_web/retry.py'
+export const OLD_PY_PATH = 'harflow_web/old.py'
+export const NOTES_DIR_PATH = 'notes/'
+export const LOGO_PNG_PATH = 'assets/logo.png'
 export const HARFLOW_WEB_ROOT = '~/Code/Harflow/HarflowWeb'
 export const HARFLOW_MCP_ROOT = '~/Code/Harflow/HarflowMCP'
 
@@ -61,6 +65,16 @@ export const SAME_PATH_WORKING = entryOf(
   HARFLOW_WEB_ROOT,
   'working_tree',
   QUEUE_PY_PATH,
+)
+export const RETRY_ENTRY = entryOf(
+  HARFLOW_WEB_ROOT,
+  'committed_range',
+  RETRY_PY_PATH,
+)
+export const OLD_ENTRY = entryOf(
+  HARFLOW_WEB_ROOT,
+  'committed_range',
+  OLD_PY_PATH,
 )
 export const BIG_MODULE_ENTRY = entryOf(
   HARFLOW_MCP_ROOT,

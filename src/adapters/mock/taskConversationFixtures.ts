@@ -24,42 +24,89 @@ function tool(
   return output ? { kind: 'tool', tool: kind, summary, output } : { kind: 'tool', tool: kind, summary }
 }
 
+const COMPOSER_EDGE_EXTRA: readonly ConversationItem[] = [
+  agent([
+    text(
+      'Checking the remaining changes and their effect on the current task.',
+    ),
+  ]),
+  agent([
+    text(
+      'The validation is still running. I will report the result when it finishes.',
+    ),
+  ]),
+  agent([
+    text(
+      'Reviewing the next section of the activity before the final check.',
+    ),
+  ]),
+]
+
+function runningConversationItems(
+  extras: readonly ConversationItem[],
+): TaskConversation['items'] {
+  return [
+    agent([
+      text(
+        "I'll start with the slot release path and the test, then look for a race between the release call and the waiter being woken.",
+      ),
+    ]),
+    tool('file', [text('Read 4 files')]),
+    agent([
+      text('Found a likely cause. '),
+      code('SlotPool.release()'),
+      text(
+        ' sets the slot free and notifies waiters outside the lock, so a waiter can wake, see the old count and go back to sleep.',
+      ),
+    ]),
+    tool(
+      'terminal',
+      [text('Ran '), code('pytest tests/test_slots.py -k release --count 20')],
+      [
+        {
+          marker: 'FAILED',
+          text: ' tests/test_slots.py::test_release_frees_slot[7]',
+        },
+        {
+          marker: 'FAILED',
+          text: ' tests/test_slots.py::test_release_frees_slot[15]',
+        },
+        { text: '2 failed, 18 passed' },
+      ],
+    ),
+    tool('pencil', [text('Edited '), code('harflow_mcp/slots.py')]),
+    ...extras,
+    { kind: 'working', label: 'Running tests…' },
+  ]
+}
+
 export function runningConversation(): TaskConversation {
   return {
     request:
       'The test_release_frees_slot test in tests/test_slots.py fails about one run in ten. Find out why and fix it without adding sleeps.',
-    items: [
-      agent([
-        text(
-          "I'll start with the slot release path and the test, then look for a race between the release call and the waiter being woken.",
-        ),
-      ]),
-      tool('file', [text('Read 4 files')]),
-      agent([
-        text('Found a likely cause. '),
-        code('SlotPool.release()'),
-        text(
-          ' sets the slot free and notifies waiters outside the lock, so a waiter can wake, see the old count and go back to sleep.',
-        ),
-      ]),
-      tool(
-        'terminal',
-        [text('Ran '), code('pytest tests/test_slots.py -k release --count 20')],
-        [
-          {
-            marker: 'FAILED',
-            text: ' tests/test_slots.py::test_release_frees_slot[7]',
-          },
-          {
-            marker: 'FAILED',
-            text: ' tests/test_slots.py::test_release_frees_slot[15]',
-          },
-          { text: '2 failed, 18 passed' },
-        ],
-      ),
-      tool('pencil', [text('Edited '), code('harflow_mcp/slots.py')]),
-      { kind: 'working', label: 'Running tests…' },
-    ],
+    items: runningConversationItems([]),
+  }
+}
+
+/** Design states-composer-edge.js activity inserted before the working row. */
+export function composerEdgeRunningConversation(): TaskConversation {
+  return {
+    request:
+      'The test_release_frees_slot test in tests/test_slots.py fails about one run in ten. Find out why and fix it without adding sleeps.',
+    // Design inserts extra+extra before the working marker.
+    items: runningConversationItems([
+      ...COMPOSER_EDGE_EXTRA,
+      ...COMPOSER_EDGE_EXTRA,
+    ]),
+  }
+}
+
+/** Short feed for task/composer-edge-short — composer anchored, no fade. */
+export function composerEdgeShortConversation(): TaskConversation {
+  return {
+    request:
+      'The test_release_frees_slot test in tests/test_slots.py fails about one run in ten. Find out why and fix it without adding sleeps.',
+    items: [agent([text('Checking the task now.')])],
   }
 }
 

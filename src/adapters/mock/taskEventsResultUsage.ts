@@ -37,6 +37,12 @@ export function resultUsageExtra(
     turnCount: 3,
     conversation: doneConversationWithoutSummary(),
     summary: RESULT_USAGE_SUMMARY,
+    elapsedSeconds: 1264,
+    usage: {
+      inputTokens: 12430,
+      outputTokens: 2104,
+      costUsd: null,
+    },
   }
 }
 

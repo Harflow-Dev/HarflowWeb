@@ -29,6 +29,7 @@ type Props = {
   readonly onRefreshApproval?: () => void
   readonly onBannerStop?: () => void
   readonly bannerStopRef?: RefObject<HTMLButtonElement | null>
+  readonly composerEdgeScrollEnd?: boolean
 }
 
 /**
@@ -47,6 +48,7 @@ export function TaskConversationColumn({
   onRefreshApproval,
   onBannerStop,
   bannerStopRef,
+  composerEdgeScrollEnd = false,
 }: Props) {
   const { body } = view
   const items = observation.conversation?.items ?? []
@@ -69,7 +71,10 @@ export function TaskConversationColumn({
         )
 
   return (
-    <ComposerEdgeViewport scrollClassName="hd-scroll hd-m05-scroll">
+    <ComposerEdgeViewport
+      scrollClassName="hd-scroll hd-m05-scroll"
+      scrollToEndOnMount={composerEdgeScrollEnd}
+    >
       <div className={`hd-transcript${hasMessaging ? ' hd-msgq-host' : ''}`}>
         {body.kind === 'notStarted' ? (
           <div className="hd-m05-request">

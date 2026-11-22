@@ -5,13 +5,18 @@
 import { accepted, base, readyContext } from './scenarioBase'
 import type { ScenarioDefinition } from './scenarios'
 import { QUEUE_SELECTED_CHROME } from './scenarioCatalogTaskChanges'
-import { PRELOAD_PARALLEL_GROUP_ID } from './parallelGroupFixtures'
-import { TASK_CHANGES_SINGLE_ID } from './taskChangesFixtureIds'
+import { COMPOSER_EDGE_PARALLEL_GROUP_ID } from './parallelGroupFixtures'
+import { TASK_CHANGES_INLINE_ID } from './taskChangesFixtureIds'
 import {
   TASK_EVENTS_POPULATED_ID,
   TASK_EVENTS_RESULT_USAGE_ID,
 } from './taskEventsFixtureIds'
-import { SLOT_RELEASE_TASK_ID, taskLoadFor } from './taskFixtures'
+import {
+  COMPOSER_EDGE_SHORT_TASK_ID,
+  COMPOSER_EDGE_TASK_ID,
+  SLOT_RELEASE_TASK_ID,
+  taskLoadFor,
+} from './taskFixtures'
 import {
   NIGHTLY_AUDIT_RUN_ID,
   SECURITY_REVIEWER_NODE_ID,
@@ -56,7 +61,7 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
     startOutcome: accepted,
     holdStart: false,
     seed: {
-      openTaskId: TASK_CHANGES_SINGLE_ID,
+      openTaskId: TASK_CHANGES_INLINE_ID,
       eventsPaneOpen: true,
       paneTab: 'changes',
       changesChrome: QUEUE_SELECTED_CHROME,
@@ -101,7 +106,7 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
     startOutcome: accepted,
     holdStart: false,
     messagingCapability: true,
-    seed: { openTaskId: SLOT_RELEASE_TASK_ID },
+    seed: { openTaskId: COMPOSER_EDGE_TASK_ID },
   }),
   base({
     id: 'task-composer-edge-end',
@@ -112,7 +117,10 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
     startOutcome: accepted,
     holdStart: false,
     messagingCapability: true,
-    seed: { openTaskId: SLOT_RELEASE_TASK_ID },
+    seed: {
+      openTaskId: COMPOSER_EDGE_TASK_ID,
+      composerEdgeScrollEnd: true,
+    },
   }),
   base({
     id: 'task-composer-edge-short',
@@ -123,7 +131,7 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
     startOutcome: accepted,
     holdStart: false,
     messagingCapability: true,
-    seed: { openTaskId: SLOT_RELEASE_TASK_ID },
+    seed: { openTaskId: COMPOSER_EDGE_SHORT_TASK_ID },
   }),
   base({
     id: 'task-composer-edge-embedded',
@@ -144,7 +152,7 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
     tasks,
     startOutcome: accepted,
     holdStart: false,
-    seed: { openParallelGroupId: PRELOAD_PARALLEL_GROUP_ID },
+    seed: { openParallelGroupId: COMPOSER_EDGE_PARALLEL_GROUP_ID },
   }),
   base({
     id: 'workflow-run-composer-edge-parallel',

@@ -10,6 +10,7 @@ import { doneConversation, runningConversation } from './taskConversationFixture
 import {
   TASK_CHANGES_ERROR_ID,
   TASK_CHANGES_INCOMPLETE_ID,
+  TASK_CHANGES_INLINE_ID,
   TASK_CHANGES_LOADING_ID,
   TASK_CHANGES_MULTI_ID,
   TASK_CHANGES_MULTI_LIMITED_ID,
@@ -82,6 +83,7 @@ function runningChanges(taskId: ReturnType<typeof asTaskId>): TaskObservation {
 export function taskChangesTaskObservations(): readonly TaskObservation[] {
   return [
     completedChanges(TASK_CHANGES_SINGLE_ID),
+    completedChanges(TASK_CHANGES_INLINE_ID),
     completedChanges(TASK_CHANGES_MULTI_ID),
     completedChanges(TASK_CHANGES_MULTI_LIMITED_ID),
     completedChanges(TASK_CHANGES_SAME_PATH_ID),

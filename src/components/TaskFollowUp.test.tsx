@@ -41,10 +41,10 @@ describe('TaskFollowUp trailing slot', () => {
     await user.type(within(form).getByLabelText('Message this task'), 'Check again')
     expect(
       within(form).getByRole('button', { name: QUEUED_MESSAGE_COPY.sendNowLabel }),
-    ).toBeDisabled()
+    ).not.toBeDisabled()
     expect(within(form).getByRole('button', { name: 'Send' })).toHaveAttribute(
       'aria-disabled',
-      'true',
+      'false',
     )
     expect(within(form).queryByRole('button', { name: 'Stop task' })).toBeNull()
   })

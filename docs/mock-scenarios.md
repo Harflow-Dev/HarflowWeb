@@ -173,7 +173,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Transcript capacity | Design `task/transcript-capacity` |
 | Transcript sources | Design `task/transcript-sources` — tool disclosure in the transcript; unsupported stub only in Events |
 | Transcript · Events | Any of the eight with `/events` (hash `#task/transcript-*/events` or scenario id `transcript-*/events`) opens Events at load. Pinned transcript completed states omit Summary; `task/done` keeps its fixture summary. |
-| Task · Running tasks (all) | Owner decision 2026-11-19 / Design `9cfcc3f`: once messaging.v1 is ready and supported, a running task shows disabled Send now only when the trimmed draft has text; empty drafts keep the icon-only Stop trailing slot. Older running drawings that omit Send now remain accepted differences. `message-unsupported` still locks the composer |
+| Task · Running tasks (all) | Owner decision 2026-11-19 / Design `9cfcc3f`: once messaging.v1 is ready and supported, a running task shows enabled-looking (still unwired) Send now only when the trimmed draft has text; empty drafts keep the icon-only Stop trailing slot. Older running drawings that omit Send now remain accepted differences. `message-unsupported` still locks the composer |
 | Task · Messages queued | Approved `task/message-queued` (Design `7de89a4`). Two Queued bubbles with Cancel; Send now only when the draft has text (Design `9cfcc3f`) |
 | Task · Message delivering | Approved `task/message-delivering` (Design `7de89a4`). Queued caption, no Cancel; delivery outcome |
 | Task · Message delivered | Approved `task/message-delivered` (Design `7de89a4`). No bubble; Message delivered outcome |

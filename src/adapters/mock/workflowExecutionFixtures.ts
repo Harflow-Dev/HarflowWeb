@@ -13,7 +13,10 @@ import {
   NIGHTLY_PUBLISH_SNAPSHOT,
   NIGHTLY_REQUESTER_MODEL,
 } from './nightlyPublishSnapshot'
-import { nightlyParallel } from './nightlyParallelLanes'
+import {
+  nightlyParallel,
+  nightlyParallelWithComposerEdge,
+} from './nightlyParallelLanes'
 
 /**
  * workflow-run/graph-needs-you from HarflowDesign
@@ -133,6 +136,57 @@ export function workflowExecutionLoadFor(id: WorkflowRunId): WorkflowRunLoad {
     return { kind: 'unavailable', message: WORKFLOW_RUN_UNAVAILABLE }
   }
   return { kind: 'ready', run: found }
+}
+
+const GRAPH_EDGE_EXTRA: WorkflowRunOnDemandCall['agentRuns'] = [
+  {
+    kind: 'text',
+    value:
+      'Checked the lockfile and reviewed the package changes against the advisory results.',
+  },
+  {
+    kind: 'text',
+    value:
+      'The completed scan found no additional advisories in the updated packages.',
+  },
+  {
+    kind: 'text',
+    value: 'The review is recorded with the call output.',
+  },
+]
+
+/** Scenario-specific overflow activity for composer-edge workflow drawings. */
+export function workflowExecutionLoadForScenario(
+  id: WorkflowRunId,
+  scenarioId: string,
+): WorkflowRunLoad {
+  const load = workflowExecutionLoadFor(id)
+  if (load.kind !== 'ready') return load
+  if (scenarioId === 'workflow-run-composer-edge-parallel') {
+    return {
+      kind: 'ready',
+      run: { ...load.run, parallel: nightlyParallelWithComposerEdge() },
+    }
+  }
+  if (scenarioId === 'workflow-run-composer-edge-graph') {
+    const onDemand = load.run.onDemand.map((node) => {
+      if (node.nodeId !== SECURITY_REVIEWER_NODE_ID) return node
+      const call = node.call
+      return {
+        ...node,
+        call: {
+          ...call,
+          agentRuns: [
+            ...GRAPH_EDGE_EXTRA,
+            ...GRAPH_EDGE_EXTRA,
+            ...call.agentRuns,
+          ],
+        },
+      }
+    })
+    return { kind: 'ready', run: { ...load.run, onDemand } }
+  }
+  return load
 }
 
 function securityReviewerOnDemand(): WorkflowRunOnDemand {

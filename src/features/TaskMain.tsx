@@ -220,6 +220,7 @@ export function TaskMain({
         composerStopRef={composerStopRef}
         bannerStopRef={bannerStopRef}
         followUpDraft={state.followUpDraft}
+        composerEdgeScrollEnd={state.composerEdgeScrollEnd}
       />
     </>
   )

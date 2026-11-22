@@ -47,6 +47,7 @@ type Props = {
   readonly composerStopRef?: RefObject<HTMLButtonElement | null>
   readonly bannerStopRef?: RefObject<HTMLButtonElement | null>
   readonly followUpDraft?: string
+  readonly composerEdgeScrollEnd?: boolean
 }
 
 /** Ready-state task body — topbar title lives in TaskMain. */
@@ -69,6 +70,7 @@ export function TaskPage({
   composerStopRef,
   bannerStopRef,
   followUpDraft = '',
+  composerEdgeScrollEnd = false,
 }: Props) {
   return (
     <TaskTranscriptBody
@@ -82,6 +84,7 @@ export function TaskPage({
       liveRun={taskIsLiveRun(observation)}
       onUnavailable={onUnavailable}
       followUpDraft={followUpDraft}
+      composerEdgeScrollEnd={composerEdgeScrollEnd}
       {...(onCancelQueuedMessage ? { onCancelQueuedMessage } : {})}
       {...(onRespondApproval ? { onRespondApproval } : {})}
       {...(onRefreshApproval ? { onRefreshApproval } : {})}

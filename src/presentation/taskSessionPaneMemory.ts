@@ -86,6 +86,7 @@ export function loadingTaskScreenState(
     approvalChrome: EMPTY_TASK_APPROVAL,
     messagingCapability,
     followUpDraft: '',
+    composerEdgeScrollEnd: false,
   }
 }
 

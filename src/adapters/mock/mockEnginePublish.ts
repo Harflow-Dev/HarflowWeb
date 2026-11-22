@@ -46,7 +46,7 @@ import {
 import { messagingCapabilityFor } from './messagingCapabilityFixtures'
 import type { ScenarioDefinition } from './scenarios'
 import { workflowEditorLoadFor } from './workflowEditorFixtures'
-import { workflowExecutionLoadFor } from './workflowExecutionFixtures'
+import { workflowExecutionLoadForScenario } from './workflowExecutionFixtures'
 import { workflowRunLoadFor } from './workflowRunFixtures'
 
 function queryFromChangesKey(key: string): TaskChangesQuery {
@@ -159,7 +159,7 @@ function republishSurfaces(
     listener.send(
       scenario.workflowExecutions === 'defer'
         ? { kind: 'loading' }
-        : workflowExecutionLoadFor(listener.key),
+        : workflowExecutionLoadForScenario(listener.key, scenario.id),
     )
   }
   for (const listener of listeners.parallelGroups) {

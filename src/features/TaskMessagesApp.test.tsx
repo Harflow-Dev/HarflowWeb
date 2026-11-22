@@ -55,7 +55,7 @@ describe('Task screen queued message scenarios', () => {
     await user.type(within(form).getByLabelText('Message this task'), 'Hello')
     expect(
       within(form).getByRole('button', { name: 'Send now' }),
-    ).toBeDisabled()
+    ).not.toBeDisabled()
   })
 
   it('draws no Send now on a failed task', async () => {
@@ -95,7 +95,7 @@ describe('Task screen queued message scenarios', () => {
     const sendNow = within(form).getByRole('button', {
       name: QUEUED_MESSAGE_COPY.sendNowLabel,
     })
-    expect(sendNow).toBeDisabled()
+    expect(sendNow).not.toBeDisabled()
     expect(sendNow).toHaveAttribute('title', QUEUED_MESSAGE_COPY.sendNowTitle)
     const working = root.querySelector('.hd-working')
     const firstBubble = root.querySelector('[data-message="a"]')

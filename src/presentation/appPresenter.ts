@@ -100,6 +100,7 @@ export type AppPresenter = {
   setTaskRepositoryExpanded(repositoryRoot: string, expanded: boolean): void
   seedTaskCommandChrome(taskId: TaskId, chrome: TaskCommandChrome): void
   seedFollowUpDraft(draft: string): void
+  seedComposerEdgeScrollEnd(scrollEnd: boolean): void
   setTaskOverflowMenuOpen(open: boolean): void
   openTaskDialog(
     dialog: TaskDialogKind,

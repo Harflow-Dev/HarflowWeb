@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { SidebarData } from '../model'
 import type { AppPresenter } from '../presentation'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
@@ -41,12 +41,19 @@ export function useRecentWorkSidebar(
       ? null
       : { focus: recentWorkCue.focus, nonce: recentWorkCue.nonce }
   const recentWorkCueNonce = recentWorkCue?.nonce
+  const handledNonce = useRef<number | null>(null)
   useEffect(() => {
     if (recentWorkCue === null || recentWorkCueNonce === undefined) return
-    if (recentWorkCue.announce !== null) {
-      ephemeral.show({ kind: 'announce', text: recentWorkCue.announce })
-    }
-    presenter.clearRecentWorkUiCue()
+    if (handledNonce.current === recentWorkCueNonce) return
+    handledNonce.current = recentWorkCueNonce
+    const announce = recentWorkCue.announce
+    // Defer presenter/ephemeral updates so this effect never setStates sync.
+    queueMicrotask(() => {
+      if (announce !== null) {
+        ephemeral.show({ kind: 'announce', text: announce })
+      }
+      presenter.clearRecentWorkUiCue()
+    })
   }, [recentWorkCue, recentWorkCueNonce, ephemeral, presenter])
   return { recentHistory, recentWorkFocus }
 }

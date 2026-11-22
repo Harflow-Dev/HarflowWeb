@@ -16,6 +16,7 @@ import {
   claudeCodeOpeningBlocks,
   claudeCodeWorkingBlocks,
   codexBodyBlocks,
+  composerEdgeActivityBlocks,
   legacyClaudeLane,
   legacyCodexLane,
   legacyOpencodeLane,
@@ -27,6 +28,8 @@ import {
   MESSAGE_DELIVERING_PARALLEL_GROUP_ID,
   MESSAGE_UNCERTAIN_PARALLEL_GROUP_ID,
   MESSAGES_QUEUED_PARALLEL_GROUP_ID,
+  QUEUE_FIRST,
+  QUEUE_SECOND,
   TITLED_RUNNING_LANE_ID,
 } from './parallelGroupQueuedFixtures'
 
@@ -50,6 +53,10 @@ export {
 
 export const PRELOAD_PARALLEL_GROUP_ID = asParallelGroupId(
   'parallel-group-preload-bridge',
+)
+/** Design parallel-group/composer-edge: queued lane plus overflow activity. */
+export const COMPOSER_EDGE_PARALLEL_GROUP_ID = asParallelGroupId(
+  'parallel-group-composer-edge',
 )
 export const TITLED_PARALLEL_GROUP_ID = asParallelGroupId(
   'parallel-group-lanes-titled',
@@ -128,6 +135,40 @@ function titledClaudeRunning(overrides: Partial<ParallelGroupLane> = {}): Parall
     activityNote: null,
     queuedMessages: [],
     ...overrides,
+  }
+}
+
+function composerEdgeParallelGroup(): ParallelGroupObservation {
+  const queued = titledGroupWithQueuedMessages(COMPOSER_EDGE_PARALLEL_GROUP_ID, [
+    {
+      id: 'msg-queue-1',
+      taskId: PRELOAD_TASK_ID,
+      text: QUEUE_FIRST,
+      delivery: 'queued',
+    },
+    {
+      id: 'msg-queue-2',
+      taskId: PRELOAD_TASK_ID,
+      text: QUEUE_SECOND,
+      delivery: 'queued',
+    },
+  ])
+  const [running, ...rest] = queued.lanes
+  if (running === undefined) return queued
+  return {
+    ...queued,
+    lanes: [
+      {
+        ...running,
+        blocks: [
+          ...claudeCodeOpeningBlocks(),
+          ...claudeCodeFindingBlocks(),
+          ...composerEdgeActivityBlocks(),
+          ...claudeCodeWorkingBlocks(),
+        ],
+      },
+      ...rest,
+    ],
   }
 }
 
@@ -329,6 +370,7 @@ export function messageCancelledParallelGroup(): ParallelGroupObservation {
 
 const BY_ID = new Map<ParallelGroupId, ParallelGroupObservation>([
   [PRELOAD_PARALLEL_GROUP_ID, preloadParallelGroup()],
+  [COMPOSER_EDGE_PARALLEL_GROUP_ID, composerEdgeParallelGroup()],
   [TITLED_PARALLEL_GROUP_ID, titledParallelGroup()],
   [SETTLED_PARALLEL_GROUP_ID, settledParallelGroup()],
   [FAILED_PARALLEL_GROUP_ID, failedParallelGroup()],

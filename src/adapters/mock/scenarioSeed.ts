@@ -136,6 +136,8 @@ export type NewTaskScenarioSeed = {
   readonly eventsFactsRevealFocus?: boolean
   /** Initial follow-up draft for running-composer-draft. */
   readonly followUpDraft?: string
+  /** Land the activity viewport at the end (composer-edge-end). */
+  readonly composerEdgeScrollEnd?: boolean
   /** Seed Changes-pane selection / expansion after the pane is open. */
   readonly changesChrome?: TaskChangesChromeSeed
   /**

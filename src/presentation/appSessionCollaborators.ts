@@ -60,6 +60,9 @@ export abstract class AppSessionCollaborators {
   seedFollowUpDraft(draft: string): void {
     this.taskChrome.seedFollowUpDraft(draft)
   }
+  seedComposerEdgeScrollEnd(scrollEnd: boolean): void {
+    this.taskChrome.seedComposerEdgeScrollEnd(scrollEnd)
+  }
   setTaskOverflowMenuOpen(open: boolean): void {
     this.taskChrome.setTaskOverflowMenuOpen(open)
   }

@@ -43,6 +43,7 @@ type Props = {
   readonly composerStopRef?: RefObject<HTMLButtonElement | null>
   readonly bannerStopRef?: RefObject<HTMLButtonElement | null>
   readonly followUpDraft?: string
+  readonly composerEdgeScrollEnd?: boolean
 }
 
 /** Ready task column + optional Events pane (extracted from TaskPage). */
@@ -66,6 +67,7 @@ export function TaskTranscriptBody({
   composerStopRef,
   bannerStopRef,
   followUpDraft = '',
+  composerEdgeScrollEnd = false,
 }: Props) {
   const statusView = taskStatusView(
     observation,
@@ -136,6 +138,7 @@ export function TaskTranscriptBody({
           approvalChrome={approvalChrome}
           onUnavailable={onUnavailable}
           onCancelQueuedMessage={onCancelQueuedMessage ?? (() => undefined)}
+          composerEdgeScrollEnd={composerEdgeScrollEnd}
           {...(onRespondApproval ? { onRespondApproval } : {})}
           {...(onRefreshApproval ? { onRefreshApproval } : {})}
           {...(onBannerStop ? { onBannerStop } : {})}

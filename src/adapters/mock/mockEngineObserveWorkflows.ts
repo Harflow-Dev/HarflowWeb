@@ -11,7 +11,7 @@ import {
   parallelGroupLoadFor,
 } from './parallelGroupFixtures'
 import { workflowEditorLoadFor } from './workflowEditorFixtures'
-import { workflowExecutionLoadFor } from './workflowExecutionFixtures'
+import { workflowExecutionLoadForScenario } from './workflowExecutionFixtures'
 import { workflowRunLoadFor } from './workflowRunFixtures'
 import type { MockEngineObserveOptions } from './mockEngineObserve'
 
@@ -65,7 +65,7 @@ export function mockObserveWorkflowRunSurfaces(options: MockEngineObserveOptions
           if (scenario.workflowExecutions === 'defer') {
             return { kind: 'loading' }
           }
-          return workflowExecutionLoadFor(id)
+          return workflowExecutionLoadForScenario(id, scenario.id)
         },
       )
     },

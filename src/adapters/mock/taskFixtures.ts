@@ -12,6 +12,8 @@ import {
   slotReleaseTranscript,
 } from './mappedTaskTranscripts'
 import {
+  composerEdgeRunningConversation,
+  composerEdgeShortConversation,
   failedConversation,
   runningConversation,
 } from './taskConversationFixtures'
@@ -31,6 +33,12 @@ import { TASK_MESSAGES_BY_ID } from './taskMessageFixtures'
 
 /** Mapped from sidebar row "Fix flaky slot release test". */
 export const SLOT_RELEASE_TASK_ID = asTaskId('task-slot-release')
+
+/** Composer-edge overflow specimen (Design states-composer-edge.js). */
+export const COMPOSER_EDGE_TASK_ID = asTaskId('task-composer-edge')
+
+/** Short composer-edge feed — no fade. */
+export const COMPOSER_EDGE_SHORT_TASK_ID = asTaskId('task-composer-edge-short')
 
 /** Second mapped running task for switch/stale tests. */
 export const PRELOAD_TASK_ID = asTaskId('task-preload-bridge')
@@ -64,6 +72,17 @@ export function slotReleaseObservation(): TaskObservation {
     repository: REPO_MCP,
     accessLevel: ACCESS_EDIT,
     enforcement: EDIT_REPO_ENFORCEMENT,
+  }
+}
+
+function composerEdgeObservation(
+  taskId: ReturnType<typeof asTaskId>,
+  conversation: TaskObservation['conversation'],
+): TaskObservation {
+  return {
+    ...slotReleaseObservation(),
+    taskId,
+    conversation,
   }
 }
 
@@ -124,6 +143,20 @@ export function retryBudgetCompletedObservation(): TaskObservation {
 
 const BY_ID: ReadonlyMap<string, TaskObservation> = new Map([
   [SLOT_RELEASE_TASK_ID, slotReleaseObservation()],
+  [
+    COMPOSER_EDGE_TASK_ID,
+    composerEdgeObservation(
+      COMPOSER_EDGE_TASK_ID,
+      composerEdgeRunningConversation(),
+    ),
+  ],
+  [
+    COMPOSER_EDGE_SHORT_TASK_ID,
+    composerEdgeObservation(
+      COMPOSER_EDGE_SHORT_TASK_ID,
+      composerEdgeShortConversation(),
+    ),
+  ],
   [PRELOAD_TASK_ID, preloadObservation()],
   [EVENTS_READER_FAILED_TASK_ID, eventsReaderFailedObservation()],
   [RETRY_BUDGET_DONE_TASK_ID, retryBudgetCompletedObservation()],

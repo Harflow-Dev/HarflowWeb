@@ -196,6 +196,11 @@ export class TaskSession {
     this.publish({ ...this.state, followUpDraft: draft })
   }
 
+  seedComposerEdgeScrollEnd(scrollEnd: boolean): void {
+    if (this.closed) return
+    this.publish({ ...this.state, composerEdgeScrollEnd: scrollEnd })
+  }
+
   seedTaskCommandChrome(id: TaskId, chrome: TaskCommandChrome): void {
     this.commit(withSeededCommandChrome(this.state, id, chrome))
   }

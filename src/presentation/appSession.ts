@@ -51,11 +51,13 @@ export class AppSession extends AppSessionCollaborators {
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
     let emit: () => void = () => undefined
-    let session!: AppSession
+    const routeHolder: { setRoute: (route: AppRoute) => void } = {
+      setRoute: () => undefined,
+    }
     const nav: parallelNav.AppNavContext = {
       children,
       setRoute: (route) => {
-        session.setRoute(route)
+        routeHolder.setRoute(route)
       },
       emit: () => emit(),
     }
@@ -63,14 +65,14 @@ export class AppSession extends AppSessionCollaborators {
     const surfaces = appSessionSurfaces(
       children,
       nav,
-      (route) => session.setRoute(route),
+      (route) => routeHolder.setRoute(route),
       () => emit(),
     )
     super(taskChrome, surfaces)
-    session = this
     this.children = children
     this.nav = nav
     this.snapshot = this.buildSnapshot()
+    routeHolder.setRoute = (route) => this.setRoute(route)
     emit = () => this.emit()
     subscribeAppChildSessions(this.children, () => this.emit())
   }

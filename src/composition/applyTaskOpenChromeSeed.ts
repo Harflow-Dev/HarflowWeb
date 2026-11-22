@@ -55,4 +55,9 @@ export function applyTaskOpenChromeSeed(
       presenter.seedFollowUpDraft(draft),
     )
   }
+  if (seed.composerEdgeScrollEnd === true) {
+    afterTaskReady(presenter, whenLoaded, taskId, () =>
+      presenter.seedComposerEdgeScrollEnd(true),
+    )
+  }
 }

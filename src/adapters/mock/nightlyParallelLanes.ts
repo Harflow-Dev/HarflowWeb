@@ -1,4 +1,5 @@
 import type { WorkflowRunLane, WorkflowRunParallel } from '../../model'
+import { composerEdgeActivityBlocks } from './parallelGroupFixtureBodies'
 import { NIGHTLY_REQUESTER_MODEL } from './nightlyPublishSnapshot'
 
 /**
@@ -95,6 +96,27 @@ function npmLane(): WorkflowRunLane {
       },
       { kind: 'working', text: 'Reading package-lock.json…' },
     ],
+  }
+}
+
+/** Inserts composer-edge overflow activity before the running lane's working row. */
+export function nightlyParallelWithComposerEdge(): WorkflowRunParallel {
+  const base = nightlyParallel()
+  return {
+    ...base,
+    lanes: base.lanes.map((lane) => {
+      if (lane.status !== 'running') return lane
+      const workingAt = lane.blocks.findIndex((block) => block.kind === 'working')
+      if (workingAt < 0) return lane
+      return {
+        ...lane,
+        blocks: [
+          ...lane.blocks.slice(0, workingAt),
+          ...composerEdgeActivityBlocks(),
+          ...lane.blocks.slice(workingAt),
+        ],
+      }
+    }),
   }
 }
 

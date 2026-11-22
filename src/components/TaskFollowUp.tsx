@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import type { TaskStatusComposer } from '../presentation/taskStatusView'
 import { TaskFollowUpBar } from './TaskFollowUpBar'
 
@@ -24,10 +24,9 @@ export function TaskFollowUp({
   stopRef,
   initialDraft = '',
 }: Props) {
-  const [draft, setDraft] = useState(initialDraft)
-  useEffect(() => {
-    if (initialDraft !== '') setDraft(initialDraft)
-  }, [initialDraft])
+  // Derive from the seed until the person edits; avoids setState-in-effect.
+  const [editedDraft, setEditedDraft] = useState<string | null>(null)
+  const draft = editedDraft ?? initialDraft
   const hasText = draft.trim().length > 0
   const offerSendNow = composer.showSendNow && hasText
   const trailingIsSend =
@@ -67,7 +66,7 @@ export function TaskFollowUp({
           disabled={composer.locked}
           onChange={(event) => {
             if (composer.locked) return
-            setDraft(event.target.value)
+            setEditedDraft(event.target.value)
           }}
         />
         <TaskFollowUpBar

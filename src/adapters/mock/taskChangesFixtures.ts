@@ -18,6 +18,7 @@ import {
   TASK_EVENTS_PAGE_ERROR_ID,
   TASK_EVENTS_PAGE_ID,
   TASK_EVENTS_POPULATED_ID,
+  TASK_EVENTS_RESULT_USAGE_ID,
 } from './taskEventsFixtureIds'
 import {
   BIG_MODULE_ENTRY,
@@ -47,6 +48,7 @@ import {
 import {
   TASK_CHANGES_ERROR_ID,
   TASK_CHANGES_INCOMPLETE_ID,
+  TASK_CHANGES_INLINE_ID,
   TASK_CHANGES_LOADING_ID,
   TASK_CHANGES_MULTI_ID,
   TASK_CHANGES_MULTI_LIMITED_ID,
@@ -64,6 +66,10 @@ import {
   TASK_CHANGES_ZERO_ID,
 } from './taskChangesFixtureIds'
 import {
+  inlineDoc,
+  inlineTextForEntry,
+} from './taskChangesFixtureInline'
+import {
   bigModuleText,
   queueText,
   samePathWorkingText,
@@ -80,6 +86,7 @@ export {
 export {
   TASK_CHANGES_ERROR_ID,
   TASK_CHANGES_INCOMPLETE_ID,
+  TASK_CHANGES_INLINE_ID,
   TASK_CHANGES_LOADING_ID,
   TASK_CHANGES_MULTI_ID,
   TASK_CHANGES_MULTI_LIMITED_ID,
@@ -101,6 +108,7 @@ type DocBuilder = (taskId: TaskId) => TaskChangesObservation
 
 const DOCS: ReadonlyMap<string, DocBuilder> = new Map([
   [TASK_CHANGES_SINGLE_ID, singleDoc],
+  [TASK_CHANGES_INLINE_ID, inlineDoc],
   [RETRY_BUDGET_DONE_TASK_ID, singleDoc],
   [TASK_CHANGES_MULTI_ID, multiDoc],
   [TASK_CHANGES_MULTI_LIMITED_ID, multiLimitedDoc],
@@ -123,6 +131,7 @@ const DOCS: ReadonlyMap<string, DocBuilder> = new Map([
   [TASK_EVENTS_PAGE_ID, singleDoc],
   [TASK_EVENTS_PAGE_ERROR_ID, singleDoc],
   [TASK_EVENTS_ERROR_ID, singleDoc],
+  [TASK_EVENTS_RESULT_USAGE_ID, singleDoc],
   [TASK_EVENTS_LOADING_ID, runningCaptureDoc],
   [TASK_EVENTS_EMPTY_ID, runningCaptureDoc],
 ])
@@ -140,6 +149,7 @@ function textForEntry(
   taskId: TaskId,
   entry: TaskChangesEntryRef,
 ): TaskChangesObservation['text'] {
+  if (taskId === TASK_CHANGES_INLINE_ID) return inlineTextForEntry(entry)
   if (entryEquals(entry, QUEUE_ENTRY)) return queueText()
   if (entryEquals(entry, SAME_PATH_WORKING)) return samePathWorkingText()
   if (entryEquals(entry, BIG_MODULE_ENTRY)) return bigModuleText()

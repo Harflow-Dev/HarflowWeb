@@ -59,6 +59,7 @@ function bindTaskCommands(session: AppSession): Pick<
   AppPresenter,
   | 'seedTaskCommandChrome'
   | 'seedFollowUpDraft'
+  | 'seedComposerEdgeScrollEnd'
   | 'setTaskOverflowMenuOpen'
   | 'openTaskDialog'
   | 'closeTaskDialog'
@@ -72,6 +73,8 @@ function bindTaskCommands(session: AppSession): Pick<
   return {
     seedTaskCommandChrome: (id, c) => session.seedTaskCommandChrome(id, c),
     seedFollowUpDraft: (draft) => session.seedFollowUpDraft(draft),
+    seedComposerEdgeScrollEnd: (scrollEnd) =>
+      session.seedComposerEdgeScrollEnd(scrollEnd),
     setTaskOverflowMenuOpen: (open) => session.setTaskOverflowMenuOpen(open),
     openTaskDialog: (dialog, opener) =>
       session.openTaskDialog(dialog, opener),

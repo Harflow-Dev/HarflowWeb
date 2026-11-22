@@ -11,6 +11,8 @@ type Props = {
   /** Extra class on the scroll child (e.g. hd-scroll hd-m05-scroll). */
   readonly scrollClassName: string
   readonly scrollRef?: RefObject<HTMLDivElement | null>
+  /** Design composer-edge-end: land at the last message so the fade clears. */
+  readonly scrollToEndOnMount?: boolean
 }
 
 function contentRemainsBelow(el: HTMLElement): boolean {
@@ -27,15 +29,21 @@ export function ComposerEdgeViewport({
   children,
   scrollClassName,
   scrollRef,
+  scrollToEndOnMount = false,
 }: Props) {
   const localRef = useRef<HTMLDivElement>(null)
   const ref = scrollRef ?? localRef
   const [hasMore, setHasMore] = useState(false)
+  const didScrollEnd = useRef(false)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const update = () => setHasMore(contentRemainsBelow(el))
+    if (scrollToEndOnMount && !didScrollEnd.current) {
+      el.scrollTop = el.scrollHeight
+      didScrollEnd.current = true
+    }
     update()
     el.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
@@ -49,7 +57,7 @@ export function ComposerEdgeViewport({
       window.removeEventListener('resize', update)
       resize?.disconnect()
     }
-  }, [ref])
+  }, [ref, scrollToEndOnMount])
 
   return (
     <div

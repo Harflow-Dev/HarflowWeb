@@ -750,6 +750,21 @@ describe('NewTaskPresenter', () => {
     presenter.dispose()
   })
 
+  it('keeps free-text model across an identical ready re-emission', async () => {
+    const { port, publish } = createTestEngine()
+    const presenter = createPresenter(port)
+    presenter.start()
+    await flush()
+    presenter.setModelText('claude-custom')
+    expect(presenter.getState().modelText).toBe('claude-custom')
+    expect(presenter.getState().selectedModelId).toBe(asModelId('claude-custom'))
+
+    publish(readyContext())
+    expect(presenter.getState().modelText).toBe('claude-custom')
+    expect(presenter.getState().selectedModelId).toBe(asModelId('claude-custom'))
+    presenter.dispose()
+  })
+
   it('syncs modelText when reconcile removes the selected harness', async () => {
     const { port, publish } = createTestEngine()
     const presenter = createPresenter(port)

@@ -95,6 +95,17 @@ function repositoryNeedsChoice(state: NewTaskScreenState): boolean {
 
 /** Closed repository pill label. */
 export function repositoryPillLabel(state: NewTaskScreenState): string {
+  // While the typed path is invalid, keep showing the selected repository name.
+  if (
+    state.repositoryPathInvalid &&
+    state.selectedRepositoryId !== null &&
+    state.context.kind === 'ready'
+  ) {
+    const selected = state.context.composer.repositories.find(
+      (r) => r.id === state.selectedRepositoryId,
+    )
+    if (selected !== undefined) return selected.label
+  }
   const path = normalizeRepositoryPath(state.repositoryPath)
   if (path !== '') {
     return repositoryPathName(path) || 'Choose repository'

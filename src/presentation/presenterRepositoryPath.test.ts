@@ -9,6 +9,7 @@ import {
   applyRepositoryPathCommit,
 } from './presenterNewTaskEdits'
 import { withNewTaskCanSubmit } from './newTaskCanSubmit'
+import { repositoryPillLabel } from './newTaskStatus'
 import {
   DEFAULT_APPROVALS,
   DEFAULT_EFFORT,
@@ -95,5 +96,39 @@ describe('repository path commit', () => {
     applyRepositoryPathCommit(host)
     expect(host.getState().selectedRepositoryId).toBe(id)
     expect(host.getState().repositoryPathInvalid).toBe(false)
+  })
+
+  it('blocks Start when a pathless selection has an invalid typed path', () => {
+    const composer = populatedComposer()
+    const pathless = {
+      ...composer,
+      repositories: composer.repositories.map((r) =>
+        r.id === composer.selectedRepositoryId
+          ? { id: r.id, label: r.label }
+          : r,
+      ),
+    }
+    const host = hostState({
+      context: {
+        kind: 'ready',
+        composer: pathless,
+        sidebar: {
+          needsYouCount: 0,
+          coverageIncomplete: false,
+          coverageNote: null,
+          running: [],
+          recentListing: { kind: 'empty' },
+        },
+      },
+      repositoryPath: REPO_PATH_INVALID,
+    })
+    const id = host.getState().selectedRepositoryId
+    applyRepositoryPathCommit(host)
+    expect(host.getState().selectedRepositoryId).toBe(id)
+    expect(host.getState().repositoryPathInvalid).toBe(true)
+    expect(host.getState().canSubmit).toBe(false)
+    expect(repositoryPillLabel(host.getState())).toBe(
+      pathless.repositories.find((r) => r.id === id)?.label,
+    )
   })
 })

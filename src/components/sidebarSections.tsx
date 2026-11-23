@@ -65,6 +65,7 @@ export function TaskSection({
   showCountZero = false,
   historyChrome = null,
   historyFocus = null,
+  programmaticFocus = false,
   activeTaskId = null,
   activeParallelGroupId = null,
   onOpenTask,
@@ -81,6 +82,8 @@ export function TaskSection({
   showCountZero?: boolean
   historyChrome?: RecentWorkHistoryChrome | null
   historyFocus?: HistoryFocus | null
+  /** Keep tabIndex=-1 so programmatic focus survives cue clear (Recent work). */
+  programmaticFocus?: boolean
   activeTaskId?: TaskId | null
   activeParallelGroupId?: ParallelGroupId | null
   onOpenTask: (taskId: TaskId) => void
@@ -116,9 +119,7 @@ export function TaskSection({
       className="hd-section"
       aria-label={label}
       tabIndex={
-        historyChrome !== null || historyFocus?.focus === 'section'
-          ? -1
-          : undefined
+        programmaticFocus || historyChrome !== null ? -1 : undefined
       }
     >
       <div className="hd-section__head">

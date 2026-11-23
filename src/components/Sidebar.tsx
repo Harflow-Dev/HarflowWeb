@@ -155,6 +155,7 @@ export function Sidebar({
               coverageIncomplete={sidebar?.coverageIncomplete ?? false}
               historyChrome={recentHistory}
               historyFocus={recentWorkFocus}
+              programmaticFocus
               activeTaskId={taskActiveId}
               activeParallelGroupId={groupActiveId}
               onOpenTask={onOpenTask}

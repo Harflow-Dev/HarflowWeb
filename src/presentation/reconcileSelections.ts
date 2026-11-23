@@ -86,7 +86,14 @@ function coerceSelections(
   const selectedHarnessId = pickHarness(composer, preferred.selectedHarnessId)
   const harness =
     selectedHarnessId === null ? null : findHarness(composer, selectedHarnessId)
-  const selectedModelId = pickModel(harness, preferred.selectedModelId)
+  // Same harness: keep typed/selected model (free text survives re-emission).
+  // Harness changed/removed: coerce with the original listed/default/first rules.
+  const harnessSame =
+    preferred.selectedHarnessId !== null &&
+    selectedHarnessId === preferred.selectedHarnessId
+  const selectedModelId = harnessSame
+    ? preferred.selectedModelId
+    : pickModel(harness, preferred.selectedModelId)
   const selectedAccess = pickAccess(
     composer,
     harness?.available === true ? harness : null,

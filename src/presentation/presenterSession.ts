@@ -117,6 +117,9 @@ export class PresenterSession {
   }
 
   focusRecentWorkSection(): void {
+    if (this.state.sidebarCollapsed) {
+      this.publish(this.withCanSubmit({ sidebarCollapsed: false }))
+    }
     this.recentWork.focusSection()
   }
 
@@ -237,6 +240,7 @@ export class PresenterSession {
       selectedHarnessId: this.state.selectedHarnessId,
       selectedModelId: this.state.selectedModelId,
       selectedAccess: this.state.selectedAccess,
+      modelText: this.state.modelText,
     })
   }
 

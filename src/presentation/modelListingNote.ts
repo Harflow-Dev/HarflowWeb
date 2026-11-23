@@ -80,12 +80,7 @@ function noteFromHarnessFields(
       showsRetry: false,
     }
   }
-  if (harness.models.length === 0) {
-    return {
-      text: `${harness.label} lists no models. You can still type a model name.`,
-      showsRetry: false,
-    }
-  }
+  // Empty models[] without a listing is not an engine-reported empty list.
   return null
 }
 

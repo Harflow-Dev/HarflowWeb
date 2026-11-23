@@ -31,9 +31,8 @@ export function withNewTaskCanSubmit(
       harnessId: merged.selectedHarnessId,
       access: merged.selectedAccess,
     }) === ''
-  // Start uses repositoryId. Path chrome must not gate an id selection.
-  const pathOk =
-    merged.selectedRepositoryId !== null || !merged.repositoryPathInvalid
+  // An invalid typed path blocks Start even if an id selection remains.
+  const pathOk = !merged.repositoryPathInvalid
   return {
     ...merged,
     canSubmit:

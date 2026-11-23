@@ -8,9 +8,9 @@ import {
   cursorAvailableListing,
   listingBase,
   loadingObservation,
-  opencodeTruncatedListing,
   readyObservation,
 } from './backendModelsFixtures'
+import { opencodeTruncatedListing } from './opencodeListingFixture'
 import { CENTERED_READY_DRAFT } from './fixtures'
 import {
   DESIGN_COMMIT,

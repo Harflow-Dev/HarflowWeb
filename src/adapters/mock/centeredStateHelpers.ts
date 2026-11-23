@@ -7,7 +7,7 @@ import {
   asRepositoryId,
   type HarnessModelsObservation,
 } from '../../model'
-import { modelPickerHarnesses } from './backendModelsFixtures'
+import { modelPickerHarnesses } from './modelPickerHarnessFixtures'
 import { populatedComposer } from './fixtures'
 import {
   EXISTING_REPOSITORY_PATHS,

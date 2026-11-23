@@ -91,6 +91,16 @@ export function applyRepositoryPath(host: EditHost, path: string): void {
 export function applyRepositoryPathCommit(host: EditHost): void {
   if (host.optionsLocked()) return
   const state = host.getState()
+  // A path that matches a known repository option keeps that id — never treat
+  // it as missing, and never replace an id-based selection with a bare path.
+  const matchedId = repositoryIdForPath(state, state.repositoryPath)
+  if (matchedId !== null) {
+    host.publish({
+      repositoryPathInvalid: false,
+      selectedRepositoryId: matchedId,
+    })
+    return
+  }
   const existing =
     state.context.kind === 'ready'
       ? (state.context.composer.existingRepositoryPaths ?? [])
@@ -98,12 +108,9 @@ export function applyRepositoryPathCommit(host: EditHost): void {
   const invalid =
     existing.length > 0 &&
     isRepositoryPathMissing(state.repositoryPath, existing)
-  const id = invalid
-    ? null
-    : repositoryIdForPath(state, state.repositoryPath)
   host.publish({
     repositoryPathInvalid: invalid,
-    selectedRepositoryId: id,
+    selectedRepositoryId: null,
   })
 }
 

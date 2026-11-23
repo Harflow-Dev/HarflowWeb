@@ -45,7 +45,12 @@ export function selectionsAreSubmittable(
   composer: ComposerContext,
   selections: SelectionFields,
 ): boolean {
-  const { selectedRepositoryId, selectedHarnessId, selectedAccess } = selections
+  const {
+    selectedRepositoryId,
+    selectedHarnessId,
+    selectedModelId,
+    selectedAccess,
+  } = selections
   if (selectedRepositoryId === null || selectedHarnessId === null) {
     return false
   }
@@ -54,11 +59,23 @@ export function selectionsAreSubmittable(
   }
   const harness = findAvailableHarness(composer, selectedHarnessId)
   if (harness === null) return false
-  // Listing is advisory: Default (empty modelText) and free text never block.
-  if (harness.acceptsModel === false && (selections.modelText ?? '').trim() !== '') {
-    return false
-  }
+  const modelText = (selections.modelText ?? '').trim()
+  if (harness.acceptsModel === false && modelText !== '') return false
+  if (!modelChoiceAllowsStart(harness, selectedModelId, modelText)) return false
   return accessAllowed(composer, harness, selectedAccess)
+}
+
+/** Listed model, Default (empty text), or free text — listing never blocks. */
+function modelChoiceAllowsStart(
+  harness: HarnessOption,
+  selectedModelId: ModelId | null,
+  modelText: string,
+): boolean {
+  if (modelText === '') return true
+  if (selectedModelId === null) return false
+  if (harness.models.some((m) => m.id === selectedModelId)) return true
+  // Free text: id is the typed string, not required to appear in the list.
+  return selectedModelId === modelText
 }
 
 function coerceSelections(
@@ -123,8 +140,9 @@ function pickModel(
   preferred: ModelId | null,
 ): ModelId | null {
   if (harness === null) return null
-  // Free text / Default: keep a preferred id even when it is not listed.
-  if (preferred !== null) return preferred
+  if (preferred !== null && harness.models.some((m) => m.id === preferred)) {
+    return preferred
+  }
   const fallback = harness.defaultModelId
   if (fallback !== null && harness.models.some((m) => m.id === fallback)) {
     return fallback

@@ -1,6 +1,10 @@
 import * as needsYouNav from './appSessionNeedsYou'
 import type { AppPresenter } from './appPresenter'
 import type { AppSession } from './appSession'
+import {
+  bindComposerDraft,
+  bindComposerRepository,
+} from './appPresenterComposerBindings'
 
 function bindNavigation(session: AppSession): Pick<
   AppPresenter,
@@ -115,71 +119,6 @@ function bindNeedsYou(session: AppSession): Pick<
   }
 }
 
-function bindComposer(session: AppSession): Pick<
-  AppPresenter,
-  | 'setPrompt'
-  | 'setOpenMenu'
-  | 'setOptionsOpen'
-  | 'setEffort'
-  | 'setTurns'
-  | 'setApprovals'
-  | 'selectRepository'
-  | 'setRepositoryPath'
-  | 'commitRepositoryPath'
-  | 'selectRecentRepository'
-  | 'selectHarness'
-  | 'selectModel'
-  | 'setModelText'
-  | 'setModelSuggestionsOpen'
-  | 'selectDefaultModel'
-  | 'selectAccess'
-  | 'seedRepositoryChipTip'
-  | 'seedRepositoryChipFocus'
-  | 'submit'
-  | 'retryOlderRecentWork'
-  | 'clearRecentWorkUiCue'
-  | 'setAppearance'
-  | 'cycleAppearance'
-  | 'setSidebarCollapsed'
-  | 'selectStatisticsRange'
-  | 'retryResources'
-  | 'retryStatistics'
-  | 'selectSettingsSection'
-  | 'setExpandedHarness'
-> {
-  return {
-    setPrompt: (prompt) => session.setPrompt(prompt),
-    setOpenMenu: (menu) => session.setOpenMenu(menu),
-    setOptionsOpen: (open) => session.composer().setOptionsOpen(open),
-    setEffort: (effort) => session.composer().setEffort(effort),
-    setTurns: (turns) => session.composer().setTurns(turns),
-    setApprovals: (approvals) => session.composer().setApprovals(approvals),
-    selectRepository: (id) => session.selectRepository(id),
-    setRepositoryPath: (path) => session.setRepositoryPath(path),
-    commitRepositoryPath: () => session.commitRepositoryPath(),
-    selectRecentRepository: (path) => session.selectRecentRepository(path),
-    selectHarness: (id) => session.selectHarness(id),
-    selectModel: (id) => session.selectModel(id),
-    setModelText: (text) => session.setModelText(text),
-    setModelSuggestionsOpen: (open) => session.setModelSuggestionsOpen(open),
-    selectDefaultModel: () => session.selectDefaultModel(),
-    selectAccess: (access) => session.selectAccess(access),
-    seedRepositoryChipTip: (path) => session.seedRepositoryChipTip(path),
-    seedRepositoryChipFocus: (path) => session.seedRepositoryChipFocus(path),
-    submit: () => session.submit(),
-    retryOlderRecentWork: () => session.retryOlderRecentWork(),
-    clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),
-    setAppearance: (appearance) => session.setAppearance(appearance),
-    cycleAppearance: () => session.cycleAppearance(),
-    setSidebarCollapsed: (collapsed) => session.setSidebarCollapsed(collapsed),
-    selectStatisticsRange: (range) => session.selectStatisticsRange(range),
-    retryResources: () => session.retryResources(),
-    retryStatistics: () => session.retryStatistics(),
-    selectSettingsSection: (section) => session.selectSettingsSection(section),
-    setExpandedHarness: (id) => session.setExpandedHarness(id),
-  }
-}
-
 function bindWorkflowSurfaces(session: AppSession): Pick<
   AppPresenter,
   | 'setWorkflowRunTask'
@@ -233,6 +172,7 @@ export function bindAppPresenter(session: AppSession): AppPresenter {
     ...bindTaskPane(session),
     ...bindTaskCommands(session),
     ...bindNeedsYou(session),
-    ...bindComposer(session),
+    ...bindComposerDraft(session),
+    ...bindComposerRepository(session),
   }
 }

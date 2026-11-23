@@ -25,8 +25,9 @@ export function submitNewTask(host: SubmissionHost, startTask: StartTaskUseCase)
   ) {
     return
   }
-  // Paths typed and started without leaving the field are checked at Start.
-  if (commitPathIfNeeded(host, state)) return
+  // Typed path without a repository id is checked at Start (design 56b49cb).
+  // A selected repository id starts as before — path is not sent on the wire.
+  if (commitTypedPathIfNeeded(host, state)) return
   const next = host.getState()
   if (!next.canSubmit) return
   const repositoryId = next.selectedRepositoryId
@@ -76,20 +77,22 @@ export function applyNewTaskSubmission(
   host.publishPartial({ submission: { kind: 'unknown', message: outcome.message } })
 }
 
-function commitPathIfNeeded(
+/**
+ * Only when there is no repository id yet: validate a typed path at Start.
+ * Never replaces or clears an id-based selection.
+ */
+function commitTypedPathIfNeeded(
   host: SubmissionHost,
   state: NewTaskScreenState,
 ): boolean {
+  if (state.selectedRepositoryId !== null) return false
   if (state.context.kind !== 'ready') return false
   const existing = state.context.composer.existingRepositoryPaths ?? []
   if (existing.length === 0) return false
   const path = normalizeRepositoryPath(state.repositoryPath)
   if (path === '') return false
   if (!isRepositoryPathMissing(path, existing)) return false
-  host.publishPartial({
-    repositoryPathInvalid: true,
-    selectedRepositoryId: null,
-  })
+  host.publishPartial({ repositoryPathInvalid: true })
   return true
 }
 
@@ -101,9 +104,7 @@ function resolveModelId(state: NewTaskScreenState) {
     const harness = state.context.composer.harnesses.find(
       (h) => h.id === state.selectedHarnessId,
     )
-    if (harness?.defaultModelId !== null && harness?.defaultModelId !== undefined) {
-      return harness.defaultModelId
-    }
+    if (harness?.defaultModelId != null) return harness.defaultModelId
   }
   return asModelId('default')
 }

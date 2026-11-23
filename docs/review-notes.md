@@ -866,8 +866,9 @@ grant approvals, answer questions, or touch the task store.
   style.
 - **Gap:** Web repository ids remain mock server-repo labels with optional
   fixture `path` for the picker. There is no public ctl repository-path
-  contract; existence is fixture-only. Specimen copy “Choices are
-  remembered per repository” remains unimplemented (one global selection
+  contract; existence is fixture-only. Start still sends `repositoryId` only
+  — a typed path is never sent as a repository id. Specimen copy “Choices
+  are remembered per repository” remains unimplemented (one global selection
   set).
 - **Gap:** Listing retry does not re-observe `backend-models.v1` through
   EnginePort in this slice (no dedicated observe method yet).

@@ -4,52 +4,56 @@ import type {
   HarnessId,
   HarnessOption,
   ModelId,
+  RepositoryId,
+  RepositoryOption,
 } from '../model'
 import { ComposerHarnessFields } from './ComposerHarnessFields'
-import { ComposerRepositoryPicker } from './ComposerRepositoryPicker'
 import { Icon } from './Icon'
 import { PillMenu } from './PillMenu'
 
 type RepoProps = {
   readonly open: boolean
-  readonly label: string
-  readonly path: string
-  readonly pathInvalid: boolean
-  readonly recentPaths: readonly string[]
-  readonly tipPath: string | null
-  readonly focusPath: string | null
+  readonly repositories: readonly RepositoryOption[]
+  readonly selectedRepositoryId: RepositoryId | null
   readonly disabled?: boolean
   readonly onToggle: () => void
-  readonly onPath: (value: string) => void
-  readonly onCommit: () => void
-  readonly onPickRecent: (path: string) => void
-  readonly onChooseFolder: () => void
+  readonly onSelect: (id: RepositoryId) => void
 }
 
+/** Shared id-list repository menu (workflow run form and legacy callers). */
 export function RepositoryMenu(props: RepoProps) {
+  const repo = props.repositories.find((r) => r.id === props.selectedRepositoryId)
   return (
     <PillMenu
       open={props.open}
-      label={props.label}
+      label={repo?.label ?? 'Repository'}
       icon="folder"
       menuLabel="Repository"
-      fields
-      panelClassName="hd-m04-repo"
       disabled={props.disabled === true}
       onToggle={props.onToggle}
     >
-      <ComposerRepositoryPicker
-        path={props.path}
-        pathInvalid={props.pathInvalid}
-        recentPaths={props.recentPaths}
-        tipPath={props.tipPath}
-        focusPath={props.focusPath}
-        disabled={props.disabled === true}
-        onPath={props.onPath}
-        onCommit={props.onCommit}
-        onPickRecent={props.onPickRecent}
-        onChooseFolder={props.onChooseFolder}
-      />
+      {props.repositories.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className="hd-menu__item"
+          role="menuitem"
+          onClick={() => props.onSelect(item.id)}
+        >
+          <Icon name="folder" />
+          <span className="hd-menu__item-body">
+            <span>{item.label}</span>
+            <span className="hd-menu__item-hint">
+              Server repository (mock) — not local filesystem access
+            </span>
+          </span>
+          {item.id === props.selectedRepositoryId ? (
+            <span className="hd-menu__check">
+              <Icon name="check" />
+            </span>
+          ) : null}
+        </button>
+      ))}
     </PillMenu>
   )
 }

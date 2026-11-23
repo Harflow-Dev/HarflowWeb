@@ -4,27 +4,36 @@ import type {
   HarnessId,
   HarnessOption,
   ModelId,
-  RepositoryId,
-  RepositoryOption,
 } from '../model'
 import type { OpenMenu } from '../presentation'
 import { AccessMenu, HarnessMenu, RepositoryMenu } from './ComposerMenus'
 
 type Props = {
-  readonly repositories: readonly RepositoryOption[]
+  readonly repositoryLabel: string
+  readonly repositoryPath: string
+  readonly repositoryPathInvalid: boolean
+  readonly recentRepositoryPaths: readonly string[]
+  readonly repositoryChipTipPath: string | null
+  readonly repositoryChipFocusPath: string | null
   readonly harnesses: readonly HarnessOption[]
   readonly accessOptions: readonly AccessOption[]
-  readonly selectedRepositoryId: RepositoryId | null
   readonly selectedHarnessId: HarnessId | null
-  readonly selectedModelId: ModelId | null
+  readonly modelText: string
+  readonly modelSuggestionsOpen: boolean
   readonly selectedAccess: AccessLevel
   readonly openMenu: OpenMenu
   readonly qualificationHint: string | null
   readonly locked: boolean
   readonly onOpenMenu: (menu: OpenMenu) => void
-  readonly onSelectRepository: (id: RepositoryId) => void
+  readonly onRepositoryPath: (path: string) => void
+  readonly onRepositoryCommit: () => void
+  readonly onPickRecentRepository: (path: string) => void
+  readonly onChooseFolder: () => void
   readonly onSelectHarness: (id: HarnessId) => void
+  readonly onModelText: (value: string) => void
   readonly onSelectModel: (id: ModelId) => void
+  readonly onSelectDefaultModel: () => void
+  readonly onModelSuggestionsOpen: (open: boolean) => void
   readonly onSelectAccess: (access: AccessLevel) => void
 }
 
@@ -34,26 +43,39 @@ export function ComposerBarPills(props: Props) {
     <>
       <RepositoryMenu
         open={props.openMenu === 'repository'}
-        repositories={props.repositories}
-        selectedRepositoryId={props.selectedRepositoryId}
+        label={props.repositoryLabel}
+        path={props.repositoryPath}
+        pathInvalid={props.repositoryPathInvalid}
+        recentPaths={props.recentRepositoryPaths}
+        tipPath={props.repositoryChipTipPath}
+        focusPath={props.repositoryChipFocusPath}
         disabled={props.locked}
         onToggle={() =>
           props.onOpenMenu(props.openMenu === 'repository' ? null : 'repository')
         }
-        onSelect={props.onSelectRepository}
+        onPath={props.onRepositoryPath}
+        onCommit={props.onRepositoryCommit}
+        onPickRecent={props.onPickRecentRepository}
+        onChooseFolder={props.onChooseFolder}
       />
       <HarnessMenu
         open={props.openMenu === 'harness'}
         harnesses={props.harnesses}
         selectedHarnessId={props.selectedHarnessId}
-        selectedModelId={props.selectedModelId}
-        qualificationHint={props.qualificationHint}
+        modelText={props.modelText}
+        modelSuggestionsOpen={props.modelSuggestionsOpen}
+        qualificationHint={
+          props.openMenu === 'harness' ? props.qualificationHint : null
+        }
         disabled={props.locked}
         onToggle={() =>
           props.onOpenMenu(props.openMenu === 'harness' ? null : 'harness')
         }
         onSelectHarness={props.onSelectHarness}
+        onModelText={props.onModelText}
         onSelectModel={props.onSelectModel}
+        onSelectDefaultModel={props.onSelectDefaultModel}
+        onModelSuggestionsOpen={props.onModelSuggestionsOpen}
       />
       <AccessMenu
         open={props.openMenu === 'access'}

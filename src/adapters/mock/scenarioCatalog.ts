@@ -4,6 +4,9 @@ import { emptyNeedsYouLoad } from './needsYouFixtures'
 import { accepted, base, readyContext } from './scenarioBase'
 import { CAPACITY_SCENARIOS } from './scenarioCatalogCapacity'
 import { CENTERED_SCENARIOS } from './scenarioCatalogCentered'
+import { CENTERED_AMENDMENT_SCENARIOS } from './scenarioCatalogCenteredStates'
+import { CENTERED_MODEL_SCENARIOS } from './scenarioCatalogCenteredModel'
+import { CENTERED_REPOSITORY_SCENARIOS } from './scenarioCatalogCenteredRepository'
 import { LOADING_SCENARIOS } from './scenarioCatalogLoading'
 import { MINIMUM_SCENARIOS } from './scenarioCatalogMinimum'
 import { PARALLEL_LANE_SCENARIOS } from './scenarioCatalogParallelLanes'
@@ -223,6 +226,9 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
   ...CAPACITY_SCENARIOS,
   ...MINIMUM_SCENARIOS,
   ...CENTERED_SCENARIOS,
+  ...CENTERED_AMENDMENT_SCENARIOS,
+  ...CENTERED_MODEL_SCENARIOS,
+  ...CENTERED_REPOSITORY_SCENARIOS,
   ...SIDEBAR_HISTORY_SCENARIOS,
   ...TRANSCRIPT_SCENARIOS,
   ...PARALLEL_LANE_SCENARIOS,

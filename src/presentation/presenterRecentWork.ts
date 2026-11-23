@@ -131,8 +131,18 @@ export function applyRecentWorkContext(
     host.publish({ context: load, recentWorkFirstPage: null })
     return
   }
+  const prior = host.getState()
+  const uninitialized =
+    prior.selectedRepositoryId === null && prior.selectedHarnessId === null
   const firstPage = load.sidebar.recentListing
   quietOlderOverlayForFirstPage(host, firstPage)
+  const nextSelections = reconcileSelections(load.composer, selections)
+  const pathSeed = uninitialized
+    ? pathForRepository(load.composer, nextSelections.selectedRepositoryId)
+    : undefined
+  const modelSeed = uninitialized
+    ? (nextSelections.selectedModelId ?? '')
+    : undefined
   host.publish({
     recentWorkFirstPage: firstPage,
     context: mergedReadyContext(
@@ -140,8 +150,18 @@ export function applyRecentWorkContext(
       firstPage,
       host.getState().recentWorkSession,
     ),
-    ...reconcileSelections(load.composer, selections),
+    ...nextSelections,
+    ...(pathSeed !== undefined ? { repositoryPath: pathSeed } : {}),
+    ...(modelSeed !== undefined ? { modelText: modelSeed } : {}),
   })
+}
+
+function pathForRepository(
+  composer: import('../model').ComposerContext,
+  id: import('../model').RepositoryId | null,
+): string {
+  if (id === null) return ''
+  return composer.repositories.find((r) => r.id === id)?.path ?? ''
 }
 
 export function runOlderRecentWorkRetry(host: RecentWorkHost): void {

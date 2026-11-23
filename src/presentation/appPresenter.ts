@@ -143,9 +143,17 @@ export type AppPresenter = {
   setTurns(turns: string): void
   setApprovals(approvals: ApprovalsMode): void
   selectRepository(id: RepositoryId): void
+  setRepositoryPath(path: string): void
+  commitRepositoryPath(): void
+  selectRecentRepository(path: string): void
   selectHarness(id: HarnessId): void
   selectModel(id: ModelId): void
+  setModelText(text: string): void
+  setModelSuggestionsOpen(open: boolean): void
+  selectDefaultModel(): void
   selectAccess(access: AccessLevel): void
+  seedRepositoryChipTip(path: string | null): void
+  seedRepositoryChipFocus(path: string | null): void
   submit(): void
   /** Explicit Retry older work for the Recent work listing. */
   retryOlderRecentWork(): void

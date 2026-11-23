@@ -1,15 +1,25 @@
 import type { HarnessId, HarnessOption, ModelId } from '../model'
+import { ComposerModelCombo } from './ComposerModelCombo'
 
 const HINT_ID = 'm04-harness-hint'
 
 type Props = {
   readonly harnesses: readonly HarnessOption[]
   readonly selectedHarnessId: HarnessId | null
-  readonly selectedModelId: ModelId | null
+  readonly modelText: string
+  readonly modelSuggestionsOpen: boolean
   readonly qualificationHint: string | null
   readonly disabled: boolean
   readonly onSelectHarness: (id: HarnessId) => void
+  readonly onModelText: (value: string) => void
   readonly onSelectModel: (id: ModelId) => void
+  readonly onSelectDefaultModel: () => void
+  readonly onModelSuggestionsOpen: (open: boolean) => void
+}
+
+function harnessOptionLabel(item: HarnessOption): string {
+  if (item.notInstalled === true) return `${item.label} — not installed`
+  return item.label
 }
 
 function HarnessSelect(props: {
@@ -24,6 +34,7 @@ function HarnessSelect(props: {
       value={props.value}
       disabled={props.disabled}
       aria-describedby={props.describedBy}
+      aria-label="Harness"
       onChange={(event) => {
         const id = event.target.value as HarnessId
         const next = props.harnesses.find((h) => h.id === id)
@@ -33,7 +44,7 @@ function HarnessSelect(props: {
     >
       {props.harnesses.map((item) => (
         <option key={item.id} value={item.id} disabled={!item.available}>
-          {item.label}
+          {harnessOptionLabel(item)}
         </option>
       ))}
     </select>
@@ -41,8 +52,8 @@ function HarnessSelect(props: {
 }
 
 /**
- * Centered harness picker body (Design 854caae): labelled Harness and Model
- * selects. Unavailable harness stays disabled whenever present.
+ * Centered harness picker body: Harness select + editable Model combo
+ * (Design 854caae + model field amendment 2026-11-15).
  */
 export function ComposerHarnessFields(props: Props) {
   const selected =
@@ -65,22 +76,16 @@ export function ComposerHarnessFields(props: Props) {
           </span>
         ) : null}
       </label>
-      <label className="hd-m04-menu-field">
-        Model
-        <select
-          value={props.selectedModelId ?? ''}
-          disabled={props.disabled || selected === null}
-          onChange={(event) => {
-            props.onSelectModel(event.target.value as ModelId)
-          }}
-        >
-          {(selected?.models ?? []).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ComposerModelCombo
+        harness={selected}
+        modelText={props.modelText}
+        suggestionsOpen={props.modelSuggestionsOpen}
+        disabled={props.disabled}
+        onModelText={props.onModelText}
+        onSelectModel={props.onSelectModel}
+        onSelectDefault={props.onSelectDefaultModel}
+        onSuggestionsOpen={props.onModelSuggestionsOpen}
+      />
     </>
   )
 }

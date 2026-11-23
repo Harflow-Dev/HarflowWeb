@@ -34,9 +34,17 @@ export type NewTaskPresenter = {
   setTurns(turns: string): void
   setApprovals(approvals: ApprovalsMode): void
   selectRepository(id: RepositoryId): void
+  setRepositoryPath(path: string): void
+  commitRepositoryPath(): void
+  selectRecentRepository(path: string): void
   selectHarness(id: HarnessId): void
   selectModel(id: ModelId): void
+  setModelText(text: string): void
+  setModelSuggestionsOpen(open: boolean): void
+  selectDefaultModel(): void
   selectAccess(access: AccessLevel): void
+  seedRepositoryChipTip(path: string | null): void
+  seedRepositoryChipFocus(path: string | null): void
   submit(): void
   retryOlderRecentWork(): void
   clearRecentWorkUiCue(nonce?: number): void
@@ -65,9 +73,17 @@ export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
     setTurns: (turns) => session.setTurns(turns),
     setApprovals: (approvals) => session.setApprovals(approvals),
     selectRepository: (id) => session.selectRepository(id),
+    setRepositoryPath: (path) => session.setRepositoryPath(path),
+    commitRepositoryPath: () => session.commitRepositoryPath(),
+    selectRecentRepository: (path) => session.selectRecentRepository(path),
     selectHarness: (id) => session.selectHarness(id),
     selectModel: (id) => session.selectModel(id),
+    setModelText: (text) => session.setModelText(text),
+    setModelSuggestionsOpen: (open) => session.setModelSuggestionsOpen(open),
+    selectDefaultModel: () => session.selectDefaultModel(),
     selectAccess: (access) => session.selectAccess(access),
+    seedRepositoryChipTip: (path) => session.seedRepositoryChipTip(path),
+    seedRepositoryChipFocus: (path) => session.seedRepositoryChipFocus(path),
     submit: () => session.submit(),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
     clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),

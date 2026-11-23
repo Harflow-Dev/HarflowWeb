@@ -835,6 +835,43 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Centered New task states (2026-11-23)
+
+- Approved amendment / model picker / repository picker routes
+  (`new-task/centered-ready` … `centered-repository-invalid`) are reachable
+  from `/preview` as `new-task-centered-*` (Design `be78fa4`, decisions
+  `9d64bfd` / `f8d7147` / `56b49cb`). Scenarios live in
+  `scenarioCatalogCenteredStates.ts`, `scenarioCatalogCenteredModel.ts`, and
+  `scenarioCatalogCenteredRepository.ts`.
+- Model field is the editable combo of the 2026-11-15 amendment; listing
+  fields use `backend-models.v1` names (`state`, `reason`, `source`,
+  `truncated`, `dropped_count`, `models[].default`). Copy lives in
+  `presentation/modelListingNote.ts`. A typed model is never blocked by the
+  listing. `Try again` is drawn for `unavailable` and stays unwired in this
+  mock (like Send now).
+- `centered-model-unavailable` seeds Codex `source_missing` /
+  `harness_cache`. Other unavailable reasons are covered by presentation
+  tests, not separate preview scenarios.
+- Repository picker uses fixture paths only (no filesystem). Path check runs
+  on field commit (blur/Return) and again at Start. Chips use middle
+  truncation (`presentation/repositoryPath.ts`). Choose folder… picks the
+  last existing fixture path (HarflowWeb).
+- Unknown start outcome locks the draft and settings, blocks retry, and
+  offers **Review Recent work**, which focuses the sidebar Recent work
+  section (design navigates to a history fixture; Web has no separate
+  history route).
+- Prompt grow-to-cap sets `data-prompt-grow` (`one` | `growing` | `capped`)
+  from scrollHeight arithmetic; jsdom does not load app CSS, so feature
+  tests assert the attribute and seeded draft length rather than computed
+  style.
+- **Gap:** Web repository ids remain mock server-repo labels with optional
+  fixture `path` for the picker. There is no public ctl repository-path
+  contract; existence is fixture-only. Specimen copy “Choices are
+  remembered per repository” remains unimplemented (one global selection
+  set).
+- **Gap:** Listing retry does not re-observe `backend-models.v1` through
+  EnginePort in this slice (no dedicated observe method yet).
+
 ## Unresolved questions
 
 - Exact public ctl projection for repositories, workflow definitions,

@@ -12,6 +12,8 @@ export type SelectionFields = {
   readonly selectedHarnessId: HarnessId | null
   readonly selectedModelId: ModelId | null
   readonly selectedAccess: AccessLevel
+  /** Empty = Default; free text is never blocked by the listing. */
+  readonly modelText?: string
 }
 
 /**
@@ -43,13 +45,8 @@ export function selectionsAreSubmittable(
   composer: ComposerContext,
   selections: SelectionFields,
 ): boolean {
-  const { selectedRepositoryId, selectedHarnessId, selectedModelId, selectedAccess } =
-    selections
-  if (
-    selectedRepositoryId === null ||
-    selectedHarnessId === null ||
-    selectedModelId === null
-  ) {
+  const { selectedRepositoryId, selectedHarnessId, selectedAccess } = selections
+  if (selectedRepositoryId === null || selectedHarnessId === null) {
     return false
   }
   if (!composer.repositories.some((r) => r.id === selectedRepositoryId)) {
@@ -57,7 +54,10 @@ export function selectionsAreSubmittable(
   }
   const harness = findAvailableHarness(composer, selectedHarnessId)
   if (harness === null) return false
-  if (!harness.models.some((m) => m.id === selectedModelId)) return false
+  // Listing is advisory: Default (empty modelText) and free text never block.
+  if (harness.acceptsModel === false && (selections.modelText ?? '').trim() !== '') {
+    return false
+  }
   return accessAllowed(composer, harness, selectedAccess)
 }
 
@@ -94,6 +94,8 @@ function pickRepository(
   if (fallback !== null && composer.repositories.some((r) => r.id === fallback)) {
     return fallback
   }
+  // Observation with no selection (repository-empty) stays empty — do not invent.
+  if (preferred === null && fallback === null) return null
   return composer.repositories[0]?.id ?? null
 }
 
@@ -121,9 +123,8 @@ function pickModel(
   preferred: ModelId | null,
 ): ModelId | null {
   if (harness === null) return null
-  if (preferred !== null && harness.models.some((m) => m.id === preferred)) {
-    return preferred
-  }
+  // Free text / Default: keep a preferred id even when it is not listed.
+  if (preferred !== null) return preferred
   const fallback = harness.defaultModelId
   if (fallback !== null && harness.models.some((m) => m.id === fallback)) {
     return fallback

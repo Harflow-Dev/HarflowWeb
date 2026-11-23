@@ -16,13 +16,19 @@ import { withNewTaskCanSubmit } from './newTaskCanSubmit'
 import {
   applyAccess,
   applyApprovals,
+  applyDefaultModel,
   applyEffort,
   applyHarness,
   applyModel,
+  applyModelSuggestionsOpen,
+  applyModelText,
   applyNewTaskPrompt,
   applyOpenMenu,
   applyOptionsOpen,
+  applyRecentRepository,
   applyRepository,
+  applyRepositoryPath,
+  applyRepositoryPathCommit,
   applyTurns,
 } from './presenterNewTaskEdits'
 import { RecentWorkOverlay } from './presenterRecentWorkOverlay'
@@ -162,6 +168,18 @@ export class PresenterSession {
     applyRepository(this.editHost(), id)
   }
 
+  setRepositoryPath(path: string): void {
+    applyRepositoryPath(this.editHost(), path)
+  }
+
+  commitRepositoryPath(): void {
+    applyRepositoryPathCommit(this.editHost())
+  }
+
+  selectRecentRepository(path: string): void {
+    applyRecentRepository(this.editHost(), path)
+  }
+
   selectHarness(id: HarnessId): void {
     applyHarness(this.editHost(), id)
   }
@@ -170,8 +188,28 @@ export class PresenterSession {
     applyModel(this.editHost(), id)
   }
 
+  setModelText(text: string): void {
+    applyModelText(this.editHost(), text)
+  }
+
+  setModelSuggestionsOpen(open: boolean): void {
+    applyModelSuggestionsOpen(this.editHost(), open)
+  }
+
+  selectDefaultModel(): void {
+    applyDefaultModel(this.editHost())
+  }
+
   selectAccess(access: AccessLevel): void {
     applyAccess(this.editHost(), access)
+  }
+
+  seedRepositoryChipTip(path: string | null): void {
+    this.publish(this.withCanSubmit({ repositoryChipTipPath: path }))
+  }
+
+  seedRepositoryChipFocus(path: string | null): void {
+    this.publish(this.withCanSubmit({ repositoryChipFocusPath: path }))
   }
 
   submit(): void {

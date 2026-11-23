@@ -1,5 +1,6 @@
 import type { NewTaskScenarioSeed } from '../adapters/mock'
 import {
+  asHarnessId,
   asWorkflowId,
   asWorkflowNodeId,
   asWorkflowRunId,
@@ -34,9 +35,39 @@ export function applyNewTaskSeed(
   if (seed.approvals !== undefined) {
     presenter.setApprovals(seed.approvals as ApprovalsMode)
   }
+  if (seed.selectedHarnessId !== undefined) {
+    const state = presenter.getState().newTask
+    const harness = state.context.kind === 'ready'
+      ? state.context.composer.harnesses.find(
+          (h) => h.id === asHarnessId(seed.selectedHarnessId!),
+        )
+      : undefined
+    if (harness?.available === true) {
+      presenter.selectHarness(asHarnessId(seed.selectedHarnessId))
+    }
+  }
+  if (seed.modelText !== undefined) {
+    if (seed.modelText === '') presenter.selectDefaultModel()
+    else presenter.setModelText(seed.modelText)
+  }
+  if (seed.repositoryPath !== undefined) {
+    presenter.setRepositoryPath(seed.repositoryPath)
+  }
+  if (seed.repositoryPathInvalid === true) {
+    presenter.commitRepositoryPath()
+  }
+  if (seed.repositoryChipTipPath !== undefined) {
+    presenter.seedRepositoryChipTip(seed.repositoryChipTipPath)
+  }
+  if (seed.repositoryChipFocusPath !== undefined) {
+    presenter.seedRepositoryChipFocus(seed.repositoryChipFocusPath)
+  }
   if (seed.optionsOpen === true) presenter.setOptionsOpen(true)
   if (seed.openMenu !== undefined) {
     presenter.setOpenMenu(seed.openMenu as OpenMenu)
+  }
+  if (seed.modelSuggestionsOpen === true) {
+    presenter.setModelSuggestionsOpen(true)
   }
   if (seed.autoSubmit === true) presenter.submit()
   if (seed.openRoute !== undefined) presenter.navigate(seed.openRoute)

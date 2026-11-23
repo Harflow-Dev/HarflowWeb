@@ -88,7 +88,23 @@ populated fixture and shows a single “Mock engine” badge.
 | Task Events loading | Design `task/events-loading` (M05) — deferred Events read; M05 Events tab open |
 | Composer refused | Design `new-task/centered-refused` — refuse code+reason; draft kept |
 | Composer options closed | Design `new-task/centered-options-closed` — effort high, options collapsed |
-| Composer harness open | Design `new-task/centered-harness-open` — Unavailable harness selected+disabled; hint in menu |
+| Composer harness open | Design `new-task/centered-harness-open` — Unavailable harness selected+disabled; Model combo Default-only (listing `not_read`); hint in menu |
+| New task centered ready | Approved `new-task/centered-ready` (Design `be78fa4` / `9d64bfd`). Draft entered; Start enabled |
+| New task centered growing | Approved `new-task/centered-growing` (Design `be78fa4` / `9d64bfd`). Longer draft; prompt grows |
+| New task centered capped | Approved `new-task/centered-capped` (Design `be78fa4` / `9d64bfd`). Cap draft; prompt scrolls internally |
+| New task centered unknown | Approved `new-task/centered-unknown` (Design `be78fa4` / `9d64bfd`). Unknown outcome locks draft; Review Recent work offered |
+| New task centered options | Approved `new-task/centered-options` (Design `be78fa4` / `9d64bfd`). Task options open |
+| New task centered model loading | Approved `new-task/centered-model-loading` (Design `be78fa4` / `f8d7147`). Claude listing in flight; Start with Default |
+| New task centered model unavailable | Approved `new-task/centered-model-unavailable` (Design `be78fa4` / `f8d7147`). Codex `source_missing`. Other unavailable reasons covered by presentation tests |
+| New task centered model not installed | Approved `new-task/centered-model-not-installed` (Design `be78fa4` / `f8d7147`). Antigravity PATH note |
+| New task centered model truncated | Approved `new-task/centered-model-truncated` (Design `be78fa4` / `f8d7147`). Opencode 400 rows; suggestions open; dropped rows in note |
+| New task centered model empty | Approved `new-task/centered-model-empty` (Design `be78fa4` / `f8d7147`). Codex available with no rows |
+| New task centered model default | Approved `new-task/centered-model-default` (Design `be78fa4` / `f8d7147`). Cursor Auto tagged default |
+| New task centered repository empty | Approved `new-task/centered-repository-empty` (Design `be78fa4` / `56b49cb`). No recents; Choose repository |
+| New task centered repository recents | Approved `new-task/centered-repository-recents` (Design `be78fa4` / `56b49cb`). Five recent chips |
+| New task centered repository hover | Approved `new-task/centered-repository-hover` (Design `be78fa4` / `56b49cb`). Tooltip on a long chip |
+| New task centered repository focus | Approved `new-task/centered-repository-focus` (Design `be78fa4` / `56b49cb`). Focus ring on HarflowDesign chip |
+| New task centered repository invalid | Approved `new-task/centered-repository-invalid` (Design `be78fa4` / `56b49cb`). Missing folder after commit |
 | Sidebar collapsed | Design `sidebar/centered-collapsed` |
 | Sidebar minimum | Design `sidebar/centered-minimum` — preview frame 1000×620 |
 | Sidebar history empty | Approved `sidebar/history-empty` (Design `70d94ef`). No running work (count 0); no recent rows; empty notes; new-task main |
@@ -207,6 +223,10 @@ Needs you approval scenarios (`needs-you/approval-*`, Design `56b49cb`) live in
 | `needs-you-answered-elsewhere` | `needs-you/answered-elsewhere` | Seeded `already_answered` with `answered_by: caller`; waiting 2 (drawing keeps 3) |
 | `needs-you-checkpoint-stale` | `needs-you/checkpoint-stale` | Seeded `attention_checkpoint_stale` on the publish card; Refresh returns a new token; waiting 3 |
 
+Centered New task amendment, model picker, and repository picker states
+(`new-task-centered-*`, Design `be78fa4` / `9d64bfd` / `f8d7147` / `56b49cb`) live in
+`scenarioCatalogCenteredStates.ts`, `scenarioCatalogCenteredModel.ts`, and
+`scenarioCatalogCenteredRepository.ts`.
 First-load skeleton scenarios live in `src/adapters/mock/scenarioCatalogLoading.ts`.
 Resources and Statistics capacity states (`resources-*` / `statistics-*` gap
 routes, Design `be78fa4`) live in

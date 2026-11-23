@@ -1,3 +1,4 @@
+import type { HarnessModelsObservation } from './backendModels'
 import type { HarnessId, ModelId, ObservationId, RepositoryId, TaskId } from './ids'
 
 /** Appearance preference — system follows the host. */
@@ -20,11 +21,18 @@ export type RepositoryOption = {
   readonly id: RepositoryId
   /** Display name for a future server-hosted repository. */
   readonly label: string
+  /**
+   * Fixture absolute path for the repository picker (Design 56b49cb).
+   * Absent on workflow-only lists that are not the New task picker.
+   */
+  readonly path?: string
 }
 
 export type ModelOption = {
   readonly id: ModelId
   readonly label: string
+  /** Contract `default` when the row comes from a backend-models listing. */
+  readonly default?: boolean | null
 }
 
 export type HarnessOption = {
@@ -36,6 +44,22 @@ export type HarnessOption = {
   readonly defaultModelId: ModelId | null
   /** Access levels this harness fixture admits. */
   readonly accessLevels: readonly AccessLevel[]
+  /**
+   * Whether this harness takes a model option (harness catalog control).
+   * False (e.g. Mistral Vibe): no listing is read; typed models are refused by
+   * the harness, not by the listing. Default true when omitted.
+   */
+  readonly acceptsModel?: boolean
+  /**
+   * When true, the Harness select appends " — not installed" (PATH miss).
+   * Distinct from a gated "Unavailable harness" specimen. Default false.
+   */
+  readonly notInstalled?: boolean
+  /**
+   * Advisory backend-models observation for the Model combo.
+   * Omitted: treat as ready `available` with `models` (legacy fixtures).
+   */
+  readonly modelsListing?: HarnessModelsObservation
 }
 
 export type SidebarGlyph =
@@ -102,6 +126,16 @@ export type ComposerContext = {
   readonly selectedModelId: ModelId | null
   readonly selectedAccess: AccessLevel
   readonly qualification: ComposerQualification
+  /**
+   * Recent repository paths for the picker (newest first, at most five).
+   * Fixture paths only — not a filesystem probe. Empty omits the Recent row.
+   */
+  readonly recentRepositoryPaths?: readonly string[]
+  /**
+   * Absolute paths the fixture treats as existing folders for path checks.
+   * Includes recents plus any Choose folder… target.
+   */
+  readonly existingRepositoryPaths?: readonly string[]
 }
 
 export type ContextLoad =

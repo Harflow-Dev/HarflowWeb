@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-
-const LINE_CAP = 6
+import {
+  classifyPromptGrow,
+  promptCapHeight,
+} from '../presentation/promptGrow'
 
 /**
  * Sizes the New task prompt from one visual line up to a six-line cap, matching
  * HarflowDesign's centered-composer amendment (scrollHeight, soft wrap).
+ * Sets data-prompt-grow for tests (jsdom has no app CSS).
  */
 export function useComposerPromptSize(
   ref: RefObject<HTMLTextAreaElement | null>,
@@ -20,18 +23,27 @@ export function useComposerPromptSize(
     function size(): void {
       const el = ref.current
       if (!el) return
-      const style = window.getComputedStyle(el)
-      const lineHeight = parseFloat(style.lineHeight) || 22
-      const verticalExtra =
-        (parseFloat(style.paddingTop) || 0) +
-        (parseFloat(style.paddingBottom) || 0) +
-        (parseFloat(style.borderTopWidth) || 0) +
-        (parseFloat(style.borderBottomWidth) || 0)
-      const cap = lineHeight * LINE_CAP + verticalExtra
+      const style =
+        typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+          ? window.getComputedStyle(el)
+          : null
+      const lineHeight = style ? parseFloat(style.lineHeight) || 22 : 22
+      const verticalExtra = style
+        ? (parseFloat(style.paddingTop) || 0) +
+          (parseFloat(style.paddingBottom) || 0) +
+          (parseFloat(style.borderTopWidth) || 0) +
+          (parseFloat(style.borderBottomWidth) || 0)
+        : 4
+      const cap = promptCapHeight(lineHeight, verticalExtra)
       el.style.height = 'auto'
       const wanted = el.scrollHeight
       el.style.height = `${Math.min(wanted, cap)}px`
       el.style.overflowY = wanted > cap ? 'auto' : 'hidden'
+      el.dataset.promptGrow = classifyPromptGrow(
+        wanted,
+        lineHeight,
+        verticalExtra,
+      )
     }
 
     size()

@@ -56,6 +56,14 @@ export type NewTaskScenarioSeed = {
     | 'xhigh'
     | 'unsupported'
   readonly approvals?: 'harness' | 'caller' | 'none'
+  /** Empty = Default for the model combo. */
+  readonly modelText?: string
+  readonly modelSuggestionsOpen?: boolean
+  readonly selectedHarnessId?: string
+  readonly repositoryPath?: string
+  readonly repositoryPathInvalid?: boolean
+  readonly repositoryChipTipPath?: string | null
+  readonly repositoryChipFocusPath?: string | null
   readonly sidebarCollapsed?: boolean
   /** Preview frame size matching Design centered-minimum (1000×620). */
   readonly frame?: 'default' | 'minimum'

@@ -124,9 +124,17 @@ function bindComposer(session: AppSession): Pick<
   | 'setTurns'
   | 'setApprovals'
   | 'selectRepository'
+  | 'setRepositoryPath'
+  | 'commitRepositoryPath'
+  | 'selectRecentRepository'
   | 'selectHarness'
   | 'selectModel'
+  | 'setModelText'
+  | 'setModelSuggestionsOpen'
+  | 'selectDefaultModel'
   | 'selectAccess'
+  | 'seedRepositoryChipTip'
+  | 'seedRepositoryChipFocus'
   | 'submit'
   | 'retryOlderRecentWork'
   | 'clearRecentWorkUiCue'
@@ -147,9 +155,17 @@ function bindComposer(session: AppSession): Pick<
     setTurns: (turns) => session.composer().setTurns(turns),
     setApprovals: (approvals) => session.composer().setApprovals(approvals),
     selectRepository: (id) => session.selectRepository(id),
+    setRepositoryPath: (path) => session.setRepositoryPath(path),
+    commitRepositoryPath: () => session.commitRepositoryPath(),
+    selectRecentRepository: (path) => session.selectRecentRepository(path),
     selectHarness: (id) => session.selectHarness(id),
     selectModel: (id) => session.selectModel(id),
+    setModelText: (text) => session.setModelText(text),
+    setModelSuggestionsOpen: (open) => session.setModelSuggestionsOpen(open),
+    selectDefaultModel: () => session.selectDefaultModel(),
     selectAccess: (access) => session.selectAccess(access),
+    seedRepositoryChipTip: (path) => session.seedRepositoryChipTip(path),
+    seedRepositoryChipFocus: (path) => session.seedRepositoryChipFocus(path),
     submit: () => session.submit(),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
     clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),

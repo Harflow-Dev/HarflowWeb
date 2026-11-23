@@ -181,11 +181,35 @@ export class AppSession extends AppSessionCollaborators {
   selectRepository(id: RepositoryId): void {
     this.children.newTask.selectRepository(id)
   }
+  setRepositoryPath(path: string): void {
+    this.children.newTask.setRepositoryPath(path)
+  }
+  commitRepositoryPath(): void {
+    this.children.newTask.commitRepositoryPath()
+  }
+  selectRecentRepository(path: string): void {
+    this.children.newTask.selectRecentRepository(path)
+  }
   selectHarness(id: HarnessId): void {
     this.children.newTask.selectHarness(id)
   }
   selectModel(id: ModelId): void {
     this.children.newTask.selectModel(id)
+  }
+  setModelText(text: string): void {
+    this.children.newTask.setModelText(text)
+  }
+  setModelSuggestionsOpen(open: boolean): void {
+    this.children.newTask.setModelSuggestionsOpen(open)
+  }
+  selectDefaultModel(): void {
+    this.children.newTask.selectDefaultModel()
+  }
+  seedRepositoryChipTip(path: string | null): void {
+    this.children.newTask.seedRepositoryChipTip(path)
+  }
+  seedRepositoryChipFocus(path: string | null): void {
+    this.children.newTask.seedRepositoryChipFocus(path)
   }
   selectAccess(access: AccessLevel): void {
     this.children.newTask.selectAccess(access)

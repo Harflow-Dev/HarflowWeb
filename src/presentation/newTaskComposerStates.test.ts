@@ -5,7 +5,7 @@ import {
   unavailableHarnessComposer,
   unqualifiedComposer,
 } from '../adapters/mock/fixtures'
-import { asHarnessId, asModelId, asRepositoryId, asTaskId } from '../model'
+import { asHarnessId, asRepositoryId, asTaskId } from '../model'
 import {
   DEFAULT_APPROVALS,
   DEFAULT_EFFORT,
@@ -30,6 +30,15 @@ function base(
       selectedRepositoryId: composer.selectedRepositoryId,
       selectedHarnessId: composer.selectedHarnessId,
       selectedModelId: composer.selectedModelId,
+      modelText: composer.selectedModelId ?? '',
+      modelSuggestionsOpen: false,
+      repositoryPath:
+        composer.repositories.find(
+          (r) => r.id === composer.selectedRepositoryId,
+        )?.path ?? '',
+      repositoryPathInvalid: false,
+      repositoryChipTipPath: null,
+      repositoryChipFocusPath: null,
       selectedAccess: composer.selectedAccess,
       openMenu: null,
       optionsOpen: false,
@@ -38,6 +47,9 @@ function base(
       approvals: DEFAULT_APPROVALS,
       canSubmit: false,
       submission: { kind: 'idle' },
+      recentWorkFirstPage: null,
+      recentWorkSession: null,
+      recentWorkUiCue: null,
       context: {
         kind: 'ready',
         composer,
@@ -144,7 +156,8 @@ describe('centered composer observation states', () => {
     const composer = unavailableHarnessComposer()
     const state = base({
       selectedHarnessId: composer.selectedHarnessId,
-      selectedModelId: composer.selectedModelId,
+      selectedModelId: null,
+      modelText: '',
       selectedAccess: composer.selectedAccess,
       openMenu: 'harness',
       context: {
@@ -161,6 +174,7 @@ describe('centered composer observation states', () => {
     })
     expect(state.selectedHarnessId).toBe(asHarnessId('unavailable'))
     expect(state.openMenu).toBe('harness')
+    expect(state.modelText).toBe('')
     expect(newTaskStatusMessage(state)).toBe(
       'Choose a qualified harness and model.',
     )
@@ -173,6 +187,7 @@ describe('centered composer observation states', () => {
     )
     expect(unavailable?.available).toBe(false)
     expect(unavailable?.label).toBe('Unavailable harness')
+    expect(unavailable?.modelsListing?.kind).toBe('not_read')
   })
 
   it('accepted empty draft shows Task created', () => {
@@ -195,7 +210,7 @@ describe('qualification vs model selection', () => {
   it('keeps an observation-selected unavailable harness id', () => {
     const composer = unavailableHarnessComposer()
     expect(composer.selectedHarnessId).toBe(asHarnessId('unavailable'))
-    expect(composer.selectedModelId).toBe(asModelId('claude-default'))
+    expect(composer.selectedModelId).toBeNull()
     expect(composer.qualification).toBe('unqualified')
   })
 })

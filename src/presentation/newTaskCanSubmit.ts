@@ -1,5 +1,9 @@
 import { isSubmittablePrompt } from '../model'
 import { selectionsAreSubmittable } from './reconcileSelections'
+import {
+  isRepositoryPathMissing,
+  normalizeRepositoryPath,
+} from './repositoryPath'
 import type { NewTaskScreenState } from './screenState'
 import { taskOptionsProblem } from './taskOptions'
 
@@ -21,6 +25,7 @@ export function withNewTaskCanSubmit(
       selectedHarnessId: merged.selectedHarnessId,
       selectedModelId: merged.selectedModelId,
       selectedAccess: merged.selectedAccess,
+      modelText: merged.modelText,
     })
   const optionsOk =
     taskOptionsProblem({
@@ -30,6 +35,7 @@ export function withNewTaskCanSubmit(
       harnessId: merged.selectedHarnessId,
       access: merged.selectedAccess,
     }) === ''
+  const repoOk = repositoryAllowsStart(merged)
   return {
     ...merged,
     canSubmit:
@@ -38,6 +44,20 @@ export function withNewTaskCanSubmit(
       context.kind === 'ready' &&
       qualified &&
       validSelections &&
-      optionsOk,
+      optionsOk &&
+      repoOk,
   }
+}
+
+function repositoryAllowsStart(state: NewTaskScreenState): boolean {
+  if (state.repositoryPathInvalid) return false
+  const path = normalizeRepositoryPath(state.repositoryPath)
+  if (path === '') {
+    // Legacy id-only fixtures: path empty but a repository id is selected.
+    return state.selectedRepositoryId !== null
+  }
+  if (state.context.kind !== 'ready') return false
+  const existing = state.context.composer.existingRepositoryPaths ?? []
+  if (existing.length === 0) return state.selectedRepositoryId !== null
+  return !isRepositoryPathMissing(path, existing)
 }

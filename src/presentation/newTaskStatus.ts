@@ -1,4 +1,10 @@
 import { isSubmittablePrompt } from '../model'
+import {
+  REPOSITORY_EMPTY_STATUS,
+  REPOSITORY_MISSING_STATUS,
+  normalizeRepositoryPath,
+  repositoryPathName,
+} from './repositoryPath'
 import type { NewTaskScreenState } from './screenState'
 import {
   taskOptionsCustomized,
@@ -22,6 +28,7 @@ export function newTaskStatusMessage(state: NewTaskScreenState): string {
   if (state.submission.kind === 'unknown') {
     return 'The outcome is unknown. Review Recent work before starting again.'
   }
+  if (state.repositoryPathInvalid) return REPOSITORY_MISSING_STATUS
   const options = taskOptionsProblem({
     effort: state.effort,
     turns: state.turns,
@@ -34,6 +41,7 @@ export function newTaskStatusMessage(state: NewTaskScreenState): string {
     if (state.submission.kind === 'accepted') return 'Task created.'
     return 'Describe a task to continue.'
   }
+  if (repositoryNeedsChoice(state)) return REPOSITORY_EMPTY_STATUS
   if (state.submission.kind === 'refused') {
     return `Start was refused (${state.submission.code}): ${state.submission.reason}`
   }
@@ -43,13 +51,7 @@ export function newTaskStatusMessage(state: NewTaskScreenState): string {
   ) {
     return QUALIFICATION_HINT
   }
-  const model =
-    state.context.kind === 'ready'
-      ? state.context.composer.harnesses
-          .find((h) => h.id === state.selectedHarnessId)
-          ?.models.find((m) => m.id === state.selectedModelId)?.label
-      : null
-  return model ? `Ready to start · ${model}` : 'Ready to start'
+  return `Ready to start · ${modelDisplayName(state)}`
 }
 
 export function newTaskQualificationHint(
@@ -58,4 +60,42 @@ export function newTaskQualificationHint(
   if (state.context.kind !== 'ready') return null
   if (state.context.composer.qualification === 'ready') return null
   return QUALIFICATION_HINT
+}
+
+/** Display name for Ready to start · {model}: Default when modelText is empty. */
+export function modelDisplayName(state: NewTaskScreenState): string {
+  const text = state.modelText.trim()
+  if (text === '') return 'Default'
+  if (state.context.kind !== 'ready') return text
+  const harness = state.context.composer.harnesses.find(
+    (h) => h.id === state.selectedHarnessId,
+  )
+  const fromListing = harness?.modelsListing
+  if (fromListing?.kind === 'ready') {
+    const row = fromListing.listing.models.find((m) => m.id === text)
+    if (row !== undefined) return row.label
+  }
+  const fromHarness = harness?.models.find((m) => m.id === text)
+  return fromHarness?.label ?? text
+}
+
+function repositoryNeedsChoice(state: NewTaskScreenState): boolean {
+  const path = normalizeRepositoryPath(state.repositoryPath)
+  if (path !== '') return false
+  return state.selectedRepositoryId === null
+}
+
+/** Closed repository pill label. */
+export function repositoryPillLabel(state: NewTaskScreenState): string {
+  const path = normalizeRepositoryPath(state.repositoryPath)
+  if (path !== '') {
+    return repositoryPathName(path) || 'Choose repository'
+  }
+  if (state.context.kind === 'ready') {
+    const repo = state.context.composer.repositories.find(
+      (r) => r.id === state.selectedRepositoryId,
+    )
+    if (repo !== undefined) return repo.label
+  }
+  return 'Choose repository'
 }

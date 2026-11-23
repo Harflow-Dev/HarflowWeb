@@ -1,4 +1,8 @@
-import type { AccessLevel, HarnessId, ModelId, RepositoryId } from '../model'
+import { asModelId, type AccessLevel, type HarnessId, type ModelId, type RepositoryId } from '../model'
+import {
+  isRepositoryPathMissing,
+  normalizeRepositoryPath,
+} from './repositoryPath'
 import type { NewTaskScreenState, OpenMenu } from './screenState'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 
@@ -26,6 +30,10 @@ export function applyOpenMenu(host: EditHost, menu: OpenMenu): void {
   host.publish({
     openMenu: menu,
     optionsOpen: menu === null ? state.optionsOpen : false,
+    modelSuggestionsOpen: false,
+    ...(menu !== 'repository'
+      ? { repositoryChipTipPath: null, repositoryChipFocusPath: null }
+      : {}),
   })
 }
 
@@ -35,6 +43,7 @@ export function applyOptionsOpen(host: EditHost, open: boolean): void {
   host.publish({
     optionsOpen: open,
     openMenu: open ? null : state.openMenu,
+    modelSuggestionsOpen: false,
   })
 }
 
@@ -52,7 +61,64 @@ export function applyApprovals(host: EditHost, approvals: ApprovalsMode): void {
 
 export function applyRepository(host: EditHost, id: RepositoryId): void {
   if (host.optionsLocked()) return
-  host.publish({ selectedRepositoryId: id, openMenu: null })
+  const state = host.getState()
+  const path =
+    state.context.kind === 'ready'
+      ? (state.context.composer.repositories.find((r) => r.id === id)?.path ?? '')
+      : ''
+  host.publish({
+    selectedRepositoryId: id,
+    repositoryPath: path,
+    repositoryPathInvalid: false,
+    openMenu: null,
+  })
+}
+
+export function applyRepositoryPath(host: EditHost, path: string): void {
+  if (host.optionsLocked()) return
+  const state = host.getState()
+  const id = repositoryIdForPath(state, path)
+  host.publish({
+    repositoryPath: path,
+    repositoryPathInvalid: false,
+    selectedRepositoryId: id,
+    repositoryChipTipPath: null,
+    repositoryChipFocusPath: null,
+  })
+}
+
+/** Commit the path field (blur or Return) — check existence then. */
+export function applyRepositoryPathCommit(host: EditHost): void {
+  if (host.optionsLocked()) return
+  const state = host.getState()
+  const existing =
+    state.context.kind === 'ready'
+      ? (state.context.composer.existingRepositoryPaths ?? [])
+      : []
+  const invalid =
+    existing.length > 0 &&
+    isRepositoryPathMissing(state.repositoryPath, existing)
+  const id = invalid
+    ? null
+    : repositoryIdForPath(state, state.repositoryPath)
+  host.publish({
+    repositoryPathInvalid: invalid,
+    selectedRepositoryId: id,
+  })
+}
+
+export function applyRecentRepository(host: EditHost, path: string): void {
+  if (host.optionsLocked()) return
+  const state = host.getState()
+  const id = repositoryIdForPath(state, path)
+  host.publish({
+    repositoryPath: path,
+    repositoryPathInvalid: false,
+    selectedRepositoryId: id,
+    repositoryChipTipPath: null,
+    repositoryChipFocusPath: null,
+    openMenu: null,
+  })
 }
 
 export function applyHarness(host: EditHost, id: HarnessId): void {
@@ -65,6 +131,8 @@ export function applyHarness(host: EditHost, id: HarnessId): void {
   host.publish({
     selectedHarnessId: id,
     selectedModelId: modelId,
+    modelText: modelId ?? '',
+    modelSuggestionsOpen: false,
     selectedAccess: accessOk
       ? state.selectedAccess
       : (harness.accessLevels[0] ?? 'read_only'),
@@ -73,7 +141,35 @@ export function applyHarness(host: EditHost, id: HarnessId): void {
 
 export function applyModel(host: EditHost, id: ModelId): void {
   if (host.optionsLocked()) return
-  host.publish({ selectedModelId: id, openMenu: null })
+  host.publish({
+    selectedModelId: id,
+    modelText: id,
+    modelSuggestionsOpen: false,
+    openMenu: null,
+  })
+}
+
+/** Empty text = Default; free text writes any model id. */
+export function applyModelText(host: EditHost, text: string): void {
+  if (host.optionsLocked()) return
+  host.publish({
+    modelText: text,
+    selectedModelId: text.trim() === '' ? null : asModelId(text.trim()),
+  })
+}
+
+export function applyModelSuggestionsOpen(host: EditHost, open: boolean): void {
+  if (host.optionsLocked() && open) return
+  host.publish({ modelSuggestionsOpen: open })
+}
+
+export function applyDefaultModel(host: EditHost): void {
+  if (host.optionsLocked()) return
+  host.publish({
+    modelText: '',
+    selectedModelId: null,
+    modelSuggestionsOpen: false,
+  })
 }
 
 export function applyAccess(host: EditHost, access: AccessLevel): void {
@@ -86,4 +182,17 @@ export function applyAccess(host: EditHost, access: AccessLevel): void {
   const opt = state.context.composer.accessOptions.find((a) => a.id === access)
   if (!opt?.available) return
   host.publish({ selectedAccess: access, openMenu: null })
+}
+
+function repositoryIdForPath(
+  state: NewTaskScreenState,
+  path: string,
+): RepositoryId | null {
+  if (state.context.kind !== 'ready') return null
+  const normalized = normalizeRepositoryPath(path)
+  if (normalized === '') return null
+  const match = state.context.composer.repositories.find(
+    (r) => r.path !== undefined && normalizeRepositoryPath(r.path) === normalized,
+  )
+  return match?.id ?? null
 }

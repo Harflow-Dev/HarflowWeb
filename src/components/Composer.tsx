@@ -5,8 +5,6 @@ import type {
   HarnessId,
   HarnessOption,
   ModelId,
-  RepositoryId,
-  RepositoryOption,
 } from '../model'
 import type { OpenMenu } from '../presentation'
 import type { ApprovalsMode, EffortLevel } from '../presentation/taskOptions'
@@ -18,12 +16,17 @@ export type ComposerProps = {
   readonly canSubmit: boolean
   readonly pending: boolean
   readonly locked: boolean
-  readonly repositories: readonly RepositoryOption[]
+  readonly repositoryLabel: string
+  readonly repositoryPath: string
+  readonly repositoryPathInvalid: boolean
+  readonly recentRepositoryPaths: readonly string[]
+  readonly repositoryChipTipPath: string | null
+  readonly repositoryChipFocusPath: string | null
   readonly harnesses: readonly HarnessOption[]
   readonly accessOptions: readonly AccessOption[]
-  readonly selectedRepositoryId: RepositoryId | null
   readonly selectedHarnessId: HarnessId | null
-  readonly selectedModelId: ModelId | null
+  readonly modelText: string
+  readonly modelSuggestionsOpen: boolean
   readonly selectedAccess: AccessLevel
   readonly openMenu: OpenMenu
   readonly qualificationHint: string | null
@@ -38,9 +41,15 @@ export type ComposerProps = {
   readonly qualification: ComposerQualification
   readonly onPrompt: (value: string) => void
   readonly onOpenMenu: (menu: OpenMenu) => void
-  readonly onSelectRepository: (id: RepositoryId) => void
+  readonly onRepositoryPath: (path: string) => void
+  readonly onRepositoryCommit: () => void
+  readonly onPickRecentRepository: (path: string) => void
+  readonly onChooseFolder: () => void
   readonly onSelectHarness: (id: HarnessId) => void
+  readonly onModelText: (value: string) => void
   readonly onSelectModel: (id: ModelId) => void
+  readonly onSelectDefaultModel: () => void
+  readonly onModelSuggestionsOpen: (open: boolean) => void
   readonly onSelectAccess: (access: AccessLevel) => void
   readonly onToggleOptions: () => void
   readonly onCloseOptions: (focusTrigger: boolean) => void

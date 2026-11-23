@@ -814,6 +814,249 @@ body,
   max-width: 230px;
 }
 
+/* Model combo + repository picker (Design f8d7147 / 56b49cb). */
+.hd-m04-model-field {
+  position: relative;
+  width: 288px;
+  box-sizing: border-box;
+}
+
+.hd-m04-combo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.hd-m04-combo:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.hd-m04-combo__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.hd-m04-combo__input:focus-visible {
+  outline: none;
+}
+
+.hd-m04-combo__input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.hd-m04-combo__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.hd-m04-combo__toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hd-m04-combo__list {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 22px;
+  z-index: 9;
+  width: 300px;
+  box-sizing: border-box;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hd-m04-combo__option .hd-i {
+  visibility: hidden;
+  flex: none;
+}
+
+.hd-m04-combo__option.is-selected .hd-i {
+  visibility: visible;
+  color: var(--accent);
+}
+
+.hd-m04-combo__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hd-m04-combo__tag {
+  flex: none;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.hd-m04-model-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px;
+  max-width: 288px;
+  box-sizing: border-box;
+}
+
+.hd-m04-picker-menu.hd-m04-repo {
+  width: 360px;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 16px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.hd-m04-repo__title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.hd-m04-repo__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hd-m04-repo__path {
+  height: 24px;
+  font-size: 13px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0 8px;
+}
+
+.hd-m04-repo__path.is-invalid {
+  border-color: var(--danger);
+}
+
+.hd-m04-repo__error {
+  color: var(--danger);
+}
+
+.hw-compose-status.is-error {
+  color: var(--danger);
+}
+
+.hd-m04-recents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hd-m04-recents__label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.hd-m04-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.hd-m04-chip.is-selected {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.hd-m04-chip.is-focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hd-m04-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hd-m04-chip__tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.hd-m04-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .hw-options-anchor {
   position: relative;
   display: inline-flex;

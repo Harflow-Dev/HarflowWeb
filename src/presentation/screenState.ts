@@ -46,6 +46,24 @@ export type NewTaskScreenState = {
   readonly selectedRepositoryId: RepositoryId | null
   readonly selectedHarnessId: HarnessId | null
   readonly selectedModelId: ModelId | null
+  /**
+   * Typed model id for the editable combo. Empty string means Default.
+   * Free text is never blocked by the listing (advisory).
+   */
+  readonly modelText: string
+  /** Suggestions list open beside the Model combo. */
+  readonly modelSuggestionsOpen: boolean
+  /**
+   * Repository path field (picker). Empty means no repository chosen.
+   * Checked on commit (blur/Return) and again at Start.
+   */
+  readonly repositoryPath: string
+  /** True after a committed path that is not an existing fixture folder. */
+  readonly repositoryPathInvalid: boolean
+  /** Seeded tooltip path on a recent chip (hover specimen). */
+  readonly repositoryChipTipPath: string | null
+  /** Seeded keyboard-focus path on a recent chip (focus specimen). */
+  readonly repositoryChipFocusPath: string | null
   readonly selectedAccess: AccessLevel
   readonly openMenu: OpenMenu
   readonly optionsOpen: boolean
@@ -70,6 +88,12 @@ export function initialScreenState(
     selectedRepositoryId: null,
     selectedHarnessId: null,
     selectedModelId: null,
+    modelText: '',
+    modelSuggestionsOpen: false,
+    repositoryPath: '',
+    repositoryPathInvalid: false,
+    repositoryChipTipPath: null,
+    repositoryChipFocusPath: null,
     selectedAccess: 'edit_repo',
     openMenu: null,
     optionsOpen: false,

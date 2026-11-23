@@ -9,6 +9,8 @@ type Props = {
   readonly menuLabel: string
   /** Centered field pickers use a group panel, not a menuitem list. */
   readonly fields?: boolean
+  /** Extra classes on the fields panel (e.g. hd-m04-repo). */
+  readonly panelClassName?: string
   readonly disabled?: boolean
   readonly onToggle: () => void
   readonly children: ReactNode
@@ -21,12 +23,14 @@ export function PillMenu({
   accent = false,
   menuLabel,
   fields = false,
+  panelClassName = '',
   disabled = false,
   onToggle,
   children,
 }: Props) {
   const panelId = useId()
   const tone = accent ? ' hd-pill--accent' : ''
+  const fieldsClass = `hd-menu hd-m04-picker-menu${panelClassName ? ` ${panelClassName}` : ''}`
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
       <button
@@ -46,7 +50,7 @@ export function PillMenu({
       {open ? (
         <div
           id={fields ? panelId : undefined}
-          className={fields ? 'hd-menu hd-m04-picker-menu' : 'hd-menu'}
+          className={fields ? fieldsClass : 'hd-menu'}
           role={fields ? 'group' : 'menu'}
           aria-label={menuLabel}
           style={

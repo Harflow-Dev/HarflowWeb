@@ -6,6 +6,7 @@ import {
   newTaskOptionsAreCustomized,
   newTaskQualificationHint,
   newTaskStatusMessage,
+  repositoryPillLabel,
 } from '../presentation/newTaskStatus'
 import {
   EFFORT_OPTIONS,
@@ -24,6 +25,9 @@ export function NewTaskMain({ presenter, state }: Props) {
     state.submission.kind === 'pending' || state.submission.kind === 'unknown'
   const statusMessage = ready ? newTaskStatusMessage(state) : null
   const qualificationHint = newTaskQualificationHint(state)
+  const recentPaths = ready?.composer.recentRepositoryPaths ?? []
+  const existingPaths = ready?.composer.existingRepositoryPaths ?? []
+
   return (
     <>
       <div className="hd-topbar">
@@ -40,12 +44,17 @@ export function NewTaskMain({ presenter, state }: Props) {
               canSubmit={state.canSubmit}
               pending={state.submission.kind === 'pending'}
               locked={locked}
-              repositories={ready.composer.repositories}
+              repositoryLabel={repositoryPillLabel(state)}
+              repositoryPath={state.repositoryPath}
+              repositoryPathInvalid={state.repositoryPathInvalid}
+              recentRepositoryPaths={recentPaths}
+              repositoryChipTipPath={state.repositoryChipTipPath}
+              repositoryChipFocusPath={state.repositoryChipFocusPath}
               harnesses={ready.composer.harnesses}
               accessOptions={ready.composer.accessOptions}
-              selectedRepositoryId={state.selectedRepositoryId}
               selectedHarnessId={state.selectedHarnessId}
-              selectedModelId={state.selectedModelId}
+              modelText={state.modelText}
+              modelSuggestionsOpen={state.modelSuggestionsOpen}
               selectedAccess={state.selectedAccess}
               openMenu={state.openMenu}
               qualificationHint={qualificationHint}
@@ -60,9 +69,25 @@ export function NewTaskMain({ presenter, state }: Props) {
               qualification={ready.composer.qualification}
               onPrompt={(value) => presenter.setPrompt(value)}
               onOpenMenu={(menu) => presenter.setOpenMenu(menu)}
-              onSelectRepository={(id) => presenter.selectRepository(id)}
+              onRepositoryPath={(path) => presenter.setRepositoryPath(path)}
+              onRepositoryCommit={() => presenter.commitRepositoryPath()}
+              onPickRecentRepository={(path) =>
+                presenter.selectRecentRepository(path)
+              }
+              onChooseFolder={() => {
+                // Fixture Choose folder… picks the last existing path (HarflowWeb).
+                const fallback = existingPaths[existingPaths.length - 1]
+                if (fallback !== undefined) {
+                  presenter.selectRecentRepository(fallback)
+                }
+              }}
               onSelectHarness={(id) => presenter.selectHarness(id)}
+              onModelText={(value) => presenter.setModelText(value)}
               onSelectModel={(id) => presenter.selectModel(id)}
+              onSelectDefaultModel={() => presenter.selectDefaultModel()}
+              onModelSuggestionsOpen={(open) =>
+                presenter.setModelSuggestionsOpen(open)
+              }
               onSelectAccess={(access) => presenter.selectAccess(access)}
               onToggleOptions={() =>
                 presenter.setOptionsOpen(!state.optionsOpen)
@@ -87,7 +112,9 @@ export function NewTaskMain({ presenter, state }: Props) {
             Pending/starting omits this row (centered-starting-plain, 76ad937).
           */}
           {state.submission.kind === 'pending' ? null : (
-            <div className="hw-compose-status">
+            <div
+              className={`hw-compose-status${state.repositoryPathInvalid ? ' is-error' : ''}`}
+            >
               {state.context.kind === 'loading' ? (
                 <SkelLine width={150} height={12} />
               ) : (
@@ -95,6 +122,22 @@ export function NewTaskMain({ presenter, state }: Props) {
               )}
             </div>
           )}
+          {state.submission.kind === 'unknown' ? (
+            <div className="hd-m04-actions" style={{ justifyContent: 'center' }}>
+              <button
+                type="button"
+                className="hd-btn"
+                onClick={() => {
+                  const recent = document.querySelector(
+                    '[aria-label="Recent work"]',
+                  )
+                  if (recent instanceof HTMLElement) recent.focus()
+                }}
+              >
+                Review Recent work
+              </button>
+            </div>
+          ) : null}
           <p className="caption hd-faint hw-compose-help">
             Press <span className="hd-kbd">↵</span> to start. Choices are
             remembered per repository.

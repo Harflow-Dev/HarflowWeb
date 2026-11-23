@@ -4,55 +4,52 @@ import type {
   HarnessId,
   HarnessOption,
   ModelId,
-  RepositoryId,
-  RepositoryOption,
 } from '../model'
 import { ComposerHarnessFields } from './ComposerHarnessFields'
+import { ComposerRepositoryPicker } from './ComposerRepositoryPicker'
 import { Icon } from './Icon'
 import { PillMenu } from './PillMenu'
 
 type RepoProps = {
   readonly open: boolean
-  readonly repositories: readonly RepositoryOption[]
-  readonly selectedRepositoryId: RepositoryId | null
+  readonly label: string
+  readonly path: string
+  readonly pathInvalid: boolean
+  readonly recentPaths: readonly string[]
+  readonly tipPath: string | null
+  readonly focusPath: string | null
   readonly disabled?: boolean
   readonly onToggle: () => void
-  readonly onSelect: (id: RepositoryId) => void
+  readonly onPath: (value: string) => void
+  readonly onCommit: () => void
+  readonly onPickRecent: (path: string) => void
+  readonly onChooseFolder: () => void
 }
 
 export function RepositoryMenu(props: RepoProps) {
-  const repo = props.repositories.find((r) => r.id === props.selectedRepositoryId)
   return (
     <PillMenu
       open={props.open}
-      label={repo?.label ?? 'Repository'}
+      label={props.label}
       icon="folder"
       menuLabel="Repository"
+      fields
+      panelClassName="hd-m04-repo"
       disabled={props.disabled === true}
       onToggle={props.onToggle}
     >
-      {props.repositories.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className="hd-menu__item"
-          role="menuitem"
-          onClick={() => props.onSelect(item.id)}
-        >
-          <Icon name="folder" />
-          <span className="hd-menu__item-body">
-            <span>{item.label}</span>
-            <span className="hd-menu__item-hint">
-              Server repository (mock) — not local filesystem access
-            </span>
-          </span>
-          {item.id === props.selectedRepositoryId ? (
-            <span className="hd-menu__check">
-              <Icon name="check" />
-            </span>
-          ) : null}
-        </button>
-      ))}
+      <ComposerRepositoryPicker
+        path={props.path}
+        pathInvalid={props.pathInvalid}
+        recentPaths={props.recentPaths}
+        tipPath={props.tipPath}
+        focusPath={props.focusPath}
+        disabled={props.disabled === true}
+        onPath={props.onPath}
+        onCommit={props.onCommit}
+        onPickRecent={props.onPickRecent}
+        onChooseFolder={props.onChooseFolder}
+      />
     </PillMenu>
   )
 }
@@ -61,21 +58,29 @@ type HarnessProps = {
   readonly open: boolean
   readonly harnesses: readonly HarnessOption[]
   readonly selectedHarnessId: HarnessId | null
-  readonly selectedModelId: ModelId | null
+  readonly modelText: string
+  readonly modelSuggestionsOpen: boolean
   readonly qualificationHint: string | null
   readonly disabled?: boolean
   readonly onToggle: () => void
   readonly onSelectHarness: (id: HarnessId) => void
+  readonly onModelText: (value: string) => void
   readonly onSelectModel: (id: ModelId) => void
+  readonly onSelectDefaultModel: () => void
+  readonly onModelSuggestionsOpen: (open: boolean) => void
 }
 
 export function HarnessMenu(props: HarnessProps) {
   const harness = props.harnesses.find((h) => h.id === props.selectedHarnessId)
-  const model = harness?.models.find((m) => m.id === props.selectedModelId)
+  const modelLabel =
+    props.modelText.trim() === ''
+      ? 'Default'
+      : (harness?.models.find((m) => m.id === props.modelText.trim())?.label ??
+        props.modelText.trim())
   const label =
-    harness && model
-      ? `${shortHarness(harness.label)} · ${model.label}`
-      : (harness?.label ?? 'Harness')
+    harness !== undefined
+      ? `${shortHarness(harness.label)} · ${modelLabel}`
+      : 'Harness'
   return (
     <PillMenu
       open={props.open}
@@ -89,11 +94,15 @@ export function HarnessMenu(props: HarnessProps) {
       <ComposerHarnessFields
         harnesses={props.harnesses}
         selectedHarnessId={props.selectedHarnessId}
-        selectedModelId={props.selectedModelId}
+        modelText={props.modelText}
+        modelSuggestionsOpen={props.modelSuggestionsOpen}
         qualificationHint={props.qualificationHint}
         disabled={props.disabled === true}
         onSelectHarness={props.onSelectHarness}
+        onModelText={props.onModelText}
         onSelectModel={props.onSelectModel}
+        onSelectDefaultModel={props.onSelectDefaultModel}
+        onModelSuggestionsOpen={props.onModelSuggestionsOpen}
       />
     </PillMenu>
   )

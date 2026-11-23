@@ -40,8 +40,9 @@ export function statisticsStaleLoad(range: StatisticsRangeId): StatisticsLoad {
   }
 }
 
-const PARTIAL_COST_CAPTION =
-  "from 148 of 284 executions; Codex, Vibe and Antigravity don't report cost"
+/** Harness note only — presentation prefixes from costCoverage counts. */
+export const PARTIAL_COST_HARNESS_NOTE =
+  "Codex, Vibe and Antigravity don't report cost"
 
 /**
  * Partial accountingCoverage with a partial reported-cost sum (owner
@@ -59,7 +60,7 @@ export function statisticsPartialAccountingLoad(
       reportedCost: {
         kind: 'partial',
         amountUsd: 157.2,
-        caption: PARTIAL_COST_CAPTION,
+        caption: PARTIAL_COST_HARNESS_NOTE,
       },
       accountingCoverage: {
         availableExecutions: 212,

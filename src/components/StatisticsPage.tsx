@@ -1,9 +1,8 @@
-import type {
-  CostHeadline,
-  StatisticsObservation,
-  SuccessRateMetric,
-} from '../model'
-import { statisticsCostValue } from '../presentation/statisticsView'
+import type { StatisticsObservation, SuccessRateMetric } from '../model'
+import {
+  statisticsCostCaption,
+  statisticsCostValue,
+} from '../presentation/statisticsView'
 import { CapacityStaleBanner } from './CapacityChrome'
 import { StatisticsChart } from './StatisticsChart'
 import { StatisticsTable } from './StatisticsTable'
@@ -75,7 +74,10 @@ export function StatisticsPage({
         <StatTile
           label="Reported cost"
           value={statisticsCostValue(observation.reportedCost)}
-          delta={costDelta(observation.reportedCost)}
+          delta={statisticsCostCaption(
+            observation.reportedCost,
+            observation.costCoverage,
+          )}
           unavailable={observation.reportedCost.kind === 'unavailable'}
         />
       </div>
@@ -121,6 +123,3 @@ function successDelta(metric: SuccessRateMetric): string {
   return metric.caption
 }
 
-function costDelta(cost: CostHeadline): string {
-  return cost.caption
-}

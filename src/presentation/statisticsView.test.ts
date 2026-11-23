@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PARTIAL_COST_HARNESS_NOTE,
   STATISTICS_STALE_REASON,
   statisticsEmptyLoad,
   statisticsErrorLoad,
@@ -19,7 +20,13 @@ import {
   statisticsStaleBannerText,
 } from './statisticsCopy'
 import { isPartialAccounting } from './statisticsAccounting'
-import { statisticsCostValue, statisticsScreenView } from './statisticsView'
+import {
+  statisticsCostCaption,
+  statisticsCostValue,
+  statisticsScreenView,
+} from './statisticsView'
+
+const PARTIAL_COST_DRAWN_CAPTION = `from 148 of 284 executions; ${PARTIAL_COST_HARNESS_NOTE}`
 
 describe('statisticsScreenView', () => {
   it('maps empty, unsupported, and error (unavailable) states', () => {
@@ -104,12 +111,14 @@ describe('statistics partial accounting', () => {
     expect(load.observation.reportedCost).toEqual({
       kind: 'partial',
       amountUsd: 157.2,
-      caption:
-        "from 148 of 284 executions; Codex, Vibe and Antigravity don't report cost",
+      caption: PARTIAL_COST_HARNESS_NOTE,
     })
     const sanitized = sanitizeStatisticsObservation(load.observation)
     expect(sanitized.reportedCost).toEqual(load.observation.reportedCost)
     expect(statisticsCostValue(sanitized.reportedCost)).toBe('$157.20')
+    expect(
+      statisticsCostCaption(sanitized.reportedCost, sanitized.costCoverage),
+    ).toBe(PARTIAL_COST_DRAWN_CAPTION)
     expect(statisticsCostValue(sanitized.reportedCost)).not.toBe(
       STATISTICS_COST_UNAVAILABLE,
     )
@@ -166,6 +175,55 @@ describe('statistics partial accounting', () => {
       STATISTICS_COST_UNAVAILABLE,
     )
     expect(statisticsCostValue(nobodyReported.reportedCost)).not.toContain('$')
+    for (const row of nobodyReported.byHarness) {
+      expect(row.cost).toEqual({ kind: 'unavailable' })
+    }
+  })
+
+  it('forces a harness partial with availableExecutions 0 to Unavailable', () => {
+    const load = statisticsPartialAccountingLoad('30d')
+    if (load.kind !== 'ready') throw new Error('expected ready')
+    const poisoned = sanitizeStatisticsObservation({
+      ...load.observation,
+      byHarness: load.observation.byHarness.map((row) =>
+        row.label === 'Claude Code'
+          ? {
+              ...row,
+              cost: {
+                kind: 'partial' as const,
+                amountUsd: 0,
+                availableExecutions: 0,
+                eligibleExecutions: 130,
+              },
+            }
+          : row,
+      ),
+    })
+    const claude = poisoned.byHarness.find((r) => r.label === 'Claude Code')
+    expect(claude?.cost).toEqual({ kind: 'unavailable' })
+    expect(poisoned.reportedCost.kind).toBe('partial')
+    expect(statisticsCostValue(poisoned.reportedCost)).toBe('$157.20')
+  })
+
+  it('coerces a reported headline to partial when costCoverage is incomplete', () => {
+    const load = statisticsLoadFor('30d')
+    if (load.kind !== 'ready') throw new Error('expected ready')
+    const coerced = sanitizeStatisticsObservation({
+      ...load.observation,
+      reportedCost: {
+        kind: 'reported',
+        amountUsd: 182.4,
+        caption: "as reported by harness; 3 harnesses don't report cost",
+      },
+    })
+    expect(coerced.reportedCost).toEqual({
+      kind: 'partial',
+      amountUsd: 182.4,
+      caption: "as reported by harness; 3 harnesses don't report cost",
+    })
+    expect(
+      statisticsCostCaption(coerced.reportedCost, coerced.costCoverage),
+    ).toBe("as reported by harness; 3 harnesses don't report cost")
   })
 
   it('does not treat available 0 as Partial', () => {

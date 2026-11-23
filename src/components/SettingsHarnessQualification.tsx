@@ -65,13 +65,6 @@ function QualificationMark({
       </span>
     )
   }
-  if (fact.kind === 'attention') {
-    return (
-      <span className="hd-glyph hd-glyph--attention" aria-hidden="true">
-        <Icon name="alert" size="sm" />
-      </span>
-    )
-  }
   if (fact.kind === 'not-qualified') {
     return (
       <span className="hd-glyph hd-glyph--cancelled" aria-hidden="true">

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { HarnessStatisticsRow, StatisticsObservation } from '../../model'
+import { statisticsPartialAccountingLoad } from './statisticsCapacityFixtures'
 import {
   completeFixtureConsistency,
   statisticsObservationFor,
@@ -62,4 +64,56 @@ describe('statistics fixture consistency', () => {
     expect(codex?.cost).toEqual({ kind: 'unavailable' })
     expect(antigravity?.tasks).toBe(0)
   })
+
+  it('keeps headline cost sums and costCoverage aligned with harness rows', () => {
+    const partial = statisticsPartialAccountingLoad('30d')
+    expect(partial.kind).toBe('ready')
+    if (partial.kind !== 'ready') throw new Error('expected ready')
+    expectCostAlignment(partial.observation, 157.2, 148)
+
+    const thirty = statisticsObservationFor('30d')
+    expectCostAlignment(thirty, 182.4, 168)
+
+    const seven = statisticsObservationFor('7d')
+    expectCostAlignment(seven, 42.1, 48)
+  })
 })
+
+function expectCostAlignment(
+  observation: StatisticsObservation,
+  headlineUsd: number,
+  availableExecutions: number,
+): void {
+  const withAmount = observation.byHarness.filter(
+    (row) => row.cost.kind === 'reported' || row.cost.kind === 'partial',
+  )
+  const amountSum = withAmount.reduce(
+    (sum, row) => sum + costAmount(row),
+    0,
+  )
+  expect(amountSum).toBeCloseTo(headlineUsd, 5)
+  expect(observation.reportedCost.kind).not.toBe('unavailable')
+  if (observation.reportedCost.kind === 'unavailable') {
+    throw new Error('expected reported or partial headline')
+  }
+  expect(observation.reportedCost.amountUsd).toBeCloseTo(headlineUsd, 5)
+
+  const availableSum = withAmount.reduce(
+    (sum, row) => sum + costAvailable(row),
+    0,
+  )
+  expect(availableSum).toBe(availableExecutions)
+  expect(observation.costCoverage.availableExecutions).toBe(availableExecutions)
+}
+
+function costAmount(row: HarnessStatisticsRow): number {
+  if (row.cost.kind === 'unavailable') return 0
+  return row.cost.amountUsd
+}
+
+/** Partial rows carry counts; reported overview rows use task count as proxy. */
+function costAvailable(row: HarnessStatisticsRow): number {
+  if (row.cost.kind === 'partial') return row.cost.availableExecutions
+  if (row.cost.kind === 'reported') return row.tasks
+  return 0
+}

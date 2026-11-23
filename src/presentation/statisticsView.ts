@@ -1,4 +1,5 @@
 import type {
+  CostCoverage,
   CostHeadline,
   StatisticsLoad,
   StatisticsObservation,
@@ -139,4 +140,22 @@ function emptyView(
 export function statisticsCostValue(cost: CostHeadline): string {
   if (cost.kind === 'unavailable') return STATISTICS_COST_UNAVAILABLE
   return `$${cost.amountUsd.toFixed(2)}`
+}
+
+/**
+ * Tile delta under Reported cost. Partial fixtures store only the harness
+ * note; the "from N of M executions" prefix comes from costCoverage so it
+ * cannot drift from the coverage counts. Overview specimens keep a complete
+ * design caption that already includes their wording (starts with
+ * "as reported").
+ */
+export function statisticsCostCaption(
+  cost: CostHeadline,
+  costCoverage: CostCoverage,
+): string {
+  if (cost.kind !== 'partial') return cost.caption
+  if (cost.caption.startsWith('as reported')) return cost.caption
+  const n = costCoverage.availableExecutions
+  const m = costCoverage.eligibleExecutions
+  return `from ${n} of ${m} executions; ${cost.caption}`
 }

@@ -32,10 +32,10 @@ export type AccountingCoverage = {
 }
 
 /**
- * Contract `cost_coverage` (`available_executions` / `eligible_executions`).
- * Narrower than accounting_coverage: task-backed non-native executions with a
- * `cost_usd`. Null `cost_usd` is unknown, never zero
- * (`statistics-cost-model.v1`).
+ * Contract `cost_coverage` (`statistics-cost-model.v1`):
+ * `eligible_executions` = task-backed non-native executions;
+ * `available_executions` = those with a `cost_usd`.
+ * Null `cost_usd` is unknown, never zero.
  */
 export type CostCoverage = {
   readonly availableExecutions: number

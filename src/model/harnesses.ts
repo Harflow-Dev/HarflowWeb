@@ -17,7 +17,6 @@ export type HarnessRegistrationFact =
 
 export type HarnessQualificationFact =
   | { readonly kind: 'ready'; readonly label: string }
-  | { readonly kind: 'attention'; readonly label: string }
   | { readonly kind: 'not-qualified'; readonly label: string }
   /** No native qualification target (G-HARNESS); plain label, no glyph. */
   | { readonly kind: 'plain'; readonly label: string }
@@ -98,7 +97,6 @@ export function harnessQualificationLabel(
 ): string {
   switch (qualification.kind) {
     case 'ready':
-    case 'attention':
     case 'not-qualified':
     case 'plain':
       return qualification.label

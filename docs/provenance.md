@@ -299,7 +299,10 @@
   sum; Unavailable only where nobody reported. Observation carries contract
   `cost_coverage`. Per-harness N of M counts are client-derived (not engine
   fields). Missing/`null` cost stays distinct from observed zero; cost is
-  never inferred from token counts.
+  never inferred from token counts. The overview snapshot `costCoverage`
+  (168/284, 48/76) is a fixture proxy from the harness task counts, and the
+  engine's cost denominator can be smaller because it excludes native logical
+  children.
 - Harness row labels are fixture presentation labels, not installed/qualified
   backend claims.
 

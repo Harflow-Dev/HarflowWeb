@@ -16,6 +16,9 @@ import type {
   RecentWorkOlderQuery,
   ResourcesLoad,
   RespondTaskApprovalRequest,
+  RuntimeGateAction,
+  RuntimeGateActionOutcome,
+  RuntimeGateLoad,
   SettingsGeneralLoad,
   StartTaskOutcome,
   StartTaskRequest,
@@ -189,6 +192,23 @@ export type EnginePort = {
   observeSettingsGeneral(
     onUpdate: (load: SettingsGeneralLoad) => void,
   ): ObservationHandle
+
+  /**
+   * Read the managed-runtime gate observation (checking, install, update,
+   * listing, failure). Mock-only — not a public ctl or harflow-setup claim;
+   * Web has no runtime-management engine API today.
+   */
+  observeRuntimeGate(
+    onUpdate: (load: RuntimeGateLoad) => void,
+  ): ObservationHandle
+
+  /**
+   * Explicit Install / Update / Retry setup / Retry loading. Never automatic.
+   * Mock-only — not a ctl operation for the Web.
+   */
+  performRuntimeGateAction(
+    action: RuntimeGateAction,
+  ): Promise<RuntimeGateActionOutcome>
 
   /**
    * Read approvals and questions that need the owner.

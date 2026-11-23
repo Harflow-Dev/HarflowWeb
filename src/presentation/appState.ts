@@ -7,6 +7,7 @@ import type { StatisticsScreenState } from './statisticsState'
 import type { TaskScreenState } from './taskState'
 import type { ParallelGroupScreenState } from './parallelGroupState'
 import type { PendingLaunchesScreenState } from './pendingLaunchesState'
+import type { RuntimeGateScreenState } from './runtimeGateState'
 import type { WorkflowEditorScreenState } from './workflowEditorState'
 import type { WorkflowExecutionScreenState } from './workflowExecutionState'
 import type { WorkflowsScreenState } from './workflowsState'
@@ -40,4 +41,5 @@ export type AppScreenState = {
   readonly workflowExecution: WorkflowExecutionScreenState
   readonly parallelGroup: ParallelGroupScreenState
   readonly pendingLaunches: PendingLaunchesScreenState
+  readonly runtimeGate: RuntimeGateScreenState
 }

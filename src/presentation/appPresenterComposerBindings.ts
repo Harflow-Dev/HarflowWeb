@@ -56,6 +56,7 @@ export function bindComposerRepository(session: AppSession): Pick<
   | 'selectStatisticsRange'
   | 'retryResources'
   | 'retryStatistics'
+  | 'runRuntimeGateAction'
   | 'selectSettingsSection'
   | 'setExpandedHarness'
 > {
@@ -72,6 +73,7 @@ export function bindComposerRepository(session: AppSession): Pick<
     selectStatisticsRange: (range) => session.selectStatisticsRange(range),
     retryResources: () => session.retryResources(),
     retryStatistics: () => session.retryStatistics(),
+    runRuntimeGateAction: (action) => session.runRuntimeGateAction(action),
     selectSettingsSection: (section) => session.selectSettingsSection(section),
     setExpandedHarness: (id) => session.setExpandedHarness(id),
   }

@@ -39,6 +39,10 @@ A green import check does **not** prove semantic architecture correctness.
   badge is derived only from this observation. A running-row attention glyph
   is not an item and is not added to the count. Context `needsYouCount` is
   not the badge.
+- Runtime gate child session (mock-only managed-runtime gate). When the load
+  is a gate, it replaces the main pane and drives sidebar chrome (`gate_line`,
+  `nav_only`, or populated). Explicit Install / Update / Retry setup / Retry
+  loading go through `performRuntimeGateAction`; never automatic.
 
 Navigating does **not** dispose any child. In-flight launches keep applying;
 returning to New task shows the current pending/accepted/refused/unknown state
@@ -102,6 +106,12 @@ cohesive sibling modules that re-export through the original public entry.
 - `observeSettingsGeneral(onUpdate) → ObservationHandle` — runtime readiness
   and task store compatibility facts for Settings General. Unknown stays
   unknown. Loading keeps the page structure; the theme control never remounts.
+- `observeRuntimeGate(onUpdate) → ObservationHandle` — mock-only managed-runtime
+  gate (checking, install/update required, progress, failure, listing,
+  deep-link held). `ready` means no gate. Not a public ctl claim.
+- `performRuntimeGateAction(action) → Promise<…>` — explicit Install / Update /
+  Retry setup / Retry loading. Never automatic. Mock-only — not a ctl or
+  harflow-setup operation for the Web.
 - `observeNeedsYou(onUpdate) → ObservationHandle` — approvals and questions
   only. Complete coverage with zero items is the empty state. Unknown or
   unavailable coverage is not zero and is not “nothing needs you.” Partial

@@ -8,6 +8,7 @@ import type {
   LoadPendingLaunchInventoryUseCase,
   LoadPendingLaunchStatusUseCase,
   LoadResourcesUseCase,
+  LoadRuntimeGateUseCase,
   LoadSettingsGeneralUseCase,
   LoadWorkflowEditorUseCase,
   LoadWorkflowExecutionUseCase,
@@ -18,6 +19,7 @@ import type {
   LoadTaskUseCase,
   LoadWorkflowsUseCase,
   AnswerWorkflowAttentionCheckpointUseCase,
+  PerformRuntimeGateActionUseCase,
   RefreshTaskApprovalUseCase,
   RefreshWorkflowAttentionCheckpointUseCase,
   RespondTaskApprovalUseCase,
@@ -33,6 +35,7 @@ import type {
   ParallelGroupId,
   PendingLaunchId,
   RepositoryId,
+  RuntimeGateAction,
   StatisticsRangeId,
   TaskChangesEntryRef,
   TaskId,
@@ -131,6 +134,8 @@ export type AppPresenter = {
   retryResources(): void
   /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
   retryStatistics(): void
+  /** Explicit runtime-gate Install / Update / Retry (never automatic). */
+  runRuntimeGateAction(action: RuntimeGateAction): void
   selectSettingsSection(section: SettingsSection): void
   setExpandedHarness(id: string | null): void
   setAppearance(appearance: Appearance): void
@@ -186,6 +191,8 @@ type Deps = {
   readonly loadPendingLaunchCapability: LoadPendingLaunchCapabilityUseCase
   readonly loadPendingLaunchInventory: LoadPendingLaunchInventoryUseCase
   readonly loadPendingLaunchStatus: LoadPendingLaunchStatusUseCase
+  readonly loadRuntimeGate: LoadRuntimeGateUseCase
+  readonly performRuntimeGateAction: PerformRuntimeGateActionUseCase
   readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 

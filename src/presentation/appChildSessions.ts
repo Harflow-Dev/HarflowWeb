@@ -8,6 +8,7 @@ import type {
   LoadPendingLaunchInventoryUseCase,
   LoadPendingLaunchStatusUseCase,
   LoadResourcesUseCase,
+  LoadRuntimeGateUseCase,
   LoadSettingsGeneralUseCase,
   LoadWorkflowEditorUseCase,
   LoadWorkflowExecutionUseCase,
@@ -19,6 +20,7 @@ import type {
   LoadWorkflowsUseCase,
   AnswerWorkflowAttentionCheckpointUseCase,
   RefreshTaskApprovalUseCase,
+  PerformRuntimeGateActionUseCase,
   RefreshWorkflowAttentionCheckpointUseCase,
   RespondTaskApprovalUseCase,
   RetryRecentWorkOlderUseCase,
@@ -31,6 +33,7 @@ import { ParallelGroupSession } from './parallelGroupSession'
 import { PendingLaunchesSession } from './pendingLaunchesSession'
 import { PresenterSession } from './presenterSession'
 import { ResourcesSession } from './resourcesSession'
+import { RuntimeGateSession } from './runtimeGateSession'
 import { SettingsGeneralSession } from './settingsGeneralSession'
 import { StatisticsSession } from './statisticsSession'
 import { TaskApprovalRegistry } from './taskApprovalRegistry'
@@ -59,6 +62,8 @@ export type AppSessionDeps = {
   readonly loadPendingLaunchCapability: LoadPendingLaunchCapabilityUseCase
   readonly loadPendingLaunchInventory: LoadPendingLaunchInventoryUseCase
   readonly loadPendingLaunchStatus: LoadPendingLaunchStatusUseCase
+  readonly loadRuntimeGate: LoadRuntimeGateUseCase
+  readonly performRuntimeGateAction: PerformRuntimeGateActionUseCase
   readonly respondTaskApproval: RespondTaskApprovalUseCase
   readonly refreshTaskApproval: RefreshTaskApprovalUseCase
   readonly answerWorkflowAttentionCheckpoint: AnswerWorkflowAttentionCheckpointUseCase
@@ -79,6 +84,7 @@ export type AppChildSessions = {
   readonly workflowExecution: WorkflowExecutionSession
   readonly parallelGroup: ParallelGroupSession
   readonly pendingLaunches: PendingLaunchesSession
+  readonly runtimeGate: RuntimeGateSession
 }
 
 export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
@@ -119,6 +125,10 @@ export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
       deps.loadPendingLaunchInventory,
       deps.loadPendingLaunchStatus,
     ),
+    runtimeGate: new RuntimeGateSession(
+      deps.loadRuntimeGate,
+      deps.performRuntimeGateAction,
+    ),
   }
 }
 
@@ -138,6 +148,7 @@ export function subscribeAppChildSessions(
   children.workflowExecution.subscribe(onChange)
   children.parallelGroup.subscribe(onChange)
   children.pendingLaunches.subscribe(onChange)
+  children.runtimeGate.subscribe(onChange)
 }
 
 export function startAppChildSessions(children: AppChildSessions): void {
@@ -153,6 +164,7 @@ export function startAppChildSessions(children: AppChildSessions): void {
   children.workflowExecution.start()
   children.parallelGroup.start()
   children.pendingLaunches.start()
+  children.runtimeGate.start()
 }
 
 export function disposeAppChildSessions(children: AppChildSessions): void {
@@ -168,6 +180,7 @@ export function disposeAppChildSessions(children: AppChildSessions): void {
   children.workflowExecution.dispose()
   children.parallelGroup.dispose()
   children.pendingLaunches.dispose()
+  children.runtimeGate.dispose()
 }
 
 export function buildAppSnapshot(
@@ -190,5 +203,6 @@ export function buildAppSnapshot(
     workflowExecution: children.workflowExecution.getState(),
     parallelGroup: children.parallelGroup.getState(),
     pendingLaunches: children.pendingLaunches.getState(),
+    runtimeGate: children.runtimeGate.getState(),
   }
 }

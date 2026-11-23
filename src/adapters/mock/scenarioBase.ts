@@ -8,6 +8,7 @@ import { populatedHarnessesLoad } from './harnessFixtures'
 import { waitingNeedsYouLoad } from './needsYouFixtures'
 import { populatedResourcesLoad } from './resourceFixtures'
 import { populatedSettingsGeneralLoad } from './settingsGeneralFixtures'
+import { runtimeGateReadyLoad } from './runtimeGateFixtures'
 import type {
   DeferredSurface,
   ScenarioDefinition,
@@ -48,6 +49,7 @@ const taskEvents: TaskEventsScenario = 'default'
 const harnesses = populatedHarnessesLoad()
 const needsYou = waitingNeedsYouLoad()
 const settingsGeneral = populatedSettingsGeneralLoad()
+const runtimeGate = runtimeGateReadyLoad()
 const workflowEditors: DeferredSurface = 'default'
 const workflowExecutions: DeferredSurface = 'default'
 const parallelGroups: DeferredSurface = 'default'
@@ -67,6 +69,7 @@ export function base(
     | 'taskEvents'
     | 'harnesses'
     | 'settingsGeneral'
+    | 'runtimeGate'
     | 'needsYou'
     | 'workflowEditors'
     | 'workflowExecutions'
@@ -87,6 +90,7 @@ export function base(
         | 'taskEvents'
         | 'harnesses'
         | 'settingsGeneral'
+        | 'runtimeGate'
         | 'needsYou'
         | 'workflowEditors'
         | 'workflowExecutions'
@@ -108,6 +112,7 @@ export function base(
     taskEvents,
     harnesses,
     settingsGeneral,
+    runtimeGate,
     needsYou,
     workflowEditors,
     workflowExecutions,

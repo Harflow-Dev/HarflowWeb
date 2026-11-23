@@ -10,6 +10,7 @@ import type {
   PendingLaunchInventoryLoad,
   PendingLaunchStatusLoad,
   ResourcesLoad,
+  RuntimeGateLoad,
   SettingsGeneralLoad,
   StatisticsLoad,
   StatisticsRangeId,
@@ -140,6 +141,9 @@ function republishSurfaces(
         : scenario.settingsGeneral,
     )
   }
+  for (const listener of listeners.runtimeGate) {
+    listener(scenario.runtimeGate)
+  }
   for (const listener of listeners.needsYou) {
     listener(
       scenario.needsYou === 'defer' ? { kind: 'loading' } : scenario.needsYou,
@@ -264,6 +268,9 @@ export function surfacePublishers(listeners: MockListenerSets) {
     },
     publishSettingsGeneral(load: SettingsGeneralLoad) {
       for (const listener of listeners.settingsGeneral) listener(load)
+    },
+    publishRuntimeGate(load: RuntimeGateLoad) {
+      for (const listener of listeners.runtimeGate) listener(load)
     },
     publishNeedsYou(load: NeedsYouLoad) {
       for (const listener of listeners.needsYou) listener(load)

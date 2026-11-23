@@ -44,10 +44,13 @@ grant approvals, answer questions, or touch the task store.
   `task/topbar-minimum` and `task/pane-overlay`, `task/artifacts-loading` and
   other `task/artifacts-*` (provisional),
   `new-task/centered-loading` (separate first-load path already covered by
-  `new-task-loading`), and app-states / harness-runtime first loads.
+  `new-task-loading`), and app-states engine/store gates (`contract-refused`,
+  `capability-missing`, `engine-call-*`, `store-unusable`) plus Settings
+  `runtime-*` / `store-*` rows. The nine approved `harness-runtime/*` main-pane
+  gates are implemented (see Harness runtime gate below).
   Design retired (2026-11-23): `app-states/setup` →
-  `harness-runtime/install-required`; `app-states/engine-error` →
-  `app-states/engine-call-failed` (Web implements neither).
+  `harness-runtime/install-required` (Web opens that gate); `app-states/engine-error` →
+  `app-states/engine-call-failed` (Web implements neither app-states gate).
 - **Sidebar Recent work history** (Design `70d94ef`, M04): `sidebar/history-empty`,
   `history-older`, `history-error`, `history-reconnecting`, and `history-retained`
   are reachable from `/preview` (`sidebar-history-*`). Recent work uses a
@@ -564,10 +567,11 @@ grant approvals, answer questions, or touch the task store.
 - **Owner decision 2026-11-23 (Design `be5c743`): Partial Statistics cost.**
   Supersedes the earlier “Unavailable, never $0” total for partial accounting.
   See Partial Statistics cost in HarflowDesign `v2/docs/decisions/README.md`.
-- **Retired Design routes (2026-11-23; Web implements neither):**
-  `app-states/setup` now opens `harness-runtime/install-required`;
-  `app-states/engine-error` opens `app-states/engine-call-failed`. Later
-  slices should use the new routes; nothing to retire in this mock.
+- **Retired Design routes (2026-11-23):**
+  `app-states/setup` now opens `harness-runtime/install-required` (implemented
+  as the install-required gate scenario); `app-states/engine-error` opens
+  `app-states/engine-call-failed` (Web still does not implement that app-states
+  gate). Later slices should use the new routes.
 - **Selected workflow inspector approvals** (Design `cc96337`, owner decision
   recorded at `be78fa4`): expandable `hd-root-approval` cards share the
   inspector scroll with goal/call/activity content; the task header and
@@ -859,6 +863,30 @@ grant approvals, answer questions, or touch the task store.
   undesigned state that needs a design (its note and dead action are the
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
+
+## Harness runtime gate (2026-11-24)
+
+- Nine approved Design `be5c743` `harness-runtime/*` states are reachable from
+  `/preview` (`harness-runtime-checking` … `harness-runtime-deep-link-held`).
+  The gate replaces the main pane. Sidebar chrome follows the drawing:
+  setup line for checking / install / update / installing / failed /
+  deep-link-held; nav-only for listing; populated lists for updating and
+  update-failed. Actions are explicit (Install, Update, Retry setup, Retry
+  loading) and disabled while in flight; never automatic. Status announcements
+  go through `StatusRegion` only; the gate status line is selectable text.
+- Listing failure keeps the runtime qualified (`listing` phase `failed`) and
+  shows the engine message as status (accepted deviation 2026-11-14). The
+  listing preview scenario opens the pending first-list specimen; failure is
+  covered by presentation and session tests.
+- deep-link-held sets the held task selection under the gate and draws the
+  design status line; the app shows no separate deep-link chrome beyond that.
+- **Contract gap:** the Web has no runtime-management engine API today
+  (`observeRuntimeGate` / `performRuntimeGateAction` are mock-only). Runtime
+  install and update are not a ctl operation for the Web; the real deployment
+  will need its own decision (self-hosted server + managed runtime, or another
+  path). Do not invent engine fields. No "Check for updates" (S4). First run
+  is this harness-runtime pane (O2); no qualification step in first run (O3).
+  Only task links are held (L2). The runtime is pinned to the app version.
 
 ## Centered New task states (2026-11-23)
 

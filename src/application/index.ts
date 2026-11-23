@@ -80,6 +80,14 @@ export {
   type LoadSettingsGeneralUseCase,
 } from './loadSettingsGeneral'
 export {
+  createLoadRuntimeGateUseCase,
+  type LoadRuntimeGateUseCase,
+} from './loadRuntimeGate'
+export {
+  createPerformRuntimeGateActionUseCase,
+  type PerformRuntimeGateActionUseCase,
+} from './performRuntimeGateAction'
+export {
   createLoadMessagingCapabilityUseCase,
   type LoadMessagingCapabilityUseCase,
 } from './loadMessagingCapability'

@@ -1,11 +1,13 @@
 import type { AppPresenter, AppScreenState } from '../presentation'
 import type { SidebarData } from '../model'
 import type { NewTaskScreenState } from '../presentation/screenState'
+import { runtimeGateScreenView } from '../presentation/runtimeGateView'
 import { NeedsYouMain } from './NeedsYouMain'
 import { NewTaskMain } from './NewTaskMain'
 import { ParallelGroupMain } from './ParallelGroupMain'
 import { PendingLaunchesMain } from './PendingLaunchesMain'
 import { ResourcesMain } from './ResourcesMain'
+import { RuntimeGateMain } from './RuntimeGateMain'
 import { SettingsMain } from './SettingsMain'
 import { StatisticsMain } from './StatisticsMain'
 import { TaskMainHost } from './TaskMainHost'
@@ -37,6 +39,15 @@ export function AppFeatureMain({
   mainElement,
   ephemeral,
 }: Props) {
+  const gateView = runtimeGateScreenView(
+    state.runtimeGate.load,
+    state.runtimeGate.actionInFlight,
+  )
+  if (gateView.kind === 'gate') {
+    return (
+      <RuntimeGateMain state={state.runtimeGate} presenter={presenter} />
+    )
+  }
   if (state.route === 'parallel-group') {
     return (
       <ParallelGroupMain state={state.parallelGroup} presenter={presenter} />

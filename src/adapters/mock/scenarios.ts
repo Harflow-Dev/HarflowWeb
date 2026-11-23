@@ -4,6 +4,7 @@ import type {
   NeedsYouLoad,
   PendingLaunchInventoryLoad,
   ResourcesLoad,
+  RuntimeGateLoad,
   SettingsGeneralLoad,
   StartTaskOutcome,
   StatisticsLoad,
@@ -80,6 +81,8 @@ export type ScenarioDefinition = {
     | 'defer'
     | PendingLaunchInventoryLoad
   readonly pendingLaunchStatus: PendingLaunchStatusScenario
+  /** Managed-runtime gate; defaults to ready (no gate). */
+  readonly runtimeGate: RuntimeGateLoad
   readonly startOutcome: StartTaskOutcome
   readonly holdStart: boolean
   readonly seed?: NewTaskScenarioSeed

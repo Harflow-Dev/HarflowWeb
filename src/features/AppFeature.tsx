@@ -17,6 +17,7 @@ import {
   taskDialogView,
   type AppPresenter,
 } from '../presentation'
+import { runtimeGateScreenView } from '../presentation/runtimeGateView'
 import { AppFeatureMain } from './AppFeatureMain'
 import { mainLoadingLabel } from './mainLoadingLabel'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
@@ -49,6 +50,12 @@ export function AppFeature({ presenter }: Props) {
   const taskDialog = state.route === 'task' ? taskDialogView(state.task) : null
   const dialogOpen = cancelAllOpen || stopOpen || taskDialog !== null
   const showPendingLaunches = pendingLaunchesNavVisible(state.pendingLaunches)
+  const runtimeGateView = runtimeGateScreenView(
+    state.runtimeGate.load,
+    state.runtimeGate.actionInFlight,
+  )
+  const runtimeGateSidebar =
+    runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
 
   const resolvedTheme =
     newTask.appearance === 'system'
@@ -104,6 +111,7 @@ export function AppFeature({ presenter }: Props) {
           onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
           inert={dialogOpen}
           showPendingLaunches={showPendingLaunches}
+          runtimeGateSidebar={runtimeGateSidebar}
         />
         <main
           ref={setMainElement}

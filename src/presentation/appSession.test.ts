@@ -11,6 +11,7 @@ import {
   createLoadPendingLaunchInventoryUseCase,
   createLoadPendingLaunchStatusUseCase,
   createLoadResourcesUseCase,
+  createLoadRuntimeGateUseCase,
   createLoadStatisticsUseCase,
   createLoadTaskChangesUseCase,
   createLoadTaskEventsUseCase,
@@ -21,6 +22,7 @@ import {
   createLoadWorkflowsUseCase,
   createStartTaskUseCase,
   createAnswerWorkflowAttentionCheckpointUseCase,
+  createPerformRuntimeGateActionUseCase,
   createRefreshTaskApprovalUseCase,
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
@@ -275,6 +277,18 @@ function createTestEngine(options?: {
         },
       }
     },
+    observeRuntimeGate(onUpdate) {
+      queueMicrotask(() => onUpdate({ kind: 'ready' }))
+      return {
+        id: asObservationId('app-runtime-gate'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
+    async performRuntimeGateAction() {
+      return { kind: 'accepted' as const }
+    },
     observeNeedsYou(onUpdate) {
       queueMicrotask(() => onUpdate(waitingNeedsYouLoad()))
       return {
@@ -361,6 +375,8 @@ function createPresenter(engine: EnginePort) {
       createLoadPendingLaunchCapabilityUseCase(engine),
     loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
     loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
+    loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
+    performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   })
 }

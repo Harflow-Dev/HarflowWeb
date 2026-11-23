@@ -8,6 +8,7 @@ import {
   createLoadPendingLaunchInventoryUseCase,
   createLoadPendingLaunchStatusUseCase,
   createLoadResourcesUseCase,
+  createLoadRuntimeGateUseCase,
   createLoadSettingsGeneralUseCase,
   createLoadStatisticsUseCase,
   createLoadTaskChangesUseCase,
@@ -18,6 +19,7 @@ import {
   createLoadWorkflowRunUseCase,
   createLoadWorkflowsUseCase,
   createAnswerWorkflowAttentionCheckpointUseCase,
+  createPerformRuntimeGateActionUseCase,
   createRefreshTaskApprovalUseCase,
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
@@ -56,6 +58,8 @@ export function createAppUseCases(engine: EnginePort): AppSessionDeps {
       createLoadPendingLaunchCapabilityUseCase(engine),
     loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
     loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
+    loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
+    performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   }
 }

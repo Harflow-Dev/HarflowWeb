@@ -13,6 +13,7 @@ import {
   createLoadPendingLaunchInventoryUseCase,
   createLoadPendingLaunchStatusUseCase,
   createLoadResourcesUseCase,
+  createLoadRuntimeGateUseCase,
   createLoadStatisticsUseCase,
   createLoadTaskChangesUseCase,
   createLoadTaskEventsUseCase,
@@ -23,6 +24,7 @@ import {
   createLoadWorkflowsUseCase,
   createStartTaskUseCase,
   createAnswerWorkflowAttentionCheckpointUseCase,
+  createPerformRuntimeGateActionUseCase,
   createRefreshTaskApprovalUseCase,
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
@@ -145,6 +147,13 @@ function transcriptEngine(): EnginePort {
         },
       }
     },
+    observeRuntimeGate(onUpdate) {
+      queueMicrotask(() => onUpdate({ kind: 'ready' }))
+      return handle('runtime-gate')
+    },
+    async performRuntimeGateAction() {
+      return { kind: 'accepted' as const }
+    },
     observeNeedsYou(onUpdate) {
       queueMicrotask(() => onUpdate(emptyNeedsYouLoad()))
       return handle('needs')
@@ -214,6 +223,8 @@ function renderApp(engine: EnginePort) {
       createLoadPendingLaunchCapabilityUseCase(engine),
     loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
     loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
+    loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
+    performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
   })
   render(<AppFeature presenter={presenter} />)

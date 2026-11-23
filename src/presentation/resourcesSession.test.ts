@@ -82,6 +82,18 @@ function createCapturingPort(initial: ResourcesLoad = populatedResourcesLoad()):
         },
       }
     },
+    observeRuntimeGate(onUpdate) {
+      queueMicrotask(() => onUpdate({ kind: 'ready' }))
+      return {
+        id: asObservationId('unused-runtime-gate'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
+    async performRuntimeGateAction() {
+      return { kind: 'accepted' as const }
+    },
     observeNeedsYou() {
       return noopHandle('needs')
     },

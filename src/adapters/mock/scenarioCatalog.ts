@@ -12,6 +12,7 @@ import { MINIMUM_SCENARIOS } from './scenarioCatalogMinimum'
 import { PARALLEL_LANE_SCENARIOS } from './scenarioCatalogParallelLanes'
 import { PARALLEL_QUEUED_SCENARIOS } from './scenarioCatalogParallelQueued'
 import { PENDING_LAUNCH_SCENARIOS } from './scenarioCatalogPendingLaunches'
+import { RUNTIME_GATE_SCENARIOS } from './scenarioCatalogRuntimeGate'
 import {
   QUEUE_SELECTED_CHROME,
   TASK_CHANGES_SCENARIOS,
@@ -244,4 +245,5 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
   ...NEEDS_YOU_APPROVAL_SCENARIOS,
   ...DESIGN_APPROVED_SCENARIOS,
   ...INSPECTOR_APPROVAL_SCENARIOS,
+  ...RUNTIME_GATE_SCENARIOS,
 ]

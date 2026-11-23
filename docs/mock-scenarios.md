@@ -212,6 +212,15 @@ populated fixture and shows a single “Mock engine” badge.
 | Task · Queued on a finished task | Approved `task/message-queued-settled` (Design `7de89a4`). Failed task; queued bubbles; standard composer |
 | Needs you empty | Approved `needs-you/empty` specimen. Populated scenarios use `needs-you/waiting` |
 | Needs you loading | Approved `needs-you/loading` main-pane skeleton (Design `9d19fd7`). Deferred Needs you read; populated context keeps live Running/Recent. Open Needs you in the preview after selecting the scenario. Full sidebar `SB` remains out of scope; use **Needs you loading · minimum** for the 1000×620 companion |
+| Runtime · Checking | Approved `harness-runtime/checking` (Design `be5c743`). Sidebar gate line; no action |
+| Runtime · Install required | Approved `harness-runtime/install-required` (Design `be5c743`). Install runtime |
+| Runtime · Update required | Approved `harness-runtime/update-required` (Design `be5c743`). Installed 0.0.7 · required 0.0.8; Update runtime |
+| Runtime · Installing | Approved `harness-runtime/installing` (Design `be5c743`). Installation in progress |
+| Runtime · Failed | Approved `harness-runtime/failed` (Design `be5c743`). Retained failure; Retry setup |
+| Runtime · Listing | Approved `harness-runtime/listing` (Design `be5c743`). Qualified; first list pending; nav kept, lists hidden |
+| Runtime · Updating | Approved `harness-runtime/updating` (Design `be5c743`). Populated sidebar; Update in progress |
+| Runtime · Update failed | Approved `harness-runtime/update-failed` (Design `be5c743`). Installed runtime kept; populated sidebar; Retry setup |
+| Runtime · Task link held | Approved `harness-runtime/deep-link-held` (Design `be5c743`). Install gate with held-task status; selection under the gate |
 
 Needs you approval scenarios (`needs-you/approval-*`, Design `56b49cb`) live in
 `src/adapters/mock/scenarioCatalogNeedsYouApprovals.ts`:
@@ -273,6 +282,9 @@ M05 G-ADAPTIVE pane layout and top-bar content scenarios live in
 `src/adapters/mock/scenarioCatalogTaskPaneTopbar.ts`.
 Task-screen queued-message scenarios (`task/message-*`) live in
 `src/adapters/mock/scenarioCatalogTaskMessages.ts` (Design `7de89a4`).
+Harness-runtime gate scenarios (`harness-runtime-*`, Design `be5c743`) live in
+`src/adapters/mock/scenarioCatalogRuntimeGate.ts`.
+
 Task-screen approval scenarios (`task/approval-*`) live in
 `src/adapters/mock/scenarioCatalogTaskApprovals.ts` (Design `56b49cb`):
 

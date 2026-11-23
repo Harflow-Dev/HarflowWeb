@@ -31,6 +31,13 @@ export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
     observeTaskEvents: () => noopObservation('events'),
     observeHarnesses: () => noopObservation('harnesses'),
     observeSettingsGeneral: () => noopObservation('settings-general'),
+    observeRuntimeGate(onUpdate) {
+      queueMicrotask(() => onUpdate({ kind: 'ready' }))
+      return noopObservation('runtime-gate')
+    },
+    async performRuntimeGateAction() {
+      return { kind: 'accepted' as const }
+    },
     observeNeedsYou: () => noopObservation('needs'),
     async startTask(_request: StartTaskRequest) {
       return { kind: 'accepted', taskId: asTaskId('unused') }

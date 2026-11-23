@@ -255,6 +255,40 @@ body,
   gap: 8px;
 }
 
+/* Design harness-runtime gate (m04-proposal.css / engine-runtime.css). */
+.hd-m04-gate {
+  max-width: 620px;
+  margin: 120px auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hd-m04-gate h1,
+.hd-m04-gate p {
+  margin: 0;
+}
+
+.hd-m04-gate__status {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.hd-m04-gate__status--failure {
+  color: var(--text);
+}
+
+.hd-m04-sidebar-gate {
+  padding: 24px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  flex: 1;
+  overflow: auto;
+}
+
 .hd-sidebar > .hd-sidebar__top,
 .hd-sidebar > .hd-sidebar__foot {
   flex-shrink: 0;

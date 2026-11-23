@@ -4,6 +4,7 @@ import type {
   HarnessId,
   ModelId,
   RepositoryId,
+  RuntimeGateAction,
   StatisticsRangeId,
   TaskId,
   WorkflowRunId,
@@ -147,6 +148,11 @@ export class AppSession extends AppSessionCollaborators {
   /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
   retryStatistics(): void {
     this.children.statistics.retry()
+  }
+
+  /** Explicit runtime-gate Install / Update / Retry (never automatic). */
+  runRuntimeGateAction(action: RuntimeGateAction): void {
+    this.children.runtimeGate.runAction(action)
   }
 
   selectSettingsSection(section: SettingsSection): void {

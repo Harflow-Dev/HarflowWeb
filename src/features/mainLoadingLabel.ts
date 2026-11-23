@@ -1,10 +1,20 @@
 import type { AppScreenState } from '../presentation'
+import {
+  runtimeGateAnnounceNote,
+  runtimeGateScreenView,
+} from '../presentation/runtimeGateView'
 
 /**
  * Label for the main screen while it is in its first load, else null.
  * Announced by the app-level `StatusRegion`, the single polite live region.
  */
 export function mainLoadingLabel(state: AppScreenState): string | null {
+  const gate = runtimeGateScreenView(
+    state.runtimeGate.load,
+    state.runtimeGate.actionInFlight,
+  )
+  const gateNote = runtimeGateAnnounceNote(gate)
+  if (gateNote !== null) return gateNote
   switch (state.route) {
     case 'parallel-group':
       return state.parallelGroup.load.kind === 'loading'

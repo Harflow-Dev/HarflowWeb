@@ -5,6 +5,7 @@ import type {
   RecentWorkOlderLoad,
   RecentWorkOlderQuery,
   ResourcesLoad,
+  RuntimeGateLoad,
   SettingsGeneralLoad,
   WorkflowsLoad,
 } from '../../model'
@@ -78,6 +79,11 @@ export function mockObserveAuxSurfaces(options: MockEngineObserveOptions) {
           ? { kind: 'loading' as const }
           : scenario.settingsGeneral
       })
+    },
+    observeRuntimeGate(onUpdate: (load: RuntimeGateLoad) => void) {
+      return createObservation(listeners.runtimeGate, onUpdate, () =>
+        getScenario().runtimeGate,
+      )
     },
     observeNeedsYou(onUpdate: (load: NeedsYouLoad) => void) {
       return createObservation(listeners.needsYou, onUpdate, () => {

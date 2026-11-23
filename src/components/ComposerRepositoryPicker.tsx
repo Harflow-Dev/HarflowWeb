@@ -30,7 +30,7 @@ export function ComposerRepositoryPicker(props: Props) {
       />
       <button
         type="button"
-        className="hd-btn hd-btn--ghost"
+        className="hd-btn hd-btn--secondary hd-btn--sm"
         disabled={props.disabled}
         onClick={props.onChooseFolder}
       >

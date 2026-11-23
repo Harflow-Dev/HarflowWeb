@@ -7,6 +7,7 @@ import type {
   RepositoryId,
   RepositoryOption,
 } from '../model'
+import { resolveModelLabel } from '../presentation/modelLabel'
 import { ComposerHarnessFields } from './ComposerHarnessFields'
 import { Icon } from './Icon'
 import { PillMenu } from './PillMenu'
@@ -62,6 +63,7 @@ type HarnessProps = {
   readonly open: boolean
   readonly harnesses: readonly HarnessOption[]
   readonly selectedHarnessId: HarnessId | null
+  readonly selectedModelId: ModelId | null
   readonly modelText: string
   readonly modelSuggestionsOpen: boolean
   readonly qualificationHint: string | null
@@ -76,11 +78,11 @@ type HarnessProps = {
 
 export function HarnessMenu(props: HarnessProps) {
   const harness = props.harnesses.find((h) => h.id === props.selectedHarnessId)
-  const modelLabel =
-    props.modelText.trim() === ''
-      ? 'Default'
-      : (harness?.models.find((m) => m.id === props.modelText.trim())?.label ??
-        props.modelText.trim())
+  const modelLabel = resolveModelLabel(
+    harness,
+    props.modelText,
+    props.selectedModelId,
+  )
   const label =
     harness !== undefined
       ? `${shortHarness(harness.label)} · ${modelLabel}`

@@ -33,7 +33,6 @@ export const CENTERED_REPOSITORY_SCENARIOS: readonly ScenarioDefinition[] = [
       prompt: CENTERED_READY_DRAFT,
       openMenu: 'repository',
       repositoryPath: '',
-      modelText: '',
     },
   }),
   base({
@@ -47,7 +46,6 @@ export const CENTERED_REPOSITORY_SCENARIOS: readonly ScenarioDefinition[] = [
       prompt: CENTERED_READY_DRAFT,
       openMenu: 'repository',
       repositoryPath: REPO_PATH_MCP,
-      modelText: '',
     },
   }),
   base({
@@ -62,7 +60,6 @@ export const CENTERED_REPOSITORY_SCENARIOS: readonly ScenarioDefinition[] = [
       openMenu: 'repository',
       repositoryPath: REPO_PATH_MCP,
       repositoryChipTipPath: REPO_PATH_WORKTREE_B,
-      modelText: '',
     },
   }),
   base({
@@ -77,7 +74,6 @@ export const CENTERED_REPOSITORY_SCENARIOS: readonly ScenarioDefinition[] = [
       openMenu: 'repository',
       repositoryPath: REPO_PATH_MCP,
       repositoryChipFocusPath: REPO_PATH_DESIGN,
-      modelText: '',
     },
   }),
   base({
@@ -92,7 +88,6 @@ export const CENTERED_REPOSITORY_SCENARIOS: readonly ScenarioDefinition[] = [
       openMenu: 'repository',
       repositoryPath: REPO_PATH_INVALID,
       repositoryPathInvalid: true,
-      modelText: '',
     },
   }),
 ]

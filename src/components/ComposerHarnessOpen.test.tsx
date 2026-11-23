@@ -35,6 +35,7 @@ describe('Composer harness-open centered specimen', () => {
           harnesses={composer.harnesses}
           accessOptions={composer.accessOptions}
           selectedHarnessId={composer.selectedHarnessId}
+          selectedModelId={composer.selectedModelId}
           modelText=""
           modelSuggestionsOpen={false}
           selectedAccess={composer.selectedAccess}

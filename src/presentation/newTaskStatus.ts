@@ -1,4 +1,5 @@
 import { isSubmittablePrompt } from '../model'
+import { resolveModelLabel } from './modelLabel'
 import {
   REPOSITORY_EMPTY_STATUS,
   REPOSITORY_MISSING_STATUS,
@@ -62,21 +63,15 @@ export function newTaskQualificationHint(
   return QUALIFICATION_HINT
 }
 
-/** Display name for Ready to start · {model}: Default when modelText is empty. */
+/** Display name for Ready to start · {model}. */
 export function modelDisplayName(state: NewTaskScreenState): string {
-  const text = state.modelText.trim()
-  if (text === '') return 'Default'
-  if (state.context.kind !== 'ready') return text
+  if (state.context.kind !== 'ready') {
+    return resolveModelLabel(null, state.modelText, state.selectedModelId)
+  }
   const harness = state.context.composer.harnesses.find(
     (h) => h.id === state.selectedHarnessId,
   )
-  const fromListing = harness?.modelsListing
-  if (fromListing?.kind === 'ready') {
-    const row = fromListing.listing.models.find((m) => m.id === text)
-    if (row !== undefined) return row.label
-  }
-  const fromHarness = harness?.models.find((m) => m.id === text)
-  return fromHarness?.label ?? text
+  return resolveModelLabel(harness, state.modelText, state.selectedModelId)
 }
 
 function repositoryNeedsChoice(state: NewTaskScreenState): boolean {

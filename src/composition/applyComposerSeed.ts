@@ -45,8 +45,12 @@ function applyHarnessAndModelSeed(
     }
   }
   if (seed.modelText !== undefined) {
-    if (seed.modelText === '') presenter.selectDefaultModel()
-    else presenter.setModelText(seed.modelText)
+    if (seed.modelText === '') {
+      // Explicit Default in model-picker specimens — clear free text and id.
+      presenter.selectDefaultModel()
+    } else {
+      presenter.setModelText(seed.modelText)
+    }
   }
 }
 

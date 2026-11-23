@@ -1,4 +1,5 @@
 import {
+  RECENT_CHIP_CHAR_BUDGET,
   fitMiddleTruncatedLabel,
   normalizeRepositoryPath,
   repositoryPathName,
@@ -24,7 +25,7 @@ export function ComposerRepositoryChips(props: Props) {
         const selected = normalizeRepositoryPath(path) === current
         const focused = props.focusPath === path
         const tip = props.tipPath === path
-        const label = fitMiddleTruncatedLabel(name, 42)
+        const label = fitMiddleTruncatedLabel(name, RECENT_CHIP_CHAR_BUDGET)
         return (
           <button
             key={path}

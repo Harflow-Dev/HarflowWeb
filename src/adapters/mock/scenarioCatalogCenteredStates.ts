@@ -22,7 +22,7 @@ export const CENTERED_AMENDMENT_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    seed: { prompt: CENTERED_READY_DRAFT, modelText: '' },
+    seed: { prompt: CENTERED_READY_DRAFT },
   }),
   base({
     id: 'new-task-centered-growing',
@@ -31,7 +31,7 @@ export const CENTERED_AMENDMENT_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    seed: { prompt: CENTERED_GROWING_DRAFT, modelText: '' },
+    seed: { prompt: CENTERED_GROWING_DRAFT },
   }),
   base({
     id: 'new-task-centered-capped',
@@ -40,7 +40,7 @@ export const CENTERED_AMENDMENT_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    seed: { prompt: CENTERED_CAPPED_DRAFT, modelText: '' },
+    seed: { prompt: CENTERED_CAPPED_DRAFT },
   }),
   base({
     id: 'new-task-centered-unknown',
@@ -52,7 +52,7 @@ export const CENTERED_AMENDMENT_SCENARIOS: readonly ScenarioDefinition[] = [
       message: 'fixture: owner did not report; a task may exist',
     },
     holdStart: false,
-    seed: { prompt: CENTERED_CAPPED_DRAFT, modelText: '', autoSubmit: true },
+    seed: { prompt: CENTERED_CAPPED_DRAFT, autoSubmit: true },
   }),
   base({
     id: 'new-task-centered-options',
@@ -61,6 +61,6 @@ export const CENTERED_AMENDMENT_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    seed: { prompt: CENTERED_READY_DRAFT, optionsOpen: true, modelText: '' },
+    seed: { prompt: CENTERED_READY_DRAFT, optionsOpen: true },
   }),
 ]

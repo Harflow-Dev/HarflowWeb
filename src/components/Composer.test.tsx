@@ -45,6 +45,7 @@ function composerProps(overrides: Override = {}) {
     harnesses: composer.harnesses,
     accessOptions: composer.accessOptions,
     selectedHarnessId: composer.selectedHarnessId,
+    selectedModelId: composer.selectedModelId,
     modelText: composer.selectedModelId ?? '',
     modelSuggestionsOpen: false,
     selectedAccess: composer.selectedAccess,

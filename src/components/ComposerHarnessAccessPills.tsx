@@ -8,6 +8,7 @@ type Props = Pick<
   | 'harnesses'
   | 'accessOptions'
   | 'selectedHarnessId'
+  | 'selectedModelId'
   | 'modelText'
   | 'modelSuggestionsOpen'
   | 'selectedAccess'
@@ -30,6 +31,7 @@ export function ComposerHarnessAccessPills(props: Props) {
         open={props.openMenu === 'harness'}
         harnesses={props.harnesses}
         selectedHarnessId={props.selectedHarnessId}
+        selectedModelId={props.selectedModelId}
         modelText={props.modelText}
         modelSuggestionsOpen={props.modelSuggestionsOpen}
         qualificationHint={

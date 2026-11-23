@@ -53,6 +53,7 @@ export function NewTaskMain({ presenter, state }: Props) {
               harnesses={ready.composer.harnesses}
               accessOptions={ready.composer.accessOptions}
               selectedHarnessId={state.selectedHarnessId}
+              selectedModelId={state.selectedModelId}
               modelText={state.modelText}
               modelSuggestionsOpen={state.modelSuggestionsOpen}
               selectedAccess={state.selectedAccess}
@@ -126,7 +127,7 @@ export function NewTaskMain({ presenter, state }: Props) {
             <div className="hd-m04-actions" style={{ justifyContent: 'center' }}>
               <button
                 type="button"
-                className="hd-btn"
+                className="hd-btn hd-btn--secondary hd-btn--sm"
                 onClick={() => {
                   const recent = document.querySelector(
                     '[aria-label="Recent work"]',

@@ -23,6 +23,14 @@ export function middleTruncateName(name: string, keep: number): string {
 }
 
 /**
+ * Character budget for a Recent chip label inside the repository popover.
+ * Derived from the drawing (chip as wide as the row, ~312pt text): the
+ * 47-character onboarding name stays whole; 55-character worktree names
+ * are middle-truncated.
+ */
+export const RECENT_CHIP_CHAR_BUDGET = 48
+
+/**
  * Binary-search the longest middle-truncated label that fits `maxChars`
  * (character budget stand-in for measured chip width in jsdom).
  */

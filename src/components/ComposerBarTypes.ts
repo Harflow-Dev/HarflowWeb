@@ -22,6 +22,7 @@ export type ComposerBarProps = {
   readonly harnesses: readonly HarnessOption[]
   readonly accessOptions: readonly AccessOption[]
   readonly selectedHarnessId: HarnessId | null
+  readonly selectedModelId: ModelId | null
   readonly modelText: string
   readonly modelSuggestionsOpen: boolean
   readonly selectedAccess: AccessLevel

@@ -14,7 +14,7 @@ export function ComposerModelNote(props: Props) {
       {props.note.showsRetry ? (
         <button
           type="button"
-          className="hd-btn hd-btn--ghost"
+          className="hd-btn hd-btn--secondary hd-btn--sm"
           title="Try again is unwired in this mock"
           onClick={() => undefined}
         >

@@ -101,6 +101,28 @@ describe('centered New task scenarios', () => {
     })
   })
 
+  it('Review Recent work expands a collapsed sidebar then focuses Recent work', async () => {
+    await mount('new-task-centered-unknown')
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Review Recent work' }),
+      ).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Recent work')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Review Recent work' }))
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Collapse sidebar' }),
+      ).toBeInTheDocument()
+      expect(document.activeElement).toHaveAttribute(
+        'aria-label',
+        'Recent work',
+      )
+    })
+  })
+
   it('new-task-centered-options opens Task options', async () => {
     await mount('new-task-centered-options')
     expect(

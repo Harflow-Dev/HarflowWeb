@@ -137,9 +137,12 @@ export function applyRecentWorkContext(
   const firstPage = load.sidebar.recentListing
   quietOlderOverlayForFirstPage(host, firstPage)
   const nextSelections = reconcileSelections(load.composer, selections)
-  const pathSeed = uninitialized
-    ? pathForRepository(load.composer, nextSelections.selectedRepositoryId)
-    : undefined
+  const repositoryMoved =
+    nextSelections.selectedRepositoryId !== prior.selectedRepositoryId
+  const pathSeed =
+    uninitialized || repositoryMoved
+      ? pathForRepository(load.composer, nextSelections.selectedRepositoryId)
+      : undefined
   const modelMoved =
     nextSelections.selectedHarnessId !== prior.selectedHarnessId ||
     nextSelections.selectedModelId !== prior.selectedModelId
@@ -156,7 +159,9 @@ export function applyRecentWorkContext(
       host.getState().recentWorkSession,
     ),
     ...nextSelections,
-    ...(pathSeed !== undefined ? { repositoryPath: pathSeed } : {}),
+    ...(pathSeed !== undefined
+      ? { repositoryPath: pathSeed, repositoryPathInvalid: false }
+      : {}),
     ...(modelSeed !== undefined ? { modelText: modelSeed } : {}),
   })
 }

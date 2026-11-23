@@ -692,6 +692,32 @@ describe('NewTaskPresenter', () => {
     presenter.dispose()
   })
 
+  it('reseeds repositoryPath when reconcile falls back to another repository', async () => {
+    const { port, publish } = createTestEngine()
+    const presenter = createPresenter(port)
+    presenter.start()
+    await flush()
+    presenter.selectRepository(asRepositoryId('repo-design'))
+    expect(presenter.getState().repositoryPath).toContain('HarflowDesign')
+
+    publish(
+      readyWith({
+        ...populatedComposer(),
+        repositories: MOCK_REPOSITORIES.filter(
+          (r) => r.id !== asRepositoryId('repo-design'),
+        ),
+        selectedRepositoryId: asRepositoryId('repo-mcp'),
+      }),
+    )
+
+    expect(presenter.getState().selectedRepositoryId).toBe(
+      asRepositoryId('repo-mcp'),
+    )
+    expect(presenter.getState().repositoryPath).toContain('HarflowMCP')
+    expect(presenter.getState().repositoryPathInvalid).toBe(false)
+    presenter.dispose()
+  })
+
   it('keeps model and access compatible when the harness list changes', async () => {
     const { port, publish } = createTestEngine()
     const presenter = createPresenter(port)

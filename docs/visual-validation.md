@@ -197,9 +197,11 @@ Captured from `/` after opening Settings from the sidebar footer. Same CDP clip
 | `02-settings-general-dark-expanded.png` | settings/general | 1280×800 | dark, sidebar expanded |
 
 Observed: Settings heading, General selected and Harnesses present, Appearance
-theme control, behaviour rows, runtime “0.9.3 is ready”, and task-store facts.
+theme control, behaviour rows, runtime ready row (“Harflow runtime is ready”
+with MCP-registrations detail; Design `be5c743`), and task-store facts.
 Document scrollWidth equals clientWidth (1280). Focus stays on the activated
-theme control. Behaviour, update, and store controls do not change saved state.
+theme control. Behaviour and store controls do not change saved state. Check
+for updates and Show backup in Finder are removed (owner 2026-11-23).
 
 ## Settings harnesses — verified 1280×800 captures
 

@@ -15,6 +15,10 @@ const LABEL_STYLE = {
   gap: 'var(--space-2)',
 } as const
 
+/** Design wording (owner 2026-11-23 ready-row amendment). */
+const RUNTIME_READY_DETAIL =
+  'MCP registrations are managed separately in Harnesses.'
+
 function DoneGlyph() {
   return (
     <span className="hd-glyph hd-glyph--done" aria-hidden="true">
@@ -23,22 +27,21 @@ function DoneGlyph() {
   )
 }
 
-function runtimeText(runtime: RuntimeFact | null): string | null {
+function runtimeTitle(runtime: RuntimeFact | null): string | null {
   if (runtime === null) return null
   return runtime.kind === 'ready'
-    ? `Harflow runtime ${runtime.version} is ready`
+    ? 'Harflow runtime is ready'
     : 'Harflow runtime status is unknown'
 }
 
 export function SettingsRuntimeSection({
   loading,
   runtime,
-  onUnavailable,
 }: {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
-  readonly onUnavailable: (label: string) => void
 }) {
+  const ready = runtime?.kind === 'ready'
   return (
     <section
       aria-label="Harflow runtime"
@@ -53,21 +56,17 @@ export function SettingsRuntimeSection({
           {loading ? (
             <SkelLine width={200} height={12} />
           ) : (
-            <span style={LABEL_STYLE}>
-              {runtime?.kind === 'ready' ? <DoneGlyph /> : null}
-              {runtimeText(runtime)}
-            </span>
+            <>
+              <span style={LABEL_STYLE}>
+                {ready ? <DoneGlyph /> : null}
+                {runtimeTitle(runtime)}
+              </span>
+              {ready ? (
+                <span className="hd-form-row__hint">{RUNTIME_READY_DETAIL}</span>
+              ) : null}
+            </>
           )}
         </div>
-        <button
-          type="button"
-          className="hd-btn hd-btn--secondary"
-          disabled={loading}
-          aria-disabled={loading ? 'true' : undefined}
-          onClick={() => onUnavailable('Check for updates')}
-        >
-          Check for updates
-        </button>
       </div>
     </section>
   )
@@ -104,26 +103,15 @@ export function SettingsStoreSection({
             </span>
           )}
         </div>
-        <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <button
-            type="button"
-            className="hd-btn hd-btn--secondary"
-            disabled={loading}
-            aria-disabled={loading ? 'true' : undefined}
-            onClick={() => onUnavailable('Inspect task store')}
-          >
-            Inspect task store
-          </button>
-          <button
-            type="button"
-            className="hd-btn hd-btn--ghost"
-            disabled={loading}
-            aria-disabled={loading ? 'true' : undefined}
-            onClick={() => onUnavailable('Show backup in Finder')}
-          >
-            Show backup in Finder
-          </button>
-        </span>
+        <button
+          type="button"
+          className="hd-btn hd-btn--secondary"
+          disabled={loading}
+          aria-disabled={loading ? 'true' : undefined}
+          onClick={() => onUnavailable('Inspect task store')}
+        >
+          Inspect task store
+        </button>
       </div>
     </section>
   )

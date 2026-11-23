@@ -45,6 +45,9 @@ grant approvals, answer questions, or touch the task store.
   other `task/artifacts-*` (provisional),
   `new-task/centered-loading` (separate first-load path already covered by
   `new-task-loading`), and app-states / harness-runtime first loads.
+  Design retired (2026-11-23): `app-states/setup` →
+  `harness-runtime/install-required`; `app-states/engine-error` →
+  `app-states/engine-call-failed` (Web implements neither).
 - **Sidebar Recent work history** (Design `70d94ef`, M04): `sidebar/history-empty`,
   `history-older`, `history-error`, `history-reconnecting`, and `history-retained`
   are reachable from `/preview` (`sidebar-history-*`). Recent work uses a
@@ -387,19 +390,29 @@ grant approvals, answer questions, or touch the task store.
   gate Start with the specimen rules and are not sent on `startTask`.
 - Narrow-width layout for the approved minimum-window screens follows Design
   `246cc97` / `cd606f0`. Other desktop specimens remain approved at 1280×800.
-- Settings General is live. Appearance is the same session System/Light/Dark
-  value as the sidebar and collapsed rail; it is not persisted. Behaviour
-  switches are disabled specimen values with an accessible explanation; they
-  are not saved preferences or notification settings. Runtime “0.9.3 is
-  ready” and “Task store is compatible” are read-only specimen facts. Check for
-  updates, Inspect task store, and Show backup in Finder stay unavailable.
+- Settings General is live (Design `be5c743` / owner 2026-11-23). Appearance
+  is the same session System/Light/Dark value as the sidebar and collapsed
+  rail; it is not persisted. Behaviour switches are disabled specimen values
+  with an accessible explanation; they are not saved preferences or
+  notification settings. The ready row reads “Harflow runtime is ready” with
+  detail “MCP registrations are managed separately in Harnesses.” (version
+  remains on the runtime fact but is not drawn). “Task store is compatible”
+  stays; Inspect task store remains unavailable. Check for updates and Show
+  backup in Finder are removed from the drawing and from this mock.
   Settings → Harnesses shows fixture install, MCP registration, and
   qualification independently. Unknown does not become “not installed”,
-  “not registered”, or “Ready”. Refresh, Update, and Remove stay disabled.
-  MCP approvals expands and collapses that harness’s explicit fixture list.
-  Add and per-entry Remove stay disabled and explained. Unknown or missing
-  approvals do not render as an empty approved list. Specimen paths and
-  readiness sentences are not this computer.
+  “not registered”, or “Ready”. Qualification (amended): Claude Code, Codex,
+  and Mistral Vibe Ready; Opencode “No native qualification for this harness”
+  with no glyph; Antigravity not-found unchanged; no sign-in state. Refresh,
+  Update, and Remove stay disabled. MCP approvals expands and collapses that
+  harness’s explicit fixture list, with config path
+  (`~/.claude/settings.json`), engine detail, a disabled Refresh beside Add
+  approval, and placeholder `server/tool or server/*`. Add and per-entry
+  Remove stay disabled and explained. Unknown or missing approvals do not
+  render as an empty approved list. Specimen paths and readiness sentences
+  are not this computer. New harness-settings states
+  (`harnesses-runtime-not-ready`, `registration-failed`, and the rest) are
+  out of scope for this catch-up.
   No install, store, notification, credential, PATH, or OS settings.
 - Needs you waiting shows the two fixture approvals and the question. Task
   approval cards reuse the task-screen respond/refresh stack (Monitor channel,
@@ -525,24 +538,36 @@ grant approvals, answer questions, or touch the task store.
 - Statistics shows fixture overview totals for typed ranges only. Success rate
   and median duration are fixture facts when coverage is complete. Incomplete
   coverage is sanitized in presentation so reported success/median cannot reach
-  the UI. Approved capacity states (Design `be78fa4`) are reachable from
-  `/preview`: `statistics/empty`, `error`, `stale`, `partial-accounting`, and
-  `unsupported`. Partial accounting draws Reported cost as **Unavailable**
-  (never `$0`) and the usage-accounting line from contract
-  `accounting_coverage` counts. Retry / Retry refresh re-observe the selected
-  range; stale keeps the last complete snapshot on failure. There is no live
-  public ctl statistics adapter in this slice. The unavailable cost headline
-  reads **Unavailable** (not `—`) for every ready and stale state, matching
-  the per-harness table. On a failed stale retry, the Resources banner appends
-  the engine's message (decision 12), while Statistics drops a message equal to
-  its error title.
+  the UI. Approved capacity states (Design `be78fa4`, partial-accounting cost
+  amended `be5c743` / owner 2026-11-23) are reachable from `/preview`:
+  `statistics/empty`, `error`, `stale`, `partial-accounting`, and
+  `unsupported`. Partial accounting draws Reported cost as the partial sum
+  (`$157.20` from 148 of 284; harness partials with “N of M executions”) when
+  `cost_coverage.available_executions` > 0; **Unavailable** only where nobody
+  reported (never `$0` for unknown/`null` `cost_usd`). The usage-accounting
+  line from contract `accounting_coverage` counts is unchanged. Observation
+  carries contract `cost_coverage`. Per-harness N of M counts are
+  client-derived (grouped by `requested_harness`), not engine fields. Retry /
+  Retry refresh re-observe the selected range; stale keeps the last complete
+  snapshot on failure. There is no live public ctl statistics adapter in this
+  slice. The unavailable cost headline reads **Unavailable** (not `—`) when
+  drawn, matching the per-harness table. On a failed stale retry, the Resources
+  banner appends the engine's message (decision 12), while Statistics drops a
+  message equal to its error title.
 - **Owner decision 2026-11-21 (Design `be78fa4`): Statistics period amendment.**
   The Period selector offers only **7 days** and **30 days**, with **30 days**
   selected by default. `All time` is removed from the Web model
   (`StatisticsRangeId`), fixtures, scenarios, and tests. Design route
   `statistics/all-time` is retired and opens `statistics/overview`.
-  Incomplete-coverage sanitization remains for partial-accounting specimens; it
-  is no longer tied to an All time range.
+  Incomplete-coverage sanitization remains for success/median on incomplete
+  populations; partial-cost display follows the 2026-11-23 cost amendment.
+- **Owner decision 2026-11-23 (Design `be5c743`): Partial Statistics cost.**
+  Supersedes the earlier “Unavailable, never $0” total for partial accounting.
+  See Partial Statistics cost in HarflowDesign `v2/docs/decisions/README.md`.
+- **Retired Design routes (2026-11-23; Web implements neither):**
+  `app-states/setup` now opens `harness-runtime/install-required`;
+  `app-states/engine-error` opens `app-states/engine-call-failed`. Later
+  slices should use the new routes; nothing to retire in this mock.
 - **Selected workflow inspector approvals** (Design `cc96337`, owner decision
   recorded at `be78fa4`): expandable `hd-root-approval` cards share the
   inspector scroll with goal/call/activity content; the task header and

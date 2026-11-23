@@ -35,9 +35,17 @@ describe('SettingsHarnesses', () => {
     expect(claude).not.toBeNull()
     expect(claude).toHaveTextContent('Installed')
     expect(claude).toHaveTextContent('MCP registered')
-    expect(
-      screen.getByRole('region', { name: 'Harness qualification' }),
-    ).toHaveTextContent('Ready')
+    const qualification = screen.getByRole('region', {
+      name: 'Harness qualification',
+    })
+    expect(qualification).toHaveTextContent('Claude Code')
+    expect(qualification).toHaveTextContent('Codex')
+    expect(qualification).toHaveTextContent('Mistral Vibe')
+    expect(within(qualification).getAllByText('Ready')).toHaveLength(3)
+    expect(qualification).toHaveTextContent(
+      'No native qualification for this harness',
+    )
+    expect(qualification).not.toHaveTextContent('Codex needs sign-in')
 
     const antigravity = within(list).getByText('Antigravity').closest('li')
     expect(antigravity).toHaveTextContent('Not found on PATH')
@@ -85,6 +93,10 @@ describe('SettingsHarnesses', () => {
     expect(region).toHaveTextContent(
       'Global tool approvals apply across projects and future tasks.',
     )
+    expect(within(region).getByText('~/.claude/settings.json')).toBeInTheDocument()
+    expect(region).toHaveTextContent(
+      'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
+    )
     expect(within(region).getByText('harflow/*')).toBeInTheDocument()
     expect(within(region).getByText('github/create_pull_request')).toBeInTheDocument()
     expect(within(region).getByText('linear/get_issue')).toBeInTheDocument()
@@ -95,13 +107,18 @@ describe('SettingsHarnesses', () => {
       name: 'Remove approval harflow/*',
     })
     const add = within(region).getByRole('button', { name: 'Add approval' })
+    const refreshApprovals = within(region).getByRole('button', {
+      name: 'Refresh',
+    })
     const field = within(region).getByRole('textbox', { name: 'Tool approval' })
     expect(remove).toBeDisabled()
     expect(remove).toHaveAccessibleDescription(HARNESS_ACTION_EXPLANATION)
     expect(add).toBeDisabled()
     expect(add).toHaveAccessibleDescription(HARNESS_ACTION_EXPLANATION)
+    expect(refreshApprovals).toBeDisabled()
+    expect(refreshApprovals).toHaveAccessibleDescription(HARNESS_ACTION_EXPLANATION)
     expect(field).toBeDisabled()
-    expect(field).toHaveAttribute('placeholder', 'server/tool')
+    expect(field).toHaveAttribute('placeholder', 'server/tool or server/*')
     expect(region).toHaveTextContent(
       'Use server/* to approve every tool on one server.',
     )

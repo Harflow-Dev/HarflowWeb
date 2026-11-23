@@ -10,10 +10,13 @@ const SPECIMEN_SERVER = '~/.harflow/bin/harflow-mcp'
 const CLAUDE_APPROVALS = {
   kind: 'listed' as const,
   entries: ['harflow/*', 'github/create_pull_request', 'linear/get_issue'],
+  configPath: '~/.claude/settings.json',
+  detail:
+    'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
 }
 
 /**
- * Approved settings/harnesses specimen.
+ * Approved settings/harnesses specimen (Design be5c743 amendments).
  * Each row sets install, registration, and qualification explicitly.
  * The server path is fixture copy, not a lookup on this computer.
  * Antigravity registration stays unknown: absence is not "not registered".
@@ -38,10 +41,7 @@ function codexHarness(): SettingsHarnessFact {
     hint: null,
     install: { kind: 'update-available' },
     registration: { kind: 'registered' },
-    qualification: {
-      kind: 'attention',
-      label: 'Codex needs sign-in: run codex login, then refresh.',
-    },
+    qualification: { kind: 'ready', label: 'Ready' },
     approvals: null,
     actions: ['update'],
   })
@@ -55,7 +55,10 @@ function readyInstalledHarnesses(): readonly SettingsHarnessFact[] {
       hint: null,
       install: { kind: 'installed' },
       registration: { kind: 'registered' },
-      qualification: { kind: 'ready', label: 'Ready' },
+      qualification: {
+        kind: 'plain',
+        label: 'No native qualification for this harness',
+      },
       approvals: null,
       actions: ['remove'],
     }),
@@ -126,7 +129,12 @@ export function divergentHarnessesObservation(): HarnessesObservation {
         install: { kind: 'unknown' },
         registration: { kind: 'registered' },
         qualification: { kind: 'ready', label: 'Ready' },
-        approvals: { kind: 'listed', entries: ['fixture/only-this-harness'] },
+        approvals: {
+          kind: 'listed',
+          entries: ['fixture/only-this-harness'],
+          configPath: null,
+          detail: null,
+        },
         actions: ['mcp-approvals'],
       }),
     ],

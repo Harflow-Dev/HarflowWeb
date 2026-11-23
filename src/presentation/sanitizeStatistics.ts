@@ -5,7 +5,6 @@ import type {
   StatisticsObservation,
   SuccessRateMetric,
 } from '../model'
-import { isPartialAccounting } from './statisticsAccounting'
 
 const INCOMPLETE_SUCCESS: SuccessRateMetric = {
   kind: 'suppressed',
@@ -20,8 +19,9 @@ const INCOMPLETE_MEDIAN: MedianDuration = {
 /**
  * Presentation invariant: incomplete populations never surface reported
  * success rates or median durations, even if a type-valid observation
- * carries them. Partial accountingCoverage forces reportedCost to unavailable
- * (never $0); complete accounting may still show a partial $ amount.
+ * carries them. Reported cost stays a partial sum when some executions
+ * reported (`cost_coverage.available_executions` > 0). Unavailable is only
+ * when nobody reported — null/unknown cost is never coerced to $0.
  */
 export function sanitizeStatisticsLoad(load: StatisticsLoad): StatisticsLoad {
   if (load.kind !== 'ready' && load.kind !== 'stale') return load
@@ -42,19 +42,25 @@ export function sanitizeStatisticsObservation(
       byHarness: observation.byHarness.map(suppressHarnessDerived),
     }
   }
-  if (
-    isPartialAccounting(next.accountingCoverage) &&
-    next.reportedCost.kind !== 'unavailable'
-  ) {
-    next = {
-      ...next,
-      reportedCost: {
-        kind: 'unavailable',
-        caption: next.reportedCost.caption,
-      },
-    }
+  return sanitizeCostWhenNobodyReported(next)
+}
+
+/**
+ * Owner 2026-11-23: show the partial sum when some executions reported cost.
+ * Force Unavailable only when `cost_coverage.available_executions` is 0.
+ */
+function sanitizeCostWhenNobodyReported(
+  observation: StatisticsObservation,
+): StatisticsObservation {
+  if (observation.costCoverage.availableExecutions > 0) return observation
+  if (observation.reportedCost.kind === 'unavailable') return observation
+  return {
+    ...observation,
+    reportedCost: {
+      kind: 'unavailable',
+      caption: observation.reportedCost.caption,
+    },
   }
-  return next
 }
 
 function suppressSuccess(metric: SuccessRateMetric): SuccessRateMetric {

@@ -1,9 +1,14 @@
 /**
- * Statistics capacity-state fixtures (Design be78fa4 statistics/*).
+ * Statistics capacity-state fixtures (Design be78fa4 statistics/*;
+ * partial-accounting cost amended Design be5c743 / owner 2026-11-23).
  * Mock-only — not a public ctl statistics catalog.
  */
 
-import type { StatisticsLoad, StatisticsRangeId } from '../../model'
+import type {
+  HarnessStatisticsRow,
+  StatisticsLoad,
+  StatisticsRangeId,
+} from '../../model'
 import { statisticsObservationFor } from './statisticsFixtures'
 
 export function statisticsEmptyLoad(
@@ -35,9 +40,13 @@ export function statisticsStaleLoad(range: StatisticsRangeId): StatisticsLoad {
   }
 }
 
+const PARTIAL_COST_CAPTION =
+  "from 148 of 284 executions; Codex, Vibe and Antigravity don't report cost"
+
 /**
- * Partial accountingCoverage with a partial $0 headline — sanitize forces
- * Unavailable before the UI sees it.
+ * Partial accountingCoverage with a partial reported-cost sum (owner
+ * 2026-11-23). Drawing: $157.20 from 148 of 284; harness partials $104.90 /
+ * $52.30; Unavailable only where nobody reported.
  */
 export function statisticsPartialAccountingLoad(
   range: StatisticsRangeId,
@@ -49,17 +58,51 @@ export function statisticsPartialAccountingLoad(
       ...base,
       reportedCost: {
         kind: 'partial',
-        amountUsd: 0,
-        caption:
-          'reported by 2 of 5 harnesses; the rest are left out, not counted as zero',
+        amountUsd: 157.2,
+        caption: PARTIAL_COST_CAPTION,
       },
       accountingCoverage: {
         availableExecutions: 212,
         eligibleExecutions: 284,
         executionRecords: 340,
       },
+      costCoverage: {
+        availableExecutions: 148,
+        eligibleExecutions: 284,
+      },
+      byHarness: partialHarnessCosts(base.byHarness),
     },
   }
+}
+
+function partialHarnessCosts(
+  rows: readonly HarnessStatisticsRow[],
+): readonly HarnessStatisticsRow[] {
+  return rows.map((row) => {
+    if (row.label === 'Claude Code') {
+      return {
+        ...row,
+        cost: {
+          kind: 'partial',
+          amountUsd: 104.9,
+          availableExecutions: 118,
+          eligibleExecutions: 130,
+        },
+      }
+    }
+    if (row.label === 'Opencode') {
+      return {
+        ...row,
+        cost: {
+          kind: 'partial',
+          amountUsd: 52.3,
+          availableExecutions: 30,
+          eligibleExecutions: 38,
+        },
+      }
+    }
+    return { ...row, cost: { kind: 'unavailable' } }
+  })
 }
 
 export const STATISTICS_STALE_REASON = STALE_REASON

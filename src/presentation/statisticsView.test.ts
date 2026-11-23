@@ -92,23 +92,52 @@ describe('statisticsScreenView', () => {
 })
 
 describe('statistics partial accounting', () => {
-  it('sanitizes a partial $0 headline to Unavailable and draws the Partial line', () => {
+  it('keeps the partial cost sum and count; Unavailable only where nobody reported', () => {
     const load = statisticsPartialAccountingLoad('30d')
     expect(load.kind).toBe('ready')
     if (load.kind !== 'ready') throw new Error('expected ready')
     expect(isPartialAccounting(load.observation.accountingCoverage)).toBe(true)
+    expect(load.observation.costCoverage).toEqual({
+      availableExecutions: 148,
+      eligibleExecutions: 284,
+    })
     expect(load.observation.reportedCost).toEqual({
       kind: 'partial',
-      amountUsd: 0,
+      amountUsd: 157.2,
       caption:
-        'reported by 2 of 5 harnesses; the rest are left out, not counted as zero',
+        "from 148 of 284 executions; Codex, Vibe and Antigravity don't report cost",
     })
     const sanitized = sanitizeStatisticsObservation(load.observation)
-    expect(sanitized.reportedCost.kind).toBe('unavailable')
-    expect(statisticsCostValue(sanitized.reportedCost)).toBe(
+    expect(sanitized.reportedCost).toEqual(load.observation.reportedCost)
+    expect(statisticsCostValue(sanitized.reportedCost)).toBe('$157.20')
+    expect(statisticsCostValue(sanitized.reportedCost)).not.toBe(
       STATISTICS_COST_UNAVAILABLE,
     )
-    expect(statisticsCostValue(sanitized.reportedCost)).not.toContain('$')
+
+    const claude = sanitized.byHarness.find((r) => r.label === 'Claude Code')
+    const opencode = sanitized.byHarness.find((r) => r.label === 'Opencode')
+    const silent = sanitized.byHarness.filter(
+      (r) =>
+        r.label === 'Codex' ||
+        r.label === 'Mistral Vibe' ||
+        r.label === 'Antigravity',
+    )
+    expect(claude?.cost).toEqual({
+      kind: 'partial',
+      amountUsd: 104.9,
+      availableExecutions: 118,
+      eligibleExecutions: 130,
+    })
+    expect(opencode?.cost).toEqual({
+      kind: 'partial',
+      amountUsd: 52.3,
+      availableExecutions: 30,
+      eligibleExecutions: 38,
+    })
+    for (const row of silent) {
+      expect(row.cost).toEqual({ kind: 'unavailable' })
+    }
+
     const view = statisticsScreenView(
       { kind: 'ready', observation: sanitized },
       false,
@@ -118,6 +147,25 @@ describe('statistics partial accounting', () => {
     expect(view.usageAccountingLine).toBe(
       'Retained history only. Usage accounting: Partial · 212 of 284 independent executions · 340 execution records.',
     )
+  })
+
+  it('forces Unavailable when cost_coverage available_executions is 0, never $0', () => {
+    const load = statisticsPartialAccountingLoad('30d')
+    if (load.kind !== 'ready') throw new Error('expected ready')
+    const nobodyReported = sanitizeStatisticsObservation({
+      ...load.observation,
+      costCoverage: { availableExecutions: 0, eligibleExecutions: 284 },
+      reportedCost: {
+        kind: 'partial',
+        amountUsd: 0,
+        caption: 'poison: unknown must not draw as $0',
+      },
+    })
+    expect(nobodyReported.reportedCost.kind).toBe('unavailable')
+    expect(statisticsCostValue(nobodyReported.reportedCost)).toBe(
+      STATISTICS_COST_UNAVAILABLE,
+    )
+    expect(statisticsCostValue(nobodyReported.reportedCost)).not.toContain('$')
   })
 
   it('does not treat available 0 as Partial', () => {

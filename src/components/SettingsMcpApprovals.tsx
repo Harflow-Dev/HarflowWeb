@@ -6,6 +6,7 @@ const MISSING_COPY = 'MCP approvals for this harness are unavailable.'
 const LIST_COPY = 'Global tool approvals apply across projects and future tasks.'
 const EMPTY_COPY = 'No tool approvals are recorded for this harness.'
 const HINT_COPY = 'Use server/* to approve every tool on one server.'
+const PLACEHOLDER = 'server/tool or server/*'
 
 function mcpApprovalsPanelId(harnessId: string): string {
   return `mcp-approvals-${harnessId}`
@@ -58,6 +59,8 @@ export function McpApprovalsPanel({ row, unavailableId }: PanelProps) {
     <ListedApprovals
       row={row}
       entries={approvals.entries}
+      configPath={approvals.configPath}
+      detail={approvals.detail}
       unavailableId={unavailableId}
     />
   )
@@ -76,10 +79,14 @@ function MissingApprovals({ row }: { readonly row: SettingsHarnessFact }) {
 function ListedApprovals({
   row,
   entries,
+  configPath,
+  detail,
   unavailableId,
 }: {
   readonly row: SettingsHarnessFact
   readonly entries: readonly string[]
+  readonly configPath: string | null
+  readonly detail: string | null
   readonly unavailableId: string
 }) {
   const inputId = `mcp-new-${row.id}`
@@ -89,6 +96,19 @@ function ListedApprovals({
       <p className="caption hd-faint" style={{ margin: 0 }}>
         {LIST_COPY}
       </p>
+      {configPath !== null ? (
+        <p
+          className="caption hd-faint"
+          style={{ margin: 0, fontFamily: 'var(--font-mono)', userSelect: 'text' }}
+        >
+          {configPath}
+        </p>
+      ) : null}
+      {detail !== null ? (
+        <p className="caption hd-faint" style={{ margin: 0 }}>
+          {detail}
+        </p>
+      ) : null}
       {entries.length === 0 ? (
         <p className="caption hd-faint" role="status" style={{ margin: 0 }}>
           {EMPTY_COPY}
@@ -98,45 +118,73 @@ function ListedApprovals({
           <ApprovalRow key={entry} entry={entry} unavailableId={unavailableId} />
         ))
       )}
-      <form
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 'var(--space-2)',
-          paddingLeft: 'var(--space-3)',
-        }}
-        onSubmit={keepList}
-      >
-        <div className="hd-field" style={{ flex: 1 }}>
-          <label className="hd-sr" htmlFor={inputId}>
-            Tool approval
-          </label>
-          <input
-            id={inputId}
-            className="hd-input"
-            type="text"
-            placeholder="server/tool"
-            disabled
-            readOnly
-            aria-disabled="true"
-            aria-describedby={`${hintId} ${unavailableId}`}
-          />
-          <span id={hintId} className="hd-field__hint">
-            {HINT_COPY}
-          </span>
-        </div>
-        <button
-          type="submit"
-          className="hd-btn hd-btn--secondary"
-          disabled
-          aria-disabled="true"
-          aria-describedby={unavailableId}
-          style={{ opacity: 0.45, cursor: 'default' }}
-        >
-          Add approval
-        </button>
-      </form>
+      <ApprovalForm
+        inputId={inputId}
+        hintId={hintId}
+        unavailableId={unavailableId}
+      />
     </div>
+  )
+}
+
+function ApprovalForm({
+  inputId,
+  hintId,
+  unavailableId,
+}: {
+  readonly inputId: string
+  readonly hintId: string
+  readonly unavailableId: string
+}) {
+  return (
+    <form
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 'var(--space-2)',
+        paddingLeft: 'var(--space-3)',
+      }}
+      onSubmit={keepList}
+    >
+      <div className="hd-field" style={{ flex: 1 }}>
+        <label className="hd-sr" htmlFor={inputId}>
+          Tool approval
+        </label>
+        <input
+          id={inputId}
+          className="hd-input"
+          type="text"
+          placeholder={PLACEHOLDER}
+          disabled
+          readOnly
+          aria-disabled="true"
+          aria-describedby={`${hintId} ${unavailableId}`}
+        />
+        <span id={hintId} className="hd-field__hint">
+          {HINT_COPY}
+        </span>
+      </div>
+      <button
+        type="submit"
+        className="hd-btn hd-btn--secondary"
+        disabled
+        aria-disabled="true"
+        aria-describedby={unavailableId}
+        style={{ opacity: 0.45, cursor: 'default' }}
+      >
+        Add approval
+      </button>
+      <button
+        type="button"
+        className="hd-btn hd-btn--ghost"
+        disabled
+        aria-disabled="true"
+        aria-describedby={unavailableId}
+        style={{ opacity: 0.45, cursor: 'default' }}
+      >
+        Refresh
+      </button>
+    </form>
   )
 }
 

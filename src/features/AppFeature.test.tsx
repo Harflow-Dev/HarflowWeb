@@ -1587,14 +1587,20 @@ describe('AppFeature navigation', () => {
         /Open the window when a task starts is unavailable in this exploratory slice/,
       ),
     ).not.toBeInTheDocument()
-    await user.click(
-      within(main).getByRole('button', { name: 'Check for updates' }),
-    )
+    expect(
+      within(main).queryByRole('button', { name: 'Check for updates' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(main).queryByRole('button', { name: 'Show backup in Finder' }),
+    ).not.toBeInTheDocument()
+    expect(within(main).getByText('Harflow runtime is ready')).toBeInTheDocument()
+    expect(
+      within(main).getByText(
+        'MCP registrations are managed separately in Harnesses.',
+      ),
+    ).toBeInTheDocument()
     await user.click(
       within(main).getByRole('button', { name: 'Inspect task store' }),
-    )
-    await user.click(
-      within(main).getByRole('button', { name: 'Show backup in Finder' }),
     )
     const harnesses = within(main).getByRole('tab', { name: 'Harnesses' })
     harnesses.focus()
@@ -2701,8 +2707,20 @@ describe('AppFeature first-load skeletons', () => {
     expect(
       within(screen.getByRole('main')).getByRole('group', { name: 'Theme' }),
     ).toBe(theme)
-    expect(screen.getByText('Harflow runtime 0.9.3 is ready')).toBeInTheDocument()
+    expect(screen.getByText('Harflow runtime is ready')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'MCP registrations are managed separately in Harnesses.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Harflow runtime 0.9.3 is ready')).toBeNull()
     expect(screen.getByText('Task store is compatible')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Check for updates' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Show backup in Finder' }),
+    ).not.toBeInTheDocument()
     expect(presenter.getState().settingsGeneral.load.kind).toBe('ready')
   })
 
@@ -2736,8 +2754,16 @@ describe('AppFeature first-load skeletons', () => {
     const region = screen.getByRole('region', {
       name: 'MCP approvals for Claude Code',
     })
+    expect(within(region).getByText('~/.claude/settings.json')).toBeInTheDocument()
+    expect(region).toHaveTextContent(
+      'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
+    )
     expect(within(region).getByText('harflow/*')).toBeInTheDocument()
     expect(within(region).getByText('linear/get_issue')).toBeInTheDocument()
+    expect(
+      within(region).getByRole('textbox', { name: 'Tool approval' }),
+    ).toHaveAttribute('placeholder', 'server/tool or server/*')
+    expect(within(region).getByRole('button', { name: 'Refresh' })).toBeDisabled()
 
     await user.click(
       within(screen.getByRole('navigation', { name: 'Main' })).getByRole(

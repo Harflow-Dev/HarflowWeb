@@ -27,3 +27,9 @@
 .hd-stat__value.hd-gap-stat-value--unavailable {
   color: var(--text-tertiary);
 }
+
+/* statistics/partial-accounting per-harness cost coverage (Design be5c743). */
+.hd-gap-cost-cover {
+  display: block;
+  font-weight: 400;
+}

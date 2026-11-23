@@ -135,7 +135,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Statistics empty | Approved `statistics/empty` (Design `be78fa4`). Opens Statistics |
 | Statistics error | Approved `statistics/error` (Design `be78fa4`). Retry; opens Statistics |
 | Statistics stale | Approved `statistics/stale` (Design `be78fa4`). Last snapshot + Retry refresh; opens Statistics |
-| Statistics partial accounting | Approved `statistics/partial-accounting` (Design `be78fa4`). Cost Unavailable; opens Statistics |
+| Statistics partial accounting | Approved `statistics/partial-accounting` (Design `be5c743` / owner 2026-11-23). Partial cost sum `$157.20` from 148 of 284; harness partials; Unavailable only where nobody reported; opens Statistics |
 | Statistics unsupported | Approved `statistics/unsupported` (Design `be78fa4`). Opens Statistics |
 | Task running | Approved `task/running-stop` (M05). Legacy id — same seed as **Task · running stop** |
 | Task failed | Approved `task/failed-continue` (M05). Legacy id — same seed as **Task · failed continue** |
@@ -376,13 +376,15 @@ run drafts.
 
 New workflow, “Describe one to an agent”, Resources task links,
 Install, unmapped sidebar rows, follow-up send, Retry, Copy resume command,
-Artifacts, Events, Check for updates, Inspect task store, and Show backup in
-Finder remain visible where the design shows them and report unavailable in
-this slice — no mutation, no admin, no engine calls, and no generated shell
-commands. Composer and banner Stop open the mock Stop confirmation; its
-confirm stays unavailable. Settings behaviour switches and harness mutation
-controls stay disabled specimen controls with an accessible explanation.
-MCP approvals only expands the selected harness’s fixture list. Settings
+Artifacts, Events, and Inspect task store remain visible where the design
+shows them and report unavailable in this slice — no mutation, no admin, no
+engine calls, and no generated shell commands. Check for updates and Show
+backup in Finder were removed from Settings General (owner 2026-11-23 /
+Design `be5c743`). Composer and banner Stop open the mock Stop confirmation;
+its confirm stays unavailable. Settings behaviour switches and harness
+mutation controls stay disabled specimen controls with an accessible
+explanation. MCP approvals only expands the selected harness’s fixture list
+(config path, engine detail, Refresh, and the amended placeholder). Settings
 appearance is the shared session theme only. General and Harnesses share that
 theme. Tool-row expand/collapse, MCP approvals, and Changes file selection
 are local UI only (selection re-observes fixture content).

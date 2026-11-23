@@ -79,5 +79,6 @@ function QualificationMark({
       </span>
     )
   }
+  // plain / unknown: no glyph (G-HARNESS no-native line is plain text).
   return null
 }

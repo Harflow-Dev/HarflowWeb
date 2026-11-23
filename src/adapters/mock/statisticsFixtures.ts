@@ -52,6 +52,7 @@ function completeObservation(args: {
   readonly agentTimeDisplay: string
   readonly reportedCost: StatisticsObservation['reportedCost']
   readonly accountingCoverage: StatisticsObservation['accountingCoverage']
+  readonly costCoverage: StatisticsObservation['costCoverage']
   readonly chartAxisStart: string
   readonly chartAxisMid: string
   readonly chartAxisEnd: string
@@ -62,6 +63,7 @@ function completeObservation(args: {
     rangeLabel: args.rangeLabel,
     coverage: { kind: 'complete' },
     accountingCoverage: args.accountingCoverage,
+    costCoverage: args.costCoverage,
     provenance: args.provenance,
     units: { tasks: 'count', duration: 'display-string', cost: 'usd' },
     tasksRun: population.tasks,
@@ -102,6 +104,11 @@ function observation30d(): StatisticsObservation {
       eligibleExecutions: 284,
       executionRecords: 340,
     },
+    // Claude 130 + Opencode 38 tasks with a reported cost_usd (proxy counts).
+    costCoverage: {
+      availableExecutions: 168,
+      eligibleExecutions: 284,
+    },
     chartAxisStart: 'Oct 5',
     chartAxisMid: 'Oct 20',
     chartAxisEnd: 'Nov 3',
@@ -126,6 +133,11 @@ function observation7d(): StatisticsObservation {
       availableExecutions: 76,
       eligibleExecutions: 76,
       executionRecords: 90,
+    },
+    // Claude 37 + Opencode 11 (observed $0 still counts as reported).
+    costCoverage: {
+      availableExecutions: 48,
+      eligibleExecutions: 76,
     },
     chartAxisStart: 'Oct 28',
     chartAxisMid: 'Oct 31',

@@ -35,6 +35,17 @@ describe('harness fixtures', () => {
     expect(claude?.approvals).toEqual({
       kind: 'listed',
       entries: ['harflow/*', 'github/create_pull_request', 'linear/get_issue'],
+      configPath: '~/.claude/settings.json',
+      detail:
+        'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
+    })
+    expect(rows.find((row) => row.id === 'codex')?.qualification).toEqual({
+      kind: 'ready',
+      label: 'Ready',
+    })
+    expect(rows.find((row) => row.id === 'opencode')?.qualification).toEqual({
+      kind: 'plain',
+      label: 'No native qualification for this harness',
     })
     expect(rows.find((row) => row.id === 'codex')?.approvals).toBeNull()
     expect(antigravity?.approvals).toBeNull()
@@ -58,6 +69,8 @@ describe('harness fixtures', () => {
     expect(qualified?.approvals).toEqual({
       kind: 'listed',
       entries: ['fixture/only-this-harness'],
+      configPath: null,
+      detail: null,
     })
   })
 })

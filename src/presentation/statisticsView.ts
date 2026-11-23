@@ -132,7 +132,10 @@ function emptyView(
   }
 }
 
-/** Headline cost never draws $0 for unavailable/partial-accounting specimens. */
+/**
+ * Headline cost: Unavailable when nobody reported; otherwise the reported or
+ * partial sum. Observed $0 stays `$0.00` (distinct from unknown).
+ */
 export function statisticsCostValue(cost: CostHeadline): string {
   if (cost.kind === 'unavailable') return STATISTICS_COST_UNAVAILABLE
   return `$${cost.amountUsd.toFixed(2)}`

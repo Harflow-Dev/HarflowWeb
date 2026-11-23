@@ -241,7 +241,12 @@ describe('mid-load navigation', () => {
     expect(screen.getByRole('region', { name: 'Task store' })).not.toHaveAttribute(
       'aria-busy',
     )
-    expect(screen.getByText('Harflow runtime 0.9.3 is ready')).toBeInTheDocument()
+    expect(screen.getByText('Harflow runtime is ready')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'MCP registrations are managed separately in Harnesses.',
+      ),
+    ).toBeInTheDocument()
   })
 })
 

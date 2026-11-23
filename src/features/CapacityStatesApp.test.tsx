@@ -180,15 +180,25 @@ describe('Statistics capacity scenarios', () => {
     expect(screen.getByText('Tasks run')).toBeTruthy()
   })
 
-  it('statistics-partial-accounting shows Unavailable cost and the Partial line', async () => {
+  it('statistics-partial-accounting shows the partial cost sum and the Partial line', async () => {
     await openScenario('statistics-partial-accounting')
     expect(
       await screen.findByText(
         'Retained history only. Usage accounting: Partial · 212 of 284 independent executions · 340 execution records.',
       ),
     ).toBeTruthy()
+    expect(screen.getByText('$157.20')).toBeTruthy()
+    expect(
+      screen.getByText(
+        "from 148 of 284 executions; Codex, Vibe and Antigravity don't report cost",
+      ),
+    ).toBeTruthy()
+    expect(screen.getByText('$104.90')).toBeTruthy()
+    expect(screen.getByText('118 of 130 executions')).toBeTruthy()
+    expect(screen.getByText('$52.30')).toBeTruthy()
+    expect(screen.getByText('30 of 38 executions')).toBeTruthy()
     const unavailable = screen.getAllByText(STATISTICS_COST_UNAVAILABLE)
-    expect(unavailable.length).toBeGreaterThan(0)
+    expect(unavailable.length).toBe(3)
     expect(screen.queryByText('$0.00')).toBeNull()
     expect(screen.queryByText('$182.40')).toBeNull()
   })

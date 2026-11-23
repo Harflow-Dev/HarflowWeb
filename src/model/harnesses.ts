@@ -19,6 +19,8 @@ export type HarnessQualificationFact =
   | { readonly kind: 'ready'; readonly label: string }
   | { readonly kind: 'attention'; readonly label: string }
   | { readonly kind: 'not-qualified'; readonly label: string }
+  /** No native qualification target (G-HARNESS); plain label, no glyph. */
+  | { readonly kind: 'plain'; readonly label: string }
   | { readonly kind: 'unknown' }
 
 export type HarnessUnavailableAction = 'mcp-approvals' | 'remove' | 'update'
@@ -27,9 +29,15 @@ export type HarnessUnavailableAction = 'mcp-approvals' | 'remove' | 'update'
  * Tool approvals recorded for one harness.
  * `unknown` is missing data. It is not an empty approved list.
  * `null` on the harness means this row has no approval observation.
+ * `configPath` / `detail` map engine `config_path` / `detail` (mcp-allowlist).
  */
 export type HarnessApprovalsFact =
-  | { readonly kind: 'listed'; readonly entries: readonly string[] }
+  | {
+      readonly kind: 'listed'
+      readonly entries: readonly string[]
+      readonly configPath: string | null
+      readonly detail: string | null
+    }
   | { readonly kind: 'unknown' }
 
 export type SettingsHarnessFact = {
@@ -92,6 +100,7 @@ export function harnessQualificationLabel(
     case 'ready':
     case 'attention':
     case 'not-qualified':
+    case 'plain':
       return qualification.label
     case 'unknown':
       return 'Unknown'

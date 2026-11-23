@@ -44,7 +44,13 @@ describe('Capacity and settings loading skeletons', () => {
     )
     expect(screen.getByText(/Loading settings/)).toBeInTheDocument()
     expect(screen.getByText('Behaviour')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Check for updates' })).toBeDisabled()
+    expect(
+      screen.queryByRole('button', { name: 'Check for updates' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Show backup in Finder' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Inspect task store' })).toBeDisabled()
     expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
     expect(screen.queryAllByRole('switch')).toHaveLength(0)
   })

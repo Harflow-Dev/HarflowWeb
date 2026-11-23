@@ -31,9 +31,30 @@ export type AccountingCoverage = {
   readonly executionRecords: number
 }
 
-/** Fixture-reported cost: observed zero is distinct from unavailable/missing. */
+/**
+ * Contract `cost_coverage` (`available_executions` / `eligible_executions`).
+ * Narrower than accounting_coverage: task-backed non-native executions with a
+ * `cost_usd`. Null `cost_usd` is unknown, never zero
+ * (`statistics-cost-model.v1`).
+ */
+export type CostCoverage = {
+  readonly availableExecutions: number
+  readonly eligibleExecutions: number
+}
+
+/**
+ * Fixture-reported cost: observed zero is distinct from unavailable/missing.
+ * `partial` carries client-derived per-harness coverage counts (grouped by
+ * `requested_harness`); those counts are not engine fields.
+ */
 export type ReportedCost =
   | { readonly kind: 'reported'; readonly amountUsd: number }
+  | {
+      readonly kind: 'partial'
+      readonly amountUsd: number
+      readonly availableExecutions: number
+      readonly eligibleExecutions: number
+    }
   | { readonly kind: 'unavailable' }
 
 /**
@@ -95,6 +116,7 @@ export type StatisticsObservation = {
   readonly rangeLabel: string
   readonly coverage: StatisticsCoverage
   readonly accountingCoverage: AccountingCoverage
+  readonly costCoverage: CostCoverage
   /** Where these mock numbers come from (design specimen / retained window). */
   readonly provenance: string
   readonly units: {

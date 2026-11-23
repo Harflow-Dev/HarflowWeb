@@ -135,7 +135,9 @@ re-observes through `LoadResourcesUseCase` and is disabled while in flight.
 Statistics are read-only overview observations for an explicit typed range —
 not billing, filesystem, or invented engine metrics. Load kinds cover loading,
 empty, unsupported, unavailable (error), ready, and stale; partial accounting
-is observation `accountingCoverage` under ready/stale. Explicit Retry /
+is observation `accountingCoverage` under ready/stale, and
+`cost_coverage` is observation `costCoverage` (Unavailable cost only when
+`available_executions` is 0; partial sums otherwise). Explicit Retry /
 Retry refresh re-observe through `LoadStatisticsUseCase`. Task transcripts are mock presentation
 evidence for an explicit task id — not a public ctl transcript protocol, and
 not follow-up / cancel / retry / copy-resume / approval / steering commands.

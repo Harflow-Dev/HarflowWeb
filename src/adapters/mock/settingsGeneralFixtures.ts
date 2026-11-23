@@ -4,8 +4,9 @@ import type {
 } from '../../model'
 
 /**
- * Facts shown by the approved settings/general specimen: the runtime is
- * ready at 0.9.3 and the task store is compatible. Fixture copy, not a probe.
+ * Facts shown by the approved settings/general specimen (Design be5c743):
+ * runtime ready (version retained on the fact, omitted from the ready-row
+ * drawing) and the task store is compatible. Fixture copy, not a probe.
  */
 export function populatedSettingsGeneralObservation(): SettingsGeneralObservation {
   return {

@@ -137,7 +137,7 @@ export const CAPACITY_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'statistics-partial-accounting',
     label: 'Statistics partial accounting',
     description:
-      'Approved statistics/partial-accounting (Design be78fa4). Cost Unavailable.',
+      'Approved statistics/partial-accounting (Design be5c743). Partial cost sum $157.20.',
     context: readyContext(),
     statistics: statisticsPartialAccountingLoad,
     startOutcome: accepted,

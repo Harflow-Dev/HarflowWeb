@@ -257,7 +257,7 @@
 | Failed-task transcript | Design `task/failed` specimen copy | **Mock-only presentation** — explicit failed status; no running chrome; Retry/Copy resume unavailable |
 | Completed-task transcript | Design `task/done` transcript+summary copy | **Mock-only presentation** — fixture evidence only; tool success ≠ verified authorship |
 | Completed-task Changes | Design `task/done` Changes pane file list + selected diff | **Mock-only presentation** — recorded repository observations; not Git/fs; not authorship proof; independent of task success |
-| Settings general | Design `settings/general` specimen copy | **Mock-only presentation** — shared session appearance only; behaviour/runtime/store unavailable or static facts; not persisted |
+| Settings general | Design `settings/general` specimen (amended `be5c743`) | **Mock-only presentation** — shared session appearance only; ready-row app copy; Inspect task store unavailable; Check for updates / Show backup removed; not persisted |
 | Settings harnesses | Design `settings/harnesses` and `settings/mcp-approvals` | **Mock-only presentation** — independent fixture facts; the disclosure shows that harness’s list only; unknown or missing approvals stay unavailable; no PATH probe, install, registration change, or approval edit |
 | Needs you waiting | Design `needs-you/waiting` approvals and one question | **Mock-only presentation** — fixture requests, not this computer; the Nightly publish card uses the same snapshot as the run detail; task approvals and workflow checkpoints are live through the mock EnginePort; questions stay unavailable |
 | Needs you approval states | Design `56b49cb` `needs-you/approval-stale`, `approval-expired`, `answered-elsewhere`, `checkpoint-stale` | Reuses task approval stack; workflow checkpoints use `attention_checkpoint_id`; menu-bar approval states skipped (no menu-bar surface) |
@@ -293,9 +293,12 @@
 - Success rate and median duration are **suppressed** when coverage is
   incomplete; the client does not derive them from partial populations.
 - All time was retired (Design `be78fa4`, 2026-11-21). Incomplete-coverage
-  sanitization remains for partial-accounting specimens without an All time
-  range.
-- Missing cost (`unavailable`) stays distinct from observed zero cost. Cost is
+  sanitization remains for success/median on incomplete populations.
+- Partial Statistics cost (Design `be5c743`, owner 2026-11-23): when some
+  executions reported cost, the total and per-harness cells show the partial
+  sum; Unavailable only where nobody reported. Observation carries contract
+  `cost_coverage`. Per-harness N of M counts are client-derived (not engine
+  fields). Missing/`null` cost stays distinct from observed zero; cost is
   never inferred from token counts.
 - Harness row labels are fixture presentation labels, not installed/qualified
   backend claims.

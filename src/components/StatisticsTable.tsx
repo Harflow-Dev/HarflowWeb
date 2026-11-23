@@ -78,6 +78,16 @@ function costText(cost: ReportedCost): ReactNode {
   if (cost.kind === 'unavailable') {
     return <span className="hd-faint">Unavailable</span>
   }
+  if (cost.kind === 'partial') {
+    return (
+      <>
+        {formatUsd(cost.amountUsd)}
+        <span className="caption hd-faint hd-gap-cost-cover">
+          {cost.availableExecutions} of {cost.eligibleExecutions} executions
+        </span>
+      </>
+    )
+  }
   return formatUsd(cost.amountUsd)
 }
 

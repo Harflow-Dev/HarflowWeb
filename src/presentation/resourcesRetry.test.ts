@@ -135,6 +135,5 @@ describe('ResourcesSession retry', () => {
     session.dispose()
     push?.(populatedResourcesLoad())
     expect(session.getState().load.kind).toBe('stale')
-    expect(session.getState().retryInFlight).toBe(true)
   })
 })

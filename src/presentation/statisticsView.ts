@@ -1,9 +1,9 @@
 import type {
-  AccountingCoverage,
   CostHeadline,
   StatisticsLoad,
   StatisticsObservation,
 } from '../model'
+import { isPartialAccounting } from './statisticsAccounting'
 import {
   STATISTICS_COST_UNAVAILABLE,
   STATISTICS_EMPTY_TEXT,
@@ -136,15 +136,4 @@ function emptyView(
 export function statisticsCostValue(cost: CostHeadline): string {
   if (cost.kind === 'unavailable') return STATISTICS_COST_UNAVAILABLE
   return `$${cost.amountUsd.toFixed(2)}`
-}
-
-/**
- * True only when some, but not all, eligible executions reported accounting.
- * `available 0 / eligible > 0` is not Partial — no usage-accounting line is drawn.
- */
-export function isPartialAccounting(coverage: AccountingCoverage): boolean {
-  return (
-    coverage.availableExecutions > 0 &&
-    coverage.availableExecutions < coverage.eligibleExecutions
-  )
 }

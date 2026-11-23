@@ -18,11 +18,8 @@ import {
   STATISTICS_UNSUPPORTED_TITLE,
   statisticsStaleBannerText,
 } from './statisticsCopy'
-import {
-  isPartialAccounting,
-  statisticsCostValue,
-  statisticsScreenView,
-} from './statisticsView'
+import { isPartialAccounting } from './statisticsAccounting'
+import { statisticsCostValue, statisticsScreenView } from './statisticsView'
 
 describe('statisticsScreenView', () => {
   it('maps empty, unsupported, and error (unavailable) states', () => {

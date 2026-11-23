@@ -77,8 +77,8 @@ export class ResourcesSession {
     gen: number,
     previous: ResourcesLoad,
   ): void {
-    if (load.kind === 'loading') return
     if (this.disposed || gen !== this.observationEpoch) return
+    if (load.kind === 'loading') return
     if (
       previous.kind === 'stale' &&
       (load.kind === 'unavailable' || load.kind === 'stale')

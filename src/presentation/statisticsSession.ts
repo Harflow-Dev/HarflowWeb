@@ -124,8 +124,8 @@ export class StatisticsSession {
     expectedRange: StatisticsRangeId,
     previous: StatisticsLoad,
   ): void {
-    if (load.kind === 'loading') return
     if (this.disposed || gen !== this.observationEpoch) return
+    if (load.kind === 'loading') return
     if (expectedRange !== this.state.selectedRange) return
     if (
       (load.kind === 'ready' || load.kind === 'stale') &&

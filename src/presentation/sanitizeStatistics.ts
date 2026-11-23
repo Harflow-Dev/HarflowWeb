@@ -5,7 +5,7 @@ import type {
   StatisticsObservation,
   SuccessRateMetric,
 } from '../model'
-import { isPartialAccounting } from './statisticsView'
+import { isPartialAccounting } from './statisticsAccounting'
 
 const INCOMPLETE_SUCCESS: SuccessRateMetric = {
   kind: 'suppressed',

@@ -533,7 +533,9 @@ grant approvals, answer questions, or touch the task store.
   range; stale keeps the last complete snapshot on failure. There is no live
   public ctl statistics adapter in this slice. The unavailable cost headline
   reads **Unavailable** (not `—`) for every ready and stale state, matching
-  the per-harness table.
+  the per-harness table. On a failed stale retry, the Resources banner appends
+  the engine's message (decision 12), while Statistics drops a message equal to
+  its error title.
 - **Owner decision 2026-11-21 (Design `be78fa4`): Statistics period amendment.**
   The Period selector offers only **7 days** and **30 days**, with **30 days**
   selected by default. `All time` is removed from the Web model

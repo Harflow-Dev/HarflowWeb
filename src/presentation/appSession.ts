@@ -224,6 +224,10 @@ export class AppSession extends AppSessionCollaborators {
     this.children.newTask.clearRecentWorkUiCue(nonce)
   }
 
+  focusRecentWorkSection(): void {
+    this.children.newTask.focusRecentWorkSection()
+  }
+
   /** Leaving the task route drops command lifecycle chrome seeded on it. */
   private setRoute(next: AppRoute): void {
     if (this.route === 'task' && next !== 'task') {

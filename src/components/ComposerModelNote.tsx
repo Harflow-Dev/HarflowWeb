@@ -15,8 +15,10 @@ export function ComposerModelNote(props: Props) {
         <button
           type="button"
           className="hd-btn hd-btn--secondary hd-btn--sm"
-          title="Try again is unwired in this mock"
-          onClick={() => undefined}
+          disabled
+          aria-disabled="true"
+          title="Try again is unavailable until listing retry is wired"
+          aria-description="Try again is unavailable until listing retry is wired"
         >
           Try again
         </button>

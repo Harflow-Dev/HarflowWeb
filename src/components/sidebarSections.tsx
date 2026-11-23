@@ -115,7 +115,11 @@ export function TaskSection({
       ref={sectionRef}
       className="hd-section"
       aria-label={label}
-      tabIndex={historyChrome !== null ? -1 : undefined}
+      tabIndex={
+        historyChrome !== null || historyFocus?.focus === 'section'
+          ? -1
+          : undefined
+      }
     >
       <div className="hd-section__head">
         {label}{' '}

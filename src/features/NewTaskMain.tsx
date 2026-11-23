@@ -128,12 +128,7 @@ export function NewTaskMain({ presenter, state }: Props) {
               <button
                 type="button"
                 className="hd-btn hd-btn--secondary hd-btn--sm"
-                onClick={() => {
-                  const recent = document.querySelector(
-                    '[aria-label="Recent work"]',
-                  )
-                  if (recent instanceof HTMLElement) recent.focus()
-                }}
+                onClick={() => presenter.focusRecentWorkSection()}
               >
                 Review Recent work
               </button>

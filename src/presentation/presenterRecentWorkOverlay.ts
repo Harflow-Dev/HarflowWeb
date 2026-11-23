@@ -47,6 +47,18 @@ export class RecentWorkOverlay {
     this.bag.publish({ recentWorkUiCue: null })
   }
 
+  /** Focus the Recent work section (unknown-outcome Review Recent work). */
+  focusSection(): void {
+    this.uiCueNonce += 1
+    this.bag.publish({
+      recentWorkUiCue: {
+        focus: 'section',
+        announce: null,
+        nonce: this.uiCueNonce,
+      },
+    })
+  }
+
   applyContext(
     load: ContextLoad,
     gen: number,

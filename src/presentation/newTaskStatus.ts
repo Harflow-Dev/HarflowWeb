@@ -18,6 +18,9 @@ export function newTaskOptionsAreCustomized(state: NewTaskScreenState): boolean 
 
 const QUALIFICATION_HINT = 'Choose a qualified harness and model.'
 
+export const MODEL_NOT_ACCEPTED_STATUS =
+  'This harness does not accept a model option. Choose Default explicitly.'
+
 /**
  * Composer status copy. Validation and an empty draft outrank a prior
  * accepted/refused outcome so a new draft does not keep the old message.
@@ -52,7 +55,17 @@ export function newTaskStatusMessage(state: NewTaskScreenState): string {
   ) {
     return QUALIFICATION_HINT
   }
+  if (modelNotAccepted(state)) return MODEL_NOT_ACCEPTED_STATUS
   return `Ready to start · ${modelDisplayName(state)}`
+}
+
+function modelNotAccepted(state: NewTaskScreenState): boolean {
+  if (state.context.kind !== 'ready') return false
+  if (state.modelText.trim() === '') return false
+  const harness = state.context.composer.harnesses.find(
+    (h) => h.id === state.selectedHarnessId,
+  )
+  return harness?.acceptsModel === false
 }
 
 export function newTaskQualificationHint(

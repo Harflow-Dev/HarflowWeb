@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import {
   RECENT_CHIP_CHAR_BUDGET,
   fitMiddleTruncatedLabel,
@@ -16,9 +17,14 @@ type Props = {
 
 /** Recent repository chips with middle truncation and optional tip/focus. */
 export function ComposerRepositoryChips(props: Props) {
+  const tipId = useId()
   const current = normalizeRepositoryPath(props.currentPath)
   return (
-    <div className="hd-m04-recents" aria-label="Recent repositories">
+    <div
+      className="hd-m04-recents"
+      role="group"
+      aria-label="Recent repositories"
+    >
       <span className="hd-m04-recents__label">Recent</span>
       {props.recentPaths.map((path) => {
         const name = repositoryPathName(path)
@@ -32,6 +38,7 @@ export function ComposerRepositoryChips(props: Props) {
             type="button"
             className={`hd-m04-chip${selected ? ' is-selected' : ''}${focused ? ' is-focus' : ''}`}
             aria-label={`Recent repository ${name}`}
+            aria-describedby={tip ? tipId : undefined}
             title={tip ? undefined : path}
             disabled={props.disabled}
             onClick={() => props.onPickRecent(path)}
@@ -40,7 +47,11 @@ export function ComposerRepositoryChips(props: Props) {
               {label}
             </span>
             {tip ? (
-              <span className="hd-tooltip hd-m04-chip__tip" role="tooltip">
+              <span
+                id={tipId}
+                className="hd-tooltip hd-m04-chip__tip"
+                role="tooltip"
+              >
                 {path}
               </span>
             ) : null}

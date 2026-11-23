@@ -33,15 +33,14 @@ function applyHarnessAndModelSeed(
   seed: NewTaskScenarioSeed,
 ): void {
   if (seed.selectedHarnessId !== undefined) {
+    const harnessId = asHarnessId(seed.selectedHarnessId)
     const state = presenter.getState().newTask
     const harness =
       state.context.kind === 'ready'
-        ? state.context.composer.harnesses.find(
-            (h) => h.id === asHarnessId(seed.selectedHarnessId!),
-          )
+        ? state.context.composer.harnesses.find((h) => h.id === harnessId)
         : undefined
     if (harness?.available === true) {
-      presenter.selectHarness(asHarnessId(seed.selectedHarnessId))
+      presenter.selectHarness(harnessId)
     }
   }
   if (seed.modelText !== undefined) {

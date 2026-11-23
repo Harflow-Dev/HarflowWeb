@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { unavailableHarnessComposer } from '../adapters/mock/fixtures'
 import {
@@ -92,5 +98,20 @@ describe('Composer harness-open centered specimen', () => {
 
     const start = screen.getByRole('button', { name: 'Start task' })
     expect(start).toBeDisabled()
+    expect(start).toHaveAttribute(
+      'title',
+      'Choose a qualified harness and model.',
+    )
+    expect(start).toHaveAttribute(
+      'aria-description',
+      'Choose a qualified harness and model.',
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onOpenMenu).not.toHaveBeenCalled()
+    expect(onCloseOptions).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole('group', { name: 'Harness and model' }),
+    ).toBeInTheDocument()
   })
 })

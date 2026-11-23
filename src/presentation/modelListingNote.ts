@@ -32,30 +32,61 @@ export function modelListingNote(
       showsRetry: false,
     }
   }
-  const phase = observation ?? listingFromLegacyModels(harness)
-  if (phase.kind === 'not_read') return null
-  if (phase.kind === 'loading') {
+  if (observation === undefined) {
+    return noteFromHarnessFields(harness)
+  }
+  if (observation.kind === 'not_read') return null
+  if (observation.kind === 'loading') {
     return {
       text: 'Loading suggested models… You can still type a model name.',
       showsRetry: false,
     }
   }
-  return noteForListing(phase.listing, harness.label)
+  return noteForListing(observation.listing, harness.label)
 }
 
 export function modelListingSuggestions(
   harness: HarnessOption | null,
   observation: HarnessModelsObservation | undefined,
-): readonly { readonly id: string; readonly label: string; readonly isDefault: boolean }[] {
+): readonly {
+  readonly id: string
+  readonly label: string
+  readonly isDefault: boolean
+}[] {
   if (harness === null || harness.acceptsModel === false) return []
-  const phase = observation ?? listingFromLegacyModels(harness)
-  if (phase.kind !== 'ready') return []
-  if (phase.listing.state !== 'available') return []
-  return phase.listing.models.map((row) => ({
+  if (observation === undefined) {
+    return harness.models.map((m) => ({
+      id: m.id,
+      label: m.label,
+      isDefault: m.default === true,
+    }))
+  }
+  if (observation.kind !== 'ready') return []
+  if (observation.listing.state !== 'available') return []
+  return observation.listing.models.map((row) => ({
     id: row.id,
     label: row.label,
     isDefault: row.default === true,
   }))
+}
+
+/** Derive note copy from harness fields when no modelsListing observation exists. */
+function noteFromHarnessFields(
+  harness: HarnessOption,
+): ModelListingNoteView | null {
+  if (harness.notInstalled === true) {
+    return {
+      text: `${harness.label} wasn't found on your PATH — starting this harness may fail.`,
+      showsRetry: false,
+    }
+  }
+  if (harness.models.length === 0) {
+    return {
+      text: `${harness.label} lists no models. You can still type a model name.`,
+      showsRetry: false,
+    }
+  }
+  return null
 }
 
 function noteForListing(
@@ -156,47 +187,4 @@ function unavailableNote(
   const sentence = unavailableReasonSentence(reason, source, name)
   const middle = sentence === null ? '' : `${sentence} `
   return `Suggested models aren't available. ${middle}You can still type a model name.`
-}
-
-function listingFromLegacyModels(
-  harness: HarnessOption,
-): HarnessModelsObservation {
-  if (harness.notInstalled === true) {
-    return {
-      kind: 'ready',
-      listing: emptyListing(harness.id, 'not_installed'),
-    }
-  }
-  return {
-    kind: 'ready',
-    listing: {
-      ...emptyListing(harness.id, 'available'),
-      models: harness.models.map((m) => ({
-        id: m.id,
-        label: m.label,
-        default: m.default ?? null,
-        effort_levels: null,
-      })),
-    },
-  }
-}
-
-function emptyListing(
-  backend: string,
-  state: BackendModelsListing['state'],
-): BackendModelsListing {
-  return {
-    backend,
-    state,
-    reason: null,
-    source: null,
-    scope: 'user',
-    advisory: true,
-    harness_version: null,
-    source_observed_at: null,
-    observed_at: '2026-11-15T00:00:00Z',
-    truncated: false,
-    dropped_count: 0,
-    models: [],
-  }
 }

@@ -140,9 +140,14 @@ export function applyRecentWorkContext(
   const pathSeed = uninitialized
     ? pathForRepository(load.composer, nextSelections.selectedRepositoryId)
     : undefined
-  const modelSeed = uninitialized
-    ? (nextSelections.selectedModelId ?? '')
-    : undefined
+  const modelMoved =
+    nextSelections.selectedHarnessId !== prior.selectedHarnessId ||
+    nextSelections.selectedModelId !== prior.selectedModelId
+  // Keep free-text and selected id aligned when reconcile changes either.
+  const modelSeed =
+    uninitialized || modelMoved
+      ? (nextSelections.selectedModelId ?? '')
+      : undefined
   host.publish({
     recentWorkFirstPage: firstPage,
     context: mergedReadyContext(

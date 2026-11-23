@@ -165,7 +165,8 @@ export type StartTaskRequest = {
   readonly prompt: string
   readonly repositoryId: RepositoryId
   readonly harnessId: HarnessId
-  readonly modelId: ModelId
+  /** Null means Default — leave the model choice to the harness. */
+  readonly modelId: ModelId | null
   readonly access: AccessLevel
 }
 

@@ -5,6 +5,7 @@ import {
   REPO_PATH_MCP,
 } from '../adapters/mock/repositoryPickerFixtures'
 import {
+  RECENT_CHIP_CHAR_BUDGET,
   fitMiddleTruncatedLabel,
   isRepositoryPathMissing,
   middleTruncateName,
@@ -42,6 +43,25 @@ describe('fitMiddleTruncatedLabel', () => {
     expect(fitted.length).toBeLessThanOrEqual(36)
     expect(fitted).toContain('…')
     expect(fitted.endsWith('9b41d7')).toBe(true)
+  })
+
+  it('keeps the onboarding name whole under RECENT_CHIP_CHAR_BUDGET', () => {
+    const onboarding = 'customer-onboarding-service-integration-tests'
+    expect(onboarding.length).toBe(45)
+    expect(fitMiddleTruncatedLabel(onboarding, RECENT_CHIP_CHAR_BUDGET)).toBe(
+      onboarding,
+    )
+    const worktree =
+      'harflow-mac-repository-picker-recent-chips-review-e2f0c3'
+    expect(worktree.length).toBeGreaterThan(RECENT_CHIP_CHAR_BUDGET)
+    const fitted = fitMiddleTruncatedLabel(worktree, RECENT_CHIP_CHAR_BUDGET)
+    expect(fitted).toContain('…')
+    expect(fitted.length).toBeLessThanOrEqual(RECENT_CHIP_CHAR_BUDGET)
+  })
+
+  it('does not return two characters when maxChars is at most one', () => {
+    expect(fitMiddleTruncatedLabel('abcdefgh', 0)).toBe('')
+    expect(fitMiddleTruncatedLabel('abcdefgh', 1).length).toBeLessThanOrEqual(1)
   })
 })
 

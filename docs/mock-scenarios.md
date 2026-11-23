@@ -78,7 +78,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Partial sidebar | Incomplete coverage note (proposal) |
 | Submit accepted | Outcome ≈ `ctl-launch-run-accepted` |
 | Submit refused | Outcome ≈ `ctl-launch-run-refused`; draft kept |
-| Submit unknown | Outcome ≈ `ctl-launch-run-unknown`; draft kept; Start and selections locked; no second launch; no Review Recent work navigation |
+| Submit unknown | Outcome ≈ `ctl-launch-run-unknown`; draft kept; Start and selections locked; no second launch; Review Recent work focuses the sidebar Recent work section |
 | Stale response | Holds start; remount/dispose, then “Resolve held start” — late accept ignored |
 | Composer loading | Design `new-task/centered-loading` — observation `qualification: checking` |
 | Composer unqualified | Design `new-task/centered-unqualified` — `qualification: unqualified` |

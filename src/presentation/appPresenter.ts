@@ -158,6 +158,8 @@ export type AppPresenter = {
   /** Explicit Retry older work for the Recent work listing. */
   retryOlderRecentWork(): void
   clearRecentWorkUiCue(nonce?: number): void
+  /** Focus the sidebar Recent work section (unknown-outcome Review). */
+  focusRecentWorkSection(): void
 }
 
 type Deps = {

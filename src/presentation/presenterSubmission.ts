@@ -1,5 +1,10 @@
 import type { StartTaskUseCase } from '../application'
-import { asModelId, type StartTaskOutcome, type TaskId } from '../model'
+import {
+  asModelId,
+  type ModelId,
+  type StartTaskOutcome,
+  type TaskId,
+} from '../model'
 import {
   isRepositoryPathMissing,
   normalizeRepositoryPath,
@@ -96,15 +101,9 @@ function commitTypedPathIfNeeded(
   return true
 }
 
-function resolveModelId(state: NewTaskScreenState) {
+/** Empty free text = Default (null on the wire). Non-empty text is sent as-is. */
+export function resolveModelId(state: NewTaskScreenState): ModelId | null {
   const text = state.modelText.trim()
-  if (text !== '') return asModelId(text)
-  if (state.selectedModelId !== null) return state.selectedModelId
-  if (state.context.kind === 'ready') {
-    const harness = state.context.composer.harnesses.find(
-      (h) => h.id === state.selectedHarnessId,
-    )
-    if (harness?.defaultModelId != null) return harness.defaultModelId
-  }
-  return asModelId('default')
+  if (text === '') return null
+  return asModelId(text)
 }

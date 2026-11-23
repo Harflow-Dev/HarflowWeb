@@ -48,6 +48,7 @@ export type NewTaskPresenter = {
   submit(): void
   retryOlderRecentWork(): void
   clearRecentWorkUiCue(nonce?: number): void
+  focusRecentWorkSection(): void
 }
 
 type Deps = {
@@ -87,5 +88,6 @@ export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
     submit: () => session.submit(),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
     clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),
+    focusRecentWorkSection: () => session.focusRecentWorkSection(),
   }
 }

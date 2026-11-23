@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { REPOSITORY_MISSING_STATUS } from '../presentation/repositoryPath'
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 
 /** Path input and missing-folder hint for the New task repository picker. */
 export function ComposerRepositoryPathField(props: Props) {
+  const errorId = useId()
   return (
     <div className="hd-m04-repo__field">
       <input
@@ -18,6 +20,8 @@ export function ComposerRepositoryPathField(props: Props) {
         value={props.path}
         placeholder="/path/to/repo"
         aria-label="Repository path"
+        aria-invalid={props.pathInvalid ? true : undefined}
+        aria-describedby={props.pathInvalid ? errorId : undefined}
         disabled={props.disabled}
         onChange={(event) => props.onPath(event.target.value)}
         onBlur={() => props.onCommit()}
@@ -29,7 +33,7 @@ export function ComposerRepositoryPathField(props: Props) {
         }}
       />
       {props.pathInvalid ? (
-        <span className="hd-field__hint hd-m04-repo__error">
+        <span className="hd-field__hint hd-m04-repo__error" id={errorId}>
           {REPOSITORY_MISSING_STATUS}
         </span>
       ) : null}

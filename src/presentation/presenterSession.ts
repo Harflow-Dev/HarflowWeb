@@ -116,6 +116,10 @@ export class PresenterSession {
     this.recentWork.clearCue(nonce)
   }
 
+  focusRecentWorkSection(): void {
+    this.recentWork.focusSection()
+  }
+
   setAppearance(appearance: Appearance): void {
     this.publish(this.withCanSubmit({ appearance }))
   }

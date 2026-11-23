@@ -857,13 +857,13 @@ grant approvals, answer questions, or touch the task store.
   truncation (`presentation/repositoryPath.ts`). Choose folder… picks the
   last existing fixture path (HarflowWeb).
 - Unknown start outcome locks the draft and settings, blocks retry, and
-  offers **Review Recent work**, which focuses the sidebar Recent work
-  section (design navigates to a history fixture; Web has no separate
-  history route).
+  offers **Review Recent work**, which publishes a Recent work UI cue with
+  focus `section` so the sidebar section becomes focusable and receives
+  focus (design navigates to a history fixture; Web has no separate history
+  route).
 - Prompt grow-to-cap sets `data-prompt-grow` (`one` | `growing` | `capped`)
   from scrollHeight arithmetic; jsdom does not load app CSS, so feature
-  tests assert the attribute and seeded draft length rather than computed
-  style.
+  tests stub `scrollHeight` when asserting growing/capped.
 - **Gap:** Web repository ids remain mock server-repo labels with optional
   fixture `path` for the picker. There is no public ctl repository-path
   contract; existence is fixture-only. Start still sends `repositoryId` only
@@ -871,7 +871,11 @@ grant approvals, answer questions, or touch the task store.
   are remembered per repository” remains unimplemented (one global selection
   set).
 - **Gap:** Listing retry does not re-observe `backend-models.v1` through
-  EnginePort in this slice (no dedicated observe method yet).
+  EnginePort in this slice (no dedicated observe method yet). `Try again` is
+  drawn disabled until that exists.
+- **Gap (design not implemented):** Escape does not return focus to the
+  Suggested models button after closing the list; click-outside does not
+  close suggestions. Both remain open for a later slice.
 
 ## Unresolved questions
 

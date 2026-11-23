@@ -1,4 +1,11 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PreviewShell } from '../composition'
 import {
@@ -17,6 +24,24 @@ async function mount(scenarioId: string): Promise<void> {
   await screen.findByRole('form', { name: 'New task' })
 }
 
+function stubScrollHeight(px: number): () => void {
+  const proto = HTMLTextAreaElement.prototype
+  const prior = Object.getOwnPropertyDescriptor(proto, 'scrollHeight')
+  Object.defineProperty(proto, 'scrollHeight', {
+    configurable: true,
+    get() {
+      return px
+    },
+  })
+  return () => {
+    if (prior === undefined) {
+      Reflect.deleteProperty(proto, 'scrollHeight')
+    } else {
+      Object.defineProperty(proto, 'scrollHeight', prior)
+    }
+  }
+}
+
 describe('centered New task scenarios', () => {
   it('new-task-centered-ready enables Start with the ready draft', async () => {
     await mount('new-task-centered-ready')
@@ -29,25 +54,35 @@ describe('centered New task scenarios', () => {
     )
   })
 
-  it('new-task-centered-growing seeds the growing draft and prompt-grow attribute', async () => {
-    await mount('new-task-centered-growing')
-    const prompt = screen.getByLabelText('Task prompt')
-    await waitFor(() => {
-      expect(prompt).toHaveAttribute('data-prompt-grow')
-    })
-    expect(prompt.value.length).toBeGreaterThan(CENTERED_READY_DRAFT.length)
+  it('new-task-centered-growing classifies prompt-grow as growing', async () => {
+    const restore = stubScrollHeight(80)
+    try {
+      await mount('new-task-centered-growing')
+      const prompt = screen.getByLabelText('Task prompt')
+      await waitFor(() => {
+        expect(prompt).toHaveAttribute('data-prompt-grow', 'growing')
+      })
+      expect(prompt.value.length).toBeGreaterThan(CENTERED_READY_DRAFT.length)
+    } finally {
+      restore()
+    }
   })
 
-  it('new-task-centered-capped seeds the capped draft and prompt-grow attribute', async () => {
-    await mount('new-task-centered-capped')
-    const prompt = screen.getByLabelText('Task prompt')
-    await waitFor(() => {
-      expect(prompt).toHaveAttribute('data-prompt-grow')
-    })
-    expect(prompt).toHaveValue(CENTERED_CAPPED_DRAFT)
+  it('new-task-centered-capped classifies prompt-grow as capped', async () => {
+    const restore = stubScrollHeight(200)
+    try {
+      await mount('new-task-centered-capped')
+      const prompt = screen.getByLabelText('Task prompt')
+      await waitFor(() => {
+        expect(prompt).toHaveAttribute('data-prompt-grow', 'capped')
+      })
+      expect(prompt).toHaveValue(CENTERED_CAPPED_DRAFT)
+    } finally {
+      restore()
+    }
   })
 
-  it('new-task-centered-unknown locks controls and offers Review Recent work', async () => {
+  it('new-task-centered-unknown locks controls and focuses Recent work on Review', async () => {
     await mount('new-task-centered-unknown')
     await waitFor(() => {
       expect(document.querySelector('.hw-compose-status')).toHaveTextContent(
@@ -56,9 +91,14 @@ describe('centered New task scenarios', () => {
     })
     expect(screen.getByLabelText('Task prompt')).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Start task' })).toBeDisabled()
-    expect(
-      screen.getByRole('button', { name: 'Review Recent work' }),
-    ).toBeInTheDocument()
+    const review = screen.getByRole('button', { name: 'Review Recent work' })
+    fireEvent.click(review)
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute(
+        'aria-label',
+        'Recent work',
+      )
+    })
   })
 
   it('new-task-centered-options opens Task options', async () => {
@@ -84,9 +124,8 @@ describe('centered New task scenarios', () => {
     await mount('new-task-centered-model-unavailable')
     const panel = screen.getByRole('group', { name: 'Harness and model' })
     expect(panel).toHaveTextContent("Codex's model cache wasn't found.")
-    expect(
-      within(panel).getByRole('button', { name: 'Try again' }),
-    ).toBeInTheDocument()
+    const retry = within(panel).getByRole('button', { name: 'Try again' })
+    expect(retry).toBeDisabled()
   })
 
   it('new-task-centered-model-not-installed shows the PATH note', async () => {
@@ -166,5 +205,6 @@ describe('centered New task scenarios', () => {
     expect(screen.getByRole('button', { name: 'Start task' })).toBeDisabled()
     const field = screen.getByLabelText('Repository path')
     expect(field.className).toContain('is-invalid')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
   })
 })

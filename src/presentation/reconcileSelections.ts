@@ -140,6 +140,8 @@ function pickModel(
   preferred: ModelId | null,
 ): ModelId | null {
   if (harness === null) return null
+  // No model option — keep Default (null), never invent an id.
+  if (harness.acceptsModel === false) return null
   if (preferred !== null && harness.models.some((m) => m.id === preferred)) {
     return preferred
   }

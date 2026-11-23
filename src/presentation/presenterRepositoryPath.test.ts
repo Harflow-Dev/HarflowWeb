@@ -88,4 +88,12 @@ describe('repository path commit', () => {
     applyRepositoryPath(host, REPO_PATH_MCP)
     expect(host.getState().repositoryPathInvalid).toBe(false)
   })
+
+  it('keeps the repository id when the committed path is blank', () => {
+    const host = hostState({ repositoryPath: '' })
+    const id = host.getState().selectedRepositoryId
+    applyRepositoryPathCommit(host)
+    expect(host.getState().selectedRepositoryId).toBe(id)
+    expect(host.getState().repositoryPathInvalid).toBe(false)
+  })
 })

@@ -38,10 +38,12 @@ export function fitMiddleTruncatedLabel(
   name: string,
   maxChars: number,
 ): string {
+  if (maxChars <= 0) return ''
   if (name.length <= maxChars) return name
+  if (maxChars === 1) return '…'
   let lo = 1
   let hi = name.length - 1
-  let best = `${name.charAt(0)}…`
+  let best = '…'
   while (lo <= hi) {
     const mid = (lo + hi) >> 1
     const candidate = middleTruncateName(name, mid)

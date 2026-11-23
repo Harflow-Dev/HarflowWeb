@@ -91,8 +91,7 @@ export function applyRepositoryPath(host: EditHost, path: string): void {
 export function applyRepositoryPathCommit(host: EditHost): void {
   if (host.optionsLocked()) return
   const state = host.getState()
-  // A path that matches a known repository option keeps that id — never treat
-  // it as missing, and never replace an id-based selection with a bare path.
+  const path = normalizeRepositoryPath(state.repositoryPath)
   const matchedId = repositoryIdForPath(state, state.repositoryPath)
   if (matchedId !== null) {
     host.publish({
@@ -101,13 +100,34 @@ export function applyRepositoryPathCommit(host: EditHost): void {
     })
     return
   }
+  // Blank field: keep any id selection (id-based pick, or option with no path).
+  if (path === '') {
+    host.publish({ repositoryPathInvalid: false })
+    return
+  }
+  const selected = state.selectedRepositoryId
+  const selectedOption =
+    state.context.kind === 'ready' && selected !== null
+      ? state.context.composer.repositories.find((r) => r.id === selected)
+      : undefined
+  if (selectedOption !== undefined && selectedOption.path === undefined) {
+    const existing =
+      state.context.kind === 'ready'
+        ? (state.context.composer.existingRepositoryPaths ?? [])
+        : []
+    host.publish({
+      repositoryPathInvalid:
+        existing.length > 0 && isRepositoryPathMissing(path, existing),
+    })
+    return
+  }
   const existing =
     state.context.kind === 'ready'
       ? (state.context.composer.existingRepositoryPaths ?? [])
       : []
   const invalid =
-    existing.length > 0 &&
-    isRepositoryPathMissing(state.repositoryPath, existing)
+    existing.length > 0 && isRepositoryPathMissing(path, existing)
+  // Non-empty typed path that does not match the selected option — clear id.
   host.publish({
     repositoryPathInvalid: invalid,
     selectedRepositoryId: null,
@@ -133,8 +153,12 @@ export function applyHarness(host: EditHost, id: HarnessId): void {
   if (host.optionsLocked() || state.context.kind !== 'ready') return
   const harness = state.context.composer.harnesses.find((h) => h.id === id)
   if (!harness || !harness.available) return
-  const modelId = harness.defaultModelId ?? harness.models[0]?.id ?? null
   const accessOk = harness.accessLevels.includes(state.selectedAccess)
+  // Harnesses that do not accept a model option stay on Default (empty text).
+  const modelId =
+    harness.acceptsModel === false
+      ? null
+      : (harness.defaultModelId ?? harness.models[0]?.id ?? null)
   host.publish({
     selectedHarnessId: id,
     selectedModelId: modelId,

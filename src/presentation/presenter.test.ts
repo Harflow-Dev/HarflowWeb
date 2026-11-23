@@ -30,6 +30,7 @@ import {
 import { stubCapabilityPorts } from '../adapters/mock/stubCapabilityPorts'
 import type { ComposerContext } from '../model'
 import { createNewTaskPresenter } from './presenter'
+import { newTaskStatusMessage } from './newTaskStatus'
 import {
   DEFAULT_APPROVALS,
   DEFAULT_EFFORT,
@@ -719,6 +720,63 @@ describe('NewTaskPresenter', () => {
     expect(presenter.getState().selectedAccess).toBe('edit_repo')
     presenter.setPrompt('compatible')
     expect(presenter.getState().canSubmit).toBe(true)
+    presenter.dispose()
+  })
+
+  it('lets Mistral Vibe start with Default and no model option', async () => {
+    const { port, starts } = createTestEngine()
+    const presenter = createPresenter(port)
+    presenter.start()
+    await flush()
+    presenter.selectHarness(asHarnessId('vibe'))
+    expect(presenter.getState().modelText).toBe('')
+    expect(presenter.getState().selectedModelId).toBeNull()
+    presenter.setPrompt('vibe task')
+    expect(presenter.getState().canSubmit).toBe(true)
+    expect(newTaskStatusMessage(presenter.getState())).toMatch(
+      /^Ready to start/,
+    )
+    presenter.setModelText('typed-anyway')
+    expect(presenter.getState().canSubmit).toBe(false)
+    expect(newTaskStatusMessage(presenter.getState())).toBe(
+      'This harness does not accept a model option. Choose Default explicitly.',
+    )
+    presenter.selectDefaultModel()
+    expect(presenter.getState().canSubmit).toBe(true)
+    presenter.submit()
+    await flush()
+    expect(starts[0]?.harnessId).toBe(asHarnessId('vibe'))
+    expect(starts[0]?.modelId).toBeNull()
+    presenter.dispose()
+  })
+
+  it('syncs modelText when reconcile removes the selected harness', async () => {
+    const { port, publish } = createTestEngine()
+    const presenter = createPresenter(port)
+    presenter.start()
+    await flush()
+    presenter.selectHarness(asHarnessId('claude'))
+    presenter.selectModel(asModelId('haiku-5'))
+    expect(presenter.getState().modelText).toBe('haiku-5')
+
+    publish(
+      readyWith({
+        repositories: MOCK_REPOSITORIES,
+        harnesses: MOCK_HARNESSES.filter((h) => h.id === asHarnessId('opencode')),
+        accessOptions: MOCK_ACCESS,
+        selectedRepositoryId: asRepositoryId('repo-mcp'),
+        selectedHarnessId: asHarnessId('opencode'),
+        selectedModelId: asModelId('claude-sonnet-5'),
+        selectedAccess: 'edit_repo',
+        qualification: 'ready',
+      }),
+    )
+
+    expect(presenter.getState().selectedHarnessId).toBe(asHarnessId('opencode'))
+    expect(presenter.getState().selectedModelId).toBe(
+      asModelId('claude-sonnet-5'),
+    )
+    expect(presenter.getState().modelText).toBe('claude-sonnet-5')
     presenter.dispose()
   })
 })

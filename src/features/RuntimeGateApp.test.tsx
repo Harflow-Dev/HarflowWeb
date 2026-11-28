@@ -280,4 +280,186 @@ describe('Harness runtime gate scenarios', () => {
     })
     expect(screen.getByRole('status').textContent).toBe(announced)
   })
+
+  it('under install_required starts no route-surface observations until ready', async () => {
+    const mock = createMockEngine('harness-runtime-install-required')
+    const observeStatistics = vi.spyOn(mock.engine, 'observeStatistics')
+    const observeWorkflows = vi.spyOn(mock.engine, 'observeWorkflows')
+    const observeResources = vi.spyOn(mock.engine, 'observeResources')
+    const observeSettings = vi.spyOn(mock.engine, 'observeSettingsGeneral')
+    const observeHarnesses = vi.spyOn(mock.engine, 'observeHarnesses')
+    const observeContext = vi.spyOn(mock.engine, 'observeContext')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(observeStatistics).not.toHaveBeenCalled()
+    expect(observeWorkflows).not.toHaveBeenCalled()
+    expect(observeResources).not.toHaveBeenCalled()
+    expect(observeSettings).not.toHaveBeenCalled()
+    expect(observeHarnesses).not.toHaveBeenCalled()
+    expect(observeContext).not.toHaveBeenCalled()
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeStatistics).toHaveBeenCalledTimes(1)
+    expect(observeWorkflows).toHaveBeenCalledTimes(1)
+    expect(observeResources).toHaveBeenCalledTimes(1)
+    expect(observeSettings).toHaveBeenCalledTimes(1)
+    expect(observeHarnesses).toHaveBeenCalledTimes(1)
+    expect(observeContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('under updating observes the sidebar listing', async () => {
+    const mock = createMockEngine('harness-runtime-updating')
+    const observeContext = vi.spyOn(mock.engine, 'observeContext')
+    const observeStatistics = vi.spyOn(mock.engine, 'observeStatistics')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(observeContext).toHaveBeenCalled()
+    expect(observeStatistics).not.toHaveBeenCalled()
+  })
+
+  it('pane actions and submit do nothing under a gate', async () => {
+    const mock = createMockEngine('harness-runtime-install-required')
+    const startTask = vi.spyOn(mock.engine, 'startTask')
+    const observeTaskChanges = vi.spyOn(mock.engine, 'observeTaskChanges')
+    const observeTaskEvents = vi.spyOn(mock.engine, 'observeTaskEvents')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.submit()
+      presenter.setTaskChangesPaneOpen(true)
+      presenter.revealTaskEventsFacts('usage')
+      presenter.loadTaskEarlierEvents()
+      presenter.retryOlderRecentWork()
+      await flushMicrotasks()
+    })
+    expect(startTask).not.toHaveBeenCalled()
+    expect(observeTaskChanges).not.toHaveBeenCalled()
+    expect(observeTaskEvents).not.toHaveBeenCalled()
+  })
+
+  it('retains an incoming task link under install_required and opens once on ready', async () => {
+    const mock = createMockEngine('harness-runtime-install-required')
+    const observeTask = vi.spyOn(mock.engine, 'observeTask')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(RUNTIME_GATE_HELD_TASK_ID, 'link')
+      await flushMicrotasks()
+    })
+    expect(observeTask).not.toHaveBeenCalled()
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeTask).toHaveBeenCalledTimes(1)
+    expect(observeTask.mock.calls[0]?.[0]).toBe(RUNTIME_GATE_HELD_TASK_ID)
+  })
+
+  it('after dispose/restart under deep_link_held does not observeTask until ready', async () => {
+    const mock = createMockEngine('harness-runtime-deep-link-held')
+    const observeTask = vi.spyOn(mock.engine, 'observeTask')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(RUNTIME_GATE_HELD_TASK_ID)
+      await flushMicrotasks()
+    })
+    expect(observeTask).not.toHaveBeenCalled()
+    await act(async () => {
+      presenter.dispose()
+      presenter.start()
+      await flushMicrotasks()
+    })
+    expect(observeTask).not.toHaveBeenCalled()
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeTask).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks work after restart until the gate observation is confirmed', async () => {
+    const mock = createMockEngine('populated')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().runtimeGate.load.kind).toBe('ready')
+    // Dispose/start without flushing: kept ready visual, not yet confirmed.
+    presenter.dispose()
+    presenter.start()
+    expect(presenter.getState().runtimeGate.load.kind).toBe('ready')
+    expect(presenter.getState().runtimeGate.observationConfirmed).toBe(false)
+    presenter.navigate('statistics')
+    expect(presenter.getState().route).toBe('new-task')
+    // Stub/microtask ready counts as confirmation (E).
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().runtimeGate.observationConfirmed).toBe(true)
+    presenter.navigate('statistics')
+    expect(presenter.getState().route).toBe('statistics')
+  })
+
+  it('marks ignored nav items aria-disabled under a gate', async () => {
+    const mock = createMockEngine('harness-runtime-listing')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    const statistics = await screen.findByRole('button', { name: 'Statistics' })
+    expect(statistics.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('announces unavailable again after Retry goes through loading', async () => {
+    const mock = createMockEngine('harness-runtime-install-required')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      mock.publishRuntimeGate({
+        kind: 'unavailable',
+        message: 'Runtime unreachable.',
+      })
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    const first = screen.getByRole('status').textContent
+    expect(first).toContain('Runtime unreachable.')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Retry/i }))
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      mock.publishRuntimeGate({
+        kind: 'unavailable',
+        message: 'Runtime still unreachable.',
+      })
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(screen.getByRole('status').textContent).toContain(
+      'Runtime still unreachable.',
+    )
+  })
+
 })

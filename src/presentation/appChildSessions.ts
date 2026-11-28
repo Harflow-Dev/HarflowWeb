@@ -151,22 +151,6 @@ export function subscribeAppChildSessions(
   children.runtimeGate.subscribe(onChange)
 }
 
-export function startAppChildSessions(children: AppChildSessions): void {
-  children.newTask.start()
-  children.workflows.start()
-  children.resources.start()
-  children.statistics.start()
-  children.task.start()
-  children.harnesses.start()
-  children.settingsGeneral.start()
-  children.needsYou.start()
-  children.workflowEditor.start()
-  children.workflowExecution.start()
-  children.parallelGroup.start()
-  children.pendingLaunches.start()
-  children.runtimeGate.start()
-}
-
 export function disposeAppChildSessions(children: AppChildSessions): void {
   children.newTask.dispose()
   children.workflows.dispose()

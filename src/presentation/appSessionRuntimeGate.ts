@@ -1,8 +1,25 @@
 import type { RuntimeGateLoad, TaskId } from '../model'
+import type { RuntimeGateScreenState } from './runtimeGateState'
 
-/** While any gate other than ready is showing, navigation and sessions stay idle. */
-export function runtimeGateBlocksWork(load: RuntimeGateLoad): boolean {
-  return load.kind !== 'ready'
+/**
+ * While any gate other than ready shows — or the observation is not yet
+ * confirmed since start — navigation and runtime work stay idle.
+ */
+export function runtimeGateBlocksWork(
+  state: RuntimeGateScreenState,
+): boolean {
+  if (!state.observationConfirmed) return true
+  return state.load.kind !== 'ready'
+}
+
+/** Sidebar listing + Needs you may observe only under these gates. */
+export function runtimeGateAllowsSidebarListing(
+  load: RuntimeGateLoad,
+): boolean {
+  return (
+    load.kind === 'gate' &&
+    (load.state.kind === 'updating' || load.state.kind === 'update_failed')
+  )
 }
 
 export function isDeepLinkHeldGate(

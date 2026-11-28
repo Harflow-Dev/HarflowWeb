@@ -10,46 +10,58 @@ type Ephemeral = {
     readonly kind: 'unavailable' | 'announce'
     readonly text: string
   }): void
-  clear(): void
+  /** Clear only a gate announce note; leave unrelated unavailable notes. */
+  clearAnnounce(): void
 }
 
 /**
  * Announce each gate-to-gate transition once through the ephemeral
- * StatusRegion note. Bootstrap `loading` and the first painted gate are not
- * announced (status stays in the pane). Clearing on ready restores route
- * loadingNote to the single live region.
+ * StatusRegion note. Bootstrap loading records a key so the next state can
+ * announce; the first painted gate after that loading is still silent
+ * (checking copy is already in the pane). Loading itself never announces.
+ * Transition history survives Retry→loading; reset only on ready or a new
+ * presenter lifetime.
  */
 export function useRuntimeGateAnnounce(
   view: RuntimeGateScreenView,
   ephemeral: Ephemeral,
 ): void {
   const prevKey = useRef<string | null>(null)
-  const announceKey =
-    view.kind === 'gate' && view.stateKind === 'loading'
-      ? null
-      : runtimeGateAnnounceKey(view)
-  const announceText =
-    view.kind === 'gate' && view.stateKind === 'loading'
-      ? null
-      : runtimeGateAnnounceText(view)
+  const silencedFirstGate = useRef(false)
+  const announceKey = runtimeGateAnnounceKey(view)
+  const announceText = runtimeGateAnnounceText(view)
   useEffect(() => {
-    if (announceKey === null || announceText === null) {
+    if (view.kind === 'hidden') {
       if (prevKey.current !== null) {
         prevKey.current = null
+        silencedFirstGate.current = false
         queueMicrotask(() => {
-          ephemeral.clear()
+          ephemeral.clearAnnounce()
         })
       }
       return
     }
+    if (announceKey === null || announceText === null) return
     if (prevKey.current === announceKey) return
-    const hadPriorGate = prevKey.current !== null
+    const prior = prevKey.current
+    const nextKind = view.stateKind
     prevKey.current = announceKey
-    // First painted gate: record key only; status is already in the pane.
-    if (!hadPriorGate) return
+    // Bootstrap: first key (usually loading) — record only.
+    if (prior === null) return
+    // Loading is never announced (checking copy is already in the pane).
+    if (nextKind === 'loading') return
+    // First real gate after initial loading: silent.
+    if (
+      !silencedFirstGate.current &&
+      prior.startsWith('loading\0')
+    ) {
+      silencedFirstGate.current = true
+      return
+    }
+    silencedFirstGate.current = true
     const text = announceText
     queueMicrotask(() => {
       ephemeral.show({ kind: 'announce', text })
     })
-  }, [announceKey, announceText, ephemeral])
+  }, [view, announceKey, announceText, ephemeral])
 }

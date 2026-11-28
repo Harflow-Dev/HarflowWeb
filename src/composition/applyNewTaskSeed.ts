@@ -7,6 +7,7 @@ import { applyPendingLaunchSeed } from './applyPendingLaunchSeed'
 import { whenLoaded } from './applySeedWhenLoaded'
 import { applyTaskOpenSeed } from './applyTaskOpenSeed'
 import { applyWorkflowSeeds } from './applyWorkflowSeeds'
+import { previewSeedGateReady } from './previewSeedGate'
 
 /**
  * Applies preview-only presentation chrome after context is ready.
@@ -34,13 +35,7 @@ function seedCanApply(
   state: AppScreenState,
   seed: NewTaskScenarioSeed,
 ): boolean {
-  const gate = state.runtimeGate.load
-  if (gate.kind === 'ready') return true
-  return (
-    gate.kind === 'gate' &&
-    gate.state.kind === 'deep_link_held' &&
-    seed.openTaskId !== undefined
-  )
+  return previewSeedGateReady(state, seed)
 }
 
 function applySeedBody(

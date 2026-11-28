@@ -41,6 +41,7 @@ type Props = {
   readonly onOpenParallelGroup: (groupId: ParallelGroupId) => void
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
+  readonly navigationDisabled?: boolean
 }
 
 /** Expanded sidebar scroll: gate line, or nav + optional Running/Recent. */
@@ -66,6 +67,7 @@ export function SidebarScrollBody({
   onOpenParallelGroup,
   onUnavailable,
   onRetryOlder,
+  navigationDisabled = false,
 }: Props) {
   if (gateLine) {
     return (
@@ -83,6 +85,7 @@ export function SidebarScrollBody({
             needsYou={needsYou}
             needsYouLoading={needsYouLoading}
             onNavigate={onNavigate}
+            navigationDisabled={navigationDisabled}
           />
         ))}
       </nav>
@@ -103,6 +106,7 @@ export function SidebarScrollBody({
           onOpenParallelGroup={onOpenParallelGroup}
           onUnavailable={onUnavailable}
           onRetryOlder={onRetryOlder}
+          navigationDisabled={navigationDisabled}
         />
       )}
     </>
@@ -123,6 +127,7 @@ function SidebarTaskLists({
   onOpenParallelGroup,
   onUnavailable,
   onRetryOlder,
+  navigationDisabled = false,
 }: {
   readonly runningCount: number
   readonly runningRows: readonly SidebarEntry[]
@@ -140,6 +145,7 @@ function SidebarTaskLists({
   readonly onOpenParallelGroup: (groupId: ParallelGroupId) => void
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
+  readonly navigationDisabled?: boolean
 }) {
   return (
     <>
@@ -154,6 +160,7 @@ function SidebarTaskLists({
         onOpenTask={onOpenTask}
         onOpenParallelGroup={onOpenParallelGroup}
         onUnavailable={onUnavailable}
+        navigationDisabled={navigationDisabled}
       />
       <TaskSection
         label="Recent work"
@@ -169,6 +176,7 @@ function SidebarTaskLists({
         onOpenParallelGroup={onOpenParallelGroup}
         onUnavailable={onUnavailable}
         onRetryOlder={onRetryOlder}
+        navigationDisabled={navigationDisabled}
       />
     </>
   )

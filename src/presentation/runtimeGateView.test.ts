@@ -23,6 +23,7 @@ function gateState(
 ): RuntimeGateScreenState {
   return {
     load,
+    observationConfirmed: true,
     actionInFlight,
     retainedStatus: null,
     unknownBlocksRetry: false,

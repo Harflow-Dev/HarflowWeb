@@ -55,7 +55,10 @@ export function AppFeature({ presenter }: Props) {
   const runtimeGateSidebar =
     runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
   const gateShowing = runtimeGateView.kind === 'gate'
-  useRuntimeGateAnnounce(runtimeGateView, ephemeral)
+  useRuntimeGateAnnounce(runtimeGateView, {
+    show: (note) => ephemeral.show(note),
+    clearAnnounce: () => ephemeral.clearAnnounce(),
+  })
 
   const resolvedTheme =
     newTask.appearance === 'system'
@@ -103,7 +106,7 @@ export function AppFeature({ presenter }: Props) {
           onCollapse={(collapsed) => presenter.setSidebarCollapsed(collapsed)}
           onAppearance={(appearance) => presenter.setAppearance(appearance)}
           onNavigate={(route) => presenter.navigate(route)}
-          onOpenTask={(taskId) => presenter.openTask(taskId)}
+          onOpenTask={(taskId) => presenter.openTask(taskId, 'sidebar')}
           onOpenParallelGroup={(groupId) => presenter.openParallelGroup(groupId)}
           onUnavailable={(label) =>
             ephemeral.show({ kind: 'unavailable', text: label })
@@ -112,6 +115,7 @@ export function AppFeature({ presenter }: Props) {
           inert={dialogOpen}
           showPendingLaunches={showPendingLaunches}
           runtimeGateSidebar={runtimeGateSidebar}
+          navigationDisabled={gateShowing}
         />
         <main
           ref={setMainElement}

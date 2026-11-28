@@ -24,7 +24,13 @@ function fakePresenter(initial: { editor: Kind; task: Kind }): Fake {
     ({
       workflowEditor: { workflowId: editorId, load: { kind: editor } },
       task: { selectedTaskId: taskId, load: { kind: task } },
-      runtimeGate: { load: { kind: 'ready' } },
+      runtimeGate: {
+        load: { kind: 'ready' },
+        observationConfirmed: true,
+        actionInFlight: false,
+        retainedStatus: null,
+        unknownBlocksRetry: false,
+      },
     }) as unknown as AppScreenState
   const emit = () => {
     for (const listener of [...listeners]) listener(state())

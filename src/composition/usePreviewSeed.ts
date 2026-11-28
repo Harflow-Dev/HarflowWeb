@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { NewTaskScenarioSeed } from '../adapters/mock'
 import type { AppPresenter, AppScreenState } from '../presentation'
 import { applyNewTaskSeed } from './applyNewTaskSeed'
+import { previewSeedGateReady } from './previewSeedGate'
 
 /** Applies a scenario seed once context and the runtime gate allow it. */
 export function usePreviewSeed(
@@ -30,11 +31,5 @@ function previewSeedReady(
   seed: NewTaskScenarioSeed,
 ): boolean {
   if (state.newTask.context.kind !== 'ready') return false
-  const gate = state.runtimeGate.load
-  if (gate.kind === 'ready') return true
-  return (
-    gate.kind === 'gate' &&
-    gate.state.kind === 'deep_link_held' &&
-    seed.openTaskId !== undefined
-  )
+  return previewSeedGateReady(state, seed)
 }

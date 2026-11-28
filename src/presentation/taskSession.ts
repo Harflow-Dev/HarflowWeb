@@ -21,10 +21,8 @@ import {
   type TaskOverflowChrome,
   type TaskScreenState,
 } from './taskState'
-import {
-  applyHeldTaskSelection,
-  type TaskHoldSession,
-} from './taskSessionHold'
+import { applyHeldTaskSelection } from './taskSessionHold'
+import { taskHoldHost, taskPaneHost } from './taskSessionHosts'
 import {
   withComposerEdgeScrollEnd,
   withFollowUpDraft,
@@ -45,7 +43,6 @@ import {
 import {
   runRevealEventsFacts,
   runSetChangesPaneOpen,
-  type PaneActionsHost,
 } from './taskSessionPaneActions'
 import {
   afterTaskLoad,
@@ -84,6 +81,11 @@ export class TaskSession {
   private readonly paneMemory = new PaneMemory()
   /** The selection came back with remembered pane choices (no default open). */
   private paneRestored = false
+  /**
+   * Explicit deep-link hold: survives dispose/start and blocks observeTask /
+   * pane observation until openTask releases it.
+   */
+  private selectionHeld = false
   private readonly listeners = new Set<TaskListener>()
   private readonly loadTask: LoadTaskUseCase
   private readonly capability: MessagingCapabilityWatch
@@ -140,7 +142,7 @@ export class TaskSession {
   start(): void {
     this.closed = false
     this.capability.start()
-    if (this.state.selectedTaskId) {
+    if (this.state.selectedTaskId && !this.selectionHeld) {
       this.beginObservation(this.state.selectedTaskId)
     }
   }
@@ -156,6 +158,7 @@ export class TaskSession {
 
   openTask(taskId: TaskId): void {
     if (this.closed) return
+    this.selectionHeld = false
     if (
       taskId === this.state.selectedTaskId &&
       this.observation &&
@@ -169,11 +172,14 @@ export class TaskSession {
 
   /** Deep-link hold: selection without observeTask. */
   holdSelection(taskId: TaskId): void {
-    applyHeldTaskSelection(this as never as TaskHoldSession, taskId)
+    // Set before publish so a nested emit → task.start() cannot auto-observe.
+    this.selectionHeld = true
+    applyHeldTaskSelection(this.buildHoldHost(), taskId)
   }
 
   setChangesPaneOpen(open: boolean): void {
-    runSetChangesPaneOpen(this as never as PaneActionsHost, open)
+    if (this.selectionHeld) return
+    runSetChangesPaneOpen(this.buildPaneHost(), open)
   }
 
   /** Open Events and expand a facts group (top-bar chip). */
@@ -181,7 +187,8 @@ export class TaskSession {
     group: EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ): void {
-    runRevealEventsFacts(this as never as PaneActionsHost, group, options)
+    if (this.selectionHeld) return
+    runRevealEventsFacts(this.buildPaneHost(), group, options)
   }
 
   seedFollowUpDraft(draft: string): void {
@@ -232,6 +239,7 @@ export class TaskSession {
   }
 
   loadEarlierEvents(): void {
+    if (this.selectionHeld) return
     if (this.commit(nextEarlierEventsState(this.state))) {
       this.panes.beginOlder()
     }
@@ -291,7 +299,35 @@ export class TaskSession {
     for (const listener of this.listeners) listener(this.state)
   }
 
+  private buildHoldHost() {
+    return taskHoldHost({
+      isClosed: () => this.closed,
+      getEpoch: () => this.observationEpoch,
+      setEpoch: (value) => {
+        this.observationEpoch = value
+      },
+      getObservation: () => this.observation,
+      setObservation: (value) => {
+        this.observation = value
+      },
+      getPanes: () => this.panes,
+      getState: () => this.state,
+      publish: (next) => this.publish(next),
+    })
+  }
+
+  private buildPaneHost() {
+    return taskPaneHost({
+      isClosed: () => this.closed,
+      getState: () => this.state,
+      getPanes: () => this.panes,
+      getPaneMemory: () => this.paneMemory,
+      publish: (next) => this.publish(next),
+    })
+  }
+
   private beginObservation(taskId: TaskId): void {
+    this.selectionHeld = false
     this.observationEpoch += 1
     const gen = this.observationEpoch
     this.observation?.cancel()

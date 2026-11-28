@@ -44,6 +44,7 @@ type Props = {
   readonly onOpenParallelGroup: (groupId: ParallelGroupId) => void
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
+  readonly navigationDisabled?: boolean
 }
 
 /** Expanded sidebar shell: brand, scroll body, settings foot. */
@@ -78,6 +79,7 @@ export function ExpandedSidebar(props: Props) {
           onOpenParallelGroup={props.onOpenParallelGroup}
           onUnavailable={props.onUnavailable}
           onRetryOlder={props.onRetryOlder}
+          navigationDisabled={props.navigationDisabled === true}
         />
       </div>
       <SidebarFoot
@@ -85,6 +87,7 @@ export function ExpandedSidebar(props: Props) {
         appearance={props.appearance}
         onNavigate={props.onNavigate}
         onAppearance={props.onAppearance}
+        navigationDisabled={props.navigationDisabled === true}
       />
     </aside>
   )
@@ -118,11 +121,13 @@ function SidebarFoot({
   appearance,
   onNavigate,
   onAppearance,
+  navigationDisabled = false,
 }: {
   readonly activeRoute: AppRoute
   readonly appearance: Appearance
   readonly onNavigate: (route: AppRoute) => void
   readonly onAppearance: (appearance: Appearance) => void
+  readonly navigationDisabled?: boolean
 }) {
   return (
     <div className="hd-sidebar__foot">
@@ -133,7 +138,11 @@ function SidebarFoot({
         }
         style={{ flex: 1 }}
         aria-current={activeRoute === 'settings' ? 'page' : undefined}
-        onClick={() => onNavigate('settings')}
+        aria-disabled={navigationDisabled || undefined}
+        onClick={() => {
+          if (navigationDisabled) return
+          onNavigate('settings')
+        }}
       >
         <Icon name="settings" />
         <span className="hd-nav-item__label">Settings</span>

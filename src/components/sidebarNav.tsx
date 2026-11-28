@@ -40,12 +40,14 @@ export function ExpandedNavItem({
   needsYou,
   needsYouLoading = false,
   onNavigate,
+  navigationDisabled = false,
 }: {
   item: (typeof NAV)[number]
   activeRoute: AppRoute
   needsYou: NeedsYouBadge
   needsYouLoading?: boolean
   onNavigate: (route: AppRoute) => void
+  navigationDisabled?: boolean
 }) {
   const active = isAppRoute(item.id) && item.id === activeRoute
   const body = (
@@ -68,7 +70,11 @@ export function ExpandedNavItem({
         type="button"
         className="hd-nav-item is-active"
         aria-current="page"
-        onClick={() => onNavigate(item.id)}
+        aria-disabled={navigationDisabled || undefined}
+        onClick={() => {
+          if (navigationDisabled) return
+          onNavigate(item.id)
+        }}
       >
         {body}
       </button>
@@ -79,7 +85,11 @@ export function ExpandedNavItem({
     <button
       type="button"
       className="hd-nav-item"
-      onClick={() => onNavigate(item.id)}
+      aria-disabled={navigationDisabled || undefined}
+      onClick={() => {
+        if (navigationDisabled) return
+        onNavigate(item.id)
+      }}
     >
       {body}
     </button>
@@ -97,6 +107,7 @@ export function CollapsedRail({
   inert,
   navItems = NAV,
   runtimeGateSidebar = 'hidden',
+  navigationDisabled = false,
 }: {
   appearance: Appearance
   activeRoute: AppRoute
@@ -109,9 +120,9 @@ export function CollapsedRail({
   navItems?: typeof NAV
   /** When gate_line, hide nav items and the Running count (design). */
   runtimeGateSidebar?: RuntimeGateSidebarMode
+  navigationDisabled?: boolean
 }) {
   const gateLine = runtimeGateSidebar === 'gate_line'
-  const railCount = gateLine ? 0 : runningCount
   return (
     <aside className="hd-rail" aria-label="Sidebar" inert={inert || undefined}>
       <div className="hd-rail__top">
@@ -140,16 +151,20 @@ export function CollapsedRail({
                 className={active ? 'hd-rail-item is-active' : 'hd-rail-item'}
                 aria-label={name}
                 aria-current={active ? 'page' : undefined}
+                aria-disabled={navigationDisabled || undefined}
                 title={name}
-                onClick={() => onNavigate(route)}
+                onClick={() => {
+                  if (navigationDisabled) return
+                  onNavigate(route)
+                }}
               >
                 <Icon name={item.icon} />
-                {item.id === 'new-task' && railCount > 0 ? (
+                {item.id === 'new-task' && runningCount > 0 ? (
                   <span
                     className="hd-rail-item__badge"
-                    aria-label={`${railCount} running`}
+                    aria-label={`${runningCount} running`}
                   >
-                    {railCount}
+                    {runningCount}
                   </span>
                 ) : null}
                 {item.id === 'needs-you' && needsYouVisible(needsYou) ? (
@@ -168,8 +183,12 @@ export function CollapsedRail({
           }
           aria-label="Settings"
           aria-current={activeRoute === 'settings' ? 'page' : undefined}
+          aria-disabled={navigationDisabled || undefined}
           title="Settings"
-          onClick={() => onNavigate('settings')}
+          onClick={() => {
+            if (navigationDisabled) return
+            onNavigate('settings')
+          }}
         >
           <Icon name="settings" />
         </button>

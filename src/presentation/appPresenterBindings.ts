@@ -29,7 +29,7 @@ function bindNavigation(session: AppSession): Pick<
     openPendingLaunch: (id) => session.openPendingLaunch(id),
     openWorkflowEditor: (id) => session.openWorkflowEditor(id),
     closeWorkflowEditor: () => session.closeWorkflowEditor(),
-    openTask: (taskId) => session.openTask(taskId),
+    openTask: (taskId, source) => session.openTask(taskId, source),
   }
 }
 

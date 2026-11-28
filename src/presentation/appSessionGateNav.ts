@@ -15,13 +15,15 @@ import type { AppRoute } from './appState'
 import * as parallelNav from './appSessionParallel'
 import { isDeepLinkHeldGate } from './appSessionRuntimeGate'
 
+export type TaskOpenSource = 'link' | 'sidebar'
+
 export type GateNavHost = {
   readonly children: AppChildSessions
   readonly nav: parallelNav.AppNavContext
   route: AppRoute
   heldTaskId: TaskId | null
-  /** openTask deferred while the gate observation is still loading. */
-  deferredOpenTaskId: TaskId | null
+  /** Incoming task link retained across every non-ready gate. */
+  incomingTaskLinkId: TaskId | null
   gateBlocksWork(): boolean
   setRoute(route: AppRoute): void
   emit(): void
@@ -37,8 +39,8 @@ export type GateNavBindings = {
   setRouteField(route: AppRoute): void
   getHeldTaskId(): TaskId | null
   setHeldTaskId(id: TaskId | null): void
-  getDeferredOpenTaskId(): TaskId | null
-  setDeferredOpenTaskId(id: TaskId | null): void
+  getIncomingTaskLinkId(): TaskId | null
+  setIncomingTaskLinkId(id: TaskId | null): void
   gateBlocksWork(): boolean
   setRoute(route: AppRoute): void
   emit(): void
@@ -62,11 +64,11 @@ export function gateNavHostFromBindings(b: GateNavBindings): GateNavHost {
     set heldTaskId(value: TaskId | null) {
       b.setHeldTaskId(value)
     },
-    get deferredOpenTaskId() {
-      return b.getDeferredOpenTaskId()
+    get incomingTaskLinkId() {
+      return b.getIncomingTaskLinkId()
     },
-    set deferredOpenTaskId(value: TaskId | null) {
-      b.setDeferredOpenTaskId(value)
+    set incomingTaskLinkId(value: TaskId | null) {
+      b.setIncomingTaskLinkId(value)
     },
     gateBlocksWork: () => b.gateBlocksWork(),
     setRoute: (route) => b.setRoute(route),
@@ -110,23 +112,29 @@ export function gateOpenWorkflowExecution(
   host.emit()
 }
 
-export function gateOpenTask(host: GateNavHost, taskId: TaskId): void {
-  const load = host.children.runtimeGate.getState().load
-  // Bootstrap loading: remember the open and apply when ready (not a real gate).
-  if (load.kind === 'loading') {
-    host.deferredOpenTaskId = taskId
-    return
-  }
+/**
+ * Open a task. Sidebar clicks are ignored under a gate. Incoming links
+ * (harflow://task/… and seed openTaskId) are retained across every non-ready
+ * state and open once ready.
+ */
+export function gateOpenTask(
+  host: GateNavHost,
+  taskId: TaskId,
+  source: TaskOpenSource = 'link',
+): void {
   if (host.gateBlocksWork()) {
-    if (!isDeepLinkHeldGate(load)) return
-    host.heldTaskId = taskId
-    host.deferredOpenTaskId = null
-    host.children.task.holdSelection(taskId)
-    host.emit()
+    if (source === 'sidebar') return
+    host.incomingTaskLinkId = taskId
+    const load = host.children.runtimeGate.getState().load
+    if (isDeepLinkHeldGate(load)) {
+      host.heldTaskId = taskId
+      host.children.task.holdSelection(taskId)
+      host.emit()
+    }
     return
   }
   host.heldTaskId = null
-  host.deferredOpenTaskId = null
+  host.incomingTaskLinkId = null
   parallelNav.openTask(host.nav, taskId)
 }
 

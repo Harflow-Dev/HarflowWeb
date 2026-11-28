@@ -11,15 +11,16 @@ import {
   buildAppSnapshot,
   createAppChildSessions,
   disposeAppChildSessions,
-  startAppChildSessions,
   subscribeAppChildSessions,
   type AppSessionDeps,
 } from './appChildSessions'
 import {
-  closeParallelGroup,
-  closePendingLaunches,
-  closeWorkflowExecution,
-} from './appNavigation'
+  initialChildStartFlags,
+  restartRouteSurfacesIfReady,
+  startRuntimeGateSession,
+  syncChildSessionsToGate,
+  type ChildStartFlags,
+} from './appChildSessionStart'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
 import * as parallelNav from './appSessionParallel'
 import { AppSessionCollaborators } from './appSessionCollaborators'
@@ -34,6 +35,7 @@ import {
   gateOpenWorkflowExecution,
   gateOpenWorkflowRun,
   type GateNavHost,
+  type TaskOpenSource,
 } from './appSessionGateNav'
 import {
   runtimeGateBlocksWork,
@@ -61,10 +63,11 @@ export class AppSession extends AppSessionCollaborators {
   private settingsSection: SettingsSection = 'general'
   private readonly listeners = new Set<AppListener>()
   private snapshot: AppScreenState
-  /** Deep-link task id held while a runtime gate is showing (not sidebar clicks). */
+  /** Deep-link task id held while a runtime gate is showing (not sidebar). */
   private heldTaskId: TaskId | null = null
-  /** openTask while gate observation is still loading; applied on ready. */
-  private deferredOpenTaskId: TaskId | null = null
+  /** Incoming task link retained across every non-ready gate. */
+  private incomingTaskLinkId: TaskId | null = null
+  private childStarts: ChildStartFlags = initialChildStartFlags()
 
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
@@ -113,10 +116,24 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   start(): void {
-    startAppChildSessions(this.children)
+    this.childStarts = initialChildStartFlags()
+    startRuntimeGateSession(this.children)
+    // Kept ready visual: reload open runs/tasks immediately (pre-deferral
+    // start() behaviour). Navigation still waits on observationConfirmed.
+    restartRouteSurfacesIfReady(this.children, this.childStarts)
+    // Re-attach deep-link hold after dispose before observation answers.
+    const load = this.children.runtimeGate.getState().load
+    this.heldTaskId = syncHeldTaskFromGate(
+      load,
+      this.heldTaskId,
+      this.children.task.getState().selectedTaskId,
+      (id) => this.children.task.holdSelection(id),
+    )
+    syncChildSessionsToGate(this.children, this.childStarts)
   }
 
   dispose(): void {
+    this.childStarts = initialChildStartFlags()
     disposeAppChildSessions(this.children)
   }
 
@@ -128,8 +145,8 @@ export class AppSession extends AppSessionCollaborators {
     gateOpenWorkflowExecution(this.navHost(), id)
   }
 
-  openTask(taskId: TaskId): void {
-    gateOpenTask(this.navHost(), taskId)
+  openTask(taskId: TaskId, source: TaskOpenSource = 'link'): void {
+    gateOpenTask(this.navHost(), taskId, source)
   }
 
   openParallelGroup(id: ParallelGroupId): void {
@@ -153,16 +170,19 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   selectStatisticsRange(range: StatisticsRangeId): void {
+    if (this.gateBlocksWork()) return
     this.children.statistics.selectRange(range)
   }
 
   /** Explicit Resources Retry (unavailable / stale). */
   retryResources(): void {
+    if (this.gateBlocksWork()) return
     this.children.resources.retry()
   }
 
   /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
   retryStatistics(): void {
+    if (this.gateBlocksWork()) return
     this.children.statistics.retry()
   }
 
@@ -172,13 +192,43 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   selectSettingsSection(section: SettingsSection): void {
+    if (this.gateBlocksWork()) return
     if (this.settingsSection === section) return
     this.settingsSection = section
     this.emit()
   }
 
   setExpandedHarness(id: string | null): void {
+    if (this.gateBlocksWork()) return
     this.children.harnesses.setExpandedId(id)
+  }
+
+  override submit(): void {
+    if (this.gateBlocksWork()) return
+    super.submit()
+  }
+
+  override retryOlderRecentWork(): void {
+    if (this.gateBlocksWork()) return
+    super.retryOlderRecentWork()
+  }
+
+  override setTaskChangesPaneOpen(open: boolean): void {
+    if (this.gateBlocksWork()) return
+    super.setTaskChangesPaneOpen(open)
+  }
+
+  override revealTaskEventsFacts(
+    group: import('./taskTopbarChips').EventsFactsRevealId,
+    options?: { readonly moveFocus?: boolean },
+  ): void {
+    if (this.gateBlocksWork()) return
+    super.revealTaskEventsFacts(group, options)
+  }
+
+  override loadTaskEarlierEvents(): void {
+    if (this.gateBlocksWork()) return
+    super.loadTaskEarlierEvents()
   }
 
   /** Leaving the task route drops command lifecycle chrome seeded on it. */
@@ -197,7 +247,7 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   private gateBlocksWork(): boolean {
-    return runtimeGateBlocksWork(this.children.runtimeGate.getState().load)
+    return runtimeGateBlocksWork(this.children.runtimeGate.getState())
   }
 
   private navHost(): GateNavHost {
@@ -212,9 +262,9 @@ export class AppSession extends AppSessionCollaborators {
       setHeldTaskId: (id) => {
         this.heldTaskId = id
       },
-      getDeferredOpenTaskId: () => this.deferredOpenTaskId,
-      setDeferredOpenTaskId: (id) => {
-        this.deferredOpenTaskId = id
+      getIncomingTaskLinkId: () => this.incomingTaskLinkId,
+      setIncomingTaskLinkId: (id) => {
+        this.incomingTaskLinkId = id
       },
       gateBlocksWork: () => this.gateBlocksWork(),
       setRoute: (route) => this.setRoute(route),
@@ -229,28 +279,28 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   private emit(): void {
-    const load = this.children.runtimeGate.getState().load
-    this.heldTaskId = syncHeldTaskFromGate(
-      load,
-      this.heldTaskId,
-      this.children.task.getState().selectedTaskId,
-      (id) => this.children.task.holdSelection(id),
-    )
-    if (!runtimeGateBlocksWork(load)) {
-      if (this.heldTaskId !== null) {
-        const id = this.heldTaskId
-        this.heldTaskId = null
-        this.deferredOpenTaskId = null
-        closeWorkflowExecution(this.children.workflowExecution)
-        closeParallelGroup(this.children.parallelGroup)
-        closePendingLaunches(this.children.pendingLaunches)
-        this.setRoute('task')
-        this.children.task.openTask(id)
-      } else if (this.deferredOpenTaskId !== null) {
-        const id = this.deferredOpenTaskId
-        this.deferredOpenTaskId = null
-        parallelNav.openTask(this.nav, id)
-      }
+    const gate = this.children.runtimeGate.getState()
+    const blocks = runtimeGateBlocksWork(gate)
+    const releasing = !blocks
+      ? (this.heldTaskId ?? this.incomingTaskLinkId)
+      : null
+    // Clear before sync so a nested emit from child start cannot open twice.
+    // Hold so TaskSession.start skips auto-observe; openTask is the one opener.
+    if (releasing !== null) {
+      this.heldTaskId = null
+      this.incomingTaskLinkId = null
+      this.children.task.holdSelection(releasing)
+    }
+    syncChildSessionsToGate(this.children, this.childStarts)
+    if (blocks) {
+      this.heldTaskId = syncHeldTaskFromGate(
+        gate.load,
+        this.heldTaskId,
+        this.children.task.getState().selectedTaskId,
+        (id) => this.children.task.holdSelection(id),
+      )
+    } else if (releasing !== null) {
+      parallelNav.openTask(this.nav, releasing)
     }
     this.snapshot = this.buildSnapshot()
     for (const listener of this.listeners) listener(this.snapshot)

@@ -47,6 +47,8 @@ type Props = {
   readonly showPendingLaunches?: boolean
   /** Managed-runtime gate sidebar chrome (Design harness-runtime/*). */
   readonly runtimeGateSidebar?: RuntimeGateSidebarMode
+  /** Nav items and task rows ignored under a gate (aria-disabled). */
+  readonly navigationDisabled?: boolean
 }
 
 export function Sidebar({
@@ -71,6 +73,7 @@ export function Sidebar({
   inert = false,
   showPendingLaunches = false,
   runtimeGateSidebar = 'hidden',
+  navigationDisabled = false,
 }: Props) {
   const runningCount = sidebar?.running.length ?? 0
   const recentRows =
@@ -98,6 +101,7 @@ export function Sidebar({
         inert={inert}
         navItems={navItems}
         runtimeGateSidebar={runtimeGateSidebar}
+        navigationDisabled={navigationDisabled}
       />
     )
   }
@@ -128,6 +132,7 @@ export function Sidebar({
       onOpenParallelGroup={onOpenParallelGroup}
       onUnavailable={onUnavailable}
       onRetryOlder={onRetryOlderRecentWork ?? null}
+      navigationDisabled={navigationDisabled}
     />
   )
 }

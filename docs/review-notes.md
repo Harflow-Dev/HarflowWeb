@@ -880,9 +880,20 @@ grant approvals, answer questions, or touch the task store.
   `loadingNote`. Transitions announce once via the ephemeral StatusRegion
   announce note; the gate itself is not a live region (one-live-region rule).
   After an action, focus moves to the gate heading (`tabIndex={-1}`).
-- While any gate other than ready is showing, navigation and task observation
-  do not start. A task link records selection only; when the gate becomes ready
-  the held task opens normally. Sidebar nav clicks under a gate are ignored.
+- Owner rule: while any gate other than ready shows, nothing reads from or acts
+  on the runtime behind it. The only exceptions are the reads the drawings show
+  behind the gate: the sidebar's populated Recent work and Running lists on
+  updating and update-failed (the installed runtime was kept), and their Needs
+  you count. For every other gate (loading, install_required, update_required,
+  installing, failed, listing, unavailable), even those wait. Route-surface
+  children (new-task context/listing, workflows, resources, statistics,
+  harnesses, settings general, Needs you, task messaging) start once the gate
+  is first ready; under updating / update-failed only the listing and Needs you
+  reads start early. Submit, Retry older work, and task pane actions are gated
+  the same way. An incoming task link (`harflow://task/<id>` or seed
+  `openTaskId`) is retained across every non-ready state and opens once ready;
+  sidebar clicks under a gate are ignored (aria-disabled). deep_link_held keeps
+  an explicit held selection without observeTask until ready.
 - Listing failure keeps the runtime qualified (`listing` phase `failed`) and
   shows the engine message as status with Retry loading work (accepted
   deviation 2026-11-14 / O4). Preview: `harness-runtime-listing-failed`.

@@ -2,7 +2,7 @@ import type { ObservationHandle, TaskId } from '../model'
 import { initialTaskState, type TaskScreenState } from './taskState'
 
 export type TaskHoldSession = {
-  closed: boolean
+  readonly closed: boolean
   observationEpoch: number
   observation: ObservationHandle | null
   readonly panes: { stopChanges(): void; stopEvents(): void }

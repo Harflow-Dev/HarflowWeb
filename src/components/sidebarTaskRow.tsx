@@ -38,6 +38,7 @@ export function TaskRow({
   onOpenTask,
   onOpenParallelGroup,
   onUnavailable,
+  navigationDisabled = false,
 }: {
   row: SidebarRow
   done: boolean
@@ -45,6 +46,7 @@ export function TaskRow({
   onOpenTask: (taskId: TaskId) => void
   onOpenParallelGroup: (groupId: ParallelGroupId) => void
   onUnavailable: (label: string) => void
+  navigationDisabled?: boolean
 }) {
   const groupId = row.mappedParallelGroupId
   const taskId = row.mappedTaskId
@@ -56,7 +58,11 @@ export function TaskRow({
         className={className}
         data-history-row-id={row.id}
         aria-current={active ? 'page' : undefined}
-        onClick={() => onOpenParallelGroup(groupId)}
+        aria-disabled={navigationDisabled || undefined}
+        onClick={() => {
+          if (navigationDisabled) return
+          onOpenParallelGroup(groupId)
+        }}
       >
         <Glyph glyph={row.glyph} label={glyphLabel(row.glyph)} />
         <span className="hd-task-row__title">{row.title}</span>
@@ -71,7 +77,11 @@ export function TaskRow({
         className={className}
         data-history-row-id={row.id}
         aria-current={active ? 'page' : undefined}
-        onClick={() => onOpenTask(taskId)}
+        aria-disabled={navigationDisabled || undefined}
+        onClick={() => {
+          if (navigationDisabled) return
+          onOpenTask(taskId)
+        }}
       >
         <Glyph glyph={row.glyph} label={glyphLabel(row.glyph)} />
         <span className="hd-task-row__title">{row.title}</span>

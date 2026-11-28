@@ -72,6 +72,7 @@ export function TaskSection({
   onOpenParallelGroup,
   onUnavailable,
   onRetryOlder = null,
+  navigationDisabled = false,
 }: {
   label: string
   count?: number
@@ -90,6 +91,7 @@ export function TaskSection({
   onOpenParallelGroup: (groupId: ParallelGroupId) => void
   onUnavailable: (label: string) => void
   onRetryOlder?: (() => void) | null
+  navigationDisabled?: boolean
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -144,6 +146,7 @@ export function TaskSection({
               onOpenTask={onOpenTask}
               onOpenParallelGroup={onOpenParallelGroup}
               onUnavailable={onUnavailable}
+              navigationDisabled={navigationDisabled}
             />
           )
         })}

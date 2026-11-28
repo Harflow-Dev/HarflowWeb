@@ -26,6 +26,10 @@ import {
   type TaskHoldSession,
 } from './taskSessionHold'
 import {
+  withComposerEdgeScrollEnd,
+  withFollowUpDraft,
+} from './taskSessionSeedFields'
+import {
   clearedCommandChrome,
   closedTaskDialogState,
   openedTaskDialogState,
@@ -34,11 +38,15 @@ import {
   withSeededCommandChrome,
 } from './taskSessionChrome'
 import {
-  closedChangesPaneState,
   loadingTaskScreenState,
   seededChangesChromeState,
   PaneMemory,
 } from './taskSessionPane'
+import {
+  runRevealEventsFacts,
+  runSetChangesPaneOpen,
+  type PaneActionsHost,
+} from './taskSessionPaneActions'
 import {
   afterTaskLoad,
   eventsObservationDesired,
@@ -47,8 +55,6 @@ import {
   nextPaneTabState,
   nextSelectedEntryState,
   nextSelectedTurnState,
-  openedPaneState,
-  revealEventsFactsState,
 } from './taskSessionPaneOpen'
 import {
   cancelledQueuedMessageState,
@@ -163,23 +169,11 @@ export class TaskSession {
 
   /** Deep-link hold: selection without observeTask. */
   holdSelection(taskId: TaskId): void {
-    applyHeldTaskSelection(this as unknown as TaskHoldSession, taskId)
+    applyHeldTaskSelection(this as never as TaskHoldSession, taskId)
   }
 
   setChangesPaneOpen(open: boolean): void {
-    if (this.closed || open === this.state.changesPaneOpen) return
-    if (!open) {
-      this.panes.stopChanges()
-      this.panes.stopEvents()
-      this.publish(closedChangesPaneState(this.state))
-      this.paneMemory.remember(this.state)
-      return
-    }
-    const opened = openedPaneState(this.state)
-    this.publish(opened.next)
-    this.paneMemory.remember(this.state)
-    if (opened.observeChanges) this.panes.beginChanges()
-    if (opened.observeEvents) this.panes.beginEvents()
+    runSetChangesPaneOpen(this as never as PaneActionsHost, open)
   }
 
   /** Open Events and expand a facts group (top-bar chip). */
@@ -187,27 +181,17 @@ export class TaskSession {
     group: EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ): void {
-    if (this.closed) return
-    const opened = revealEventsFactsState(this.state, group, options)
-    this.publish(opened.next)
-    this.paneMemory.remember(this.state)
-    // Events already open and observed keeps its loaded pages.
-    const beginEvents =
-      opened.beginEventsOnly ||
-      opened.observeEvents ||
-      !this.panes.hasEventsObservation()
-    if (opened.observeChanges) this.panes.beginChanges()
-    if (beginEvents) this.panes.beginEvents()
+    runRevealEventsFacts(this as never as PaneActionsHost, group, options)
   }
 
   seedFollowUpDraft(draft: string): void {
     if (this.closed) return
-    this.publish({ ...this.state, followUpDraft: draft })
+    this.publish(withFollowUpDraft(this.state, draft))
   }
 
   seedComposerEdgeScrollEnd(scrollEnd: boolean): void {
     if (this.closed) return
-    this.publish({ ...this.state, composerEdgeScrollEnd: scrollEnd })
+    this.publish(withComposerEdgeScrollEnd(this.state, scrollEnd))
   }
 
   seedTaskCommandChrome(id: TaskId, chrome: TaskCommandChrome): void {

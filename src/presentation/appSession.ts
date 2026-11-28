@@ -25,6 +25,7 @@ import * as parallelNav from './appSessionParallel'
 import { AppSessionCollaborators } from './appSessionCollaborators'
 import {
   gateNavigate,
+  gateNavHostFromBindings,
   gateOpenParallelGroup,
   gateOpenPendingLaunch,
   gateOpenPendingLaunches,
@@ -62,6 +63,8 @@ export class AppSession extends AppSessionCollaborators {
   private snapshot: AppScreenState
   /** Deep-link task id held while a runtime gate is showing (not sidebar clicks). */
   private heldTaskId: TaskId | null = null
+  /** openTask while gate observation is still loading; applied on ready. */
+  private deferredOpenTaskId: TaskId | null = null
 
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
@@ -198,32 +201,31 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   private navHost(): GateNavHost {
-    const session = this
-    return {
+    return gateNavHostFromBindings({
       children: this.children,
       nav: this.nav,
-      get route() {
-        return session.route
+      getRoute: () => this.route,
+      setRouteField: (route) => {
+        this.route = route
       },
-      set route(value: AppRoute) {
-        session.route = value
+      getHeldTaskId: () => this.heldTaskId,
+      setHeldTaskId: (id) => {
+        this.heldTaskId = id
       },
-      get heldTaskId() {
-        return session.heldTaskId
+      getDeferredOpenTaskId: () => this.deferredOpenTaskId,
+      setDeferredOpenTaskId: (id) => {
+        this.deferredOpenTaskId = id
       },
-      set heldTaskId(value: TaskId | null) {
-        session.heldTaskId = value
-      },
-      gateBlocksWork: () => session.gateBlocksWork(),
-      setRoute: (route) => session.setRoute(route),
-      emit: () => session.emit(),
+      gateBlocksWork: () => this.gateBlocksWork(),
+      setRoute: (route) => this.setRoute(route),
+      emit: () => this.emit(),
       openWorkflowRunSuper: (id) => {
         super.openWorkflowRun(id)
       },
       openWorkflowEditorSuper: (id) => {
         super.openWorkflowEditor(id)
       },
-    }
+    })
   }
 
   private emit(): void {
@@ -234,14 +236,21 @@ export class AppSession extends AppSessionCollaborators {
       this.children.task.getState().selectedTaskId,
       (id) => this.children.task.holdSelection(id),
     )
-    if (!runtimeGateBlocksWork(load) && this.heldTaskId !== null) {
-      const id = this.heldTaskId
-      this.heldTaskId = null
-      closeWorkflowExecution(this.children.workflowExecution)
-      closeParallelGroup(this.children.parallelGroup)
-      closePendingLaunches(this.children.pendingLaunches)
-      this.setRoute('task')
-      this.children.task.openTask(id)
+    if (!runtimeGateBlocksWork(load)) {
+      if (this.heldTaskId !== null) {
+        const id = this.heldTaskId
+        this.heldTaskId = null
+        this.deferredOpenTaskId = null
+        closeWorkflowExecution(this.children.workflowExecution)
+        closeParallelGroup(this.children.parallelGroup)
+        closePendingLaunches(this.children.pendingLaunches)
+        this.setRoute('task')
+        this.children.task.openTask(id)
+      } else if (this.deferredOpenTaskId !== null) {
+        const id = this.deferredOpenTaskId
+        this.deferredOpenTaskId = null
+        parallelNav.openTask(this.nav, id)
+      }
     }
     this.snapshot = this.buildSnapshot()
     for (const listener of this.listeners) listener(this.snapshot)

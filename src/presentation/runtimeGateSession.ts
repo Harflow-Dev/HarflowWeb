@@ -58,7 +58,9 @@ export class RuntimeGateSession {
     this.observation?.cancel()
     this.inFlightActionId = null
     this.lastGateIdentity = null
-    this.publish(initialRuntimeGateState())
+    // Keep the current load until observation answers. Constructor seeds
+    // loading (fail-closed); restart must not flash the checking gate over
+    // an already-ready shell (dispose → start).
     this.observation = this.loadRuntimeGate.observe((load) =>
       this.applyLoad(load, gen),
     )

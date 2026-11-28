@@ -871,9 +871,11 @@ grant approvals, answer questions, or touch the task store.
   The gate replaces the main pane. Sidebar chrome follows the drawing:
   setup line for checking / install / update / installing / failed /
   deep-link-held; nav-only for listing; populated lists for updating and
-  update-failed. Actions are explicit (Install, Update, Retry setup, Retry
-  loading) and disabled while in flight; never automatic. Status announcements
-  go through `StatusRegion` only; the gate status line is selectable text.
+  update-failed.   Actions are explicit (Install, Update, Retry setup, Retry
+  loading) and disabled while in flight; never automatic. Gate status is drawn
+  in the main pane as selectable text and is not fed through
+  `mainLoadingLabel` / `loadingNote`, so the fixed `.hw-status` strip does not
+  cover the sidebar footer while a settled gate is showing.
 - Listing failure keeps the runtime qualified (`listing` phase `failed`) and
   shows the engine message as status (accepted deviation 2026-11-14). The
   listing preview scenario opens the pending first-list specimen; failure is

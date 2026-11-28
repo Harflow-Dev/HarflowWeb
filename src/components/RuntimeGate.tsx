@@ -10,7 +10,7 @@ type Props = {
 
 /**
  * Main-pane managed-runtime gate (Design harness-runtime/*).
- * Status text is selectable; StatusRegion is the only live region.
+ * Status text is selectable in the pane; it is not a StatusRegion loadingNote.
  */
 export function RuntimeGate({ view, onAction }: Props) {
   return (

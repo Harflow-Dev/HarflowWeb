@@ -143,6 +143,18 @@ describe('Harness runtime gate scenarios', () => {
     expect(screen.getByText('Running')).toBeTruthy()
   })
 
+  it('harness-runtime-update-failed leaves no persistent StatusRegion strip', async () => {
+    await openScenario('harness-runtime-update-failed')
+    expect(
+      await screen.findByRole('heading', {
+        name: RUNTIME_GATE_TITLE.update_failed,
+      }),
+    ).toBeTruthy()
+    const live = screen.getByRole('status')
+    expect(live).toHaveTextContent('')
+    expect(live.classList.contains('hw-status--empty')).toBe(true)
+  })
+
   it('harness-runtime-deep-link-held keeps selection under the gate', async () => {
     const mock = createMockEngine('harness-runtime-deep-link-held')
     const presenter = createAppPresenter(createAppUseCases(mock.engine))

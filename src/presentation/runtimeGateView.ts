@@ -62,70 +62,108 @@ export function runtimeGateScreenView(
 function gateFields(state: RuntimeGateState): GateFields {
   switch (state.kind) {
     case 'checking':
-      return plain('checking', RUNTIME_GATE_BODY.checking, 'gate_line')
+      return checkingFields()
     case 'install_required':
-      return actioned(
-        'install_required',
-        RUNTIME_GATE_BODY.install_required,
-        RUNTIME_GATE_ACTION_INSTALL,
-        'install',
-        'gate_line',
-      )
+      return installRequiredFields()
     case 'update_required':
-      return actioned(
-        'update_required',
-        runtimeGateUpdateRequiredBody(
-          state.installedVersion,
-          state.requiredVersion,
-        ),
-        RUNTIME_GATE_ACTION_UPDATE,
-        'update',
-        'gate_line',
-      )
+      return updateRequiredFields(state)
     case 'installing':
-      return statused(
-        'installing',
-        RUNTIME_GATE_BODY.installing,
-        RUNTIME_GATE_STATUS.installing,
-        false,
-        'gate_line',
-      )
+      return installingFields()
     case 'failed':
-      return failure(
-        'failed',
-        RUNTIME_GATE_BODY.failed,
-        state.message,
-        'retry_setup',
-        'gate_line',
-      )
+      return failedFields(state)
     case 'listing':
       return listingFields(state)
     case 'updating':
-      return statused(
-        'updating',
-        RUNTIME_GATE_BODY.updating,
-        RUNTIME_GATE_STATUS.updating,
-        false,
-        'populated',
-      )
+      return updatingFields()
     case 'update_failed':
-      return failure(
-        'update_failed',
-        RUNTIME_GATE_BODY.update_failed,
-        state.message,
-        'retry_setup',
-        'populated',
-      )
+      return updateFailedFields(state)
     case 'deep_link_held':
-      return {
-        title: RUNTIME_GATE_TITLE.deep_link_held,
-        body: RUNTIME_GATE_BODY.deep_link_held,
-        status: RUNTIME_GATE_STATUS.deep_link_held,
-        statusIsFailure: false,
-        actionLabel: RUNTIME_GATE_ACTION_INSTALL,
-        action: 'install',
-        sidebarMode: 'gate_line',
-      }
+      return deepLinkHeldFields()
+  }
+}
+
+function checkingFields(): GateFields {
+  return plain('checking', RUNTIME_GATE_BODY.checking, 'gate_line')
+}
+
+function installRequiredFields(): GateFields {
+  return actioned(
+    'install_required',
+    RUNTIME_GATE_BODY.install_required,
+    RUNTIME_GATE_ACTION_INSTALL,
+    'install',
+    'gate_line',
+  )
+}
+
+function updateRequiredFields(
+  state: Extract<RuntimeGateState, { kind: 'update_required' }>,
+): GateFields {
+  return actioned(
+    'update_required',
+    runtimeGateUpdateRequiredBody(
+      state.installedVersion,
+      state.requiredVersion,
+    ),
+    RUNTIME_GATE_ACTION_UPDATE,
+    'update',
+    'gate_line',
+  )
+}
+
+function installingFields(): GateFields {
+  return statused(
+    'installing',
+    RUNTIME_GATE_BODY.installing,
+    RUNTIME_GATE_STATUS.installing,
+    false,
+    'gate_line',
+  )
+}
+
+function failedFields(
+  state: Extract<RuntimeGateState, { kind: 'failed' }>,
+): GateFields {
+  return failure(
+    'failed',
+    RUNTIME_GATE_BODY.failed,
+    state.message,
+    'retry_setup',
+    'gate_line',
+  )
+}
+
+function updatingFields(): GateFields {
+  return statused(
+    'updating',
+    RUNTIME_GATE_BODY.updating,
+    RUNTIME_GATE_STATUS.updating,
+    false,
+    'populated',
+  )
+}
+
+function updateFailedFields(
+  state: Extract<RuntimeGateState, { kind: 'update_failed' }>,
+): GateFields {
+  return failure(
+    'update_failed',
+    RUNTIME_GATE_BODY.update_failed,
+    state.message,
+    'retry_setup',
+    'populated',
+  )
+}
+
+function deepLinkHeldFields(): GateFields {
+  return {
+    title: RUNTIME_GATE_TITLE.deep_link_held,
+    body: RUNTIME_GATE_BODY.deep_link_held,
+    status: RUNTIME_GATE_STATUS.deep_link_held,
+    statusIsFailure: false,
+    actionLabel: RUNTIME_GATE_ACTION_INSTALL,
+    action: 'install',
+    sidebarMode: 'gate_line',
   }
 }
 
@@ -214,14 +252,4 @@ function failure(
     action,
     sidebarMode,
   }
-}
-
-/** StatusRegion announcement for in-progress / failure status lines. */
-export function runtimeGateAnnounceNote(
-  view: RuntimeGateScreenView,
-): string | null {
-  if (view.kind !== 'gate') return null
-  if (view.stateKind === 'checking') return view.title
-  if (view.status !== null && view.status.length > 0) return view.status
-  return null
 }

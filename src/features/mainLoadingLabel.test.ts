@@ -7,7 +7,6 @@ import { mainLoadingLabel } from './mainLoadingLabel'
 function pendingState(selected: boolean): AppScreenState {
   return {
     route: 'pending-launches',
-    runtimeGate: { load: { kind: 'ready' }, actionInFlight: false },
     pendingLaunches: {
       ...initialPendingLaunchesState(),
       selectedLaunchId: selected ? PENDING_LAUNCH_A : null,

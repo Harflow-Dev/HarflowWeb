@@ -49,12 +49,14 @@ export function AppFeature({ presenter }: Props) {
     state.route === 'pending-launches' &&
     pendingStopDialogOpen(state.pendingLaunches)
   const taskDialog = state.route === 'task' ? taskDialogView(state.task) : null
-  const dialogOpen = cancelAllOpen || stopOpen || taskDialog !== null
   const showPendingLaunches = pendingLaunchesNavVisible(state.pendingLaunches)
   const runtimeGateView = runtimeGateScreenView(state.runtimeGate)
   const runtimeGateSidebar =
     runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
   const gateShowing = runtimeGateView.kind === 'gate'
+  // Route dialogs must not cover or inert the gate (Update / Install).
+  const dialogOpen =
+    !gateShowing && (cancelAllOpen || stopOpen || taskDialog !== null)
   useRuntimeGateAnnounce(runtimeGateView, {
     show: (note) => ephemeral.show(note),
     clearAnnounce: () => ephemeral.clearAnnounce(),
@@ -136,24 +138,24 @@ export function AppFeature({ presenter }: Props) {
             runtimeGateView={runtimeGateView}
           />
         </main>
-        {cancelAllOpen ? (
+        {!gateShowing && cancelAllOpen ? (
           <ParallelGroupCancelDialog
             onClose={() => presenter.setParallelGroupCancelAllConfirm(false)}
           />
         ) : null}
-        {stopOpen && state.pendingLaunches.selectedLaunchId ? (
+        {!gateShowing && stopOpen && state.pendingLaunches.selectedLaunchId ? (
           <PendingLaunchStopDialog
             launchId={state.pendingLaunches.selectedLaunchId}
             onClose={() => presenter.setPendingLaunchStopConfirm(false)}
           />
         ) : null}
-        {taskDialog?.kind === 'stop' ? (
+        {!gateShowing && taskDialog?.kind === 'stop' ? (
           <TaskStopDialog
             wontBeStoppedTitles={taskDialog.wontBeStoppedTitles}
             onClose={() => presenter.closeTaskDialog()}
           />
         ) : null}
-        {taskDialog?.kind === 'takeover' ? (
+        {!gateShowing && taskDialog?.kind === 'takeover' ? (
           <TaskTakeoverDialog
             accessLabel={taskDialog.accessLabel}
             onClose={() => presenter.closeTaskDialog()}

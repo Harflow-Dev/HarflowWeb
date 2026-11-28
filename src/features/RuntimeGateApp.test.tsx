@@ -9,9 +9,11 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createMockEngine,
+  scenarioById,
   SLOT_RELEASE_TASK_ID,
   type MockEngineControls,
 } from '../adapters/mock'
+import { PENDING_LAUNCH_A } from '../adapters/mock/pendingLaunchFixtures'
 import { readyContext } from '../adapters/mock/scenarioBase'
 import { historyErrorSidebar } from '../adapters/mock/sidebarHistoryFixtures'
 import {
@@ -24,11 +26,12 @@ import {
   runtimeGateUpdatingLoad,
 } from '../adapters/mock/runtimeGateFixtures'
 import { APPROVAL_EXACT_TASK_ID } from '../adapters/mock/taskApprovalFixtures'
-import { PreviewShell } from '../composition'
+import { applyNewTaskSeed, PreviewShell } from '../composition'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { AppFeature } from './AppFeature'
 import { asTaskId, type ObservationHandle } from '../model'
 import { createAppPresenter } from '../presentation'
+import { PENDING_COPY } from '../presentation/pendingLaunchCopy'
 import {
   RUNTIME_GATE_ACTION_INSTALL,
   RUNTIME_GATE_ACTION_RETRY_LISTING,
@@ -429,6 +432,77 @@ describe('Harness runtime gate scenarios', () => {
     })
     expect(observeTaskEvents).toHaveBeenCalledTimes(eventsBefore)
     expect(respondTaskApproval).toHaveBeenCalledTimes(respondBefore)
+  })
+
+  it('hides pending Stop dialog under update_required so Update runtime stays reachable', async () => {
+    const mock = createMockEngine('pending-launches-stop-confirm')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      applyNewTaskSeed(
+        presenter,
+        scenarioById('pending-launches-stop-confirm').seed,
+      )
+      await flushMicrotasks()
+    })
+    await waitFor(() => {
+      expect(
+        screen.getByRole('dialog', { name: PENDING_COPY.stopConfirmHeading }),
+      ).toBeTruthy()
+    })
+    expect(presenter.getState().pendingLaunches.stopConfirm).toBe(true)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    expect(
+      screen.queryByRole('dialog', { name: PENDING_COPY.stopConfirmHeading }),
+    ).toBeNull()
+    const update = screen.getByRole('button', {
+      name: RUNTIME_GATE_ACTION_UPDATE,
+    })
+    expect(update.closest('[inert]')).toBeNull()
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    const dialog = screen.queryByRole('dialog', {
+      name: PENDING_COPY.stopConfirmHeading,
+    })
+    if (dialog !== null) {
+      fireEvent.click(
+        screen.getByRole('button', { name: PENDING_COPY.cancel }),
+      )
+      expect(
+        screen.queryByRole('dialog', {
+          name: PENDING_COPY.stopConfirmHeading,
+        }),
+      ).toBeNull()
+      expect(presenter.getState().pendingLaunches.stopConfirm).toBe(false)
+    }
+  })
+
+  it('setPendingLaunchStopConfirm(false) closes under a blocking gate', async () => {
+    const mock = createMockEngine('pending-launches-waiting')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openPendingLaunch(PENDING_LAUNCH_A)
+      await flushMicrotasks()
+      presenter.setPendingLaunchStopConfirm(true)
+    })
+    expect(presenter.getState().pendingLaunches.stopConfirm).toBe(true)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().runtimeGate.load.kind).not.toBe('ready')
+    act(() => {
+      presenter.setPendingLaunchStopConfirm(false)
+    })
+    expect(presenter.getState().pendingLaunches.stopConfirm).toBe(false)
   })
 
   it('retains an incoming task link under install_required and opens once on ready', async () => {

@@ -249,7 +249,7 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   override setPendingLaunchStopConfirm(open: boolean): void {
-    if (this.gateBlocksWork()) return
+    if (open && this.gateBlocksWork()) return
     super.setPendingLaunchStopConfirm(open)
   }
 

@@ -36,8 +36,8 @@ import {
 import {
   catalogPublishers,
   republishScenario,
-  surfacePublishers,
 } from './mockEnginePublish'
+import { surfacePublishers } from './mockEnginePublishSurfaces'
 import { createMockRuntimeGateStore } from './mockRuntimeGateStore'
 import { scenarioById, type ScenarioId } from './scenarios'
 

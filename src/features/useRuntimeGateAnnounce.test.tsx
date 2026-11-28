@@ -27,11 +27,12 @@ function Probe({
 function gate(
   stateKind: Extract<RuntimeGateScreenView, { kind: 'gate' }>['stateKind'],
   status: string | null = null,
+  title = stateKind === 'loading' ? 'Checking' : 'Title',
 ): RuntimeGateScreenView {
   return {
     kind: 'gate',
     topbar: 'Runtime',
-    title: stateKind === 'loading' ? 'Checking' : 'Title',
+    title,
     body: 'Body',
     status,
     statusIsFailure: status !== null,
@@ -44,7 +45,7 @@ function gate(
 }
 
 describe('useRuntimeGateAnnounce', () => {
-  it('records loading so the next gate can announce after the silent first paint', async () => {
+  it('announces the first real gate after bootstrap loading', async () => {
     const show = vi.fn()
     const clearAnnounce = vi.fn()
     const ephemeral = { show, clearAnnounce }
@@ -56,13 +57,18 @@ describe('useRuntimeGateAnnounce', () => {
     })
     expect(show).not.toHaveBeenCalled()
     rerender(
-      <Probe view={gate('install_required')} ephemeral={ephemeral} />,
+      <Probe
+        view={gate('install_required', null, 'Set up Harflow')}
+        ephemeral={ephemeral}
+      />,
     )
     await act(async () => {
       await Promise.resolve()
     })
-    // First real gate after bootstrap loading stays silent.
-    expect(show).not.toHaveBeenCalled()
+    expect(show).toHaveBeenCalledWith({
+      kind: 'announce',
+      text: 'Set up Harflow. Body',
+    })
     rerender(<Probe view={gate('installing', 'Installing…')} ephemeral={ephemeral} />)
     await act(async () => {
       await Promise.resolve()
@@ -92,8 +98,11 @@ describe('useRuntimeGateAnnounce', () => {
     await act(async () => {
       await Promise.resolve()
     })
-    // First real gate silent.
-    expect(show).not.toHaveBeenCalled()
+    expect(show).toHaveBeenCalledWith({
+      kind: 'announce',
+      text: 'Runtime unreachable.',
+    })
+    show.mockClear()
     rerender(<Probe view={gate('loading')} ephemeral={ephemeral} />)
     await act(async () => {
       await Promise.resolve()

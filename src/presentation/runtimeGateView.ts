@@ -1,8 +1,5 @@
 import type { RuntimeGateAction, RuntimeGateState } from '../model'
-import {
-  RUNTIME_GATE_ACTION_RETRY_SETUP,
-  RUNTIME_GATE_TOPBAR,
-} from './runtimeGateCopy'
+import { RUNTIME_GATE_TOPBAR } from './runtimeGateCopy'
 import {
   gateFields,
   loadingGateFields,
@@ -43,12 +40,10 @@ export function runtimeGateScreenView(
   const status = retainedStatus !== null ? retainedStatus : fields.status
   const statusIsFailure =
     retainedStatus !== null ? true : fields.statusIsFailure
-  const retainedRetry =
-    retainedStatus !== null && !unknownBlocksRetry && fields.action === null
-  const action = retainedRetry ? 'retry_setup' : fields.action
-  const actionLabel = retainedRetry
-    ? RUNTIME_GATE_ACTION_RETRY_SETUP
-    : fields.actionLabel
+  // Retained failures keep the state's own action only (unavailable / failed /
+  // update_failed / listing-failed). Never inject Retry into progress states.
+  const action = fields.action
+  const actionLabel = fields.actionLabel
   const actionDisabled =
     actionInFlight ||
     unknownBlocksRetry ||

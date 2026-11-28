@@ -252,4 +252,26 @@ describe('runtimeGateScreenView', () => {
     if (unknown.kind !== 'gate') throw new Error('gate')
     expect(unknown.actionDisabled).toBe(true)
   })
+
+  it('does not inject Retry setup into progress states with a retained failure', () => {
+    for (const state of [
+      { kind: 'installing' as const },
+      { kind: 'updating' as const },
+      { kind: 'checking' as const },
+      { kind: 'listing' as const, phase: 'pending' as const, message: null },
+    ]) {
+      const view = runtimeGateScreenView(
+        gateState(
+          { kind: 'gate', state },
+          false,
+          { retainedStatus: 'disk full' },
+        ),
+      )
+      expect(view.kind).toBe('gate')
+      if (view.kind !== 'gate') throw new Error('gate')
+      expect(view.status).toBe('disk full')
+      expect(view.action).toBeNull()
+      expect(view.actionLabel).toBeNull()
+    }
+  })
 })

@@ -27,13 +27,16 @@ export function usePresenterLifetime(presenter: Lifetime): void {
   }, [presenter])
 }
 
+/** Default lifetime for ephemeral StatusRegion notes (announce / unavailable). */
+export const EPHEMERAL_NOTE_TIMEOUT_MS = 4000
+
 /**
  * Local UI-only ephemeral note (unavailable nav, copy result), not engine
  * state. Newest wins: every `show` replaces the note, restarts the timer and
  * bumps `nonce`, so an identical repeat is still a new announcement.
  */
 export function useEphemeralNote<T = string>(
-  timeoutMs = 4000,
+  timeoutMs = EPHEMERAL_NOTE_TIMEOUT_MS,
 ): {
   readonly note: T | null
   readonly nonce: number

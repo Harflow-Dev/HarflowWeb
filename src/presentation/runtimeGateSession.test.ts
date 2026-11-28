@@ -469,4 +469,166 @@ describe('RuntimeGateSession', () => {
     expect(actionCount).toBe(0)
     expect(session.getState().actionInFlight).toBe(false)
   })
+
+  it('keeps unknown lock across restart when the first answer is identical', async () => {
+    const gate: PushBox = {}
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        gate.push = onUpdate
+        queueMicrotask(() =>
+          onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
+        )
+        return noopObservation('gate-restart-unknown')
+      },
+      performRuntimeGateAction() {
+        return Promise.resolve({
+          kind: 'unknown',
+          message: 'Outcome unclear.',
+        })
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    session.runAction('install')
+    await flushMicrotasks()
+    expect(session.getState().unknownBlocksRetry).toBe(true)
+    expect(session.getState().retainedStatus).toBe('Outcome unclear.')
+    session.dispose()
+    session.start()
+    expect(session.getState().observationConfirmed).toBe(false)
+    await flushMicrotasks()
+    expect(session.getState().load.kind).toBe('gate')
+    expect(session.getState().unknownBlocksRetry).toBe(true)
+    expect(session.getState().retainedStatus).toBe('Outcome unclear.')
+    session.runAction('install')
+    expect(session.getState().actionInFlight).toBe(false)
+  })
+
+  it('retains retry_listing failure through listing-pending progress', async () => {
+    const held: OutcomeBox = {}
+    const gate: PushBox = {}
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        gate.push = onUpdate
+        queueMicrotask(() =>
+          onUpdate({
+            kind: 'gate',
+            state: {
+              kind: 'listing',
+              phase: 'failed',
+              message: 'The public task listing is unavailable.',
+            },
+          }),
+        )
+        return noopObservation('gate-listing-fail')
+      },
+      performRuntimeGateAction() {
+        return new Promise((resolve) => {
+          held.resolve = resolve
+        })
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    session.runAction('retry_listing')
+    expect(session.getState().actionInFlight).toBe(true)
+    gate.push?.({
+      kind: 'gate',
+      state: { kind: 'listing', phase: 'pending', message: null },
+    })
+    expect(session.getState().actionInFlight).toBe(true)
+    held.resolve?.({ kind: 'failed', message: 'Retry loading failed.' })
+    await flushMicrotasks()
+    expect(session.getState().actionInFlight).toBe(false)
+    expect(session.getState().retainedStatus).toBe('Retry loading failed.')
+    expect(session.getState().unknownBlocksRetry).toBe(false)
+  })
+
+  it('maps a rejected retry_listing after listing-pending to unknown', async () => {
+    const held: OutcomeBox = {}
+    const gate: PushBox = {}
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        gate.push = onUpdate
+        queueMicrotask(() =>
+          onUpdate({
+            kind: 'gate',
+            state: {
+              kind: 'listing',
+              phase: 'failed',
+              message: 'The public task listing is unavailable.',
+            },
+          }),
+        )
+        return noopObservation('gate-listing-reject')
+      },
+      performRuntimeGateAction() {
+        return new Promise((_resolve, reject) => {
+          held.reject = reject
+        })
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    session.runAction('retry_listing')
+    gate.push?.({
+      kind: 'gate',
+      state: { kind: 'listing', phase: 'pending', message: null },
+    })
+    expect(session.getState().actionInFlight).toBe(true)
+    held.reject?.(new Error('boom'))
+    await flushMicrotasks()
+    expect(session.getState().unknownBlocksRetry).toBe(true)
+    expect(session.getState().retainedStatus).toBe(
+      'Runtime gate action failed unexpectedly.',
+    )
+  })
+
+  it('does not allow retained retry_setup in progress states', async () => {
+    const held: OutcomeBox = {}
+    const gate: PushBox = {}
+    let actionCount = 0
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        gate.push = onUpdate
+        queueMicrotask(() =>
+          onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
+        )
+        return noopObservation('gate-no-retained-retry')
+      },
+      performRuntimeGateAction() {
+        actionCount += 1
+        return new Promise((resolve) => {
+          held.resolve = resolve
+        })
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    session.runAction('install')
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
+    held.resolve?.({ kind: 'failed', message: 'disk full' })
+    await flushMicrotasks()
+    expect(session.getState().retainedStatus).toBe('disk full')
+    expect(actionCount).toBe(1)
+    session.runAction('retry_setup')
+    expect(actionCount).toBe(1)
+    expect(session.getState().actionInFlight).toBe(false)
+  })
 })

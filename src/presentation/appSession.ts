@@ -16,7 +16,7 @@ import {
 } from './appChildSessions'
 import {
   initialChildStartFlags,
-  restartRouteSurfacesIfReady,
+  rearmRouteSurfacesForKeptReady,
   startRuntimeGateSession,
   syncChildSessionsToGate,
   type ChildStartFlags,
@@ -38,6 +38,7 @@ import {
   type TaskOpenSource,
 } from './appSessionGateNav'
 import {
+  runtimeGateAllowsSidebarListing,
   runtimeGateBlocksWork,
   syncHeldTaskFromGate,
 } from './appSessionRuntimeGate'
@@ -68,6 +69,8 @@ export class AppSession extends AppSessionCollaborators {
   /** Incoming task link retained across every non-ready gate. */
   private incomingTaskLinkId: TaskId | null = null
   private childStarts: ChildStartFlags = initialChildStartFlags()
+  /** Last seen gate confirmation; false→true restarts children even on identical ready. */
+  private gateWasConfirmed = false
 
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
@@ -117,11 +120,13 @@ export class AppSession extends AppSessionCollaborators {
 
   start(): void {
     this.childStarts = initialChildStartFlags()
+    this.gateWasConfirmed = false
     startRuntimeGateSession(this.children)
-    // Kept ready visual: reload open runs/tasks immediately (pre-deferral
-    // start() behaviour). Navigation still waits on observationConfirmed.
-    restartRouteSurfacesIfReady(this.children, this.childStarts)
-    // Re-attach deep-link hold after dispose before observation answers.
+    // Kept ready visual: re-arm open runs/tasks immediately so dispose→start
+    // reloads before the engine's async confirmation. Navigation and
+    // gate-blocked work still wait on observationConfirmed. An identical
+    // confirmed ready also reconciles via emit (false→true).
+    rearmRouteSurfacesForKeptReady(this.children, this.childStarts)
     const load = this.children.runtimeGate.getState().load
     this.heldTaskId = syncHeldTaskFromGate(
       load,
@@ -129,11 +134,12 @@ export class AppSession extends AppSessionCollaborators {
       this.children.task.getState().selectedTaskId,
       (id) => this.children.task.holdSelection(id),
     )
-    syncChildSessionsToGate(this.children, this.childStarts)
+    this.reconcileChildrenToGate()
   }
 
   dispose(): void {
     this.childStarts = initialChildStartFlags()
+    this.gateWasConfirmed = false
     disposeAppChildSessions(this.children)
   }
 
@@ -209,7 +215,13 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   override retryOlderRecentWork(): void {
-    if (this.gateBlocksWork()) return
+    const gate = this.children.runtimeGate.getState()
+    if (
+      runtimeGateBlocksWork(gate) &&
+      !runtimeGateAllowsSidebarListing(gate.load)
+    ) {
+      return
+    }
     super.retryOlderRecentWork()
   }
 
@@ -278,11 +290,33 @@ export class AppSession extends AppSessionCollaborators {
     })
   }
 
+  /**
+   * Reconcile children on confirmation and every later gate transition.
+   * Identical ready after dispose→start still starts once when surfaces were
+   * not re-armed; retained-outcome clearing stays in RuntimeGateSession.
+   */
+  private reconcileChildrenToGate(): void {
+    const gate = this.children.runtimeGate.getState()
+    const confirmed = gate.observationConfirmed
+    const newlyConfirmed = confirmed && !this.gateWasConfirmed
+    this.gateWasConfirmed = confirmed
+    if (
+      newlyConfirmed &&
+      !runtimeGateBlocksWork(gate) &&
+      !this.childStarts.routeSurfaces
+    ) {
+      // Confirmation without a kept-ready re-arm: ensure start can run once.
+      this.childStarts.listing = false
+    }
+    syncChildSessionsToGate(this.children, this.childStarts)
+  }
+
   private emit(): void {
     const gate = this.children.runtimeGate.getState()
     const blocks = runtimeGateBlocksWork(gate)
+    // Newest pending link wins: an incoming link outranks an older hold.
     const releasing = !blocks
-      ? (this.heldTaskId ?? this.incomingTaskLinkId)
+      ? (this.incomingTaskLinkId ?? this.heldTaskId)
       : null
     // Clear before sync so a nested emit from child start cannot open twice.
     // Hold so TaskSession.start skips auto-observe; openTask is the one opener.
@@ -291,7 +325,7 @@ export class AppSession extends AppSessionCollaborators {
       this.incomingTaskLinkId = null
       this.children.task.holdSelection(releasing)
     }
-    syncChildSessionsToGate(this.children, this.childStarts)
+    this.reconcileChildrenToGate()
     if (blocks) {
       this.heldTaskId = syncHeldTaskFromGate(
         gate.load,

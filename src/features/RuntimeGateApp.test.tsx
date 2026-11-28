@@ -1,14 +1,32 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMockEngine } from '../adapters/mock'
+import {
+  createMockEngine,
+  SLOT_RELEASE_TASK_ID,
+  type MockEngineControls,
+} from '../adapters/mock'
+import { readyContext } from '../adapters/mock/scenarioBase'
+import { historyErrorSidebar } from '../adapters/mock/sidebarHistoryFixtures'
 import {
   RUNTIME_GATE_HELD_TASK_ID,
   RUNTIME_GATE_LISTING_FAILURE,
+  runtimeGateCheckingLoad,
+  runtimeGateInstallRequiredLoad,
   runtimeGateReadyLoad,
+  runtimeGateUpdateRequiredLoad,
+  runtimeGateUpdatingLoad,
 } from '../adapters/mock/runtimeGateFixtures'
 import { PreviewShell } from '../composition'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { AppFeature } from './AppFeature'
+import type { ObservationHandle } from '../model'
 import { createAppPresenter } from '../presentation'
 import {
   RUNTIME_GATE_ACTION_INSTALL,
@@ -21,7 +39,37 @@ import {
   RUNTIME_GATE_STATUS,
   RUNTIME_GATE_TITLE,
 } from '../presentation/runtimeGateCopy'
+import { EPHEMERAL_NOTE_TIMEOUT_MS } from './usePresenter'
 import { flushMicrotasks } from '../test/stubEnginePort'
+
+type CancelSpy = ReturnType<typeof vi.fn>
+type TrackedObserve = keyof Pick<
+  MockEngineControls['engine'],
+  | 'observeTask'
+  | 'observeStatistics'
+  | 'observeWorkflows'
+  | 'observeContext'
+  | 'observeNeedsYou'
+>
+
+function trackObservationCancels(
+  engine: MockEngineControls['engine'],
+  method: TrackedObserve,
+): CancelSpy[] {
+  const cancels: CancelSpy[] = []
+  const original = engine[method].bind(engine) as (
+    ...args: unknown[]
+  ) => ObservationHandle
+  vi.spyOn(engine, method).mockImplementation((...args: unknown[]) => {
+    const handle = original(...args)
+    const cancel = vi.fn(() => {
+      handle.cancel()
+    })
+    cancels.push(cancel)
+    return { id: handle.id, cancel }
+  })
+  return cancels
+}
 
 afterEach(() => {
   cleanup()
@@ -154,9 +202,19 @@ describe('Harness runtime gate scenarios', () => {
         name: RUNTIME_GATE_TITLE.update_failed,
       }),
     ).toBeTruthy()
+    await act(async () => {
+      await Promise.resolve()
+    })
     const live = screen.getByRole('status')
-    expect(live).toHaveTextContent('')
-    expect(live.classList.contains('hw-status--empty')).toBe(true)
+    // First real gate after loading is announced (item 6); status text wins.
+    expect(live.textContent ?? '').toContain(RUNTIME_GATE_PACKAGE_FAILURE)
+    await waitFor(
+      () => {
+        expect(live).toHaveTextContent('')
+        expect(live.classList.contains('hw-status--empty')).toBe(true)
+      },
+      { timeout: EPHEMERAL_NOTE_TIMEOUT_MS + 1000 },
+    )
   })
 
   it('harness-runtime-listing-failed shows the engine message and Retry loading work', async () => {
@@ -255,10 +313,9 @@ describe('Harness runtime gate scenarios', () => {
     await act(async () => {
       await flushMicrotasks()
     })
-    // First painted gate is not announced; status stays in the pane.
-    const live = screen.getByRole('status')
-    expect(live).toHaveTextContent('')
-    expect(live.classList.contains('hw-status--empty')).toBe(true)
+    // First real gate after loading is announced.
+    const firstAnnounce = screen.getByRole('status').textContent
+    expect(firstAnnounce).toContain(RUNTIME_GATE_TITLE.install_required)
 
     await act(async () => {
       fireEvent.click(
@@ -460,6 +517,173 @@ describe('Harness runtime gate scenarios', () => {
     expect(screen.getByRole('status').textContent).toContain(
       'Runtime still unreachable.',
     )
+  })
+
+  it('ready → updating cancels route surfaces and keeps listing and Needs you', async () => {
+    const mock = createMockEngine('populated')
+    const taskCancels = trackObservationCancels(mock.engine, 'observeTask')
+    const statsCancels = trackObservationCancels(mock.engine, 'observeStatistics')
+    const wfCancels = trackObservationCancels(mock.engine, 'observeWorkflows')
+    const ctxCancels = trackObservationCancels(mock.engine, 'observeContext')
+    const needsCancels = trackObservationCancels(mock.engine, 'observeNeedsYou')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(SLOT_RELEASE_TASK_ID)
+      await flushMicrotasks()
+    })
+    expect(taskCancels.length).toBeGreaterThan(0)
+    expect(statsCancels.length).toBeGreaterThan(0)
+    expect(wfCancels.length).toBeGreaterThan(0)
+    expect(ctxCancels.length).toBeGreaterThan(0)
+    expect(needsCancels.length).toBeGreaterThan(0)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdatingLoad())
+      await flushMicrotasks()
+    })
+    expect(taskCancels[0]).toHaveBeenCalled()
+    expect(statsCancels[0]).toHaveBeenCalled()
+    expect(wfCancels[0]).toHaveBeenCalled()
+    expect(ctxCancels[0]).not.toHaveBeenCalled()
+    expect(needsCancels[0]).not.toHaveBeenCalled()
+  })
+
+  it('ready → update_required stops the listing too', async () => {
+    const mock = createMockEngine('populated')
+    const ctxCancels = trackObservationCancels(mock.engine, 'observeContext')
+    const needsCancels = trackObservationCancels(mock.engine, 'observeNeedsYou')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(ctxCancels.length).toBeGreaterThan(0)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    expect(ctxCancels[0]).toHaveBeenCalled()
+    expect(needsCancels[0]).toHaveBeenCalled()
+  })
+
+  it('updating → checking stops the listing', async () => {
+    const mock = createMockEngine('harness-runtime-updating')
+    const ctxCancels = trackObservationCancels(mock.engine, 'observeContext')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(ctxCancels.length).toBeGreaterThan(0)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateCheckingLoad())
+      await flushMicrotasks()
+    })
+    expect(ctxCancels[0]).toHaveBeenCalled()
+  })
+
+  it('back to ready restarts route surfaces once', async () => {
+    const mock = createMockEngine('populated')
+    const observeStatistics = vi.spyOn(mock.engine, 'observeStatistics')
+    const observeWorkflows = vi.spyOn(mock.engine, 'observeWorkflows')
+    const observeContext = vi.spyOn(mock.engine, 'observeContext')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(observeStatistics).toHaveBeenCalledTimes(1)
+    expect(observeWorkflows).toHaveBeenCalledTimes(1)
+    expect(observeContext).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdatingLoad())
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeStatistics).toHaveBeenCalledTimes(2)
+    expect(observeWorkflows).toHaveBeenCalledTimes(2)
+    // Listing survived updating, so context is not restarted on ready.
+    expect(observeContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('dispose/restart with a delayed gate answer blocks navigation until confirmed', async () => {
+    const mock = createMockEngine('populated')
+    const gate: { push?: (load: import('../model').RuntimeGateLoad) => void } =
+      {}
+    const originalObserve = mock.engine.observeRuntimeGate.bind(mock.engine)
+    let gateStarts = 0
+    vi.spyOn(mock.engine, 'observeRuntimeGate').mockImplementation((onUpdate) => {
+      gateStarts += 1
+      if (gateStarts === 1) {
+        return originalObserve(onUpdate)
+      }
+      gate.push = onUpdate
+      return originalObserve(() => undefined)
+    })
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      presenter.dispose()
+      presenter.start()
+    })
+    expect(presenter.getState().runtimeGate.observationConfirmed).toBe(false)
+    presenter.navigate('statistics')
+    expect(presenter.getState().route).toBe('new-task')
+    await act(async () => {
+      gate.push?.(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().runtimeGate.observationConfirmed).toBe(true)
+    presenter.navigate('statistics')
+    expect(presenter.getState().route).toBe('statistics')
+  })
+
+  it('newest incoming link wins over an older held link', async () => {
+    const mock = createMockEngine('harness-runtime-deep-link-held')
+    const observeTask = vi.spyOn(mock.engine, 'observeTask')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(RUNTIME_GATE_HELD_TASK_ID, 'link')
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateInstallRequiredLoad())
+      await flushMicrotasks()
+      presenter.openTask(SLOT_RELEASE_TASK_ID, 'link')
+      await flushMicrotasks()
+    })
+    expect(observeTask).not.toHaveBeenCalled()
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeTask).toHaveBeenCalledTimes(1)
+    expect(observeTask.mock.calls[0]?.[0]).toBe(SLOT_RELEASE_TASK_ID)
+    expect(presenter.getState().task.selectedTaskId).toBe(SLOT_RELEASE_TASK_ID)
+  })
+
+  it('allows retryOlderRecentWork under updating', async () => {
+    const mock = createMockEngine('harness-runtime-updating')
+    const observeOlder = vi.spyOn(mock.engine, 'observeRecentWorkOlder')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      mock.publishContext(readyContext(historyErrorSidebar()))
+      await flushMicrotasks()
+      presenter.retryOlderRecentWork()
+      await flushMicrotasks()
+    })
+    expect(observeOlder).toHaveBeenCalled()
   })
 
 })

@@ -12,9 +12,9 @@ type BarProps = {
   readonly composer: TaskStatusComposer
   readonly offerSendNow: boolean
   readonly trailingIsSend: boolean
-  readonly stopRef?: RefObject<HTMLButtonElement | null>
-  readonly onStop?: () => void
-  readonly onUnavailable?: (label: string) => void
+  readonly stopRef?: RefObject<HTMLButtonElement | null> | undefined
+  readonly onStop?: (() => void) | undefined
+  readonly onUnavailable?: ((label: string) => void) | undefined
 }
 
 /** Composer action bar: hint, Send now, trailing Stop/Send or secondary Stop. */
@@ -85,8 +85,8 @@ function SecondaryStop({
   stopRef,
   onStop,
 }: {
-  readonly stopRef?: RefObject<HTMLButtonElement | null>
-  readonly onStop?: () => void
+  readonly stopRef?: RefObject<HTMLButtonElement | null> | undefined
+  readonly onStop?: (() => void) | undefined
 }) {
   return (
     <button
@@ -131,9 +131,9 @@ function TrailingSlot({
 }: {
   readonly composer: TaskStatusComposer
   readonly trailingIsSend: boolean
-  readonly stopRef?: RefObject<HTMLButtonElement | null>
-  readonly onStop?: () => void
-  readonly onUnavailable?: (label: string) => void
+  readonly stopRef?: RefObject<HTMLButtonElement | null> | undefined
+  readonly onStop?: (() => void) | undefined
+  readonly onUnavailable?: ((label: string) => void) | undefined
 }) {
   if (composer.stopMode === 'stopping') {
     return (

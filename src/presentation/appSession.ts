@@ -149,23 +149,23 @@ export class AppSession extends AppSessionCollaborators {
     gateOpenTask(this.navHost(), taskId, source)
   }
 
-  openParallelGroup(id: ParallelGroupId): void {
+  override openParallelGroup(id: ParallelGroupId): void {
     gateOpenParallelGroup(this.navHost(), id)
   }
 
-  openPendingLaunches(): void {
+  override openPendingLaunches(): void {
     gateOpenPendingLaunches(this.navHost())
   }
 
-  openPendingLaunch(id: PendingLaunchId): void {
+  override openPendingLaunch(id: PendingLaunchId): void {
     gateOpenPendingLaunch(this.navHost(), id)
   }
 
-  openWorkflowRun(id: WorkflowId): void {
+  override openWorkflowRun(id: WorkflowId): void {
     gateOpenWorkflowRun(this.navHost(), id)
   }
 
-  openWorkflowEditor(id: WorkflowId): void {
+  override openWorkflowEditor(id: WorkflowId): void {
     gateOpenWorkflowEditor(this.navHost(), id)
   }
 

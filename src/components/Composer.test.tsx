@@ -49,7 +49,7 @@ function composerProps(overrides: Override = {}) {
     modelText: composer.selectedModelId ?? '',
     modelSuggestionsOpen: false,
     selectedAccess: composer.selectedAccess,
-    openMenu: null as const,
+    openMenu: null,
     qualificationHint: null,
     optionsOpen: overrides.optionsOpen ?? false,
     optionsCustomized:

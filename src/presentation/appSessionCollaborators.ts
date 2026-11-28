@@ -48,11 +48,19 @@ export type AppSessionNewTaskSurface = ReturnType<typeof appSessionNewTaskSurfac
  * size target.
  */
 export abstract class AppSessionCollaborators {
+  protected readonly taskChrome: AppSessionTaskChrome
+  protected readonly surfaces: AppSessionSurfaces
+  protected readonly newTaskSurface: AppSessionNewTaskSurface
+
   protected constructor(
-    protected readonly taskChrome: AppSessionTaskChrome,
-    protected readonly surfaces: AppSessionSurfaces,
-    protected readonly newTaskSurface: AppSessionNewTaskSurface,
-  ) {}
+    taskChrome: AppSessionTaskChrome,
+    surfaces: AppSessionSurfaces,
+    newTaskSurface: AppSessionNewTaskSurface,
+  ) {
+    this.taskChrome = taskChrome
+    this.surfaces = surfaces
+    this.newTaskSurface = newTaskSurface
+  }
 
   setTaskChangesPaneOpen(open: boolean): void {
     this.taskChrome.setTaskChangesPaneOpen(open)

@@ -4,13 +4,13 @@ import { TaskFollowUpBar } from './TaskFollowUpBar'
 
 type Props = {
   readonly composer: TaskStatusComposer
-  readonly onUnavailable?: (label: string) => void
+  readonly onUnavailable?: ((label: string) => void) | undefined
   /** Opens the shared Stop confirmation (running / pending Stop control). */
-  readonly onStop?: () => void
+  readonly onStop?: (() => void) | undefined
   /** Trailing-slot Stop (and Send when draft has text) for focus return. */
-  readonly stopRef?: RefObject<HTMLButtonElement | null>
+  readonly stopRef?: RefObject<HTMLButtonElement | null> | undefined
   /** Seeded draft for running-composer-draft preview scenarios. */
-  readonly initialDraft?: string
+  readonly initialDraft?: string | undefined
 }
 
 /**

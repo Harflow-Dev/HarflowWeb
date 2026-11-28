@@ -79,8 +79,13 @@ function composerEdgeObservation(
   taskId: ReturnType<typeof asTaskId>,
   conversation: TaskObservation['conversation'],
 ): TaskObservation {
+  const base = slotReleaseObservation()
+  if (conversation === undefined) {
+    const { conversation: _omit, ...rest } = base
+    return { ...rest, taskId }
+  }
   return {
-    ...slotReleaseObservation(),
+    ...base,
     taskId,
     conversation,
   }

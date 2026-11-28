@@ -11,6 +11,12 @@ import {
 } from '../test/stubEnginePort'
 import { RuntimeGateSession } from './runtimeGateSession'
 
+type OutcomeBox = {
+  resolve?: (o: RuntimeGateActionOutcome) => void
+  reject?: (reason?: unknown) => void
+}
+type PushBox = { push?: (load: RuntimeGateLoad) => void }
+
 describe('RuntimeGateSession', () => {
   it('starts loading and never defaults to ready before observation', () => {
     const port = stubEnginePort({
@@ -28,7 +34,7 @@ describe('RuntimeGateSession', () => {
   })
 
   it('runs Install explicitly, disables while in flight, and retains failure from the action outcome', async () => {
-    let resolveHeld: ((o: RuntimeGateActionOutcome) => void) | null = null
+    const held: OutcomeBox = {}
     let actionCount = 0
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
@@ -40,7 +46,7 @@ describe('RuntimeGateSession', () => {
       performRuntimeGateAction() {
         actionCount += 1
         return new Promise((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         })
       },
     })
@@ -57,7 +63,7 @@ describe('RuntimeGateSession', () => {
     expect(actionCount).toBe(1)
     expect(session.getState().actionInFlight).toBe(true)
 
-    resolveHeld?.({
+    held.resolve?.({
       kind: 'failed',
       message: 'Package verification failed. No replacement was activated.',
     })
@@ -70,11 +76,11 @@ describe('RuntimeGateSession', () => {
   })
 
   it('keeps action identity through installing progress then retains a failed outcome', async () => {
-    let resolveHeld: ((o: RuntimeGateActionOutcome) => void) | null = null
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const held: OutcomeBox = {}
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -82,7 +88,7 @@ describe('RuntimeGateSession', () => {
       },
       performRuntimeGateAction() {
         return new Promise((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         })
       },
     })
@@ -93,9 +99,9 @@ describe('RuntimeGateSession', () => {
     session.start()
     await flushMicrotasks()
     session.runAction('install')
-    push?.({ kind: 'gate', state: { kind: 'installing' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
     expect(session.getState().actionInFlight).toBe(true)
-    resolveHeld?.({ kind: 'failed', message: 'disk full' })
+    held.resolve?.({ kind: 'failed', message: 'disk full' })
     await flushMicrotasks()
     expect(session.getState().actionInFlight).toBe(false)
     expect(session.getState().retainedStatus).toBe('disk full')
@@ -103,11 +109,11 @@ describe('RuntimeGateSession', () => {
   })
 
   it('maps a rejected action after progress to unknown', async () => {
-    let rejectHeld: ((reason?: unknown) => void) | null = null
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const held: OutcomeBox = {}
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -115,7 +121,7 @@ describe('RuntimeGateSession', () => {
       },
       performRuntimeGateAction() {
         return new Promise((_resolve, reject) => {
-          rejectHeld = reject
+          held.reject = reject
         })
       },
     })
@@ -126,8 +132,8 @@ describe('RuntimeGateSession', () => {
     session.start()
     await flushMicrotasks()
     session.runAction('install')
-    push?.({ kind: 'gate', state: { kind: 'installing' } })
-    rejectHeld?.(new Error('boom'))
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
+    held.reject?.(new Error('boom'))
     await flushMicrotasks()
     expect(session.getState().unknownBlocksRetry).toBe(true)
     expect(session.getState().retainedStatus).toBe(
@@ -136,12 +142,12 @@ describe('RuntimeGateSession', () => {
   })
 
   it('keeps Install disabled across a same-state republish during a held action', async () => {
-    let resolveHeld: ((o: RuntimeGateActionOutcome) => void) | null = null
+    const held: OutcomeBox = {}
     let actionCount = 0
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -150,7 +156,7 @@ describe('RuntimeGateSession', () => {
       performRuntimeGateAction() {
         actionCount += 1
         return new Promise((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         })
       },
     })
@@ -162,26 +168,26 @@ describe('RuntimeGateSession', () => {
     await flushMicrotasks()
     session.runAction('install')
     expect(session.getState().actionInFlight).toBe(true)
-    push?.({ kind: 'gate', state: { kind: 'install_required' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'install_required' } })
     expect(session.getState().actionInFlight).toBe(true)
     session.runAction('install')
     expect(actionCount).toBe(1)
-    resolveHeld?.({ kind: 'accepted' })
+    held.resolve?.({ kind: 'accepted' })
     await flushMicrotasks()
     expect(session.getState().actionInFlight).toBe(true)
-    push?.({ kind: 'gate', state: { kind: 'installing' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
     expect(session.getState().actionInFlight).toBe(true)
-    push?.({ kind: 'ready' })
+    gate.push?.({ kind: 'ready' })
     expect(session.getState().actionInFlight).toBe(false)
   })
 
   it('after accepted keeps the action in flight until observation moves on', async () => {
-    let resolveHeld: ((o: RuntimeGateActionOutcome) => void) | null = null
+    const held: OutcomeBox = {}
     let actionCount = 0
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -190,7 +196,7 @@ describe('RuntimeGateSession', () => {
       performRuntimeGateAction() {
         actionCount += 1
         return new Promise((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         })
       },
     })
@@ -201,13 +207,13 @@ describe('RuntimeGateSession', () => {
     session.start()
     await flushMicrotasks()
     session.runAction('install')
-    push?.({ kind: 'gate', state: { kind: 'installing' } })
-    resolveHeld?.({ kind: 'accepted' })
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
+    held.resolve?.({ kind: 'accepted' })
     await flushMicrotasks()
     expect(session.getState().actionInFlight).toBe(true)
     session.runAction('install')
     expect(actionCount).toBe(1)
-    push?.({ kind: 'ready' })
+    gate.push?.({ kind: 'ready' })
     expect(session.getState().actionInFlight).toBe(false)
   })
 
@@ -239,11 +245,11 @@ describe('RuntimeGateSession', () => {
   })
 
   it('keeps unknown lock across a same-state republish and clears it only when the gate state changes', async () => {
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     let actionCount = 0
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -269,10 +275,10 @@ describe('RuntimeGateSession', () => {
     expect(session.getState().retainedStatus).toBe('Outcome unclear.')
     session.runAction('install')
     expect(actionCount).toBe(1)
-    push?.({ kind: 'gate', state: { kind: 'install_required' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'install_required' } })
     expect(session.getState().unknownBlocksRetry).toBe(true)
     expect(session.getState().retainedStatus).toBe('Outcome unclear.')
-    push?.({ kind: 'gate', state: { kind: 'failed', message: 'moved' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'failed', message: 'moved' } })
     expect(session.getState().unknownBlocksRetry).toBe(false)
     expect(session.getState().retainedStatus).toBeNull()
     session.runAction('retry_setup')
@@ -280,10 +286,10 @@ describe('RuntimeGateSession', () => {
   })
 
   it('keeps a failure message across a heartbeat republish', async () => {
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -305,7 +311,7 @@ describe('RuntimeGateSession', () => {
     session.runAction('install')
     await flushMicrotasks()
     expect(session.getState().retainedStatus).toBe('disk full')
-    push?.({ kind: 'gate', state: { kind: 'install_required' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'install_required' } })
     expect(session.getState().retainedStatus).toBe('disk full')
   })
 
@@ -337,10 +343,10 @@ describe('RuntimeGateSession', () => {
 
   it('does not let a late old action clear a newer lock', async () => {
     const resolves: Array<(o: RuntimeGateActionOutcome) => void> = []
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
         )
@@ -360,7 +366,7 @@ describe('RuntimeGateSession', () => {
     await flushMicrotasks()
     session.runAction('install')
     expect(resolves.length).toBe(1)
-    push?.({ kind: 'gate', state: { kind: 'failed', message: 'first' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'failed', message: 'first' } })
     expect(session.getState().actionInFlight).toBe(false)
     session.runAction('retry_setup')
     expect(resolves.length).toBe(2)
@@ -371,17 +377,17 @@ describe('RuntimeGateSession', () => {
     resolves[1]?.({ kind: 'accepted' })
     await flushMicrotasks()
     expect(session.getState().actionInFlight).toBe(true)
-    push?.({ kind: 'gate', state: { kind: 'installing' } })
+    gate.push?.({ kind: 'gate', state: { kind: 'installing' } })
     expect(session.getState().actionInFlight).toBe(true)
-    push?.({ kind: 'ready' })
+    gate.push?.({ kind: 'ready' })
     expect(session.getState().actionInFlight).toBe(false)
   })
 
   it('blocks work after restart until the first observation is confirmed', async () => {
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() => onUpdate({ kind: 'ready' }))
         return noopObservation('gate-restart')
       },
@@ -400,14 +406,14 @@ describe('RuntimeGateSession', () => {
     expect(session.getState().observationConfirmed).toBe(false)
     await flushMicrotasks()
     expect(session.getState().observationConfirmed).toBe(true)
-    expect(push).not.toBeNull()
+    expect(gate.push).not.toBeUndefined()
   })
 
   it('keeps the runtime qualified after a listing failure', async () => {
-    let push: ((load: RuntimeGateLoad) => void) | null = null
+    const gate: PushBox = {}
     const port = stubEnginePort({
       observeRuntimeGate(onUpdate) {
-        push = onUpdate
+        gate.push = onUpdate
         queueMicrotask(() =>
           onUpdate({
             kind: 'gate',
@@ -423,7 +429,7 @@ describe('RuntimeGateSession', () => {
     )
     session.start()
     await flushMicrotasks()
-    push?.({
+    gate.push?.({
       kind: 'gate',
       state: {
         kind: 'listing',

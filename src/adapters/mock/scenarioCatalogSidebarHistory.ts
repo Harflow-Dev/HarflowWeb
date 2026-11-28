@@ -26,12 +26,14 @@ function historyScenario(
     context: readyContext(sidebar),
     startOutcome: accepted,
     holdStart: false,
-    seed: openTask
+    ...(openTask
       ? {
-          openTaskId: RETRY_BUDGET_DONE_TASK_ID,
-          eventsPaneOpen: true,
+          seed: {
+            openTaskId: RETRY_BUDGET_DONE_TASK_ID,
+            eventsPaneOpen: true,
+          },
         }
-      : undefined,
+      : {}),
   })
 }
 

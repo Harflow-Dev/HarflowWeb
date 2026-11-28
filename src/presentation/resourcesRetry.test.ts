@@ -13,11 +13,14 @@ import {
 } from '../test/stubEnginePort'
 import { ResourcesSession } from './resourcesSession'
 
+type LoadBox = { resolve?: (load: ResourcesLoad) => void }
+type PushBox = { push?: (load: ResourcesLoad) => void }
+
 describe('ResourcesSession retry', () => {
   it('is explicit, calls observe once on double Retry, and keeps stale data on failure', async () => {
     const stale = resourcesStaleLoad()
     let first = true
-    let resolveHeld: ((load: ResourcesLoad) => void) | null = null
+    const held: LoadBox = {}
     let observeCount = 0
     const port = stubEnginePort({
       observeResources(onUpdate) {
@@ -29,7 +32,7 @@ describe('ResourcesSession retry', () => {
         }
         let active = true
         void new Promise<ResourcesLoad>((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         }).then((load) => {
           if (active) onUpdate(load)
         })
@@ -45,8 +48,9 @@ describe('ResourcesSession retry', () => {
     session.start()
     await flushMicrotasks()
     expect(session.getState().load.kind).toBe('stale')
-    if (session.getState().load.kind !== 'stale') throw new Error('stale')
-    const holdersBefore = session.getState().load.observation.harnesses
+    const loadBefore = session.getState().load
+    if (loadBefore.kind !== 'stale') throw new Error('stale')
+    const holdersBefore = loadBefore.observation.harnesses
     expect(observeCount).toBe(1)
 
     session.retry()
@@ -54,17 +58,18 @@ describe('ResourcesSession retry', () => {
     expect(observeCount).toBe(2)
     expect(session.getState().retryInFlight).toBe(true)
 
-    resolveHeld?.(resourcesUnavailableLoad())
+    held.resolve?.(resourcesUnavailableLoad())
     await flushMicrotasks()
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
-    if (session.getState().load.kind !== 'stale') throw new Error('stale')
-    expect(session.getState().load.observation.harnesses).toEqual(holdersBefore)
+    const loadAfter = session.getState().load
+    if (loadAfter.kind !== 'stale') throw new Error('stale')
+    expect(loadAfter.observation.harnesses).toEqual(holdersBefore)
   })
 
   it('ignores loading mid-retry and keeps stale data until a result', async () => {
     const stale = resourcesStaleLoad()
-    let push: ((load: ResourcesLoad) => void) | null = null
+    const box: PushBox = {}
     let first = true
     const port = stubEnginePort({
       observeResources(onUpdate) {
@@ -73,7 +78,7 @@ describe('ResourcesSession retry', () => {
           queueMicrotask(() => onUpdate(stale))
           return noopObservation('res-first')
         }
-        push = onUpdate
+        box.push = onUpdate
         return noopObservation('res-retry')
       },
     })
@@ -82,10 +87,10 @@ describe('ResourcesSession retry', () => {
     await flushMicrotasks()
     session.retry()
     expect(session.getState().retryInFlight).toBe(true)
-    push?.({ kind: 'loading' })
+    box.push?.({ kind: 'loading' })
     expect(session.getState().retryInFlight).toBe(true)
     expect(session.getState().load.kind).toBe('stale')
-    push?.(resourcesUnavailableLoad())
+    box.push?.(resourcesUnavailableLoad())
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
   })
@@ -114,7 +119,7 @@ describe('ResourcesSession retry', () => {
 
   it('ignores a late retry answer after dispose', async () => {
     const stale = resourcesStaleLoad()
-    let push: ((load: ResourcesLoad) => void) | null = null
+    const box: PushBox = {}
     let first = true
     const port = stubEnginePort({
       observeResources(onUpdate) {
@@ -123,7 +128,7 @@ describe('ResourcesSession retry', () => {
           queueMicrotask(() => onUpdate(stale))
           return noopObservation('res-first')
         }
-        push = onUpdate
+        box.push = onUpdate
         return noopObservation('res-retry')
       },
     })
@@ -133,7 +138,7 @@ describe('ResourcesSession retry', () => {
     session.retry()
     expect(session.getState().retryInFlight).toBe(true)
     session.dispose()
-    push?.(populatedResourcesLoad())
+    box.push?.(populatedResourcesLoad())
     expect(session.getState().load.kind).toBe('stale')
   })
 })

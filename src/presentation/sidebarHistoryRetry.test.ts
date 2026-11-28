@@ -211,12 +211,12 @@ describe('Retry older recent work', () => {
   })
 
   it('still applies the older answer after a context re-emit during loading_older', async () => {
-    let deliver: ((load: RecentWorkOlderLoad) => void) | null = null
+    const deliver: { push?: (load: RecentWorkOlderLoad) => void } = {}
     const mock = createMockEngine('sidebar-history-error')
     const port: EnginePort = {
       ...mock.engine,
       observeRecentWorkOlder(query, onUpdate) {
-        deliver = onUpdate
+        deliver.push = onUpdate
         return {
           id: mock.engine.observeRecentWorkOlder(query, () => undefined).id,
           cancel() {},
@@ -235,7 +235,7 @@ describe('Retry older recent work', () => {
     mock.publishContext(readyContext(historyErrorSidebar()))
     await flush()
     expect(listingOf(presenter).kind).toBe('loading_older')
-    deliver?.({
+    deliver.push?.({
       kind: 'ready',
       rows: HISTORY_OLDER_PAGE_ROWS,
       nextCursor: null,

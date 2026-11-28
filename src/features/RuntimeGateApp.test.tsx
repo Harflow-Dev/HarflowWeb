@@ -336,7 +336,7 @@ describe('Harness runtime gate scenarios', () => {
       await flushMicrotasks()
       presenter.submit()
       presenter.setTaskChangesPaneOpen(true)
-      presenter.revealTaskEventsFacts('usage')
+      presenter.revealTaskEventsFacts('reported')
       presenter.loadTaskEarlierEvents()
       presenter.retryOlderRecentWork()
       await flushMicrotasks()

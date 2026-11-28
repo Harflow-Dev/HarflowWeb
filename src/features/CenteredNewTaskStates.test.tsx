@@ -62,7 +62,9 @@ describe('centered New task scenarios', () => {
       await waitFor(() => {
         expect(prompt).toHaveAttribute('data-prompt-grow', 'growing')
       })
-      expect(prompt.value.length).toBeGreaterThan(CENTERED_READY_DRAFT.length)
+      expect(
+        (prompt as HTMLTextAreaElement).value.length,
+      ).toBeGreaterThan(CENTERED_READY_DRAFT.length)
     } finally {
       restore()
     }

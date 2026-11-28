@@ -17,11 +17,14 @@ import {
 } from './statisticsCopy'
 import { StatisticsSession } from './statisticsSession'
 
+type LoadBox = { resolve?: (load: StatisticsLoad) => void }
+type PushBox = { push?: (load: StatisticsLoad) => void }
+
 describe('StatisticsSession retry', () => {
   it('is explicit, calls observe once on double Retry, and keeps stale data on failure', async () => {
     const stale = statisticsStaleLoad('30d')
     let first = true
-    let resolveHeld: ((load: StatisticsLoad) => void) | null = null
+    const held: LoadBox = {}
     let observeCount = 0
     const port = stubEnginePort({
       observeStatistics(_range, onUpdate) {
@@ -33,7 +36,7 @@ describe('StatisticsSession retry', () => {
         }
         let active = true
         void new Promise<StatisticsLoad>((resolve) => {
-          resolveHeld = resolve
+          held.resolve = resolve
         }).then((load) => {
           if (active) onUpdate(load)
         })
@@ -49,8 +52,9 @@ describe('StatisticsSession retry', () => {
     session.start()
     await flushMicrotasks()
     expect(session.getState().load.kind).toBe('stale')
-    if (session.getState().load.kind !== 'stale') throw new Error('stale')
-    const tasksBefore = session.getState().load.observation.tasksRun
+    const loadBefore = session.getState().load
+    if (loadBefore.kind !== 'stale') throw new Error('stale')
+    const tasksBefore = loadBefore.observation.tasksRun
     expect(observeCount).toBe(1)
 
     session.retry()
@@ -58,21 +62,22 @@ describe('StatisticsSession retry', () => {
     expect(observeCount).toBe(2)
     expect(session.getState().retryInFlight).toBe(true)
 
-    resolveHeld?.(statisticsErrorLoad('30d'))
+    held.resolve?.(statisticsErrorLoad('30d'))
     await flushMicrotasks()
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
-    if (session.getState().load.kind !== 'stale') throw new Error('stale')
-    expect(session.getState().load.observation.tasksRun).toBe(tasksBefore)
-    expect(session.getState().load.reason).toBe('')
-    expect(statisticsStaleBannerText(session.getState().load.reason)).toBe(
+    const loadAfter = session.getState().load
+    if (loadAfter.kind !== 'stale') throw new Error('stale')
+    expect(loadAfter.observation.tasksRun).toBe(tasksBefore)
+    expect(loadAfter.reason).toBe('')
+    expect(statisticsStaleBannerText(loadAfter.reason)).toBe(
       STATISTICS_STALE_BANNER_DEFAULT,
     )
   })
 
   it('ignores loading mid-retry and keeps stale data until a result', async () => {
     const stale = statisticsStaleLoad('30d')
-    let push: ((load: StatisticsLoad) => void) | null = null
+    const box: PushBox = {}
     let first = true
     const port = stubEnginePort({
       observeStatistics(_range, onUpdate) {
@@ -81,7 +86,7 @@ describe('StatisticsSession retry', () => {
           queueMicrotask(() => onUpdate(stale))
           return noopObservation('stats-first')
         }
-        push = onUpdate
+        box.push = onUpdate
         return noopObservation('stats-retry')
       },
     })
@@ -90,17 +95,17 @@ describe('StatisticsSession retry', () => {
     await flushMicrotasks()
     session.retry()
     expect(session.getState().retryInFlight).toBe(true)
-    push?.({ kind: 'loading' })
+    box.push?.({ kind: 'loading' })
     expect(session.getState().retryInFlight).toBe(true)
     expect(session.getState().load.kind).toBe('stale')
-    push?.(statisticsErrorLoad('30d'))
+    box.push?.(statisticsErrorLoad('30d'))
     expect(session.getState().retryInFlight).toBe(false)
     expect(session.getState().load.kind).toBe('stale')
   })
 
   it('ignores a late retry answer after a range change mid-retry', async () => {
     const stale = statisticsStaleLoad('30d')
-    let push: ((load: StatisticsLoad) => void) | null = null
+    const box: PushBox = {}
     let first = true
     const port = stubEnginePort({
       observeStatistics(range, onUpdate) {
@@ -110,7 +115,7 @@ describe('StatisticsSession retry', () => {
           return noopObservation('stats-first')
         }
         if (range === '30d') {
-          push = onUpdate
+          box.push = onUpdate
           return noopObservation('stats-retry-30d')
         }
         queueMicrotask(() => onUpdate(statisticsLoadFor('7d')))
@@ -126,16 +131,17 @@ describe('StatisticsSession retry', () => {
     await flushMicrotasks()
     expect(session.getState().selectedRange).toBe('7d')
     expect(session.getState().load.kind).toBe('ready')
-    push?.(statisticsLoadFor('30d'))
+    box.push?.(statisticsLoadFor('30d'))
     expect(session.getState().selectedRange).toBe('7d')
     expect(session.getState().load.kind).toBe('ready')
-    if (session.getState().load.kind !== 'ready') throw new Error('ready')
-    expect(session.getState().load.observation.range).toBe('7d')
+    const load = session.getState().load
+    if (load.kind !== 'ready') throw new Error('ready')
+    expect(load.observation.range).toBe('7d')
   })
 
   it('ignores a late retry answer after dispose', async () => {
     const stale = statisticsStaleLoad('30d')
-    let push: ((load: StatisticsLoad) => void) | null = null
+    const box: PushBox = {}
     let first = true
     const port = stubEnginePort({
       observeStatistics(_range, onUpdate) {
@@ -144,7 +150,7 @@ describe('StatisticsSession retry', () => {
           queueMicrotask(() => onUpdate(stale))
           return noopObservation('stats-first')
         }
-        push = onUpdate
+        box.push = onUpdate
         return noopObservation('stats-retry')
       },
     })
@@ -153,12 +159,15 @@ describe('StatisticsSession retry', () => {
     await flushMicrotasks()
     session.retry()
     session.dispose()
-    push?.(statisticsLoadFor('30d'))
+    box.push?.(statisticsLoadFor('30d'))
     expect(session.getState().load.kind).toBe('stale')
   })
 
   it('replaces error with ready after a successful Retry', async () => {
-    const sequence = [statisticsErrorLoad('30d'), statisticsLoadFor('30d')]
+    const sequence = [
+      statisticsErrorLoad('30d'),
+      statisticsLoadFor('30d'),
+    ]
     let index = 0
     const port = stubEnginePort({
       observeStatistics(_range, onUpdate) {
@@ -174,6 +183,7 @@ describe('StatisticsSession retry', () => {
     expect(session.getState().load.kind).toBe('unavailable')
     session.retry()
     await flushMicrotasks()
+    expect(index).toBe(2)
     expect(session.getState().load.kind).toBe('ready')
     expect(session.getState().retryInFlight).toBe(false)
   })

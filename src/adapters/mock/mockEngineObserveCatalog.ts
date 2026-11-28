@@ -81,8 +81,9 @@ export function mockObserveAuxSurfaces(options: MockEngineObserveOptions) {
       })
     },
     observeRuntimeGate(onUpdate: (load: RuntimeGateLoad) => void) {
+      const { runtimeGateStore } = options
       return createObservation(listeners.runtimeGate, onUpdate, () =>
-        getScenario().runtimeGate,
+        runtimeGateStore.current(),
       )
     },
     observeNeedsYou(onUpdate: (load: NeedsYouLoad) => void) {

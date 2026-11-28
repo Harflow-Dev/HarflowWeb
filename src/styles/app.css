@@ -276,10 +276,6 @@ body,
   user-select: text;
 }
 
-.hd-m04-gate__status--failure {
-  color: var(--text);
-}
-
 .hd-m04-sidebar-gate {
   padding: 24px 16px;
   color: var(--text-secondary);

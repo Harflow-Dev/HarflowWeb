@@ -416,7 +416,7 @@ function createTestEngine(options?: {
       return { id: asObservationId('ui-runtime-gate'), cancel() {} }
     },
     async performRuntimeGateAction() {
-      return { kind: 'accepted' as const }
+      return { kind: 'unknown' as const, message: 'stub' }
     },
     observeNeedsYou(onUpdate) {
       needsListeners.add(onUpdate)

@@ -17,11 +17,13 @@ import {
   mockObserveWorkflowListSurfaces,
   mockObserveWorkflowRunSurfaces,
 } from './mockEngineObserveWorkflows'
+import type { MockRuntimeGateStore } from './mockRuntimeGateStore'
 
 export type MockEngineObserveOptions = {
   readonly getScenario: () => ScenarioDefinition
   readonly listeners: MockListenerSets
   readonly resolveTask: (taskId: TaskId) => TaskLoad
+  readonly runtimeGateStore: MockRuntimeGateStore
 }
 
 export function buildMockEngineObservePort(options: MockEngineObserveOptions) {

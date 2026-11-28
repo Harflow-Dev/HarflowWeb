@@ -218,6 +218,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Runtime · Installing | Approved `harness-runtime/installing` (Design `be5c743`). Installation in progress |
 | Runtime · Failed | Approved `harness-runtime/failed` (Design `be5c743`). Retained failure; Retry setup |
 | Runtime · Listing | Approved `harness-runtime/listing` (Design `be5c743`). Qualified; first list pending; nav kept, lists hidden |
+| Runtime · Listing failed | First listing failure after ready (owner decision O4; 2026-11-14 accepted deviation). Selectable engine message; Retry loading work |
 | Runtime · Updating | Approved `harness-runtime/updating` (Design `be5c743`). Populated sidebar; Update in progress |
 | Runtime · Update failed | Approved `harness-runtime/update-failed` (Design `be5c743`). Installed runtime kept; populated sidebar; Retry setup |
 | Runtime · Task link held | Approved `harness-runtime/deep-link-held` (Design `be5c743`). Install gate with held-task status; selection under the gate |
@@ -282,7 +283,8 @@ M05 G-ADAPTIVE pane layout and top-bar content scenarios live in
 `src/adapters/mock/scenarioCatalogTaskPaneTopbar.ts`.
 Task-screen queued-message scenarios (`task/message-*`) live in
 `src/adapters/mock/scenarioCatalogTaskMessages.ts` (Design `7de89a4`).
-Harness-runtime gate scenarios (`harness-runtime-*`, Design `be5c743`) live in
+Harness-runtime gate scenarios (`harness-runtime-*`, Design `be5c743`, plus
+`harness-runtime-listing-failed` for O4) live in
 `src/adapters/mock/scenarioCatalogRuntimeGate.ts`.
 
 Task-screen approval scenarios (`task/approval-*`) live in

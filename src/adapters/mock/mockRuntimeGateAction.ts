@@ -5,7 +5,6 @@ import type {
 } from '../../model'
 import {
   runtimeGateInstallingLoad,
-  runtimeGateListingFailedLoad,
   runtimeGateListingPendingLoad,
   runtimeGateUpdatingLoad,
 } from './runtimeGateFixtures'
@@ -73,7 +72,6 @@ function retryListing(
   gate: GatePublisher,
 ): Promise<RuntimeGateActionOutcome> {
   if (current.state.kind !== 'listing' || current.state.phase !== 'failed') {
-    gate.publish(runtimeGateListingFailedLoad())
     return Promise.resolve({
       kind: 'failed',
       message: 'Listing retry is not available.',

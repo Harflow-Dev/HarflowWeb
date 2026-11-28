@@ -18,6 +18,12 @@ export const RUNTIME_GATE_ACTION_INSTALL = 'Install runtime'
 export const RUNTIME_GATE_ACTION_UPDATE = 'Update runtime'
 export const RUNTIME_GATE_ACTION_RETRY_SETUP = 'Retry setup'
 export const RUNTIME_GATE_ACTION_RETRY_LISTING = 'Retry loading work'
+export const RUNTIME_GATE_ACTION_RETRY = 'Retry'
+
+/** Neutral unavailable copy — no approved drawing; recorded in review-notes. */
+export const RUNTIME_GATE_UNAVAILABLE_TITLE = 'Runtime unavailable'
+export const RUNTIME_GATE_UNAVAILABLE_BODY =
+  'Harflow could not check the managed runtime. Review the message and retry when ready.'
 
 export const RUNTIME_GATE_TITLE = {
   checking: 'Checking Harflow runtime',

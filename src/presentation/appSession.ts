@@ -3,10 +3,13 @@ import type {
   Appearance,
   HarnessId,
   ModelId,
+  ParallelGroupId,
+  PendingLaunchId,
   RepositoryId,
   RuntimeGateAction,
   StatisticsRangeId,
   TaskId,
+  WorkflowId,
   WorkflowRunId,
 } from '../model'
 import {
@@ -20,6 +23,7 @@ import {
 import {
   closeParallelGroup,
   closePendingLaunches,
+  closeWorkflowExecution,
   navigationUpdatesRoute,
 } from './appNavigation'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
@@ -48,6 +52,8 @@ export class AppSession extends AppSessionCollaborators {
   private settingsSection: SettingsSection = 'general'
   private readonly listeners = new Set<AppListener>()
   private snapshot: AppScreenState
+  /** Deep-link task id held while a runtime gate is showing (not sidebar clicks). */
+  private heldTaskId: TaskId | null = null
 
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
@@ -104,6 +110,7 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   navigate(route: AppRoute): void {
+    if (this.gateBlocksWork()) return
     if (route === 'pending-launches' && this.route === 'pending-launches') {
       this.children.pendingLaunches.openInventory()
       this.emit()
@@ -125,6 +132,7 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   openWorkflowExecution(id: WorkflowRunId): void {
+    if (this.gateBlocksWork()) return
     closeParallelGroup(this.children.parallelGroup)
     closePendingLaunches(this.children.pendingLaunches)
     this.setRoute('workflows')
@@ -133,7 +141,42 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   openTask(taskId: TaskId): void {
+    if (this.gateBlocksWork()) {
+      // Deep-link / task-link only: sidebar task rows stay ignored under a gate.
+      const load = this.children.runtimeGate.getState().load
+      if (load.kind !== 'gate' || load.state.kind !== 'deep_link_held') return
+      this.heldTaskId = taskId
+      this.children.task.holdSelection(taskId)
+      this.emit()
+      return
+    }
+    this.heldTaskId = null
     parallelNav.openTask(this.nav, taskId)
+  }
+
+  openParallelGroup(id: ParallelGroupId): void {
+    if (this.gateBlocksWork()) return
+    parallelNav.openParallelGroup(this.nav, id)
+  }
+
+  openPendingLaunches(): void {
+    if (this.gateBlocksWork()) return
+    parallelNav.openPendingLaunches(this.nav)
+  }
+
+  openPendingLaunch(id: PendingLaunchId): void {
+    if (this.gateBlocksWork()) return
+    parallelNav.openPendingLaunch(this.nav, id)
+  }
+
+  openWorkflowRun(id: WorkflowId): void {
+    if (this.gateBlocksWork()) return
+    super.openWorkflowRun(id)
+  }
+
+  openWorkflowEditor(id: WorkflowId): void {
+    if (this.gateBlocksWork()) return
+    super.openWorkflowEditor(id)
   }
 
   selectStatisticsRange(range: StatisticsRangeId): void {
@@ -249,7 +292,36 @@ export class AppSession extends AppSessionCollaborators {
     return buildAppSnapshot(this.route, this.settingsSection, this.children)
   }
 
+  /** While any gate other than ready is showing, navigation and sessions stay idle. */
+  private gateBlocksWork(): boolean {
+    return this.children.runtimeGate.getState().load.kind !== 'ready'
+  }
+
+  private syncHeldFromDeepLinkGate(): void {
+    const load = this.children.runtimeGate.getState().load
+    if (load.kind !== 'gate' || load.state.kind !== 'deep_link_held') return
+    if (this.heldTaskId !== null) return
+    const held = load.state.heldTaskId
+    this.heldTaskId = held
+    if (this.children.task.getState().selectedTaskId !== held) {
+      this.children.task.holdSelection(held)
+    }
+  }
+
+  private releaseHeldTaskIfReady(): void {
+    if (this.gateBlocksWork() || this.heldTaskId === null) return
+    const id = this.heldTaskId
+    this.heldTaskId = null
+    closeWorkflowExecution(this.children.workflowExecution)
+    closeParallelGroup(this.children.parallelGroup)
+    closePendingLaunches(this.children.pendingLaunches)
+    this.setRoute('task')
+    this.children.task.openTask(id)
+  }
+
   private emit(): void {
+    this.syncHeldFromDeepLinkGate()
+    this.releaseHeldTaskIfReady()
     this.snapshot = this.buildSnapshot()
     for (const listener of this.listeners) listener(this.snapshot)
   }

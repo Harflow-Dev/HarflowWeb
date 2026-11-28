@@ -36,7 +36,7 @@ export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
       return noopObservation('runtime-gate')
     },
     async performRuntimeGateAction() {
-      return { kind: 'accepted' as const }
+      return { kind: 'unknown' as const, message: 'stub' }
     },
     observeNeedsYou: () => noopObservation('needs'),
     async startTask(_request: StartTaskRequest) {

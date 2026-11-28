@@ -21,12 +21,16 @@ type Props = {
   readonly activeTaskId: TaskId | null
   readonly activeParallelGroupId: ParallelGroupId | null
   readonly sidebar: SidebarData | null
+  /** Mapped Recent work chrome (note / retry); null when idle. */
   readonly recentHistory?: RecentWorkHistoryChrome | null
+  /** One-shot focus target after Retry transitions. */
   readonly recentWorkFocus?: {
     readonly focus: RecentWorkUiCue['focus']
     readonly nonce: number
   } | null
+  /** Design `sidebar/loading` / cold-start listing: rows and Needs you count. */
   readonly listingLoading?: boolean
+  /** Needs you observation is still loading: count slot is a placeholder. */
   readonly needsYouLoading?: boolean
   readonly needsYou: NeedsYouBadge
   readonly onCollapse: (collapsed: boolean) => void
@@ -35,9 +39,13 @@ type Props = {
   readonly onOpenTask: (taskId: TaskId) => void
   readonly onOpenParallelGroup: (groupId: ParallelGroupId) => void
   readonly onUnavailable: (label: string) => void
+  /** Explicit Retry older work for the Recent work listing. */
   readonly onRetryOlderRecentWork?: () => void
+  /** A modal dialog covers the app: the sidebar takes no focus or input. */
   readonly inert?: boolean
+  /** Capability `task-pending-launch.v1` is reported. */
   readonly showPendingLaunches?: boolean
+  /** Managed-runtime gate sidebar chrome (Design harness-runtime/*). */
   readonly runtimeGateSidebar?: RuntimeGateSidebarMode
 }
 
@@ -89,6 +97,7 @@ export function Sidebar({
         onNavigate={onNavigate}
         inert={inert}
         navItems={navItems}
+        runtimeGateSidebar={runtimeGateSidebar}
       />
     )
   }

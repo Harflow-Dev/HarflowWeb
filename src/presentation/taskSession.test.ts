@@ -179,7 +179,7 @@ function createCapturingPort(
       }
     },
     async performRuntimeGateAction() {
-      return { kind: 'accepted' as const }
+      return { kind: 'unknown' as const, message: 'stub' }
     },
     observeNeedsYou() {
       return noopHandle('needs')
@@ -313,7 +313,7 @@ function createDeferredPort(): {
         }
       },
       async performRuntimeGateAction() {
-        return { kind: 'accepted' as const }
+        return { kind: 'unknown' as const, message: 'stub' }
       },
       observeNeedsYou() {
         return noopHandle('needs')

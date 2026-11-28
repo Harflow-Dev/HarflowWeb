@@ -152,7 +152,7 @@ function transcriptEngine(): EnginePort {
       return handle('runtime-gate')
     },
     async performRuntimeGateAction() {
-      return { kind: 'accepted' as const }
+      return { kind: 'unknown' as const, message: 'stub' }
     },
     observeNeedsYou(onUpdate) {
       queueMicrotask(() => onUpdate(emptyNeedsYouLoad()))

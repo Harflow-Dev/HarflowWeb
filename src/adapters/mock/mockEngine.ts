@@ -10,6 +10,7 @@ import type {
   PendingLaunchInventoryLoad,
   PendingLaunchStatusLoad,
   ResourcesLoad,
+  RuntimeGateLoad,
   SettingsGeneralLoad,
   StartTaskOutcome,
   StartTaskRequest,
@@ -37,6 +38,7 @@ import {
   republishScenario,
   surfacePublishers,
 } from './mockEnginePublish'
+import { createMockRuntimeGateStore } from './mockRuntimeGateStore'
 import { scenarioById, type ScenarioId } from './scenarios'
 
 export type MockEngineControls = {
@@ -51,6 +53,7 @@ export type MockEngineControls = {
   publishTaskEvents(query: TaskEventsQuery, load: TaskEventsLoad): void
   publishHarnesses(load: HarnessesLoad): void
   publishSettingsGeneral(load: SettingsGeneralLoad): void
+  publishRuntimeGate(load: RuntimeGateLoad): void
   publishNeedsYou(load: NeedsYouLoad): void
   publishWorkflowRun(workflowId: WorkflowId, load: WorkflowRunContextLoad): void
   publishWorkflowEditor(workflowId: WorkflowId, load: WorkflowEditorLoad): void
@@ -81,9 +84,12 @@ export function createMockEngine(
     heldStart: () => held.begin(),
   })
   const callbacks = mockEnginePortCallbacks(runtime)
+  const runtimeGateStore = createMockRuntimeGateStore(runtime.getScenario)
+  const surfaces = surfacePublishers(listeners)
   const engine = buildMockEnginePort({
     getScenario: runtime.getScenario,
     listeners,
+    runtimeGateStore,
     onStart: runtime.onStartTracked,
     ...callbacks,
   })
@@ -93,10 +99,15 @@ export function createMockEngine(
     setScenario(id) {
       held.take()
       runtime.setScenarioRef(scenarioById(id))
+      runtimeGateStore.resetToScenario()
       republishScenario(runtime.getScenario(), listeners)
     },
     ...catalogPublishers(listeners),
-    ...surfacePublishers(listeners),
+    ...surfaces,
+    publishRuntimeGate(load: RuntimeGateLoad) {
+      runtimeGateStore.set(load)
+      surfaces.publishRuntimeGate(load)
+    },
     resolveHeldStart(outcome) {
       held.take()?.resolve(outcome ?? runtime.getScenario().startOutcome)
     },

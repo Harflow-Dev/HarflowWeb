@@ -22,6 +22,7 @@ import { AppFeatureMain } from './AppFeatureMain'
 import { mainLoadingLabel } from './mainLoadingLabel'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
 import { useRecentWorkSidebar } from './useRecentWorkSidebar'
+import { useRuntimeGateAnnounce } from './useRuntimeGateAnnounce'
 import { useSystemPrefersDark } from './useSystemPrefersDark'
 
 type Props = {
@@ -50,12 +51,11 @@ export function AppFeature({ presenter }: Props) {
   const taskDialog = state.route === 'task' ? taskDialogView(state.task) : null
   const dialogOpen = cancelAllOpen || stopOpen || taskDialog !== null
   const showPendingLaunches = pendingLaunchesNavVisible(state.pendingLaunches)
-  const runtimeGateView = runtimeGateScreenView(
-    state.runtimeGate.load,
-    state.runtimeGate.actionInFlight,
-  )
+  const runtimeGateView = runtimeGateScreenView(state.runtimeGate)
   const runtimeGateSidebar =
     runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
+  const gateShowing = runtimeGateView.kind === 'gate'
+  useRuntimeGateAnnounce(runtimeGateView, ephemeral)
 
   const resolvedTheme =
     newTask.appearance === 'system'
@@ -116,7 +116,9 @@ export function AppFeature({ presenter }: Props) {
         <main
           ref={setMainElement}
           className={
-            state.route === 'task' ? 'hd-main hd-m05-main' : 'hd-main'
+            gateShowing || state.route !== 'task'
+              ? 'hd-main'
+              : 'hd-main hd-m05-main'
           }
           inert={dialogOpen || undefined}
         >
@@ -127,6 +129,7 @@ export function AppFeature({ presenter }: Props) {
             sidebar={ready?.sidebar ?? null}
             mainElement={mainElement}
             ephemeral={ephemeral}
+            runtimeGateView={runtimeGateView}
           />
         </main>
         {cancelAllOpen ? (
@@ -163,7 +166,7 @@ export function AppFeature({ presenter }: Props) {
           ephemeral.note?.kind === 'announce' ? ephemeral.note.text : null
         }
         noteNonce={ephemeral.nonce}
-        loadingNote={mainLoadingLabel(state)}
+        loadingNote={gateShowing ? null : mainLoadingLabel(state)}
       />
     </div>
   )

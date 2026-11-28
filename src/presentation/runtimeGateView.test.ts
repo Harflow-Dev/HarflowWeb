@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { asTaskId } from '../model'
 import {
   RUNTIME_GATE_ACTION_INSTALL,
+  RUNTIME_GATE_ACTION_RETRY,
   RUNTIME_GATE_ACTION_RETRY_LISTING,
   RUNTIME_GATE_ACTION_RETRY_SETUP,
   RUNTIME_GATE_ACTION_UPDATE,
@@ -10,18 +11,59 @@ import {
   RUNTIME_GATE_SIDEBAR_LINE,
   RUNTIME_GATE_STATUS,
   RUNTIME_GATE_TITLE,
+  RUNTIME_GATE_UNAVAILABLE_TITLE,
 } from './runtimeGateCopy'
+import type { RuntimeGateScreenState } from './runtimeGateState'
 import { runtimeGateScreenView } from './runtimeGateView'
+
+function gateState(
+  load: RuntimeGateScreenState['load'],
+  actionInFlight = false,
+  extras: Partial<RuntimeGateScreenState> = {},
+): RuntimeGateScreenState {
+  return {
+    load,
+    actionInFlight,
+    retainedStatus: null,
+    unknownBlocksRetry: false,
+    ...extras,
+  }
+}
 
 describe('runtimeGateScreenView', () => {
   it('hides the gate when the runtime is ready', () => {
-    expect(runtimeGateScreenView({ kind: 'ready' }, false).kind).toBe('hidden')
+    expect(runtimeGateScreenView(gateState({ kind: 'ready' })).kind).toBe(
+      'hidden',
+    )
+  })
+
+  it('maps loading like checking with the sidebar gate line', () => {
+    const view = runtimeGateScreenView(gateState({ kind: 'loading' }))
+    expect(view.kind).toBe('gate')
+    if (view.kind !== 'gate') throw new Error('gate')
+    expect(view.title).toBe(RUNTIME_GATE_TITLE.checking)
+    expect(view.body).toBe(RUNTIME_GATE_BODY.checking)
+    expect(view.stateKind).toBe('loading')
+    expect(view.sidebarMode).toBe('gate_line')
+    expect(view.actionLabel).toBeNull()
+  })
+
+  it('maps unavailable with neutral copy, message, and Retry', () => {
+    const view = runtimeGateScreenView(
+      gateState({ kind: 'unavailable', message: 'Engine did not answer.' }),
+    )
+    expect(view.kind).toBe('gate')
+    if (view.kind !== 'gate') throw new Error('gate')
+    expect(view.title).toBe(RUNTIME_GATE_UNAVAILABLE_TITLE)
+    expect(view.status).toBe('Engine did not answer.')
+    expect(view.actionLabel).toBe(RUNTIME_GATE_ACTION_RETRY)
+    expect(view.action).toBe('retry_setup')
+    expect(view.sidebarMode).toBe('gate_line')
   })
 
   it('maps checking with the sidebar gate line and no action', () => {
     const view = runtimeGateScreenView(
-      { kind: 'gate', state: { kind: 'checking' } },
-      false,
+      gateState({ kind: 'gate', state: { kind: 'checking' } }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -35,8 +77,7 @@ describe('runtimeGateScreenView', () => {
 
   it('maps install-required to Install runtime', () => {
     const view = runtimeGateScreenView(
-      { kind: 'gate', state: { kind: 'install_required' } },
-      false,
+      gateState({ kind: 'gate', state: { kind: 'install_required' } }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -48,15 +89,14 @@ describe('runtimeGateScreenView', () => {
 
   it('maps update-required with version body and Update runtime', () => {
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: {
           kind: 'update_required',
           installedVersion: '0.0.7',
           requiredVersion: '0.0.8',
         },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -68,8 +108,7 @@ describe('runtimeGateScreenView', () => {
 
   it('maps installing with Installation in progress and no action', () => {
     const view = runtimeGateScreenView(
-      { kind: 'gate', state: { kind: 'installing' } },
-      false,
+      gateState({ kind: 'gate', state: { kind: 'installing' } }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -80,11 +119,10 @@ describe('runtimeGateScreenView', () => {
 
   it('maps failed with retained message and Retry setup', () => {
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: { kind: 'failed', message: RUNTIME_GATE_PACKAGE_FAILURE },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -98,11 +136,10 @@ describe('runtimeGateScreenView', () => {
 
   it('maps listing pending with nav_only sidebar and no action', () => {
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: { kind: 'listing', phase: 'pending', message: null },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -115,11 +152,10 @@ describe('runtimeGateScreenView', () => {
   it('maps listing failure with engine message and Retry loading work', () => {
     const message = 'The public task listing is unavailable.'
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: { kind: 'listing', phase: 'failed', message },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -133,8 +169,7 @@ describe('runtimeGateScreenView', () => {
 
   it('maps updating with populated sidebar', () => {
     const view = runtimeGateScreenView(
-      { kind: 'gate', state: { kind: 'updating' } },
-      false,
+      gateState({ kind: 'gate', state: { kind: 'updating' } }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -145,14 +180,13 @@ describe('runtimeGateScreenView', () => {
 
   it('maps update-failed with populated sidebar and Retry setup', () => {
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: {
           kind: 'update_failed',
           message: RUNTIME_GATE_PACKAGE_FAILURE,
         },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -165,14 +199,13 @@ describe('runtimeGateScreenView', () => {
 
   it('maps deep-link-held with held status and Install runtime', () => {
     const view = runtimeGateScreenView(
-      {
+      gateState({
         kind: 'gate',
         state: {
           kind: 'deep_link_held',
           heldTaskId: asTaskId('task-runtime-deep-link-held'),
         },
-      },
-      false,
+      }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -184,11 +217,38 @@ describe('runtimeGateScreenView', () => {
 
   it('disables the action while in flight', () => {
     const view = runtimeGateScreenView(
-      { kind: 'gate', state: { kind: 'install_required' } },
-      true,
+      gateState({ kind: 'gate', state: { kind: 'install_required' } }, true),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
     expect(view.actionDisabled).toBe(true)
+  })
+
+  it('shows retained action failure as status and disables on unknown', () => {
+    const failed = runtimeGateScreenView(
+      gateState(
+        { kind: 'gate', state: { kind: 'install_required' } },
+        false,
+        { retainedStatus: 'Install did not finish.' },
+      ),
+    )
+    expect(failed.kind).toBe('gate')
+    if (failed.kind !== 'gate') throw new Error('gate')
+    expect(failed.status).toBe('Install did not finish.')
+    expect(failed.statusIsFailure).toBe(true)
+
+    const unknown = runtimeGateScreenView(
+      gateState(
+        { kind: 'gate', state: { kind: 'install_required' } },
+        false,
+        {
+          retainedStatus: 'Unexpected outcome.',
+          unknownBlocksRetry: true,
+        },
+      ),
+    )
+    expect(unknown.kind).toBe('gate')
+    if (unknown.kind !== 'gate') throw new Error('gate')
+    expect(unknown.actionDisabled).toBe(true)
   })
 })

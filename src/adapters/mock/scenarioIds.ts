@@ -223,6 +223,7 @@ export type ScenarioId =
   | 'harness-runtime-installing'
   | 'harness-runtime-failed'
   | 'harness-runtime-listing'
+  | 'harness-runtime-listing-failed'
   | 'harness-runtime-updating'
   | 'harness-runtime-update-failed'
   | 'harness-runtime-deep-link-held'

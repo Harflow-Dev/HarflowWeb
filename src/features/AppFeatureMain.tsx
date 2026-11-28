@@ -1,7 +1,7 @@
 import type { AppPresenter, AppScreenState } from '../presentation'
 import type { SidebarData } from '../model'
 import type { NewTaskScreenState } from '../presentation/screenState'
-import { runtimeGateScreenView } from '../presentation/runtimeGateView'
+import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
 import { NeedsYouMain } from './NeedsYouMain'
 import { NewTaskMain } from './NewTaskMain'
 import { ParallelGroupMain } from './ParallelGroupMain'
@@ -28,6 +28,7 @@ type Props = {
   readonly sidebar: SidebarData | null
   readonly mainElement: HTMLElement | null
   readonly ephemeral: Ephemeral
+  readonly runtimeGateView: RuntimeGateScreenView
 }
 
 /** Route body inside `.hd-main` for the exploratory app shell. */
@@ -38,14 +39,11 @@ export function AppFeatureMain({
   sidebar,
   mainElement,
   ephemeral,
+  runtimeGateView,
 }: Props) {
-  const gateView = runtimeGateScreenView(
-    state.runtimeGate.load,
-    state.runtimeGate.actionInFlight,
-  )
-  if (gateView.kind === 'gate') {
+  if (runtimeGateView.kind === 'gate') {
     return (
-      <RuntimeGateMain state={state.runtimeGate} presenter={presenter} />
+      <RuntimeGateMain view={runtimeGateView} presenter={presenter} />
     )
   }
   if (state.route === 'parallel-group') {

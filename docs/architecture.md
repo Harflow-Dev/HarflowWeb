@@ -39,10 +39,13 @@ A green import check does **not** prove semantic architecture correctness.
   badge is derived only from this observation. A running-row attention glyph
   is not an item and is not added to the count. Context `needsYouCount` is
   not the badge.
-- Runtime gate child session (mock-only managed-runtime gate). When the load
-  is a gate, it replaces the main pane and drives sidebar chrome (`gate_line`,
-  `nav_only`, or populated). Explicit Install / Update / Retry setup / Retry
-  loading go through `performRuntimeGateAction`; never automatic.
+- Runtime gate child session (mock-only managed-runtime gate). Load kinds are
+  `loading`, `ready`, `unavailable`, and `gate`. Never default to ready.
+  Loading / unavailable / gate replace the main pane and drive sidebar chrome
+  (`gate_line`, `nav_only`, or populated). While not ready, navigation and task
+  observation do not start; a held task link opens when the gate becomes ready.
+  Explicit Install / Update / Retry setup / Retry loading go through
+  `performRuntimeGateAction`; never automatic.
 
 Navigating does **not** dispose any child. In-flight launches keep applying;
 returning to New task shows the current pending/accepted/refused/unknown state

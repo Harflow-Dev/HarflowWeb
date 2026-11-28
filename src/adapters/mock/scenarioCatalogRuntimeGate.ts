@@ -5,6 +5,7 @@ import {
   runtimeGateFailedLoad,
   runtimeGateInstallRequiredLoad,
   runtimeGateInstallingLoad,
+  runtimeGateListingFailedLoad,
   runtimeGateListingPendingLoad,
   runtimeGateUpdateFailedLoad,
   runtimeGateUpdateRequiredLoad,
@@ -101,6 +102,20 @@ export const RUNTIME_GATE_SCENARIOS: readonly ScenarioDefinition[] = [
     },
     holdStart: false,
     runtimeGate: runtimeGateListingPendingLoad(),
+  }),
+  base({
+    id: 'harness-runtime-listing-failed',
+    label: 'Runtime · Listing failed',
+    description:
+      'First listing failure after ready (owner decision O4; 2026-11-14 accepted deviation). Selectable engine message; Retry loading work.',
+    context: readyContext(),
+    startOutcome: {
+      kind: 'refused',
+      code: 'unavailable',
+      reason: 'Work listing failed.',
+    },
+    holdStart: false,
+    runtimeGate: runtimeGateListingFailedLoad(),
   }),
   base({
     id: 'harness-runtime-updating',

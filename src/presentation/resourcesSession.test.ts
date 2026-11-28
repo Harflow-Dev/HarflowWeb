@@ -92,7 +92,7 @@ function createCapturingPort(initial: ResourcesLoad = populatedResourcesLoad()):
       }
     },
     async performRuntimeGateAction() {
-      return { kind: 'accepted' as const }
+      return { kind: 'unknown' as const, message: 'stub' }
     },
     observeNeedsYou() {
       return noopHandle('needs')

@@ -1,5 +1,6 @@
 import type { Appearance, NeedsYouBadge } from '../model'
 import type { AppRoute } from '../presentation'
+import type { RuntimeGateSidebarMode } from '../presentation/runtimeGateView'
 import { Icon } from './Icon'
 import { NAV, isAppRoute } from './sidebarNavConfig'
 import { SidebarCountSkeleton } from './skeleton'
@@ -95,6 +96,7 @@ export function CollapsedRail({
   onNavigate,
   inert,
   navItems = NAV,
+  runtimeGateSidebar = 'hidden',
 }: {
   appearance: Appearance
   activeRoute: AppRoute
@@ -105,7 +107,11 @@ export function CollapsedRail({
   onNavigate: (route: AppRoute) => void
   inert?: boolean
   navItems?: typeof NAV
+  /** When gate_line, hide nav items and the Running count (design). */
+  runtimeGateSidebar?: RuntimeGateSidebarMode
 }) {
+  const gateLine = runtimeGateSidebar === 'gate_line'
+  const railCount = gateLine ? 0 : runningCount
   return (
     <aside className="hd-rail" aria-label="Sidebar" inert={inert || undefined}>
       <div className="hd-rail__top">
@@ -119,50 +125,55 @@ export function CollapsedRail({
           <span className="hd-brand__mark" aria-hidden="true" />
         </button>
       </div>
-      {navItems.map((item) => {
-        if (!isAppRoute(item.id)) return null
-        const route = item.id
-        const active = route === activeRoute
-        const name = item.id === 'needs-you' ? needsYouRailName(needsYou) : item.label
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className={active ? 'hd-rail-item is-active' : 'hd-rail-item'}
-            aria-label={name}
-            aria-current={active ? 'page' : undefined}
-            title={name}
-            onClick={() => onNavigate(route)}
-          >
-            <Icon name={item.icon} />
-            {item.id === 'new-task' && runningCount > 0 ? (
-              <span
-                className="hd-rail-item__badge"
-                aria-label={`${runningCount} running`}
+      {gateLine
+        ? null
+        : navItems.map((item) => {
+            if (!isAppRoute(item.id)) return null
+            const route = item.id
+            const active = route === activeRoute
+            const name =
+              item.id === 'needs-you' ? needsYouRailName(needsYou) : item.label
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={active ? 'hd-rail-item is-active' : 'hd-rail-item'}
+                aria-label={name}
+                aria-current={active ? 'page' : undefined}
+                title={name}
+                onClick={() => onNavigate(route)}
               >
-                {runningCount}
-              </span>
-            ) : null}
-            {item.id === 'needs-you' && needsYouVisible(needsYou) ? (
-              <span className="hd-dot" aria-hidden="true" />
-            ) : null}
-          </button>
-        )
-      })}
+                <Icon name={item.icon} />
+                {item.id === 'new-task' && railCount > 0 ? (
+                  <span
+                    className="hd-rail-item__badge"
+                    aria-label={`${railCount} running`}
+                  >
+                    {railCount}
+                  </span>
+                ) : null}
+                {item.id === 'needs-you' && needsYouVisible(needsYou) ? (
+                  <span className="hd-dot" aria-hidden="true" />
+                ) : null}
+              </button>
+            )
+          })}
       <span className="hd-rail__spacer" />
       <ThemeToggle appearance={appearance} onChange={onAppearance} compact />
-      <button
-        type="button"
-        className={
-          activeRoute === 'settings' ? 'hd-rail-item is-active' : 'hd-rail-item'
-        }
-        aria-label="Settings"
-        aria-current={activeRoute === 'settings' ? 'page' : undefined}
-        title="Settings"
-        onClick={() => onNavigate('settings')}
-      >
-        <Icon name="settings" />
-      </button>
+      {gateLine ? null : (
+        <button
+          type="button"
+          className={
+            activeRoute === 'settings' ? 'hd-rail-item is-active' : 'hd-rail-item'
+          }
+          aria-label="Settings"
+          aria-current={activeRoute === 'settings' ? 'page' : undefined}
+          title="Settings"
+          onClick={() => onNavigate('settings')}
+        >
+          <Icon name="settings" />
+        </button>
+      )}
     </aside>
   )
 }

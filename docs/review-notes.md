@@ -866,20 +866,29 @@ grant approvals, answer questions, or touch the task store.
 
 ## Harness runtime gate (2026-11-24)
 
-- Nine approved Design `be5c743` `harness-runtime/*` states are reachable from
-  `/preview` (`harness-runtime-checking` … `harness-runtime-deep-link-held`).
-  The gate replaces the main pane. Sidebar chrome follows the drawing:
-  setup line for checking / install / update / installing / failed /
-  deep-link-held; nav-only for listing; populated lists for updating and
-  update-failed.   Actions are explicit (Install, Update, Retry setup, Retry
-  loading) and disabled while in flight; never automatic. Gate status is drawn
-  in the main pane as selectable text and is not fed through
-  `mainLoadingLabel` / `loadingNote`, so the fixed `.hw-status` strip does not
-  cover the sidebar footer while a settled gate is showing.
+- Approved Design `be5c743` `harness-runtime/*` states plus loading /
+  unavailable session kinds and `harness-runtime-listing-failed` (O4) are
+  reachable from `/preview`. The gate replaces the main pane. Initial load is
+  `loading` (checking UI); never default to ready. Unknown observation is
+  `unavailable`, not ready. Sidebar chrome follows the drawing: setup line for
+  checking / install / update / installing / failed / deep-link-held /
+  unavailable; nav-only for listing; populated lists for updating and
+  update-failed. Collapsed rail hides nav and the Running count in `gate_line`.
+  Actions are explicit (Install, Update, Retry setup, Retry loading, Retry) and
+  disabled while in flight; never automatic. Gate status is drawn in the main
+  pane as selectable text and is not fed through `mainLoadingLabel` /
+  `loadingNote`. Transitions announce once via the ephemeral StatusRegion
+  announce note; the gate itself is not a live region (one-live-region rule).
+  After an action, focus moves to the gate heading (`tabIndex={-1}`).
+- While any gate other than ready is showing, navigation and task observation
+  do not start. A task link records selection only; when the gate becomes ready
+  the held task opens normally. Sidebar nav clicks under a gate are ignored.
 - Listing failure keeps the runtime qualified (`listing` phase `failed`) and
-  shows the engine message as status (accepted deviation 2026-11-14). The
-  listing preview scenario opens the pending first-list specimen; failure is
-  covered by presentation and session tests.
+  shows the engine message as status with Retry loading work (accepted
+  deviation 2026-11-14 / O4). Preview: `harness-runtime-listing-failed`.
+- **Unavailable copy:** no approved drawing; neutral title/body
+  (`Runtime unavailable` / retry when ready) with the observation message as
+  status and Retry. Recorded here as undesigned wording.
 - deep-link-held sets the held task selection under the gate and draws the
   design status line; the app shows no separate deep-link chrome beyond that.
 - **Contract gap:** the Web has no runtime-management engine API today

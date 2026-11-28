@@ -37,9 +37,15 @@ export type RuntimeGateState =
   | { readonly kind: 'deep_link_held'; readonly heldTaskId: TaskId }
 
 /**
- * Observation load: `ready` means no gate (runtime qualified and first list
- * settled). Every other specimen is an explicit `gate` state.
+ * Observation load. `ready` means no gate. `loading` / `unavailable` never
+ * invent ready. Unknown is not ready.
  */
 export type RuntimeGateLoad =
+  | { readonly kind: 'loading' }
   | { readonly kind: 'ready' }
+  | { readonly kind: 'unavailable'; readonly message: string }
   | { readonly kind: 'gate'; readonly state: RuntimeGateState }
+
+export function runtimeGateLoadIsReady(load: RuntimeGateLoad): boolean {
+  return load.kind === 'ready'
+}

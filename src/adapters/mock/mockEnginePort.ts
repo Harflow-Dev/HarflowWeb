@@ -7,7 +7,6 @@ import type {
   ApprovalRespondOutcome,
   RespondTaskApprovalRequest,
   RuntimeGateAction,
-  RuntimeGateLoad,
   StartTaskOutcome,
   StartTaskRequest,
   TaskApprovalRequest,
@@ -20,12 +19,14 @@ import type {
 import { buildMockEngineObservePort } from './mockEngineObserve'
 import type { MockListenerSets } from './mockEngineCore'
 import { mockPerformRuntimeGateAction } from './mockRuntimeGateAction'
+import type { MockRuntimeGateStore } from './mockRuntimeGateStore'
 
 export function buildMockEnginePort(options: {
   readonly getScenario: Parameters<
     typeof buildMockEngineObservePort
   >[0]['getScenario']
   readonly listeners: MockListenerSets
+  readonly runtimeGateStore: MockRuntimeGateStore
   readonly onStart: (request: StartTaskRequest) => Promise<StartTaskOutcome>
   readonly resolveTask: (taskId: TaskId) => TaskLoad
   readonly onRespondApproval: (
@@ -44,24 +45,14 @@ export function buildMockEnginePort(options: {
 }): EnginePort {
   const observe = buildMockEngineObservePort(options)
   const {
-    getScenario,
     listeners,
     onStart,
     onRespondApproval,
     onRefreshApproval,
     onAnswerCheckpoint,
     onRefreshCheckpoint,
+    runtimeGateStore,
   } = options
-  let scenarioId = getScenario().id
-  let currentGate: RuntimeGateLoad = getScenario().runtimeGate
-  function syncedGate(): RuntimeGateLoad {
-    const scenario = getScenario()
-    if (scenario.id !== scenarioId) {
-      scenarioId = scenario.id
-      currentGate = scenario.runtimeGate
-    }
-    return currentGate
-  }
   return {
     ...observe,
     startTask(request) {
@@ -69,9 +60,9 @@ export function buildMockEnginePort(options: {
     },
     performRuntimeGateAction(action: RuntimeGateAction) {
       return mockPerformRuntimeGateAction(action, {
-        current: () => syncedGate(),
+        current: () => runtimeGateStore.current(),
         publish(load) {
-          currentGate = load
+          runtimeGateStore.set(load)
           for (const listener of listeners.runtimeGate) listener(load)
         },
       })

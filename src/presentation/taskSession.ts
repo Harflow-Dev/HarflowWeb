@@ -217,7 +217,7 @@ export class TaskSession {
   }
 
   setChangesPaneOpen(open: boolean): void {
-    if (this.selectionHeld) return
+    if (this.selectionHeld || this.suspended) return
     runSetChangesPaneOpen(this.buildPaneHost(), open)
   }
 
@@ -226,7 +226,7 @@ export class TaskSession {
     group: EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ): void {
-    if (this.selectionHeld) return
+    if (this.selectionHeld || this.suspended) return
     runRevealEventsFacts(this.buildPaneHost(), group, options)
   }
 
@@ -264,12 +264,14 @@ export class TaskSession {
   }
 
   seedTaskChangesChrome(taskId: TaskId, chrome: TaskChangesChrome): void {
+    if (this.suspended) return
     if (this.commit(seededChangesChromeState(this.state, taskId, chrome))) {
       this.panes.beginChanges()
     }
   }
 
   setPaneTab(tab: 'changes' | 'events'): void {
+    if (this.suspended) return
     if (!this.commit(nextPaneTabState(this.state, tab))) return
     this.paneMemory.remember(this.state)
     if (tab === 'events') this.panes.beginEvents()
@@ -278,13 +280,14 @@ export class TaskSession {
   }
 
   loadEarlierEvents(): void {
-    if (this.selectionHeld) return
+    if (this.selectionHeld || this.suspended) return
     if (this.commit(nextEarlierEventsState(this.state))) {
       this.panes.beginOlder()
     }
   }
 
   selectChangedEntry(entry: TaskChangesEntryRef): void {
+    if (this.suspended) return
     const has = this.panes.hasChangesObservation()
     if (this.commit(nextSelectedEntryState(this.state, entry, has))) {
       // Collapse clears selection/text then re-observes the list with no
@@ -294,6 +297,7 @@ export class TaskSession {
   }
 
   selectChangesTurn(turnTaskId: TaskId): void {
+    if (this.suspended) return
     if (this.commit(nextSelectedTurnState(this.state, turnTaskId))) {
       this.panes.beginChanges()
     }
@@ -318,10 +322,13 @@ export class TaskSession {
   }
 
   respondTaskApproval(decision: ApprovalDecision): void {
+    // Block new answers while suspended; in-flight outcomes still apply.
+    if (this.suspended) return
     this.approvals.respondDecision(decision)
   }
 
   refreshTaskApproval(): void {
+    if (this.suspended) return
     this.approvals.refreshRequest()
   }
 

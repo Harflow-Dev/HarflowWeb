@@ -214,6 +214,45 @@ export class AppSession extends AppSessionCollaborators {
     super.setTaskChangesPaneOpen(open)
   }
 
+  override setTaskPaneTab(tab: 'changes' | 'events'): void {
+    if (this.gateBlocksWork()) return
+    super.setTaskPaneTab(tab)
+  }
+
+  override selectTaskChangedEntry(
+    entry: import('../model').TaskChangesEntryRef,
+  ): void {
+    if (this.gateBlocksWork()) return
+    super.selectTaskChangedEntry(entry)
+  }
+
+  override selectTaskChangesTurn(taskId: TaskId): void {
+    if (this.gateBlocksWork()) return
+    super.selectTaskChangesTurn(taskId)
+  }
+
+  override respondTaskApproval(
+    decision: import('../model').ApprovalDecision,
+  ): void {
+    if (this.gateBlocksWork()) return
+    super.respondTaskApproval(decision)
+  }
+
+  override refreshTaskApproval(): void {
+    if (this.gateBlocksWork()) return
+    super.refreshTaskApproval()
+  }
+
+  override cancelTaskQueuedMessage(messageId: string): boolean {
+    if (this.gateBlocksWork()) return false
+    return super.cancelTaskQueuedMessage(messageId)
+  }
+
+  override setPendingLaunchStopConfirm(open: boolean): void {
+    if (this.gateBlocksWork()) return
+    super.setPendingLaunchStopConfirm(open)
+  }
+
   override revealTaskEventsFacts(
     group: import('./taskTopbarChips').EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },

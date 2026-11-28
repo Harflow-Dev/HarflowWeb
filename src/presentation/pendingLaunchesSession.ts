@@ -48,6 +48,8 @@ export class PendingLaunchesSession {
   private inventoryObs: ObservationHandle | null = null
   private statusObs: ObservationHandle | null = null
   private inventoryActive = false
+  /** True after inventory was opened; survives suspend so resume can re-arm. */
+  private inventoryDesired = false
   private readonly stopFlight = initialPendingStopFlight()
   private readonly listeners = new Set<PendingLaunchesListener>()
   private readonly loadCapability: LoadPendingLaunchCapabilityUseCase
@@ -116,8 +118,7 @@ export class PendingLaunchesSession {
       this.statusObs = this.loadStatus.observe(id, (load) =>
         this.applyStatus(id, gen, load),
       )
-    } else if (this.inventoryActive) {
-      this.inventoryActive = false
+    } else if (this.inventoryDesired) {
       this.ensureInventory()
     }
   }
@@ -128,6 +129,7 @@ export class PendingLaunchesSession {
     this.cancelReads()
     discardPendingStopFlight(this.stopFlight)
     this.inventoryActive = false
+    this.inventoryDesired = false
   }
 
   /** Enter the inventory (route open). Resets detail chrome. */
@@ -142,6 +144,8 @@ export class PendingLaunchesSession {
       stopConfirm: false,
       stopOutcome: null,
     })
+    // Force a fresh inventory observe (e.g. after resume already re-armed).
+    this.inventoryActive = false
     this.ensureInventory()
   }
 
@@ -154,6 +158,7 @@ export class PendingLaunchesSession {
     this.inventoryObs = null
     this.statusObs = null
     this.inventoryActive = false
+    this.inventoryDesired = false
     this.publish({
       ...this.state,
       selectedLaunchId: null,
@@ -195,6 +200,11 @@ export class PendingLaunchesSession {
     this.publish({ ...this.state, stopOutcome: outcome, stopConfirm: false })
   }
 
+  /**
+   * Request Stop with an async performer. Groundwork only — not yet wired to
+   * the UI Stop control. Outcomes still apply while reads are suspended; a
+   * late answer for a launch that is no longer selected is dropped.
+   */
   requestStop(
     perform: () => Promise<PendingLaunchStopOutcome>,
   ): void {
@@ -219,6 +229,8 @@ export class PendingLaunchesSession {
     this.capabilityObs = null
     this.inventoryObs = null
     this.statusObs = null
+    // Clear so resume → ensureInventory can reopen after suspend.
+    this.inventoryActive = false
   }
 
   private watchCapability(): void {
@@ -232,6 +244,7 @@ export class PendingLaunchesSession {
 
   private ensureInventory(): void {
     if (this.inventoryActive) return
+    this.inventoryDesired = true
     this.inventoryActive = true
     this.inventoryEpoch += 1
     const gen = this.inventoryEpoch

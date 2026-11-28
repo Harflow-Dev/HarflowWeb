@@ -8,6 +8,7 @@ import {
 import {
   asObservationId,
   type PendingLaunchId,
+  type PendingLaunchInventoryLoad,
   type PendingLaunchStatusLoad,
 } from '../model'
 import {
@@ -26,20 +27,43 @@ type StatusCall = {
   cancelled: boolean
 }
 
+type InventoryCall = {
+  readonly send: (load: PendingLaunchInventoryLoad) => void
+  cancelled: boolean
+}
+
 /**
  * Deferred port: status reads resolve only when the test sends them, and a
  * cancelled read can still call back, as a late engine callback would.
  */
-function deferredPort(): { engine: EnginePort; calls: StatusCall[] } {
+function deferredPort(options?: {
+  readonly deferInventory?: boolean
+}): {
+  engine: EnginePort
+  calls: StatusCall[]
+  inventoryCalls: InventoryCall[]
+} {
   const calls: StatusCall[] = []
+  const inventoryCalls: InventoryCall[] = []
   const engine = {
     observePendingLaunchCapability(onUpdate: (load: unknown) => void) {
       onUpdate(pendingCapabilitySupported())
       return { id: asObservationId('cap'), cancel() {} }
     },
-    observePendingLaunchInventory(onUpdate: (load: unknown) => void) {
-      onUpdate(pendingInventoryReady())
-      return { id: asObservationId('inv'), cancel() {} }
+    observePendingLaunchInventory(
+      onUpdate: (load: PendingLaunchInventoryLoad) => void,
+    ) {
+      const call: InventoryCall = { send: onUpdate, cancelled: false }
+      inventoryCalls.push(call)
+      if (!options?.deferInventory) {
+        onUpdate(pendingInventoryReady())
+      }
+      return {
+        id: asObservationId(`inv-${inventoryCalls.length}`),
+        cancel() {
+          call.cancelled = true
+        },
+      }
     },
     observePendingLaunchStatus(
       id: PendingLaunchId,
@@ -55,7 +79,7 @@ function deferredPort(): { engine: EnginePort; calls: StatusCall[] } {
       }
     },
   } as unknown as EnginePort
-  return { engine, calls }
+  return { engine, calls, inventoryCalls }
 }
 
 function sessionFor(engine: EnginePort): PendingLaunchesSession {
@@ -167,5 +191,46 @@ describe('PendingLaunchesSession', () => {
     expect(session.getState().stopOutcome).toBe('requested')
     session.resume()
     expect(session.getState().stopOutcome).toBe('requested')
+  })
+
+  it('reopens inventory after suspend so openInventory can re-read', () => {
+    const { engine, calls, inventoryCalls } = deferredPort({
+      deferInventory: true,
+    })
+    const session = sessionFor(engine)
+    session.openLaunch(PENDING_LAUNCH_A)
+    expect(inventoryCalls).toHaveLength(1)
+    inventoryCalls[0]?.send(pendingInventoryReady())
+    calls[0]?.send(readyFor(PENDING_LAUNCH_A))
+    expect(session.getState().inventory.kind).toBe('ready')
+    session.suspend()
+    expect(inventoryCalls[0]?.cancelled).toBe(true)
+    session.resume()
+    expect(inventoryCalls).toHaveLength(2)
+    session.openInventory()
+    expect(inventoryCalls).toHaveLength(3)
+    inventoryCalls[2]?.send(pendingInventoryReady())
+    expect(session.getState().inventory).toEqual(pendingInventoryReady())
+    expect(session.getState().selectedLaunchId).toBeNull()
+  })
+
+  it('drops a Stop outcome when selection moved to another launch', async () => {
+    const { engine, calls } = deferredPort()
+    const session = sessionFor(engine)
+    session.openLaunch(PENDING_LAUNCH_A)
+    calls[0]?.send(readyFor(PENDING_LAUNCH_A))
+    let resolveStop!: (outcome: 'requested' | 'uncertain' | 'refused') => void
+    const held = new Promise<'requested' | 'uncertain' | 'refused'>((resolve) => {
+      resolveStop = resolve
+    })
+    session.requestStop(() => held)
+    session.openLaunch(PENDING_LAUNCH_B)
+    calls[1]?.send(readyFor(PENDING_LAUNCH_B))
+    expect(session.getState().selectedLaunchId).toBe(PENDING_LAUNCH_B)
+    expect(session.getState().stopOutcome).toBeNull()
+    resolveStop('requested')
+    await Promise.resolve()
+    expect(session.getState().selectedLaunchId).toBe(PENDING_LAUNCH_B)
+    expect(session.getState().stopOutcome).toBeNull()
   })
 })

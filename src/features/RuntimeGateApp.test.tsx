@@ -23,6 +23,7 @@ import {
   runtimeGateUpdateRequiredLoad,
   runtimeGateUpdatingLoad,
 } from '../adapters/mock/runtimeGateFixtures'
+import { APPROVAL_EXACT_TASK_ID } from '../adapters/mock/taskApprovalFixtures'
 import { PreviewShell } from '../composition'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { AppFeature } from './AppFeature'
@@ -401,6 +402,33 @@ describe('Harness runtime gate scenarios', () => {
     expect(startTask).not.toHaveBeenCalled()
     expect(observeTaskChanges).not.toHaveBeenCalled()
     expect(observeTaskEvents).not.toHaveBeenCalled()
+  })
+
+  it('under update_required refuses new task events observe and approval respond', async () => {
+    const mock = createMockEngine('populated')
+    const observeTaskEvents = vi.spyOn(mock.engine, 'observeTaskEvents')
+    const respondTaskApproval = vi.spyOn(mock.engine, 'respondTaskApproval')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(APPROVAL_EXACT_TASK_ID)
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().task.load.kind).toBe('ready')
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    const eventsBefore = observeTaskEvents.mock.calls.length
+    const respondBefore = respondTaskApproval.mock.calls.length
+    await act(async () => {
+      presenter.setTaskPaneTab('events')
+      presenter.respondTaskApproval('approve')
+      await flushMicrotasks()
+    })
+    expect(observeTaskEvents).toHaveBeenCalledTimes(eventsBefore)
+    expect(respondTaskApproval).toHaveBeenCalledTimes(respondBefore)
   })
 
   it('retains an incoming task link under install_required and opens once on ready', async () => {

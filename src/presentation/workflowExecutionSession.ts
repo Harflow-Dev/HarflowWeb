@@ -82,6 +82,16 @@ export class WorkflowExecutionSession {
   }
 
   open(id: WorkflowRunId): void {
+    // Record selection while suspended; resume() opens the read.
+    if (this.watch.isSuspended) {
+      this.publish({
+        runId: id,
+        load: { kind: 'loading' },
+        selectedNodeId: null,
+        viewMode: 'graph',
+      })
+      return
+    }
     const gen = this.watch.begin()
     this.publish({
       runId: id,

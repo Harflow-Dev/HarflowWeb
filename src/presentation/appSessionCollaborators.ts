@@ -1,5 +1,9 @@
 import type {
+  AccessLevel,
+  Appearance,
   ApprovalDecision,
+  HarnessId,
+  ModelId,
   ParallelGroupId,
   PendingLaunchId,
   RepositoryId,
@@ -15,8 +19,13 @@ import {
 import {
   appSessionSurfaces,
 } from './appSessionSurfaces'
+import {
+  appSessionNewTaskSurface,
+} from './appSessionNewTaskSurface'
 import type { ParallelGroupChrome } from './appSessionParallel'
 import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
+import type { PresenterSession } from './presenterSession'
+import type { OpenMenu } from './screenState'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 import type { TaskApprovalSeed } from './taskSessionApproval'
 import type { TaskMessagingSeed } from './taskSessionMessaging'
@@ -31,15 +40,18 @@ import type { EventsFactsRevealId } from './taskTopbarChips'
 
 export type AppSessionTaskChrome = ReturnType<typeof appSessionTaskChrome>
 export type AppSessionSurfaces = ReturnType<typeof appSessionSurfaces>
+export type AppSessionNewTaskSurface = ReturnType<typeof appSessionNewTaskSurface>
 
 /**
- * Public task / workflow / parallel methods delegated to collaborator objects.
- * Held as a base so AppSession stays under the file size target.
+ * Public task / workflow / parallel / composer methods delegated to
+ * collaborator objects. Held as a base so AppSession stays under the file
+ * size target.
  */
 export abstract class AppSessionCollaborators {
   protected constructor(
     protected readonly taskChrome: AppSessionTaskChrome,
     protected readonly surfaces: AppSessionSurfaces,
+    protected readonly newTaskSurface: AppSessionNewTaskSurface,
   ) {}
 
   setTaskChangesPaneOpen(open: boolean): void {
@@ -168,5 +180,72 @@ export abstract class AppSessionCollaborators {
   }
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void {
     this.surfaces.setWorkflowRunViewMode(mode)
+  }
+
+  setAppearance(appearance: Appearance): void {
+    this.newTaskSurface.setAppearance(appearance)
+  }
+  cycleAppearance(): void {
+    this.newTaskSurface.cycleAppearance()
+  }
+  setSidebarCollapsed(collapsed: boolean): void {
+    this.newTaskSurface.setSidebarCollapsed(collapsed)
+  }
+  setPrompt(prompt: string): void {
+    this.newTaskSurface.setPrompt(prompt)
+  }
+  setOpenMenu(menu: OpenMenu): void {
+    this.newTaskSurface.setOpenMenu(menu)
+  }
+  composer(): PresenterSession {
+    return this.newTaskSurface.composer()
+  }
+  selectRepository(id: RepositoryId): void {
+    this.newTaskSurface.selectRepository(id)
+  }
+  setRepositoryPath(path: string): void {
+    this.newTaskSurface.setRepositoryPath(path)
+  }
+  commitRepositoryPath(): void {
+    this.newTaskSurface.commitRepositoryPath()
+  }
+  selectRecentRepository(path: string): void {
+    this.newTaskSurface.selectRecentRepository(path)
+  }
+  selectHarness(id: HarnessId): void {
+    this.newTaskSurface.selectHarness(id)
+  }
+  selectModel(id: ModelId): void {
+    this.newTaskSurface.selectModel(id)
+  }
+  setModelText(text: string): void {
+    this.newTaskSurface.setModelText(text)
+  }
+  setModelSuggestionsOpen(open: boolean): void {
+    this.newTaskSurface.setModelSuggestionsOpen(open)
+  }
+  selectDefaultModel(): void {
+    this.newTaskSurface.selectDefaultModel()
+  }
+  seedRepositoryChipTip(path: string | null): void {
+    this.newTaskSurface.seedRepositoryChipTip(path)
+  }
+  seedRepositoryChipFocus(path: string | null): void {
+    this.newTaskSurface.seedRepositoryChipFocus(path)
+  }
+  selectAccess(access: AccessLevel): void {
+    this.newTaskSurface.selectAccess(access)
+  }
+  submit(): void {
+    this.newTaskSurface.submit()
+  }
+  retryOlderRecentWork(): void {
+    this.newTaskSurface.retryOlderRecentWork()
+  }
+  clearRecentWorkUiCue(nonce?: number): void {
+    this.newTaskSurface.clearRecentWorkUiCue(nonce)
+  }
+  focusRecentWorkSection(): void {
+    this.newTaskSurface.focusRecentWorkSection()
   }
 }

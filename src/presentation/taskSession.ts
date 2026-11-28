@@ -22,6 +22,10 @@ import {
   type TaskScreenState,
 } from './taskState'
 import {
+  applyHeldTaskSelection,
+  type TaskHoldSession,
+} from './taskSessionHold'
+import {
   clearedCommandChrome,
   closedTaskDialogState,
   openedTaskDialogState,
@@ -157,22 +161,9 @@ export class TaskSession {
     this.beginObservation(taskId)
   }
 
-  /**
-   * Record a task selection without starting observeTask (deep-link held under
-   * a runtime gate). Cleared when openTask runs after the gate is ready.
-   */
+  /** Deep-link hold: selection without observeTask. */
   holdSelection(taskId: TaskId): void {
-    if (this.closed) return
-    this.observationEpoch += 1
-    this.observation?.cancel()
-    this.observation = null
-    this.panes.stopChanges()
-    this.panes.stopEvents()
-    this.publish({
-      ...initialTaskState(),
-      selectedTaskId: taskId,
-      messagingCapability: this.state.messagingCapability,
-    })
+    applyHeldTaskSelection(this as unknown as TaskHoldSession, taskId)
   }
 
   setChangesPaneOpen(open: boolean): void {

@@ -38,6 +38,7 @@ export function useEphemeralNote<T = string>(
   readonly note: T | null
   readonly nonce: number
   readonly show: (value: T) => void
+  readonly clear: () => void
 } {
   const [current, setCurrent] = useState<{
     readonly value: T | null
@@ -56,6 +57,11 @@ export function useEphemeralNote<T = string>(
     nonce: current.nonce,
     show(value) {
       setCurrent((prev) => ({ value, nonce: prev.nonce + 1 }))
+    },
+    clear() {
+      setCurrent((prev) =>
+        prev.value === null ? prev : { value: null, nonce: prev.nonce },
+      )
     },
   }
 }

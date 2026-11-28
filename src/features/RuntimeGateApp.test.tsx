@@ -255,12 +255,10 @@ describe('Harness runtime gate scenarios', () => {
     await act(async () => {
       await flushMicrotasks()
     })
-    const firstAnnounce = screen.getByRole('status').textContent
-    expect(firstAnnounce).toContain(RUNTIME_GATE_TITLE.install_required)
-    await act(async () => {
-      await flushMicrotasks()
-    })
-    expect(screen.getByRole('status').textContent).toBe(firstAnnounce)
+    // First painted gate is not announced; status stays in the pane.
+    const live = screen.getByRole('status')
+    expect(live).toHaveTextContent('')
+    expect(live.classList.contains('hw-status--empty')).toBe(true)
 
     await act(async () => {
       fireEvent.click(
@@ -275,8 +273,11 @@ describe('Harness runtime gate scenarios', () => {
     await act(async () => {
       await flushMicrotasks()
     })
-    const secondAnnounce = screen.getByRole('status').textContent
-    expect(secondAnnounce).toContain(RUNTIME_GATE_STATUS.installing)
-    expect(secondAnnounce).not.toBe(firstAnnounce)
+    const announced = screen.getByRole('status').textContent
+    expect(announced).toContain(RUNTIME_GATE_STATUS.installing)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    expect(screen.getByRole('status').textContent).toBe(announced)
   })
 })

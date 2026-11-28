@@ -1,11 +1,6 @@
 import type {
-  AccessLevel,
-  Appearance,
-  HarnessId,
-  ModelId,
   ParallelGroupId,
   PendingLaunchId,
-  RepositoryId,
   RuntimeGateAction,
   StatisticsRangeId,
   TaskId,
@@ -24,15 +19,28 @@ import {
   closeParallelGroup,
   closePendingLaunches,
   closeWorkflowExecution,
-  navigationUpdatesRoute,
 } from './appNavigation'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
-import type { PresenterSession } from './presenterSession'
 import * as parallelNav from './appSessionParallel'
 import { AppSessionCollaborators } from './appSessionCollaborators'
+import {
+  gateNavigate,
+  gateOpenParallelGroup,
+  gateOpenPendingLaunch,
+  gateOpenPendingLaunches,
+  gateOpenTask,
+  gateOpenWorkflowEditor,
+  gateOpenWorkflowExecution,
+  gateOpenWorkflowRun,
+  type GateNavHost,
+} from './appSessionGateNav'
+import {
+  runtimeGateBlocksWork,
+  syncHeldTaskFromGate,
+} from './appSessionRuntimeGate'
+import { appSessionNewTaskSurface } from './appSessionNewTaskSurface'
 import { appSessionTaskChrome } from './appSessionTaskChrome'
 import { appSessionSurfaces } from './appSessionSurfaces'
-import type { OpenMenu } from './screenState'
 
 export type AppListener = (state: AppScreenState) => void
 
@@ -75,7 +83,7 @@ export class AppSession extends AppSessionCollaborators {
       (route) => routeHolder.setRoute(route),
       () => emit(),
     )
-    super(taskChrome, surfaces)
+    super(taskChrome, surfaces, appSessionNewTaskSurface(children))
     this.children = children
     this.nav = nav
     this.snapshot = this.buildSnapshot()
@@ -110,73 +118,35 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   navigate(route: AppRoute): void {
-    if (this.gateBlocksWork()) return
-    if (route === 'pending-launches' && this.route === 'pending-launches') {
-      this.children.pendingLaunches.openInventory()
-      this.emit()
-      return
-    }
-    const update = navigationUpdatesRoute(
-      this.route,
-      route,
-      this.children.workflowExecution,
-      this.children.parallelGroup,
-      this.children.pendingLaunches,
-    )
-    if (!update) return
-    this.setRoute(route)
-    if (route === 'pending-launches') {
-      this.children.pendingLaunches.openInventory()
-    }
-    this.emit()
+    gateNavigate(this.navHost(), route)
   }
 
   openWorkflowExecution(id: WorkflowRunId): void {
-    if (this.gateBlocksWork()) return
-    closeParallelGroup(this.children.parallelGroup)
-    closePendingLaunches(this.children.pendingLaunches)
-    this.setRoute('workflows')
-    this.children.workflowExecution.open(id)
-    this.emit()
+    gateOpenWorkflowExecution(this.navHost(), id)
   }
 
   openTask(taskId: TaskId): void {
-    if (this.gateBlocksWork()) {
-      // Deep-link / task-link only: sidebar task rows stay ignored under a gate.
-      const load = this.children.runtimeGate.getState().load
-      if (load.kind !== 'gate' || load.state.kind !== 'deep_link_held') return
-      this.heldTaskId = taskId
-      this.children.task.holdSelection(taskId)
-      this.emit()
-      return
-    }
-    this.heldTaskId = null
-    parallelNav.openTask(this.nav, taskId)
+    gateOpenTask(this.navHost(), taskId)
   }
 
   openParallelGroup(id: ParallelGroupId): void {
-    if (this.gateBlocksWork()) return
-    parallelNav.openParallelGroup(this.nav, id)
+    gateOpenParallelGroup(this.navHost(), id)
   }
 
   openPendingLaunches(): void {
-    if (this.gateBlocksWork()) return
-    parallelNav.openPendingLaunches(this.nav)
+    gateOpenPendingLaunches(this.navHost())
   }
 
   openPendingLaunch(id: PendingLaunchId): void {
-    if (this.gateBlocksWork()) return
-    parallelNav.openPendingLaunch(this.nav, id)
+    gateOpenPendingLaunch(this.navHost(), id)
   }
 
   openWorkflowRun(id: WorkflowId): void {
-    if (this.gateBlocksWork()) return
-    super.openWorkflowRun(id)
+    gateOpenWorkflowRun(this.navHost(), id)
   }
 
   openWorkflowEditor(id: WorkflowId): void {
-    if (this.gateBlocksWork()) return
-    super.openWorkflowEditor(id)
+    gateOpenWorkflowEditor(this.navHost(), id)
   }
 
   selectStatisticsRange(range: StatisticsRangeId): void {
@@ -208,75 +178,6 @@ export class AppSession extends AppSessionCollaborators {
     this.children.harnesses.setExpandedId(id)
   }
 
-  setAppearance(appearance: Appearance): void {
-    this.children.newTask.setAppearance(appearance)
-  }
-  cycleAppearance(): void {
-    this.children.newTask.cycleAppearance()
-  }
-  setSidebarCollapsed(collapsed: boolean): void {
-    this.children.newTask.setSidebarCollapsed(collapsed)
-  }
-  setPrompt(prompt: string): void {
-    this.children.newTask.setPrompt(prompt)
-  }
-  setOpenMenu(menu: OpenMenu): void {
-    this.children.newTask.setOpenMenu(menu)
-  }
-  /** Direct New task session for composer options and draft controls. */
-  composer(): PresenterSession {
-    return this.children.newTask
-  }
-  selectRepository(id: RepositoryId): void {
-    this.children.newTask.selectRepository(id)
-  }
-  setRepositoryPath(path: string): void {
-    this.children.newTask.setRepositoryPath(path)
-  }
-  commitRepositoryPath(): void {
-    this.children.newTask.commitRepositoryPath()
-  }
-  selectRecentRepository(path: string): void {
-    this.children.newTask.selectRecentRepository(path)
-  }
-  selectHarness(id: HarnessId): void {
-    this.children.newTask.selectHarness(id)
-  }
-  selectModel(id: ModelId): void {
-    this.children.newTask.selectModel(id)
-  }
-  setModelText(text: string): void {
-    this.children.newTask.setModelText(text)
-  }
-  setModelSuggestionsOpen(open: boolean): void {
-    this.children.newTask.setModelSuggestionsOpen(open)
-  }
-  selectDefaultModel(): void {
-    this.children.newTask.selectDefaultModel()
-  }
-  seedRepositoryChipTip(path: string | null): void {
-    this.children.newTask.seedRepositoryChipTip(path)
-  }
-  seedRepositoryChipFocus(path: string | null): void {
-    this.children.newTask.seedRepositoryChipFocus(path)
-  }
-  selectAccess(access: AccessLevel): void {
-    this.children.newTask.selectAccess(access)
-  }
-  submit(): void {
-    this.children.newTask.submit()
-  }
-  retryOlderRecentWork(): void {
-    this.children.newTask.retryOlderRecentWork()
-  }
-  clearRecentWorkUiCue(nonce?: number): void {
-    this.children.newTask.clearRecentWorkUiCue(nonce)
-  }
-
-  focusRecentWorkSection(): void {
-    this.children.newTask.focusRecentWorkSection()
-  }
-
   /** Leaving the task route drops command lifecycle chrome seeded on it. */
   private setRoute(next: AppRoute): void {
     if (this.route === 'task' && next !== 'task') {
@@ -292,36 +193,56 @@ export class AppSession extends AppSessionCollaborators {
     return buildAppSnapshot(this.route, this.settingsSection, this.children)
   }
 
-  /** While any gate other than ready is showing, navigation and sessions stay idle. */
   private gateBlocksWork(): boolean {
-    return this.children.runtimeGate.getState().load.kind !== 'ready'
+    return runtimeGateBlocksWork(this.children.runtimeGate.getState().load)
   }
 
-  private syncHeldFromDeepLinkGate(): void {
-    const load = this.children.runtimeGate.getState().load
-    if (load.kind !== 'gate' || load.state.kind !== 'deep_link_held') return
-    if (this.heldTaskId !== null) return
-    const held = load.state.heldTaskId
-    this.heldTaskId = held
-    if (this.children.task.getState().selectedTaskId !== held) {
-      this.children.task.holdSelection(held)
+  private navHost(): GateNavHost {
+    const session = this
+    return {
+      children: this.children,
+      nav: this.nav,
+      get route() {
+        return session.route
+      },
+      set route(value: AppRoute) {
+        session.route = value
+      },
+      get heldTaskId() {
+        return session.heldTaskId
+      },
+      set heldTaskId(value: TaskId | null) {
+        session.heldTaskId = value
+      },
+      gateBlocksWork: () => session.gateBlocksWork(),
+      setRoute: (route) => session.setRoute(route),
+      emit: () => session.emit(),
+      openWorkflowRunSuper: (id) => {
+        super.openWorkflowRun(id)
+      },
+      openWorkflowEditorSuper: (id) => {
+        super.openWorkflowEditor(id)
+      },
     }
   }
 
-  private releaseHeldTaskIfReady(): void {
-    if (this.gateBlocksWork() || this.heldTaskId === null) return
-    const id = this.heldTaskId
-    this.heldTaskId = null
-    closeWorkflowExecution(this.children.workflowExecution)
-    closeParallelGroup(this.children.parallelGroup)
-    closePendingLaunches(this.children.pendingLaunches)
-    this.setRoute('task')
-    this.children.task.openTask(id)
-  }
-
   private emit(): void {
-    this.syncHeldFromDeepLinkGate()
-    this.releaseHeldTaskIfReady()
+    const load = this.children.runtimeGate.getState().load
+    this.heldTaskId = syncHeldTaskFromGate(
+      load,
+      this.heldTaskId,
+      this.children.task.getState().selectedTaskId,
+      (id) => this.children.task.holdSelection(id),
+    )
+    if (!runtimeGateBlocksWork(load) && this.heldTaskId !== null) {
+      const id = this.heldTaskId
+      this.heldTaskId = null
+      closeWorkflowExecution(this.children.workflowExecution)
+      closeParallelGroup(this.children.parallelGroup)
+      closePendingLaunches(this.children.pendingLaunches)
+      this.setRoute('task')
+      this.children.task.openTask(id)
+    }
     this.snapshot = this.buildSnapshot()
     for (const listener of this.listeners) listener(this.snapshot)
   }

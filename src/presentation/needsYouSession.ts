@@ -9,7 +9,6 @@ import type {
   ApprovalDecision,
   NeedsYouItem,
   NeedsYouLoad,
-  ObservationHandle,
 } from '../model'
 import {
   isNeedsYouTaskApproval,
@@ -18,22 +17,20 @@ import {
 import {
   EMPTY_NEEDS_YOU_CHROME,
   leaveNeedsYouChrome,
-  type NeedsYouSeedCheckpointStale,
-  type NeedsYouSeedRefusal,
 } from './needsYouChrome'
-import { refusalEntry } from './taskApprovalChrome'
 import { applyNeedsYouLoad } from './needsYouCommandApply'
 import { NeedsYouCommands } from './needsYouCommands'
+import {
+  applyNeedsYouApprovalSeed,
+  type NeedsYouApprovalSeed,
+} from './needsYouSeed'
 import { initialNeedsYouState, type NeedsYouScreenState } from './needsYouState'
 import { CheckpointAnswerRegistry } from './needsYouCheckpointRegistry'
 import type { TaskApprovalRegistry } from './taskApprovalRegistry'
+import { SuspendableObservation } from './suspendableObservation'
 
 export type NeedsYouListener = (state: NeedsYouScreenState) => void
-
-export type NeedsYouApprovalSeed = {
-  readonly refusals?: readonly NeedsYouSeedRefusal[]
-  readonly checkpointStale?: NeedsYouSeedCheckpointStale
-}
+export type { NeedsYouApprovalSeed } from './needsYouSeed'
 
 /**
  * Needs you observation plus approval / checkpoint commands. Leaving the
@@ -42,9 +39,7 @@ export type NeedsYouApprovalSeed = {
  */
 export class NeedsYouSession {
   private state = initialNeedsYouState()
-  private observationEpoch = 0
-  private disposed = false
-  private observation: ObservationHandle | null = null
+  private readonly watch = new SuspendableObservation()
   private readonly listeners = new Set<NeedsYouListener>()
   private readonly loadNeedsYou: LoadNeedsYouUseCase
   private readonly registry: TaskApprovalRegistry
@@ -63,7 +58,7 @@ export class NeedsYouSession {
     this.registry = registry
     this.commands = new NeedsYouCommands(
       {
-        isDisposed: () => this.disposed,
+        isDisposed: () => this.watch.isDisposed,
         getState: () => this.state,
         publish: (next) => this.publish(next),
       },
@@ -119,21 +114,35 @@ export class NeedsYouSession {
   }
 
   start(): void {
-    this.disposed = false
-    this.observationEpoch += 1
-    const gen = this.observationEpoch
-    this.observation?.cancel()
+    this.watch.reopen()
+    this.beginObservation(true)
+  }
+
+  /** Gate leave: cancel listing reads; keep in-flight approval answers. */
+  suspend(): void {
+    if (!this.watch.suspend()) return
     this.publish({
-      ...initialNeedsYouState(),
-      chrome: {
-        ...EMPTY_NEEDS_YOU_CHROME,
-        taskApprovals: this.registry.asChrome(),
-      },
+      ...this.state,
       load: { kind: 'loading' },
+      displayItems: [],
     })
-    this.observation = this.loadNeedsYou.observe((load) =>
-      this.applyLoad(load, gen),
-    )
+  }
+
+  /**
+   * Suspended → reopen reads. Never started or disposed → start().
+   * Already running and not suspended → no-op.
+   */
+  resume(): void {
+    if (this.watch.isDisposed) {
+      this.start()
+      return
+    }
+    if (!this.watch.isSuspended) {
+      if (this.watch.generation === 0) this.start()
+      return
+    }
+    this.watch.resume()
+    this.beginObservation(false)
   }
 
   /**
@@ -142,7 +151,7 @@ export class NeedsYouSession {
    * checkpoint non_actionable / answered / refused entries.
    */
   leave(): void {
-    if (this.disposed) return
+    if (this.watch.isDisposed) return
     const retained = this.registry.retainNonRefusal()
     const chrome = leaveNeedsYouChrome({
       ...this.state.chrome,
@@ -159,63 +168,12 @@ export class NeedsYouSession {
   }
 
   dispose(): void {
-    this.disposed = true
-    this.observationEpoch += 1
-    this.observation?.cancel()
-    this.observation = null
+    this.watch.dispose()
   }
 
   seedApprovalChrome(seed: NeedsYouApprovalSeed): void {
-    if (this.disposed) return
-    let chrome = this.state.chrome
-    const refusals = seed.refusals ?? []
-    if (refusals.length > 0) {
-      const entries = refusals.map((entry) => {
-        const item = this.state.displayItems.find(
-          (row) =>
-            isNeedsYouTaskApproval(row) && row.requestId === entry.requestId,
-        )
-        const revision =
-          item !== undefined && isNeedsYouTaskApproval(item)
-            ? item.ownerRevision
-            : 0
-        return refusalEntry(
-          entry.taskId,
-          entry.requestId,
-          revision,
-          entry.refusal,
-        )
-      })
-      this.registry.mergeSeedEntries(entries)
-      chrome = {
-        ...chrome,
-        taskApprovals: {
-          ...this.registry.asChrome(),
-          focusResultSeq: chrome.taskApprovals.focusResultSeq,
-        },
-      }
-    }
-    if (seed.checkpointStale !== undefined) {
-      const { runId, attentionCheckpointId } = seed.checkpointStale
-      chrome = {
-        ...chrome,
-        checkpoints: [
-          ...chrome.checkpoints.filter(
-            (e) =>
-              !(
-                e.runId === runId &&
-                e.attentionCheckpointId === attentionCheckpointId
-              ),
-          ),
-          {
-            runId,
-            attentionCheckpointId,
-            entry: { kind: 'checkpoint_stale' },
-          },
-        ],
-      }
-    }
-    this.publish({ ...this.state, chrome })
+    if (this.watch.isDisposed) return
+    this.publish(applyNeedsYouApprovalSeed(this.state, seed, this.registry))
   }
 
   respondTaskApproval(itemId: string, decision: ApprovalDecision): void {
@@ -234,13 +192,36 @@ export class NeedsYouSession {
     this.commands.refreshCheckpoint(itemId)
   }
 
+  private beginObservation(resetChrome: boolean): void {
+    const gen = this.watch.begin()
+    this.publish(
+      resetChrome
+        ? {
+            ...initialNeedsYouState(),
+            chrome: {
+              ...EMPTY_NEEDS_YOU_CHROME,
+              taskApprovals: this.registry.asChrome(),
+            },
+            load: { kind: 'loading' },
+          }
+        : {
+            ...this.state,
+            load: { kind: 'loading' },
+            displayItems: [],
+          },
+    )
+    this.watch.attach(
+      this.loadNeedsYou.observe((load) => this.applyLoad(load, gen)),
+    )
+  }
+
   private applyLoad(load: NeedsYouLoad, gen: number): void {
-    if (this.disposed || gen !== this.observationEpoch) return
+    if (!this.watch.accepts(gen)) return
     this.publish(applyNeedsYouLoad(this.state, load, this.isSubmitting))
   }
 
   private publish(next: NeedsYouScreenState): void {
-    if (this.disposed) return
+    if (this.watch.isDisposed) return
     this.state = next
     for (const listener of this.listeners) listener(this.state)
   }

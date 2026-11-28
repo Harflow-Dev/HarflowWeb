@@ -16,10 +16,9 @@ type Ephemeral = {
 
 /**
  * Announce each gate-to-gate transition once through the ephemeral
- * StatusRegion note. Bootstrap loading records a key without announcing;
- * the first real gate after that loading is announced. Loading itself never
- * announces. Transition history survives Retry→loading; reset only on ready
- * or a new presenter lifetime.
+ * StatusRegion note. Loading itself never announces (bootstrap loading only
+ * records a key). Every real gate is announced — including after ready.
+ * Transition history survives Retry→loading; ready clears the announce note.
  */
 export function useRuntimeGateAnnounce(
   view: RuntimeGateScreenView,
@@ -40,11 +39,8 @@ export function useRuntimeGateAnnounce(
     }
     if (announceKey === null || announceText === null) return
     if (prevKey.current === announceKey) return
-    const prior = prevKey.current
     const nextKind = view.stateKind
     prevKey.current = announceKey
-    // Bootstrap: first key (usually loading) — record only.
-    if (prior === null) return
     // Loading is never announced (checking copy is already in the pane).
     if (nextKind === 'loading') return
     const text = announceText

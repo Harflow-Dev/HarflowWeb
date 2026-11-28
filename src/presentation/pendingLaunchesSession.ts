@@ -16,6 +16,16 @@ import {
   type PendingLaunchesScreenState,
   type PendingLaunchStopOutcome,
 } from './pendingLaunchesState'
+import {
+  applyPendingCapability,
+  applyPendingInventory,
+  applyPendingStatus,
+} from './pendingLaunchesResume'
+import {
+  discardPendingStopFlight,
+  initialPendingStopFlight,
+  requestPendingLaunchStop,
+} from './pendingLaunchesStop'
 
 export type PendingLaunchesListener = (
   state: PendingLaunchesScreenState,
@@ -30,6 +40,7 @@ export type PendingLaunchesListener = (
 export class PendingLaunchesSession {
   private state = initialPendingLaunchesState()
   private disposed = false
+  private suspended = false
   private capabilityEpoch = 0
   private inventoryEpoch = 0
   private statusEpoch = 0
@@ -37,6 +48,7 @@ export class PendingLaunchesSession {
   private inventoryObs: ObservationHandle | null = null
   private statusObs: ObservationHandle | null = null
   private inventoryActive = false
+  private readonly stopFlight = initialPendingStopFlight()
   private readonly listeners = new Set<PendingLaunchesListener>()
   private readonly loadCapability: LoadPendingLaunchCapabilityUseCase
   private readonly loadInventory: LoadPendingLaunchInventoryUseCase
@@ -66,20 +78,55 @@ export class PendingLaunchesSession {
 
   start(): void {
     this.disposed = false
+    this.suspended = false
     this.watchCapability()
+  }
+
+  /**
+   * Gate leave: cancel capability / inventory / status reads. Keeps the Stop
+   * flight so an in-flight Stop answer still applies.
+   */
+  suspend(): void {
+    if (this.disposed || this.suspended) return
+    this.suspended = true
+    this.cancelReads()
+  }
+
+  /**
+   * Suspended → reopen reads. Never started or disposed → start().
+   * Already running and not suspended → no-op.
+   */
+  resume(): void {
+    if (this.disposed) {
+      this.start()
+      return
+    }
+    if (!this.suspended) {
+      if (this.capabilityObs === null) this.start()
+      return
+    }
+    this.suspended = false
+    this.watchCapability()
+    if (this.state.selectedLaunchId !== null) {
+      const id = this.state.selectedLaunchId
+      this.statusEpoch += 1
+      const gen = this.statusEpoch
+      this.statusObs?.cancel()
+      this.ensureInventory()
+      this.statusObs = this.loadStatus.observe(id, (load) =>
+        this.applyStatus(id, gen, load),
+      )
+    } else if (this.inventoryActive) {
+      this.inventoryActive = false
+      this.ensureInventory()
+    }
   }
 
   dispose(): void {
     this.disposed = true
-    this.capabilityEpoch += 1
-    this.inventoryEpoch += 1
-    this.statusEpoch += 1
-    this.capabilityObs?.cancel()
-    this.inventoryObs?.cancel()
-    this.statusObs?.cancel()
-    this.capabilityObs = null
-    this.inventoryObs = null
-    this.statusObs = null
+    this.suspended = false
+    this.cancelReads()
+    discardPendingStopFlight(this.stopFlight)
     this.inventoryActive = false
   }
 
@@ -148,6 +195,32 @@ export class PendingLaunchesSession {
     this.publish({ ...this.state, stopOutcome: outcome, stopConfirm: false })
   }
 
+  requestStop(
+    perform: () => Promise<PendingLaunchStopOutcome>,
+  ): void {
+    requestPendingLaunchStop(
+      {
+        isDisposed: () => this.disposed,
+        getState: () => this.state,
+        publish: (next) => this.publish(next),
+        flight: this.stopFlight,
+      },
+      perform,
+    )
+  }
+
+  private cancelReads(): void {
+    this.capabilityEpoch += 1
+    this.inventoryEpoch += 1
+    this.statusEpoch += 1
+    this.capabilityObs?.cancel()
+    this.inventoryObs?.cancel()
+    this.statusObs?.cancel()
+    this.capabilityObs = null
+    this.inventoryObs = null
+    this.statusObs = null
+  }
+
   private watchCapability(): void {
     this.capabilityEpoch += 1
     const gen = this.capabilityEpoch
@@ -174,7 +247,7 @@ export class PendingLaunchesSession {
     load: PendingLaunchCapabilityLoad,
   ): void {
     if (this.disposed || gen !== this.capabilityEpoch) return
-    this.publish({ ...this.state, capability: load })
+    this.publish(applyPendingCapability(this.state, load))
   }
 
   private applyInventory(
@@ -182,7 +255,7 @@ export class PendingLaunchesSession {
     load: PendingLaunchInventoryLoad,
   ): void {
     if (this.disposed || gen !== this.inventoryEpoch) return
-    this.publish({ ...this.state, inventory: load })
+    this.publish(applyPendingInventory(this.state, load))
   }
 
   private applyStatus(
@@ -197,16 +270,7 @@ export class PendingLaunchesSession {
     ) {
       return
     }
-    const status: PendingLaunchStatusLoad =
-      load.kind === 'ready' && load.status.launchId !== id
-        ? { kind: 'unavailable' }
-        : load
-    const next = { ...this.state, status }
-    this.publish(
-      next.stopConfirm && !pendingStopDialogOpen(next)
-        ? { ...next, stopConfirm: false }
-        : next,
-    )
+    this.publish(applyPendingStatus(this.state, id, load))
   }
 
   private publish(next: PendingLaunchesScreenState): void {

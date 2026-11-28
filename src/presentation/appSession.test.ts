@@ -696,6 +696,8 @@ describe('AppPresenter workflows slice', () => {
     stale?.(workflowRunLoadFor(NIGHTLY_WORKFLOW_ID))
     expect(presenter.getState().workflows.drafts[RELEASE_WORKFLOW_ID]).toEqual(draft)
     presenter.start()
+    // Confirmation restarts workflows via reconcile (sets loading on start).
+    await flush()
     expect(presenter.getState().workflows.runContext.kind).toBe('loading')
     expect(presenter.getState().workflows.drafts[RELEASE_WORKFLOW_ID]).toEqual(draft)
     stale?.(workflowRunLoadFor(RELEASE_WORKFLOW_ID))
@@ -726,6 +728,8 @@ describe('AppPresenter workflows slice', () => {
     const stale = engine.captureWorkflowRun(RELEASE_WORKFLOW_ID)
     presenter.dispose()
     presenter.start()
+    // Still loading from the open run; confirmation restarts observation.
+    await flush()
     expect(presenter.getState().workflows.runContext.kind).toBe('loading')
     expect(presenter.getState().workflows.drafts[RELEASE_WORKFLOW_ID]).toEqual(draft)
     stale?.(workflowRunLoadFor(RELEASE_WORKFLOW_ID))

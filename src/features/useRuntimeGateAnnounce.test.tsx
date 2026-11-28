@@ -152,4 +152,55 @@ describe('useRuntimeGateAnnounce', () => {
     })
     expect(clearAnnounce).toHaveBeenCalled()
   })
+
+  it('announces updating after ready', async () => {
+    const show = vi.fn()
+    const clearAnnounce = vi.fn()
+    const ephemeral = { show, clearAnnounce }
+    const { rerender } = render(
+      <Probe view={{ kind: 'hidden' }} ephemeral={ephemeral} />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(show).not.toHaveBeenCalled()
+    rerender(
+      <Probe
+        view={gate('updating', 'Updating…', 'Updating')}
+        ephemeral={ephemeral}
+      />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(show).toHaveBeenCalledWith({
+      kind: 'announce',
+      text: 'Updating…',
+    })
+  })
+
+  it('announces unavailable after ready', async () => {
+    const show = vi.fn()
+    const clearAnnounce = vi.fn()
+    const ephemeral = { show, clearAnnounce }
+    const { rerender } = render(
+      <Probe view={{ kind: 'hidden' }} ephemeral={ephemeral} />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    rerender(
+      <Probe
+        view={gate('unavailable', 'Runtime unreachable.', 'Runtime unavailable')}
+        ephemeral={ephemeral}
+      />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(show).toHaveBeenCalledWith({
+      kind: 'announce',
+      text: 'Runtime unreachable.',
+    })
+  })
 })

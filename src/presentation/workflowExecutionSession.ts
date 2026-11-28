@@ -1,10 +1,10 @@
 import type { LoadWorkflowExecutionUseCase } from '../application'
 import type {
-  ObservationHandle,
   WorkflowNodeId,
   WorkflowRunId,
   WorkflowRunLoad,
 } from '../model'
+import { SuspendableObservation } from './suspendableObservation'
 import {
   effectiveWorkflowRunViewMode,
   workflowRunHasParallel,
@@ -23,9 +23,7 @@ export type WorkflowExecutionListener = (state: WorkflowExecutionScreenState) =>
  */
 export class WorkflowExecutionSession {
   private state = initialWorkflowExecutionState()
-  private epoch = 0
-  private disposed = false
-  private observation: ObservationHandle | null = null
+  private readonly watch = new SuspendableObservation()
   private readonly listeners = new Set<WorkflowExecutionListener>()
   private readonly loadRun: LoadWorkflowExecutionUseCase
 
@@ -46,36 +44,56 @@ export class WorkflowExecutionSession {
   }
 
   start(): void {
-    this.disposed = false
+    this.watch.reopen()
+    const id = this.state.runId
+    if (id === null) return
+    this.begin(id)
+  }
+
+  /** Gate leave: cancel run reads; keep run identity for resume. */
+  suspend(): void {
+    if (!this.watch.suspend()) return
+    if (this.state.runId !== null) {
+      this.publish({ ...this.state, load: { kind: 'loading' } })
+    }
+  }
+
+  /**
+   * Suspended → reopen reads. Never started or disposed → start().
+   * Already running and not suspended → no-op.
+   */
+  resume(): void {
+    if (this.watch.isDisposed) {
+      this.start()
+      return
+    }
+    if (!this.watch.isSuspended) {
+      if (this.watch.generation === 0) this.start()
+      return
+    }
+    this.watch.resume()
     const id = this.state.runId
     if (id === null) return
     this.begin(id)
   }
 
   dispose(): void {
-    this.disposed = true
-    this.epoch += 1
-    this.observation?.cancel()
-    this.observation = null
+    this.watch.dispose()
   }
 
   open(id: WorkflowRunId): void {
-    this.epoch += 1
-    const gen = this.epoch
-    this.observation?.cancel()
+    const gen = this.watch.begin()
     this.publish({
       runId: id,
       load: { kind: 'loading' },
       selectedNodeId: null,
       viewMode: 'graph',
     })
-    this.watch(id, gen)
+    this.watchRun(id, gen)
   }
 
   close(): void {
-    this.epoch += 1
-    this.observation?.cancel()
-    this.observation = null
+    this.watch.begin()
     this.publish({
       runId: null,
       load: { kind: 'loading' },
@@ -107,19 +125,19 @@ export class WorkflowExecutionSession {
   }
 
   private begin(id: WorkflowRunId): void {
-    this.epoch += 1
-    const gen = this.epoch
-    this.observation?.cancel()
+    const gen = this.watch.begin()
     this.publish({ ...this.state, load: { kind: 'loading' } })
-    this.watch(id, gen)
+    this.watchRun(id, gen)
   }
 
-  private watch(id: WorkflowRunId, gen: number): void {
-    this.observation = this.loadRun.observe(id, (load) => this.apply(id, gen, load))
+  private watchRun(id: WorkflowRunId, gen: number): void {
+    this.watch.attach(
+      this.loadRun.observe(id, (load) => this.apply(id, gen, load)),
+    )
   }
 
   private apply(id: WorkflowRunId, gen: number, load: WorkflowRunLoad): void {
-    if (this.disposed || gen !== this.epoch || this.state.runId !== id) return
+    if (!this.watch.accepts(gen) || this.state.runId !== id) return
     if (load.kind === 'ready' && load.run.runId !== id) return
     this.publish({
       runId: id,
@@ -130,7 +148,7 @@ export class WorkflowExecutionSession {
   }
 
   private publish(next: WorkflowExecutionScreenState): void {
-    if (this.disposed) return
+    if (this.watch.isDisposed) return
     this.state = next
     for (const listener of this.listeners) listener(this.state)
   }

@@ -76,6 +76,10 @@ export class TaskSession {
   private state = initialTaskState()
   private observationEpoch = 0
   private closed = false
+  /** True after suspend() until start()/resume()/dispose() clear it. */
+  private suspended = false
+  /** False until the first start(); cleared on dispose. */
+  private started = false
   private observation: ObservationHandle | null = null
   /** Pane open state and tab per task id, kept for the session. */
   private readonly paneMemory = new PaneMemory()
@@ -141,6 +145,39 @@ export class TaskSession {
 
   start(): void {
     this.closed = false
+    this.suspended = false
+    this.started = true
+    this.capability.start()
+    if (this.state.selectedTaskId && !this.selectionHeld) {
+      this.beginObservation(this.state.selectedTaskId)
+    }
+  }
+
+  /**
+   * Gate leave: cancel task / pane / messaging reads. Keeps closed=false so
+   * in-flight approval answers still apply through the shared registry.
+   */
+  suspend(): void {
+    if (this.closed || this.suspended) return
+    this.suspended = true
+    this.observationEpoch += 1
+    this.observation?.cancel()
+    this.observation = null
+    this.capability.stop()
+    this.panes.dispose()
+  }
+
+  /**
+   * Suspended → reopen reads. Never started or disposed → start().
+   * Already running and not suspended → no-op.
+   */
+  resume(): void {
+    if (this.closed || !this.started) {
+      this.start()
+      return
+    }
+    if (!this.suspended) return
+    this.suspended = false
     this.capability.start()
     if (this.state.selectedTaskId && !this.selectionHeld) {
       this.beginObservation(this.state.selectedTaskId)
@@ -149,6 +186,8 @@ export class TaskSession {
 
   dispose(): void {
     this.closed = true
+    this.suspended = false
+    this.started = false
     this.observationEpoch += 1
     this.observation?.cancel()
     this.observation = null

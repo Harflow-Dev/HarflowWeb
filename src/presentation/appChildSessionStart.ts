@@ -20,8 +20,9 @@ export function startRuntimeGateSession(children: AppChildSessions): void {
 
 /**
  * Reconcile child sessions whenever the gate is confirmed.
- * Ready starts route surfaces; any other gate disposes them. Listing + Needs
- * you run only under updating / update-failed.
+ * Ready starts route surfaces; any other gate stops them (suspend for
+ * children that track in-flight actions; dispose for read-only surfaces).
+ * Listing + Needs you run only under updating / update-failed.
  *
  * Callers must invoke this on confirmation changes (false→true), including an
  * identical retained ready — not only on gate-state identity changes.
@@ -51,8 +52,8 @@ function startListing(
 ): void {
   if (flags.listing) return
   flags.listing = true
-  children.newTask.start()
-  children.needsYou.start()
+  children.newTask.resume()
+  children.needsYou.resume()
 }
 
 function stopListing(
@@ -61,8 +62,8 @@ function stopListing(
 ): void {
   if (!flags.listing) return
   flags.listing = false
-  children.newTask.dispose()
-  children.needsYou.dispose()
+  children.newTask.suspend()
+  children.needsYou.suspend()
 }
 
 function stopRouteSurfaces(
@@ -70,18 +71,20 @@ function stopRouteSurfaces(
   flags: ChildStartFlags,
 ): void {
   if (!flags.routeSurfaces) return
-  // Clear before dispose so a nested emit → sync is idempotent.
+  // Clear before stop so a nested emit → sync is idempotent.
   flags.routeSurfaces = false
+  // Read-only surfaces: dispose (no in-flight actions).
   children.workflows.dispose()
   children.resources.dispose()
   children.statistics.dispose()
-  children.task.dispose()
   children.harnesses.dispose()
   children.settingsGeneral.dispose()
   children.workflowEditor.dispose()
-  children.workflowExecution.dispose()
   children.parallelGroup.dispose()
-  children.pendingLaunches.dispose()
+  // Action-bearing surfaces: suspend reads only.
+  children.task.suspend()
+  children.workflowExecution.suspend()
+  children.pendingLaunches.suspend()
 }
 
 function startRouteSurfaces(
@@ -94,24 +97,11 @@ function startRouteSurfaces(
   children.workflows.start()
   children.resources.start()
   children.statistics.start()
-  children.task.start()
+  children.task.resume()
   children.harnesses.start()
   children.settingsGeneral.start()
   children.workflowEditor.start()
-  children.workflowExecution.start()
+  children.workflowExecution.resume()
   children.parallelGroup.start()
-  children.pendingLaunches.start()
-}
-
-/**
- * Re-arm route surfaces when a dispose→start keeps a ready load. Navigation
- * still waits on observationConfirmed; this only reloads open runs/tasks so
- * an async identical ready confirmation is not the sole restart trigger.
- */
-export function rearmRouteSurfacesForKeptReady(
-  children: AppChildSessions,
-  flags: ChildStartFlags,
-): void {
-  if (children.runtimeGate.getState().load.kind !== 'ready') return
-  startRouteSurfaces(children, flags)
+  children.pendingLaunches.resume()
 }

@@ -3,42 +3,16 @@ import type {
   RetryRecentWorkOlderUseCase,
   StartTaskUseCase,
 } from '../application'
-import type {
-  AccessLevel,
-  Appearance,
-  ContextLoad,
-  HarnessId,
-  ModelId,
-  ObservationHandle,
-  RepositoryId,
-} from '../model'
+import type { Appearance, ContextLoad } from '../model'
 import { withNewTaskCanSubmit } from './newTaskCanSubmit'
-import {
-  applyAccess,
-  applyApprovals,
-  applyDefaultModel,
-  applyEffort,
-  applyHarness,
-  applyModel,
-  applyModelSuggestionsOpen,
-  applyModelText,
-  applyNewTaskPrompt,
-  applyOpenMenu,
-  applyOptionsOpen,
-  applyRecentRepository,
-  applyRepository,
-  applyRepositoryPath,
-  applyRepositoryPathCommit,
-  applyTurns,
-} from './presenterNewTaskEdits'
 import { RecentWorkOverlay } from './presenterRecentWorkOverlay'
+import { PresenterSessionEdits } from './presenterSessionEdits'
 import { submitNewTask } from './presenterSubmission'
 import {
   initialScreenState,
   type NewTaskScreenState,
-  type OpenMenu,
 } from './screenState'
-import type { ApprovalsMode, EffortLevel } from './taskOptions'
+import { SuspendableObservation } from './suspendableObservation'
 
 export type PresenterListener = (state: NewTaskScreenState) => void
 
@@ -48,17 +22,17 @@ type Deps = {
   readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
 }
 
-export class PresenterSession {
+export class PresenterSession extends PresenterSessionEdits {
   private state = initialScreenState()
-  private observationEpoch = 0
   private submissionEpoch = 0
   private disposed = false
-  private observation: ObservationHandle | null = null
+  private readonly contextWatch = new SuspendableObservation()
   private readonly listeners = new Set<PresenterListener>()
   private readonly deps: Deps
   private readonly recentWork: RecentWorkOverlay
 
   constructor(deps: Deps) {
+    super()
     this.deps = deps
     this.recentWork = new RecentWorkOverlay({
       isDisposed: () => this.disposed,
@@ -87,24 +61,43 @@ export class PresenterSession {
     // Re-arm after React StrictMode cleanup dispose(); late results still
     // require matching epochs.
     this.disposed = false
-    this.observationEpoch += 1
+    this.contextWatch.reopen()
     this.submissionEpoch += 1
+    this.beginContextObservation()
+  }
+
+  /**
+   * Gate leave: cancel context reads only. Keeps submissionEpoch so an
+   * in-flight Start answer still applies.
+   */
+  suspend(): void {
+    if (this.disposed || !this.contextWatch.suspend()) return
     this.recentWork.reset()
-    const observationGen = this.observationEpoch
-    this.observation?.cancel()
     this.publish(this.withCanSubmit({ context: { kind: 'loading' } }))
-    this.observation = this.deps.loadContext.observe((load) =>
-      this.applyContext(load, observationGen),
-    )
+  }
+
+  /**
+   * Suspended → reopen reads (no submissionEpoch bump). Never started or
+   * disposed → start(). Already running and not suspended → no-op.
+   */
+  resume(): void {
+    if (this.disposed) {
+      this.start()
+      return
+    }
+    if (!this.contextWatch.isSuspended) {
+      if (this.contextWatch.generation === 0) this.start()
+      return
+    }
+    this.contextWatch.resume()
+    this.beginContextObservation()
   }
 
   dispose(): void {
     this.disposed = true
-    this.observationEpoch += 1
     this.submissionEpoch += 1
     this.recentWork.reset()
-    this.observation?.cancel()
-    this.observation = null
+    this.contextWatch.dispose()
     // Keep React subscribers; StrictMode remounts reuse the same presenter.
   }
 
@@ -114,109 +107,6 @@ export class PresenterSession {
 
   clearRecentWorkUiCue(nonce?: number): void {
     this.recentWork.clearCue(nonce)
-  }
-
-  focusRecentWorkSection(): void {
-    if (this.state.sidebarCollapsed) {
-      this.publish(this.withCanSubmit({ sidebarCollapsed: false }))
-    }
-    this.recentWork.focusSection()
-  }
-
-  setAppearance(appearance: Appearance): void {
-    this.publish(this.withCanSubmit({ appearance }))
-  }
-
-  cycleAppearance(): void {
-    const order: Appearance[] = ['system', 'light', 'dark']
-    const i = order.indexOf(this.state.appearance)
-    this.publish(
-      this.withCanSubmit({
-        appearance: order[(i + 1) % order.length] ?? 'system',
-      }),
-    )
-  }
-
-  setSidebarCollapsed(collapsed: boolean): void {
-    this.publish(
-      this.withCanSubmit({
-        sidebarCollapsed: collapsed,
-        openMenu: null,
-        optionsOpen: false,
-      }),
-    )
-  }
-
-  setPrompt(prompt: string): void {
-    applyNewTaskPrompt(this.editHost(), prompt)
-  }
-
-  setOpenMenu(menu: OpenMenu): void {
-    applyOpenMenu(this.editHost(), menu)
-  }
-
-  setOptionsOpen(open: boolean): void {
-    applyOptionsOpen(this.editHost(), open)
-  }
-
-  setEffort(effort: EffortLevel): void {
-    applyEffort(this.editHost(), effort)
-  }
-
-  setTurns(turns: string): void {
-    applyTurns(this.editHost(), turns)
-  }
-
-  setApprovals(approvals: ApprovalsMode): void {
-    applyApprovals(this.editHost(), approvals)
-  }
-
-  selectRepository(id: RepositoryId): void {
-    applyRepository(this.editHost(), id)
-  }
-
-  setRepositoryPath(path: string): void {
-    applyRepositoryPath(this.editHost(), path)
-  }
-
-  commitRepositoryPath(): void {
-    applyRepositoryPathCommit(this.editHost())
-  }
-
-  selectRecentRepository(path: string): void {
-    applyRecentRepository(this.editHost(), path)
-  }
-
-  selectHarness(id: HarnessId): void {
-    applyHarness(this.editHost(), id)
-  }
-
-  selectModel(id: ModelId): void {
-    applyModel(this.editHost(), id)
-  }
-
-  setModelText(text: string): void {
-    applyModelText(this.editHost(), text)
-  }
-
-  setModelSuggestionsOpen(open: boolean): void {
-    applyModelSuggestionsOpen(this.editHost(), open)
-  }
-
-  selectDefaultModel(): void {
-    applyDefaultModel(this.editHost())
-  }
-
-  selectAccess(access: AccessLevel): void {
-    applyAccess(this.editHost(), access)
-  }
-
-  seedRepositoryChipTip(path: string | null): void {
-    this.publish(this.withCanSubmit({ repositoryChipTipPath: path }))
-  }
-
-  seedRepositoryChipFocus(path: string | null): void {
-    this.publish(this.withCanSubmit({ repositoryChipFocusPath: path }))
   }
 
   submit(): void {
@@ -234,16 +124,7 @@ export class PresenterSession {
     )
   }
 
-  private applyContext(load: ContextLoad, gen: number): void {
-    this.recentWork.applyContext(load, gen, this.observationEpoch, {
-      selectedRepositoryId: this.state.selectedRepositoryId,
-      selectedHarnessId: this.state.selectedHarnessId,
-      selectedModelId: this.state.selectedModelId,
-      selectedAccess: this.state.selectedAccess,
-    })
-  }
-
-  private editHost() {
+  protected editHost() {
     return {
       getState: () => this.state,
       optionsLocked: () =>
@@ -252,6 +133,42 @@ export class PresenterSession {
       publish: (partial: Partial<NewTaskScreenState>) =>
         this.publish(this.withCanSubmit(partial)),
     }
+  }
+
+  protected publishCanSubmit(partial: Partial<NewTaskScreenState>): void {
+    this.publish(this.withCanSubmit(partial))
+  }
+
+  protected getAppearance(): Appearance {
+    return this.state.appearance
+  }
+
+  protected isSidebarCollapsed(): boolean {
+    return this.state.sidebarCollapsed
+  }
+
+  protected focusRecentWorkSectionCue(): void {
+    this.recentWork.focusSection()
+  }
+
+  private beginContextObservation(): void {
+    this.recentWork.reset()
+    const observationGen = this.contextWatch.begin()
+    this.publish(this.withCanSubmit({ context: { kind: 'loading' } }))
+    this.contextWatch.attach(
+      this.deps.loadContext.observe((load) =>
+        this.applyContext(load, observationGen),
+      ),
+    )
+  }
+
+  private applyContext(load: ContextLoad, gen: number): void {
+    this.recentWork.applyContext(load, gen, this.contextWatch.generation, {
+      selectedRepositoryId: this.state.selectedRepositoryId,
+      selectedHarnessId: this.state.selectedHarnessId,
+      selectedModelId: this.state.selectedModelId,
+      selectedAccess: this.state.selectedAccess,
+    })
   }
 
   private withCanSubmit(partial: Partial<NewTaskScreenState>): NewTaskScreenState {

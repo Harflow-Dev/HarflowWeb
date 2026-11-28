@@ -2250,6 +2250,9 @@ describe('AppFeature navigation', () => {
     expect(presenter.getState().workflows.drafts[RELEASE_WORKFLOW_ID]?.task).toBe(
       '  alpha  ',
     )
+    await act(async () => {
+      await flush()
+    })
     act(() => {
       stale?.(release)
     })

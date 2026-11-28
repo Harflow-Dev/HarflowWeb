@@ -886,14 +886,20 @@ grant approvals, answer questions, or touch the task store.
   you count — including Retry older recent work there. For every other gate
   (loading, install_required, update_required, installing, failed, listing,
   unavailable), even those wait. Child sessions reconcile on every confirmed
-  gate transition: leaving ready disposes route-surface children (task +
+  gate transition: leaving ready stops route-surface children (task +
   messaging, workflows, resources, statistics, harnesses, settings, pending
   launches, workflow run/editor, parallel group); listing + Needs you stop for
   every gate except updating / update-failed; confirmed ready restarts what is
-  needed and reopens the current selection through the single opener. Kept ready
-  visuals after dispose/start do not authorize reads until observation is
-  confirmed. Transitions announce once via the ephemeral StatusRegion (loading
-  silent; first real gate after loading is announced). An incoming task link
+  needed and reopens the current selection through the single opener. Gates
+  stop reads, not action outcomes — children that track in-flight actions
+  (new-task Start, pending-launch Stop, Needs you / task approvals,
+  workflow-execution identity) suspend observations without bumping action
+  epochs, so late answers still apply; `dispose()` stays for real presenter
+  teardown only. That keeps docs/architecture.md's promise: in-flight launches
+  keep applying. Kept ready visuals after dispose/start do not authorize reads
+  until observation is confirmed (no kept-ready re-arm). Transitions announce
+  once via the ephemeral StatusRegion (loading silent; every real gate is
+  announced, including after ready). An incoming task link
   (`harflow://task/<id>` or seed `openTaskId`) is retained across every
   non-ready state; newest pending link wins over an older hold and opens once
   ready. Sidebar clicks under a gate are ignored (aria-disabled). deep_link_held

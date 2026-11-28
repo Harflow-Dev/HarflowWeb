@@ -26,7 +26,7 @@ import {
 import { PreviewShell } from '../composition'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { AppFeature } from './AppFeature'
-import type { ObservationHandle } from '../model'
+import { asTaskId, type ObservationHandle } from '../model'
 import { createAppPresenter } from '../presentation'
 import {
   RUNTIME_GATE_ACTION_INSTALL,
@@ -684,6 +684,138 @@ describe('Harness runtime gate scenarios', () => {
       await flushMicrotasks()
     })
     expect(observeOlder).toHaveBeenCalled()
+  })
+
+  it('held Start accepted under update_required still applies on ready', async () => {
+    const mock = createMockEngine('stale-response')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    act(() => {
+      presenter.setPrompt('Ship it')
+      presenter.submit()
+    })
+    expect(presenter.getState().newTask.submission.kind).toBe('pending')
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().newTask.submission.kind).toBe('pending')
+    await act(async () => {
+      mock.resolveHeldStart({
+        kind: 'accepted',
+        taskId: asTaskId('task-gate-held-ok'),
+      })
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().newTask.submission).toEqual({
+      kind: 'accepted',
+      taskId: asTaskId('task-gate-held-ok'),
+    })
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().newTask.submission).toEqual({
+      kind: 'accepted',
+      taskId: asTaskId('task-gate-held-ok'),
+    })
+    // Not stuck pending: editing the draft clears the outcome and allows Start.
+    act(() => {
+      presenter.setPrompt('Again')
+    })
+    expect(presenter.getState().newTask.submission.kind).toBe('idle')
+    expect(presenter.getState().newTask.canSubmit).toBe(true)
+  })
+
+  it('held Start refused under update_required still applies on ready', async () => {
+    const mock = createMockEngine('stale-response')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    act(() => {
+      presenter.setPrompt('Ship it')
+      presenter.submit()
+    })
+    expect(presenter.getState().newTask.submission.kind).toBe('pending')
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateUpdateRequiredLoad())
+      await flushMicrotasks()
+    })
+    await act(async () => {
+      mock.resolveHeldStart({
+        kind: 'refused',
+        code: 'invalid_params',
+        reason: 'fixture refusal',
+      })
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().newTask.submission).toEqual({
+      kind: 'refused',
+      code: 'invalid_params',
+      reason: 'fixture refusal',
+    })
+    await act(async () => {
+      mock.publishRuntimeGate(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(presenter.getState().newTask.submission).toEqual({
+      kind: 'refused',
+      code: 'invalid_params',
+      reason: 'fixture refusal',
+    })
+    act(() => {
+      presenter.setPrompt('Ship it again')
+    })
+    expect(presenter.getState().newTask.submission.kind).toBe('idle')
+    expect(presenter.getState().newTask.canSubmit).toBe(true)
+  })
+
+  it('dispose/restart with a delayed gate answer does not observe until confirmed', async () => {
+    const mock = createMockEngine('populated')
+    const gate: { push?: (load: import('../model').RuntimeGateLoad) => void } =
+      {}
+    const originalObserve = mock.engine.observeRuntimeGate.bind(mock.engine)
+    let gateStarts = 0
+    vi.spyOn(mock.engine, 'observeRuntimeGate').mockImplementation((onUpdate) => {
+      gateStarts += 1
+      if (gateStarts === 1) {
+        return originalObserve(onUpdate)
+      }
+      gate.push = onUpdate
+      return originalObserve(() => undefined)
+    })
+    const observeTask = vi.spyOn(mock.engine, 'observeTask')
+    const observeStatistics = vi.spyOn(mock.engine, 'observeStatistics')
+    const observeWorkflows = vi.spyOn(mock.engine, 'observeWorkflows')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      presenter.openTask(SLOT_RELEASE_TASK_ID)
+      await flushMicrotasks()
+    })
+    const taskBefore = observeTask.mock.calls.length
+    const statsBefore = observeStatistics.mock.calls.length
+    const workflowsBefore = observeWorkflows.mock.calls.length
+    await act(async () => {
+      presenter.dispose()
+      presenter.start()
+    })
+    expect(observeTask).toHaveBeenCalledTimes(taskBefore)
+    expect(observeStatistics).toHaveBeenCalledTimes(statsBefore)
+    expect(observeWorkflows).toHaveBeenCalledTimes(workflowsBefore)
+    await act(async () => {
+      gate.push?.(runtimeGateReadyLoad())
+      await flushMicrotasks()
+    })
+    expect(observeTask).toHaveBeenCalledTimes(taskBefore + 1)
+    expect(observeStatistics).toHaveBeenCalledTimes(statsBefore + 1)
+    expect(observeWorkflows).toHaveBeenCalledTimes(workflowsBefore + 1)
   })
 
 })

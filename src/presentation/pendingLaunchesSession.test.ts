@@ -148,4 +148,24 @@ describe('PendingLaunchesSession', () => {
     session.setStopConfirm(true)
     expect(session.getState().stopConfirm).toBe(false)
   })
+
+  it('applies a held Stop outcome after suspend and resume', async () => {
+    const { engine, calls } = deferredPort()
+    const session = sessionFor(engine)
+    session.openLaunch(PENDING_LAUNCH_A)
+    calls[0]?.send(readyFor(PENDING_LAUNCH_A))
+    let resolveStop!: (outcome: 'requested' | 'uncertain' | 'refused') => void
+    const held = new Promise<'requested' | 'uncertain' | 'refused'>((resolve) => {
+      resolveStop = resolve
+    })
+    session.requestStop(() => held)
+    expect(session.getState().stopConfirm).toBe(false)
+    expect(session.getState().stopOutcome).toBeNull()
+    session.suspend()
+    resolveStop('requested')
+    await Promise.resolve()
+    expect(session.getState().stopOutcome).toBe('requested')
+    session.resume()
+    expect(session.getState().stopOutcome).toBe('requested')
+  })
 })

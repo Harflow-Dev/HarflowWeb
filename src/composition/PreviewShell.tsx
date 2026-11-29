@@ -50,7 +50,11 @@ export function PreviewShell() {
             : 'hw-preview__app'
         }
       >
-        <AppFeature key={scenario} presenter={app.presenter} />
+        <AppFeature
+          key={scenario}
+          presenter={app.presenter}
+          connectionTipOpen={definition.seed?.connectionTipOpen === true}
+        />
       </div>
     </div>
   )

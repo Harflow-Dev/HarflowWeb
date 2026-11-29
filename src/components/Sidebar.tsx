@@ -10,6 +10,7 @@ import type { AppRoute } from '../presentation'
 import type { RuntimeGateSidebarMode } from '../presentation/runtimeGateView'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
+import type { SidebarRefreshNoteModel } from './SidebarRefreshNote'
 import { ExpandedSidebar } from './sidebarExpanded'
 import { CollapsedRail } from './sidebarNav'
 import { NAV } from './sidebarNavConfig'
@@ -49,6 +50,8 @@ type Props = {
   readonly runtimeGateSidebar?: RuntimeGateSidebarMode
   /** Nav items and task rows ignored under a gate (aria-disabled). */
   readonly navigationDisabled?: boolean
+  /** Work-refresh failure note; not drawn on the collapsed rail. */
+  readonly refreshNote?: SidebarRefreshNoteModel | null
 }
 
 export function Sidebar({
@@ -74,6 +77,7 @@ export function Sidebar({
   showPendingLaunches = false,
   runtimeGateSidebar = 'hidden',
   navigationDisabled = false,
+  refreshNote = null,
 }: Props) {
   const runningCount = sidebar?.running.length ?? 0
   const recentRows =
@@ -133,6 +137,7 @@ export function Sidebar({
       onUnavailable={onUnavailable}
       onRetryOlder={onRetryOlderRecentWork ?? null}
       navigationDisabled={navigationDisabled}
+      refreshNote={refreshNote}
     />
   )
 }

@@ -68,6 +68,11 @@ export {
 export {
   populatedSettingsGeneralLoad,
   populatedSettingsGeneralObservation,
+  SETTINGS_BACKUP_PATH,
+  SETTINGS_PACKAGE_FAILURE,
+  SETTINGS_RUNTIME_INSTALLED,
+  SETTINGS_RUNTIME_REQUIRED,
+  SETTINGS_STATE_ROOT,
   settingsRuntimeCheckingLoad,
   settingsRuntimeFailedLoad,
   settingsRuntimeInstallRequiredLoad,

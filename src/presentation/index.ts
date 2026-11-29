@@ -24,6 +24,7 @@ export {
   type NewTaskScreenState,
   type OpenMenu,
   type SubmissionStatus,
+  type WorkRefreshState,
 } from './screenState'
 export {
   newTaskOptionsAreCustomized,

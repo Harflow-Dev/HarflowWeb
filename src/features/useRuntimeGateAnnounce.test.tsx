@@ -28,6 +28,7 @@ function gate(
   stateKind: Extract<RuntimeGateScreenView, { kind: 'gate' }>['stateKind'],
   status: string | null = null,
   title = stateKind === 'loading' ? 'Checking' : 'Title',
+  recheckGeneration = 0,
 ): RuntimeGateScreenView {
   return {
     kind: 'gate',
@@ -43,6 +44,7 @@ function gate(
     stateKind,
     rows: [],
     engineStyle: false,
+    recheckGeneration,
   }
 }
 
@@ -203,6 +205,47 @@ describe('useRuntimeGateAnnounce', () => {
     expect(show).toHaveBeenCalledWith({
       kind: 'announce',
       text: 'Runtime unreachable.',
+    })
+  })
+
+  it('re-announces an identical refusal after a synchronous recheck', async () => {
+    const show = vi.fn()
+    const clearAnnounce = vi.fn()
+    const ephemeral = { show, clearAnnounce }
+    const refused = gate(
+      'contract_refused',
+      '`harflow-ctl` refused',
+      'Runtime does not match the app',
+      0,
+    )
+    const { rerender } = render(
+      <Probe view={refused} ephemeral={ephemeral} />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(show).toHaveBeenCalledTimes(1)
+    show.mockClear()
+    // Loading and the same refusal collapse in one render when the mock
+    // answers synchronously — only the generation distinguishes them.
+    rerender(
+      <Probe
+        view={gate(
+          'contract_refused',
+          '`harflow-ctl` refused',
+          'Runtime does not match the app',
+          1,
+        )}
+        ephemeral={ephemeral}
+      />,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(show).toHaveBeenCalledTimes(1)
+    expect(show).toHaveBeenCalledWith({
+      kind: 'announce',
+      text: 'harflow-ctl refused',
     })
   })
 })

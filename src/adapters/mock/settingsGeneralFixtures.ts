@@ -5,13 +5,20 @@ import type {
 } from '../../model'
 
 /** Design specimen values (states-engine-runtime.js). */
-const INSTALLED = '0.0.7'
-const REQUIRED = '0.0.8'
-const PACKAGE_FAILURE =
+export const SETTINGS_RUNTIME_INSTALLED = '0.0.7'
+export const SETTINGS_RUNTIME_REQUIRED = '0.0.8'
+export const SETTINGS_PACKAGE_FAILURE =
   'Package verification failed. No replacement was activated.'
-const STATE_ROOT = '/Users/me/Library/Application Support/Harflow/State'
-const BACKUP_PATH =
+export const SETTINGS_STATE_ROOT =
+  '/Users/me/Library/Application Support/Harflow/State'
+export const SETTINGS_BACKUP_PATH =
   '/Users/me/Library/Application Support/Harflow/State.harflow-backup-3f9c1e'
+
+const INSTALLED = SETTINGS_RUNTIME_INSTALLED
+const REQUIRED = SETTINGS_RUNTIME_REQUIRED
+const PACKAGE_FAILURE = SETTINGS_PACKAGE_FAILURE
+const STATE_ROOT = SETTINGS_STATE_ROOT
+const BACKUP_PATH = SETTINGS_BACKUP_PATH
 
 /**
  * Facts shown by the approved settings/general specimen (Design be5c743):

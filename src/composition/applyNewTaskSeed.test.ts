@@ -30,6 +30,7 @@ function fakePresenter(initial: { editor: Kind; task: Kind }): Fake {
         actionInFlight: false,
         retainedStatus: null,
         unknownBlocksRetry: false,
+        recheckGeneration: 0,
       },
     }) as unknown as AppScreenState
   const emit = () => {

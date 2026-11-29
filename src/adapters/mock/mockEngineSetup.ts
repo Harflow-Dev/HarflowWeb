@@ -35,6 +35,8 @@ import { scenarioById, type ScenarioDefinition, type ScenarioId } from './scenar
 export type MockEngineRuntime = {
   getScenario: () => ScenarioDefinition
   setScenarioRef: (next: ScenarioDefinition) => void
+  /** Replace the live scenario context without resetting other surfaces. */
+  patchContext: (context: ScenarioDefinition['context']) => void
   approvals: ApprovalMutationStore
   checkpoints: CheckpointMutationStore
   listeners: MockListenerSets
@@ -68,6 +70,9 @@ export function createMockEngineRuntime(
     getScenario: () => scenario,
     setScenarioRef: (next) => {
       applyScenario(next)
+    },
+    patchContext: (context) => {
+      scenario = { ...scenario, context }
     },
     approvals,
     checkpoints,

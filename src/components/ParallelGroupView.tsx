@@ -9,6 +9,7 @@ import {
 } from '../presentation'
 import { ParallelGroupLane } from './ParallelGroupLane'
 import { ParallelGroupLoadingPage } from './skeleton'
+import { TopbarConnection } from './TopbarConnection'
 import { TopbarMeta } from './TopbarMeta'
 import {
   PARALLEL_GROUP_HISTORY_EXPLANATION,
@@ -198,6 +199,7 @@ function ParallelGroupChrome({
             Cancel all
           </button>
         ) : null}
+        <TopbarConnection />
       </div>
       {empty ? (
         <div className="hd-pl-empty">{PARALLEL_GROUP_EMPTY_MESSAGE}</div>

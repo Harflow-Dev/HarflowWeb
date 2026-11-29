@@ -15,6 +15,14 @@ export function splitCodeSpans(
       spans.push({ code: false, text: text.slice(i) })
       break
     }
+    if (close === open + 1) {
+      // Skip empty code spans (``); keep surrounding plain text only.
+      if (open > i) {
+        spans.push({ code: false, text: text.slice(i, open) })
+      }
+      i = close + 1
+      continue
+    }
     if (open > i) {
       spans.push({ code: false, text: text.slice(i, open) })
     }

@@ -12,6 +12,7 @@ import {
 } from '../presentation/pendingLaunchViews'
 import type { PendingLaunchesScreenState } from '../presentation/pendingLaunchesState'
 import { SkelLine } from './skeletonPrimitives'
+import { TopbarConnection } from './TopbarConnection'
 
 type Props = {
   readonly state: PendingLaunchesScreenState
@@ -340,6 +341,8 @@ function PendingChrome({
       <header className="hd-topbar">
         <span className="hd-topbar__title">{title}</span>
         <span className="hd-badge">{PENDING_COPY.badge}</span>
+        <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </header>
       <div className="hd-pending-content">{children}</div>
       <footer className="hd-pending-composer">

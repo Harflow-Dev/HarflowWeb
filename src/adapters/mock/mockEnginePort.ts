@@ -27,6 +27,9 @@ export function buildMockEnginePort(options: {
   >[0]['getScenario']
   readonly listeners: MockListenerSets
   readonly runtimeGateStore: MockRuntimeGateStore
+  readonly patchContext: Parameters<
+    typeof buildMockEngineObservePort
+  >[0]['patchContext']
   readonly onStart: (request: StartTaskRequest) => Promise<StartTaskOutcome>
   readonly resolveTask: (taskId: TaskId) => TaskLoad
   readonly onRespondApproval: (

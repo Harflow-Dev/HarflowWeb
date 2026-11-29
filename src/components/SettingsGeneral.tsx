@@ -41,9 +41,11 @@ export function SettingsGeneral({
           <SettingsRuntimeSection
             loading={loading}
             runtime={observation?.runtime ?? null}
+            onUnavailable={onUnavailable}
           />
           <SettingsStoreSection
             loading={loading}
+            runtime={observation?.runtime ?? null}
             taskStore={observation?.taskStore ?? null}
             onUnavailable={onUnavailable}
           />

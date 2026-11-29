@@ -24,6 +24,8 @@ export type MockEngineObserveOptions = {
   readonly listeners: MockListenerSets
   readonly resolveTask: (taskId: TaskId) => TaskLoad
   readonly runtimeGateStore: MockRuntimeGateStore
+  /** Persist a cleared/updated context for later observeContext reads. */
+  readonly patchContext: (context: ScenarioDefinition['context']) => void
 }
 
 export function buildMockEngineObservePort(options: MockEngineObserveOptions) {

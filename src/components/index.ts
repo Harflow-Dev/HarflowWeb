@@ -8,6 +8,18 @@ export { Sidebar } from './Sidebar'
 export { StatusRegion } from './StatusRegion'
 export { ThemeToggle } from './ThemeToggle'
 export { TopbarMeta } from './TopbarMeta'
+export { TopbarConnection } from './TopbarConnection'
+export { WorkRefreshConnectionProvider } from './workRefreshConnectionContext'
+export {
+  useWorkRefreshConnection,
+  type WorkRefreshConnectionValue,
+} from './workRefreshConnection'
+export {
+  SidebarRefreshNote,
+  WORK_REFRESH_NOTE_ANNOUNCE,
+  type SidebarRefreshNoteModel,
+} from './SidebarRefreshNote'
+export { CodeSpans } from './CodeSpans'
 export { ResourcesPage } from './ResourcesPage'
 export { SettingsPage } from './SettingsPage'
 export { StatisticsPage } from './StatisticsPage'

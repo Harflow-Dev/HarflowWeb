@@ -22,6 +22,10 @@ import {
 
 export type OpenMenu = 'repository' | 'harness' | 'access' | null
 
+export type WorkRefreshState =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'pending' }
+
 export type SubmissionStatus =
   | { readonly kind: 'idle' }
   | { readonly kind: 'pending' }
@@ -73,7 +77,7 @@ export type NewTaskScreenState = {
   readonly submission: SubmissionStatus
   readonly canSubmit: boolean
   /** Explicit work-refresh Retry flight (sidebar note). */
-  readonly workRefresh: { readonly kind: 'idle' } | { readonly kind: 'pending' }
+  readonly workRefresh: WorkRefreshState
 }
 
 export function initialScreenState(

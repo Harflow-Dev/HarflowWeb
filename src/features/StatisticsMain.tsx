@@ -1,4 +1,8 @@
-import { StatisticsPage, StatisticsRangeBar } from '../components'
+import {
+  StatisticsPage,
+  StatisticsRangeBar,
+  TopbarConnection,
+} from '../components'
 import { StatisticsEmptyBody } from '../components/StatisticsCapacityChrome'
 import { StatisticsLoadingBody } from '../components/skeleton'
 import type { StatisticsRangeId } from '../model'
@@ -20,6 +24,7 @@ export function StatisticsMain({ state, onSelectRange, onRetry }: Props) {
     <>
       <div className="hd-topbar">
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div className="hd-scroll">
         <div

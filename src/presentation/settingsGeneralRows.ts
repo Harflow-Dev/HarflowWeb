@@ -6,12 +6,7 @@ import {
 import { settingsStoreRow } from './settingsStoreRow'
 
 export {
-  SETTINGS_BACKUP_PATH,
   SETTINGS_INTERRUPTED_NOTE,
-  SETTINGS_PACKAGE_FAILURE,
-  SETTINGS_RUNTIME_INSTALLED,
-  SETTINGS_RUNTIME_REQUIRED,
-  SETTINGS_STATE_ROOT,
   SETTINGS_STORE_WAITING_ROW,
   type SettingsGeneralDetailRow,
   type SettingsGeneralRowView,

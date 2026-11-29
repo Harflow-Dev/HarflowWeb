@@ -1,4 +1,6 @@
+import type { EngineStatesScenarioId } from './scenarioIdsEngineStates'
 import type { NeedsYouApprovalsScenarioId } from './scenarioIdsNeedsYouApprovals'
+import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
 import type { TaskMessagesScenarioId } from './scenarioIdsTaskMessages'
 import type { TaskPaneTopbarScenarioId } from './scenarioIdsTaskPaneTopbar'
@@ -227,3 +229,5 @@ export type ScenarioId =
   | 'harness-runtime-updating'
   | 'harness-runtime-update-failed'
   | 'harness-runtime-deep-link-held'
+  | EngineStatesScenarioId
+  | SettingsRuntimeScenarioId

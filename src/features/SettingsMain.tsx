@@ -1,4 +1,4 @@
-import { SettingsPage } from '../components'
+import { SettingsPage, TopbarConnection } from '../components'
 import type { Appearance, HarnessesLoad, SettingsGeneralLoad } from '../model'
 import type { SettingsSection } from '../presentation'
 
@@ -30,6 +30,7 @@ export function SettingsMain({
     <>
       <div className="hd-topbar">
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div className="hd-scroll hd-thin-scroll">
         <SettingsPage

@@ -9,6 +9,10 @@ import { RUNTIME_GATE_SIDEBAR_LINE } from '../presentation/runtimeGateCopy'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
 import { HISTORY_RUNNING_EMPTY } from '../presentation/sidebarHistoryCopy'
+import {
+  SidebarRefreshNote,
+  type SidebarRefreshNoteModel,
+} from './SidebarRefreshNote'
 import { ExpandedNavItem } from './sidebarNav'
 import { NAV } from './sidebarNavConfig'
 import { TaskSection } from './sidebarSections'
@@ -42,6 +46,8 @@ type Props = {
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
   readonly navigationDisabled?: boolean
+  /** Work-refresh failure note between nav and Running; null when hidden. */
+  readonly refreshNote?: SidebarRefreshNoteModel | null
 }
 
 /** Expanded sidebar scroll: gate line, or nav + optional Running/Recent. */
@@ -68,6 +74,7 @@ export function SidebarScrollBody({
   onUnavailable,
   onRetryOlder,
   navigationDisabled = false,
+  refreshNote = null,
 }: Props) {
   if (gateLine) {
     return (
@@ -89,6 +96,9 @@ export function SidebarScrollBody({
           />
         ))}
       </nav>
+      {refreshNote !== null ? (
+        <SidebarRefreshNote note={refreshNote} />
+      ) : null}
       {hideSections ? null : listingLoading ? (
         <SidebarListingSkeleton />
       ) : (

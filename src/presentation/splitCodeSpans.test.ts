@@ -19,6 +19,14 @@ describe('splitCodeSpans', () => {
     ])
   })
 
+  it('skips empty code spans', () => {
+    expect(splitCodeSpans('before `` after')).toEqual([
+      { code: false, text: 'before ' },
+      { code: false, text: ' after' },
+    ])
+    expect(stripCodeSpanMarks('title `` body')).toBe('title  body')
+  })
+
   it('handles leading and trailing spans', () => {
     expect(splitCodeSpans('`lead` mid `trail`')).toEqual([
       { code: true, text: 'lead' },

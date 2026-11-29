@@ -1492,6 +1492,16 @@ body,
   font: inherit;
 }
 
+/* Work-refresh connection tip trigger (Design engine-runtime; Web focus ring). */
+.hd-ev-conn:focus {
+  outline: none;
+}
+.hd-ev-conn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 .hw-topbar-meta__dot {
   width: 6px;
   height: 6px;

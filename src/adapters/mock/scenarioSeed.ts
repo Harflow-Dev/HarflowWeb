@@ -188,4 +188,6 @@ export type NewTaskScenarioSeed = {
   readonly settingsSection?: 'general' | 'harnesses'
   /** Harness id whose MCP approvals start expanded (Settings Harnesses). */
   readonly settingsExpandedHarnessId?: string
+  /** Open the work-refresh connection tip on first paint (preview only). */
+  readonly connectionTipOpen?: boolean
 }

@@ -28,6 +28,8 @@ export type RuntimeGateScreenView =
       readonly stateKind: RuntimeGateState['kind'] | 'loading' | 'unavailable'
       readonly rows: readonly RuntimeGateDetailRow[]
       readonly engineStyle: boolean
+      /** Carried for announce-key freshness after recheck. */
+      readonly recheckGeneration: number
     }
 
 export function runtimeGateScreenView(
@@ -66,6 +68,7 @@ export function runtimeGateScreenView(
     stateKind: fields.stateKind,
     rows: fields.rows,
     engineStyle: fields.engineStyle,
+    recheckGeneration: state.recheckGeneration,
   }
 }
 
@@ -82,11 +85,18 @@ export function runtimeGateAnnounceKey(
   view: RuntimeGateScreenView,
 ): string | null {
   if (view.kind !== 'gate') return null
-  return [
+  const parts = [
     view.stateKind,
     view.title,
     view.body,
     view.status ?? '',
     view.actionLabel ?? '',
-  ].join('\0')
+  ]
+  if (
+    view.stateKind === 'contract_refused' ||
+    view.stateKind === 'capability_missing'
+  ) {
+    parts.push(String(view.recheckGeneration))
+  }
+  return parts.join('\0')
 }

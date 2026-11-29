@@ -30,6 +30,8 @@ export class RuntimeGateSession {
   private lastGateIdentity: string | null = null
   private disposed = false
   private observation: ObservationHandle | null = null
+  /** Set by recheck() so reobserve bumps recheckGeneration once. */
+  private pendingRecheckBump = false
   private readonly listeners = new Set<RuntimeGateListener>()
   private readonly loadRuntimeGate: LoadRuntimeGateUseCase
   private readonly performAction: PerformRuntimeGateActionUseCase
@@ -87,6 +89,7 @@ export class RuntimeGateSession {
     if (this.state.load.kind !== 'gate') return
     const kind = this.state.load.state.kind
     if (kind !== 'contract_refused' && kind !== 'capability_missing') return
+    this.pendingRecheckBump = true
     this.reobserve()
   }
 
@@ -138,12 +141,17 @@ export class RuntimeGateSession {
     this.inFlightAction = null
     this.acceptedAwaitingMove = false
     this.lastGateIdentity = null
+    const recheckGeneration = this.pendingRecheckBump
+      ? this.state.recheckGeneration + 1
+      : this.state.recheckGeneration
+    this.pendingRecheckBump = false
     this.publish({
       load: { kind: 'loading' },
       observationConfirmed: this.state.observationConfirmed,
       actionInFlight: false,
       retainedStatus: null,
       unknownBlocksRetry: false,
+      recheckGeneration,
     })
     this.observation = this.loadRuntimeGate.observe((load) =>
       this.applyLoad(load, gen),
@@ -175,6 +183,7 @@ export class RuntimeGateSession {
       actionInFlight: this.inFlightActionId !== null,
       retainedStatus: clearRetained ? null : this.state.retainedStatus,
       unknownBlocksRetry: clearRetained ? false : this.state.unknownBlocksRetry,
+      recheckGeneration: this.state.recheckGeneration,
     })
   }
 

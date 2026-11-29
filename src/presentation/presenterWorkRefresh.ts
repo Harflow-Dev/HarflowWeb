@@ -3,10 +3,6 @@ import type { ContextLoad, WorkRefreshOutcome } from '../model'
 import type { NewTaskScreenState } from './screenState'
 import type { SuspendableObservation } from './suspendableObservation'
 
-export type WorkRefreshState =
-  | { readonly kind: 'idle' }
-  | { readonly kind: 'pending' }
-
 export type WorkRefreshHost = {
   isDisposed(): boolean
   getState(): NewTaskScreenState
@@ -30,6 +26,10 @@ export function resetWorkRefresh(host: WorkRefreshHost): void {
 export function runWorkRefreshRetry(host: WorkRefreshHost): void {
   if (host.isDisposed()) return
   if (host.getState().workRefresh.kind === 'pending') return
+  const context = host.getState().context
+  if (context.kind !== 'ready' || context.sidebar.refreshFailure === null) {
+    return
+  }
   const gen = host.watch.begin()
   host.publish({ workRefresh: { kind: 'pending' } })
   host.watch.attach(
@@ -39,7 +39,7 @@ export function runWorkRefreshRetry(host: WorkRefreshHost): void {
   )
 }
 
-export function applyWorkRefreshOutcome(
+function applyWorkRefreshOutcome(
   host: WorkRefreshHost,
   outcome: WorkRefreshOutcome,
   gen: number,

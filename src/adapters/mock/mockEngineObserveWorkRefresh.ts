@@ -13,7 +13,7 @@ function clearRefreshFailure(load: ContextLoad): ContextLoad {
 
 /** Mock-only one-shot work refresh: cleared failure + refreshed outcome. */
 export function mockObserveWorkRefresh(options: MockEngineObserveOptions) {
-  const { getScenario, listeners } = options
+  const { getScenario, listeners, patchContext } = options
   return {
     observeWorkRefresh(onUpdate: (outcome: WorkRefreshOutcome) => void) {
       return createOneShotObservation(onUpdate, () => {
@@ -23,6 +23,11 @@ export function mockObserveWorkRefresh(options: MockEngineObserveOptions) {
             ? ({ kind: 'loading' } as const)
             : scenario.context
         const cleared = clearRefreshFailure(current)
+        // Keep the cleared context in the mock store so a later
+        // observeContext (suspend/resume) does not revive the failure.
+        if (scenario.context !== 'defer') {
+          patchContext(cleared)
+        }
         for (const listener of listeners.context) listener(cleared)
         return { kind: 'refreshed' as const }
       })

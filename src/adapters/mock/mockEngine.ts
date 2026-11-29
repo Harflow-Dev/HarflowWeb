@@ -90,6 +90,7 @@ export function createMockEngine(
     getScenario: runtime.getScenario,
     listeners,
     runtimeGateStore,
+    patchContext: runtime.patchContext,
     onStart: runtime.onStartTracked,
     ...callbacks,
   })

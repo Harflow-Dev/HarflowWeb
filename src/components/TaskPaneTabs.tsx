@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon } from './Icon'
+import { TopbarConnection } from './TopbarConnection'
 import { TASK_ARTIFACTS_UNAVAILABLE_ID } from './taskUnavailable'
 
 /** Ids tying the tablist to the pane body it controls. */
@@ -138,6 +139,7 @@ export function TaskPaneTabs({
       >
         <Icon name="x" />
       </button>
+      <TopbarConnection />
     </div>
   )
 }

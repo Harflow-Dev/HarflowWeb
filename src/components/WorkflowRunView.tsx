@@ -15,6 +15,7 @@ import {
   WorkflowRunLoadingPage,
   WorkflowRunParallelLoadingPage,
 } from './skeleton'
+import { TopbarConnection } from './TopbarConnection'
 import { TopbarMeta } from './TopbarMeta'
 import { WorkflowRunCanvas } from './WorkflowRunCanvas'
 import { WorkflowRunDetail } from './WorkflowRunDetail'
@@ -108,6 +109,7 @@ export function WorkflowRunView({
         />
         <DisabledBar label="Pause" icon="pause" />
         <DisabledBar label="Cancel run" />
+        <TopbarConnection />
       </div>
       {activeView === 'parallel' && run.parallel && run.parallel.lanes.length > 0 ? (
         <WorkflowRunParallelView parallel={run.parallel} />

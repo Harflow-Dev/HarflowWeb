@@ -781,7 +781,7 @@ describe('RuntimeGateSession', () => {
 
     await flushMicrotasks()
     const second = runtimeGateScreenView(session.getState())
-    expect(runtimeGateAnnounceKey(second)).toBe(firstKey)
+    expect(runtimeGateAnnounceKey(second)).not.toBe(firstKey)
     expect(runtimeGateAnnounceText(second)).toBe(firstText)
   })
 })

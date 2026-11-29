@@ -10,6 +10,7 @@ import type { AppRoute } from '../presentation'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
 import { Icon } from './Icon'
+import type { SidebarRefreshNoteModel } from './SidebarRefreshNote'
 import { NAV } from './sidebarNavConfig'
 import { SidebarScrollBody } from './sidebarScroll'
 import { ThemeToggle } from './ThemeToggle'
@@ -45,6 +46,7 @@ type Props = {
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
   readonly navigationDisabled?: boolean
+  readonly refreshNote?: SidebarRefreshNoteModel | null
 }
 
 /** Expanded sidebar shell: brand, scroll body, settings foot. */
@@ -80,6 +82,7 @@ export function ExpandedSidebar(props: Props) {
           onUnavailable={props.onUnavailable}
           onRetryOlder={props.onRetryOlder}
           navigationDisabled={props.navigationDisabled === true}
+          refreshNote={props.refreshNote ?? null}
         />
       </div>
       <SidebarFoot

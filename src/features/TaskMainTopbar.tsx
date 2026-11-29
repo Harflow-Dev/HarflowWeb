@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject } from 'react'
 import {
   Icon,
   TaskOverflowMenu,
+  TopbarConnection,
 } from '../components'
 import { TaskTopbarChips } from '../components/TaskTopbarChips'
 import { TASK_PANE_ASIDE_ID } from '../components/TaskPaneTabs'
@@ -136,6 +137,7 @@ export function TaskMainTopbar({
             }
           />
         ) : null}
+        <TopbarConnection />
       </div>
     </div>
   )

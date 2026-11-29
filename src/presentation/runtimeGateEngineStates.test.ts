@@ -28,6 +28,7 @@ function confirmedGate(
     actionInFlight: false,
     retainedStatus: null,
     unknownBlocksRetry: false,
+    recheckGeneration: 0,
   }
 }
 

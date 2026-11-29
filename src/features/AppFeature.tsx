@@ -7,6 +7,7 @@ import {
   StatusRegion,
   TaskStopDialog,
   TaskTakeoverDialog,
+  WorkRefreshConnectionProvider,
 } from '../components'
 import { needsYouBadge } from '../model'
 import {
@@ -19,14 +20,19 @@ import {
 } from '../presentation'
 import { runtimeGateScreenView } from '../presentation/runtimeGateView'
 import { AppFeatureMain } from './AppFeatureMain'
+import { appFeatureDialogOpen } from './appFeatureDialogs'
+import { refreshNoteModel } from './appFeatureRefreshNote'
 import { mainLoadingLabel } from './mainLoadingLabel'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
 import { useRecentWorkSidebar } from './useRecentWorkSidebar'
 import { useRuntimeGateAnnounce } from './useRuntimeGateAnnounce'
 import { useSystemPrefersDark } from './useSystemPrefersDark'
+import { useWorkRefreshAnnounce } from './useWorkRefreshAnnounce'
 
 type Props = {
   readonly presenter: AppPresenter
+  /** Preview seed: open the connection tip on first paint. */
+  readonly connectionTipOpen?: boolean
 }
 
 type StatusNote = {
@@ -34,29 +40,21 @@ type StatusNote = {
   readonly text: string
 }
 
-export function AppFeature({ presenter }: Props) {
+export function AppFeature({
+  presenter,
+  connectionTipOpen = false,
+}: Props) {
   usePresenterLifetime(presenter)
   const state = usePresenter(presenter)
-  // Held in state so the task screen re-measures once `.hd-main` attaches.
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null)
-  // One ephemeral note for both kinds: the newest replaces the other.
   const ephemeral = useEphemeralNote<StatusNote>()
   const systemDark = useSystemPrefersDark()
   const newTask = state.newTask
-  const cancelAllOpen =
-    state.route === 'parallel-group' && cancelAllDialogOpen(state.parallelGroup)
-  const stopOpen =
-    state.route === 'pending-launches' &&
-    pendingStopDialogOpen(state.pendingLaunches)
-  const taskDialog = state.route === 'task' ? taskDialogView(state.task) : null
-  const showPendingLaunches = pendingLaunchesNavVisible(state.pendingLaunches)
   const runtimeGateView = runtimeGateScreenView(state.runtimeGate)
   const runtimeGateSidebar =
     runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
   const gateShowing = runtimeGateView.kind === 'gate'
-  // Route dialogs must not cover or inert the gate (Update / Install).
-  const dialogOpen =
-    !gateShowing && (cancelAllOpen || stopOpen || taskDialog !== null)
+  const dialogOpen = appFeatureDialogOpen(state, gateShowing)
   useRuntimeGateAnnounce(runtimeGateView, {
     show: (note) => ephemeral.show(note),
     clearAnnounce: () => ephemeral.clearAnnounce(),
@@ -88,92 +86,123 @@ export function AppFeature({ presenter }: Props) {
       : newTask.context.kind === 'loading'
         ? null
         : (ready?.sidebar.coverageNote ?? null)
+  const failureMessage = ready?.sidebar.refreshFailure?.message ?? null
+  useWorkRefreshAnnounce(failureMessage, {
+    show: (note) => ephemeral.show(note),
+  })
+  const refreshNote = refreshNoteModel(
+    failureMessage,
+    runtimeGateSidebar,
+    runtimeGateView.kind === 'gate' ? runtimeGateView.stateKind : null,
+    newTask.workRefresh.kind === 'pending',
+    () => presenter.retryWorkRefresh(),
+  )
+  const connectionValue = {
+    failureMessage,
+    gateShowing,
+    tipOpenInitially: connectionTipOpen,
+  }
+  const cancelAllOpen =
+    state.route === 'parallel-group' && cancelAllDialogOpen(state.parallelGroup)
+  const stopOpen =
+    state.route === 'pending-launches' &&
+    pendingStopDialogOpen(state.pendingLaunches)
+  const taskDialog = state.route === 'task' ? taskDialogView(state.task) : null
 
   return (
-    <div className="hw-root" data-theme={resolvedTheme}>
-      <MockBadge />
-      <div className="hd-app" data-theme={resolvedTheme}>
-        <Sidebar
-          collapsed={newTask.sidebarCollapsed}
-          appearance={newTask.appearance}
-          activeRoute={state.route}
-          activeTaskId={state.task.selectedTaskId}
-          activeParallelGroupId={state.parallelGroup.groupId}
-          sidebar={sidebar}
-          recentHistory={recentHistory}
-          recentWorkFocus={recentWorkFocus}
-          listingLoading={listingLoading}
-          needsYou={needsYouBadge(state.needsYou.load)}
-          needsYouLoading={state.needsYou.load.kind === 'loading'}
-          onCollapse={(collapsed) => presenter.setSidebarCollapsed(collapsed)}
-          onAppearance={(appearance) => presenter.setAppearance(appearance)}
-          onNavigate={(route) => presenter.navigate(route)}
-          onOpenTask={(taskId) => presenter.openTask(taskId, 'sidebar')}
-          onOpenParallelGroup={(groupId) => presenter.openParallelGroup(groupId)}
-          onUnavailable={(label) =>
-            ephemeral.show({ kind: 'unavailable', text: label })
+    <WorkRefreshConnectionProvider value={connectionValue}>
+      <div className="hw-root" data-theme={resolvedTheme}>
+        <MockBadge />
+        <div className="hd-app" data-theme={resolvedTheme}>
+          <Sidebar
+            collapsed={newTask.sidebarCollapsed}
+            appearance={newTask.appearance}
+            activeRoute={state.route}
+            activeTaskId={state.task.selectedTaskId}
+            activeParallelGroupId={state.parallelGroup.groupId}
+            sidebar={sidebar}
+            recentHistory={recentHistory}
+            recentWorkFocus={recentWorkFocus}
+            listingLoading={listingLoading}
+            needsYou={needsYouBadge(state.needsYou.load)}
+            needsYouLoading={state.needsYou.load.kind === 'loading'}
+            onCollapse={(collapsed) => presenter.setSidebarCollapsed(collapsed)}
+            onAppearance={(appearance) => presenter.setAppearance(appearance)}
+            onNavigate={(route) => presenter.navigate(route)}
+            onOpenTask={(taskId) => presenter.openTask(taskId, 'sidebar')}
+            onOpenParallelGroup={(groupId) =>
+              presenter.openParallelGroup(groupId)
+            }
+            onUnavailable={(label) =>
+              ephemeral.show({ kind: 'unavailable', text: label })
+            }
+            onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
+            inert={dialogOpen}
+            showPendingLaunches={pendingLaunchesNavVisible(
+              state.pendingLaunches,
+            )}
+            runtimeGateSidebar={runtimeGateSidebar}
+            navigationDisabled={gateShowing}
+            refreshNote={refreshNote}
+          />
+          <main
+            ref={setMainElement}
+            className={
+              gateShowing || state.route !== 'task'
+                ? 'hd-main'
+                : 'hd-main hd-m05-main'
+            }
+            inert={dialogOpen || undefined}
+          >
+            <AppFeatureMain
+              state={state}
+              presenter={presenter}
+              newTask={newTask}
+              sidebar={ready?.sidebar ?? null}
+              mainElement={mainElement}
+              ephemeral={ephemeral}
+              runtimeGateView={runtimeGateView}
+            />
+          </main>
+          {!gateShowing && cancelAllOpen ? (
+            <ParallelGroupCancelDialog
+              onClose={() => presenter.setParallelGroupCancelAllConfirm(false)}
+            />
+          ) : null}
+          {!gateShowing &&
+          stopOpen &&
+          state.pendingLaunches.selectedLaunchId ? (
+            <PendingLaunchStopDialog
+              launchId={state.pendingLaunches.selectedLaunchId}
+              onClose={() => presenter.setPendingLaunchStopConfirm(false)}
+            />
+          ) : null}
+          {!gateShowing && taskDialog?.kind === 'stop' ? (
+            <TaskStopDialog
+              wontBeStoppedTitles={taskDialog.wontBeStoppedTitles}
+              onClose={() => presenter.closeTaskDialog()}
+            />
+          ) : null}
+          {!gateShowing && taskDialog?.kind === 'takeover' ? (
+            <TaskTakeoverDialog
+              accessLabel={taskDialog.accessLabel}
+              onClose={() => presenter.closeTaskDialog()}
+            />
+          ) : null}
+        </div>
+        <StatusRegion
+          submission={newTask.submission}
+          contextNote={contextNote}
+          unavailableNav={
+            ephemeral.note?.kind === 'unavailable' ? ephemeral.note.text : null
           }
-          onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
-          inert={dialogOpen}
-          showPendingLaunches={showPendingLaunches}
-          runtimeGateSidebar={runtimeGateSidebar}
-          navigationDisabled={gateShowing}
+          announceNote={
+            ephemeral.note?.kind === 'announce' ? ephemeral.note.text : null
+          }
+          noteNonce={ephemeral.nonce}
+          loadingNote={gateShowing ? null : mainLoadingLabel(state)}
         />
-        <main
-          ref={setMainElement}
-          className={
-            gateShowing || state.route !== 'task'
-              ? 'hd-main'
-              : 'hd-main hd-m05-main'
-          }
-          inert={dialogOpen || undefined}
-        >
-          <AppFeatureMain
-            state={state}
-            presenter={presenter}
-            newTask={newTask}
-            sidebar={ready?.sidebar ?? null}
-            mainElement={mainElement}
-            ephemeral={ephemeral}
-            runtimeGateView={runtimeGateView}
-          />
-        </main>
-        {!gateShowing && cancelAllOpen ? (
-          <ParallelGroupCancelDialog
-            onClose={() => presenter.setParallelGroupCancelAllConfirm(false)}
-          />
-        ) : null}
-        {!gateShowing && stopOpen && state.pendingLaunches.selectedLaunchId ? (
-          <PendingLaunchStopDialog
-            launchId={state.pendingLaunches.selectedLaunchId}
-            onClose={() => presenter.setPendingLaunchStopConfirm(false)}
-          />
-        ) : null}
-        {!gateShowing && taskDialog?.kind === 'stop' ? (
-          <TaskStopDialog
-            wontBeStoppedTitles={taskDialog.wontBeStoppedTitles}
-            onClose={() => presenter.closeTaskDialog()}
-          />
-        ) : null}
-        {!gateShowing && taskDialog?.kind === 'takeover' ? (
-          <TaskTakeoverDialog
-            accessLabel={taskDialog.accessLabel}
-            onClose={() => presenter.closeTaskDialog()}
-          />
-        ) : null}
       </div>
-      <StatusRegion
-        submission={newTask.submission}
-        contextNote={contextNote}
-        unavailableNav={
-          ephemeral.note?.kind === 'unavailable' ? ephemeral.note.text : null
-        }
-        announceNote={
-          ephemeral.note?.kind === 'announce' ? ephemeral.note.text : null
-        }
-        noteNonce={ephemeral.nonce}
-        loadingNote={gateShowing ? null : mainLoadingLabel(state)}
-      />
-    </div>
+    </WorkRefreshConnectionProvider>
   )
 }

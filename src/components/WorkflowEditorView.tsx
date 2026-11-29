@@ -1,6 +1,7 @@
 import type { WorkflowEditorDefinition, WorkflowEditorNode, WorkflowNodeId } from '../model'
 import { findWorkflowEditorNode } from '../model'
 import { Icon } from './Icon'
+import { TopbarConnection } from './TopbarConnection'
 import { TopbarMeta } from './TopbarMeta'
 import { WorkflowEditorCanvas } from './WorkflowEditorCanvas'
 import { WorkflowEditorInspector } from './WorkflowEditorInspector'
@@ -37,6 +38,7 @@ export function WorkflowEditorView({ definition, selectedId, onClose, onSelect }
         <LockedButton label="Discard" />
         <LockedButton label="Save" tone="secondary" />
         <LockedButton label="Run" icon="play" />
+        <TopbarConnection />
       </div>
       <Standalone definition={definition} selectedId={selectedId} onSelect={onSelect} />
       <div className="hd-split">

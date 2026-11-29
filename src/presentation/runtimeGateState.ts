@@ -19,6 +19,11 @@ export type RuntimeGateScreenState = {
    * heartbeats keep the block).
    */
   readonly unknownBlocksRetry: boolean
+  /**
+   * Bumped by RuntimeGateSession.recheck so an identical refusal after a
+   * synchronous re-observation still gets a fresh announce key.
+   */
+  readonly recheckGeneration: number
 }
 
 export function initialRuntimeGateState(): RuntimeGateScreenState {
@@ -28,5 +33,6 @@ export function initialRuntimeGateState(): RuntimeGateScreenState {
     actionInFlight: false,
     retainedStatus: null,
     unknownBlocksRetry: false,
+    recheckGeneration: 0,
   }
 }

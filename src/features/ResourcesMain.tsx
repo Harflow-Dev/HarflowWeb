@@ -1,4 +1,4 @@
-import { ResourcesPage } from '../components'
+import { ResourcesPage, TopbarConnection } from '../components'
 import { ResourcesEmptyPage } from '../components/ResourcesCapacityChrome'
 import { ResourcesLoadingPage } from '../components/skeleton'
 import type { ResourcesScreenState } from '../presentation'
@@ -16,6 +16,7 @@ export function ResourcesMain({ state, onRetry, onUnavailable }: Props) {
     <>
       <div className="hd-topbar">
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div className="hd-scroll">
         <ResourcesBody

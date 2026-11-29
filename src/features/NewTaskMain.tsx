@@ -1,4 +1,4 @@
-import { Composer } from '../components'
+import { Composer, TopbarConnection } from '../components'
 import { NewTaskLoadingComposer, SkelLine } from '../components/skeleton'
 import type { AppPresenter } from '../presentation'
 import type { NewTaskScreenState } from '../presentation'
@@ -32,6 +32,7 @@ export function NewTaskMain({ presenter, state }: Props) {
     <>
       <div className="hd-topbar">
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div className="hd-scroll hw-compose-area">
         <div className="hw-compose-group">

@@ -1,4 +1,10 @@
-import { Icon, WorkflowEditorView, WorkflowRunForm, WorkflowsPage } from '../components'
+import {
+  Icon,
+  TopbarConnection,
+  WorkflowEditorView,
+  WorkflowRunForm,
+  WorkflowsPage,
+} from '../components'
 import {
   WorkflowEditorLoadingPage,
   WorkflowsLoadingPage,
@@ -67,6 +73,7 @@ export function WorkflowsMain({
           </button>
         ) : null}
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div
         className="hd-scroll"
@@ -167,6 +174,8 @@ function EditorBody({
             <Icon name="arrow-left" size="sm" />
             Workflows
           </button>
+          <span className="hd-topbar__spacer" />
+          <TopbarConnection />
         </div>
         <p className="caption hd-faint" role="status">
           {editor.load.message}

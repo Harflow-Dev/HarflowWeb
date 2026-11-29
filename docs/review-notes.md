@@ -44,13 +44,16 @@ grant approvals, answer questions, or touch the task store.
   `task/topbar-minimum` and `task/pane-overlay`, `task/artifacts-loading` and
   other `task/artifacts-*` (provisional),
   `new-task/centered-loading` (separate first-load path already covered by
-  `new-task-loading`), and app-states engine/store gates (`contract-refused`,
-  `capability-missing`, `engine-call-*`, `store-unusable`) plus Settings
-  `runtime-*` / `store-*` rows. The nine approved `harness-runtime/*` main-pane
-  gates are implemented (see Harness runtime gate below).
+  `new-task-loading`), and the parked `app-states/store-unusable` gate (+ twin).
+  Implemented: `contract-refused`, `capability-missing`, `engine-call-failed`,
+  `engine-call-timed-out` (+ `-minimum` twins), Settings `runtime-*` /
+  `store-*` row specimens, and missing harness-runtime minimum twins for
+  update-failed / deep-link-held (see Engine app states below). The nine
+  approved `harness-runtime/*` main-pane gates remain (see Harness runtime gate).
   Design retired (2026-11-23): `app-states/setup` →
   `harness-runtime/install-required` (Web opens that gate); `app-states/engine-error` →
-  `app-states/engine-call-failed` (Web implements neither app-states gate).
+  `app-states/engine-call-failed` (Web implements `engine-call-failed` as the
+  successor of that retired route).
 - **Sidebar Recent work history** (Design `70d94ef`, M04): `sidebar/history-empty`,
   `history-older`, `history-error`, `history-reconnecting`, and `history-retained`
   are reachable from `/preview` (`sidebar-history-*`). Recent work uses a
@@ -570,8 +573,9 @@ grant approvals, answer questions, or touch the task store.
 - **Retired Design routes (2026-11-23):**
   `app-states/setup` now opens `harness-runtime/install-required` (implemented
   as the install-required gate scenario); `app-states/engine-error` opens
-  `app-states/engine-call-failed` (Web still does not implement that app-states
-  gate). Later slices should use the new routes.
+  `app-states/engine-call-failed` (implemented as the work-refresh failure
+  chrome: sidebar note + topbar connection tip). Later slices should use the
+  new routes.
 - **Selected workflow inspector approvals** (Design `cc96337`, owner decision
   recorded at `be78fa4`): expandable `hd-root-approval` cards share the
   inspector scroll with goal/call/activity content; the task header and
@@ -864,7 +868,50 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Engine app states and Settings runtime/store rows (2026-11-29)
+
+- Design `be5c743` (`v2/docs/decisions/engine-and-runtime.md`,
+  `states-engine-runtime.js`, `engine-runtime.css`). Mock-only; no engine
+  operations for any of this.
+- **Gates:** `app-states-contract-refused` and `app-states-capability-missing`
+  (+ `-minimum`). Retry is a view-level `recheck` → `RuntimeGateSession.recheck()`
+  / reobserve. Both `gate_line`, block work, hold task links. Capability-missing
+  draws a Code detail row before status. `hd-ev-gate` is set for
+  `update_failed`, `deep_link_held`, `contract_refused`, and
+  `capability_missing` (corrects prior drift on the first two). Recheck bumps
+  `recheckGeneration` so an identical refusal still re-announces; announce text
+  for status and the title/body fallback both strip backtick code-span marks.
+- **Work refresh failure (not a gate):** `app-states-engine-call-failed` /
+  `engine-call-timed-out` (+ twins). Sidebar note "Couldn't refresh your work"
+  + Retry above Running; topbar connection tip with the failure message; last
+  known rows kept. Note shows only where lists show (ready and
+  updating/update_failed). Dot hidden under any gate. Collapsed rail does not
+  draw the note (dot still can). StatusRegion announces the note once when
+  failure appears. Focus recovery only when the disappearing Retry still has
+  focus: ready → first enabled main nav item; updating/update_failed → gate
+  heading.
+- **Settings specimens:** `settings-runtime-*` (7) and `settings-store-*` (5)
+  open Settings → General with the gate ready. Descriptions note specimen
+  reachability; store missing/incompatible/interrupted note the parked store
+  gate. Enabled row buttons report unavailable through StatusRegion.
+- **Parked (owner question — "Task store unusable gate"):**
+  `app-states/store-unusable` (+ twin). Open: (a) may sidebar lists and Needs
+  you keep loading under that gate; (b) may Settings open under a gate, and do
+  its observations / Inspect count as acting on the runtime; (c) ship only the
+  sidebar link "Task store needs attention" in the meantime?
+  `.hd-nav-item.hd-ev-attention` CSS is not ported until then.
+- **Deviations:** no `role=status` on gate status or the sidebar note
+  (StatusRegion is the sole live region); Settings glyphs use `aria-hidden`
+  instead of the design's role-less `aria-label="In progress"`; connection-dot
+  placement on screens other than Needs you waiting is inferred (mechanical
+  last child of every main-pane topbar); collapsed rail omits the refresh note;
+  Settings rows are preview specimens with the gate ready; `hd-ev-gate` added
+  to update_failed and deep_link_held.
+- CSS port of `engine-runtime.css` with documented exceptions (scroll nest,
+  status selector, omitted attention nav).
+
 ## Harness runtime gate (2026-11-24)
+
 
 - Approved Design `be5c743` `harness-runtime/*` states plus loading /
   unavailable session kinds and `harness-runtime-listing-failed` (O4) are
@@ -897,9 +944,11 @@ grant approvals, answer questions, or touch the task store.
   epochs, so late answers still apply; `dispose()` stays for real presenter
   teardown only. That keeps docs/architecture.md's promise: in-flight launches
   keep applying. Kept ready visuals after dispose/start do not authorize reads
-  until observation is confirmed (no kept-ready re-arm). Transitions announce
+  until observation is confirmed (no kept-ready re-arm).   Transitions announce
   once via the ephemeral StatusRegion (loading silent; every real gate is
-  announced, including after ready). An incoming task link
+  announced, including after ready). Announce text for status and the
+  title/body fallback both strip backtick code-span marks so the live region
+  never speaks the delimiters. An incoming task link
   (`harflow://task/<id>` or seed `openTaskId`) is retained across every
   non-ready state; newest pending link wins over an older hold and opens once
   ready. Sidebar clicks under a gate are ignored (aria-disabled). deep_link_held

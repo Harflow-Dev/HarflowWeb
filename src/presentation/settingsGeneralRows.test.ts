@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { RuntimeFact, TaskStoreFact } from '../model'
 import {
   SETTINGS_BACKUP_PATH,
-  SETTINGS_INTERRUPTED_NOTE,
   SETTINGS_PACKAGE_FAILURE,
   SETTINGS_RUNTIME_INSTALLED,
   SETTINGS_RUNTIME_REQUIRED,
   SETTINGS_STATE_ROOT,
+} from '../adapters/mock/settingsGeneralFixtures'
+import {
+  SETTINGS_INTERRUPTED_NOTE,
   SETTINGS_STORE_WAITING_ROW,
   settingsRuntimeRow,
   settingsStoreRow,

@@ -27,6 +27,7 @@ function gateState(
     actionInFlight,
     retainedStatus: null,
     unknownBlocksRetry: false,
+    recheckGeneration: 0,
     ...extras,
   }
 }

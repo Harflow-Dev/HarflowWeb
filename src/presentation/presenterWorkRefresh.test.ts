@@ -313,6 +313,7 @@ describe('work refresh gate policy', () => {
       actionInFlight: false,
       retainedStatus: null,
       unknownBlocksRetry: false,
+      recheckGeneration: 0,
     }
     expect(runtimeGateBlocksWork(unconfirmed)).toBe(true)
     expect(runtimeGateAllowsSidebarListing(unconfirmed.load)).toBe(true)

@@ -1,6 +1,6 @@
 import type { ApprovalDecision, TaskId, WorkflowRunId } from '../model'
 import type { NeedsYouScreenState } from '../presentation'
-import { NeedsYouPage } from '../components'
+import { NeedsYouPage, TopbarConnection } from '../components'
 
 type Props = {
   readonly state: NeedsYouScreenState
@@ -29,6 +29,7 @@ export function NeedsYouMain({
     <>
       <div className="hd-topbar">
         <span className="hd-topbar__spacer" />
+        <TopbarConnection />
       </div>
       <div className="hd-scroll">
         <NeedsYouPage

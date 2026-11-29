@@ -1,12 +1,3 @@
-/** Design specimen constants (states-engine-runtime.js). */
-export const SETTINGS_RUNTIME_INSTALLED = '0.0.7'
-export const SETTINGS_RUNTIME_REQUIRED = '0.0.8'
-export const SETTINGS_PACKAGE_FAILURE =
-  'Package verification failed. No replacement was activated.'
-export const SETTINGS_STATE_ROOT =
-  '/Users/me/Library/Application Support/Harflow/State'
-export const SETTINGS_BACKUP_PATH =
-  '/Users/me/Library/Application Support/Harflow/State.harflow-backup-3f9c1e'
 export const SETTINGS_INTERRUPTED_NOTE =
   'Inspect again before retrying. Any reported backup evidence is retained; the operation may have partially completed.'
 

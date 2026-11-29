@@ -11,6 +11,7 @@ import {
 import {
   createLoadContextUseCase,
   createRetryRecentWorkOlderUseCase,
+  createRetryWorkRefreshUseCase,
   createStartTaskUseCase,
   type EnginePort,
 } from '../application'
@@ -66,6 +67,7 @@ function harness(answers: readonly ('fail' | 'ok')[]) {
     loadContext: createLoadContextUseCase(port),
     startTask: createStartTaskUseCase(port),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(port),
+    retryWorkRefresh: createRetryWorkRefreshUseCase(port),
   })
   presenter.start()
   return { presenter, queries, mock }
@@ -227,6 +229,7 @@ describe('Retry older recent work', () => {
       loadContext: createLoadContextUseCase(port),
       startTask: createStartTaskUseCase(port),
       retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(port),
+      retryWorkRefresh: createRetryWorkRefreshUseCase(port),
     })
     presenter.start()
     await flush()

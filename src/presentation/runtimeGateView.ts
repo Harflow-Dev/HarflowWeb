@@ -6,7 +6,9 @@ import {
   unavailableGateFields,
   type RuntimeGateSidebarMode,
 } from './runtimeGateFields'
+import type { RuntimeGateDetailRow } from './runtimeGateFieldsShared'
 import type { RuntimeGateScreenState } from './runtimeGateState'
+import { stripCodeSpanMarks } from './splitCodeSpans'
 
 export type { RuntimeGateSidebarMode }
 
@@ -20,10 +22,12 @@ export type RuntimeGateScreenView =
       readonly status: string | null
       readonly statusIsFailure: boolean
       readonly actionLabel: string | null
-      readonly action: RuntimeGateAction | null
+      readonly action: RuntimeGateAction | 'recheck' | null
       readonly actionDisabled: boolean
       readonly sidebarMode: RuntimeGateSidebarMode
       readonly stateKind: RuntimeGateState['kind'] | 'loading' | 'unavailable'
+      readonly rows: readonly RuntimeGateDetailRow[]
+      readonly engineStyle: boolean
     }
 
 export function runtimeGateScreenView(
@@ -60,6 +64,8 @@ export function runtimeGateScreenView(
     actionDisabled,
     sidebarMode: fields.sidebarMode,
     stateKind: fields.stateKind,
+    rows: fields.rows,
+    engineStyle: fields.engineStyle,
   }
 }
 
@@ -68,8 +74,8 @@ export function runtimeGateAnnounceText(
   view: RuntimeGateScreenView,
 ): string | null {
   if (view.kind !== 'gate') return null
-  if (view.status !== null) return view.status
-  return `${view.title}. ${view.body}`
+  if (view.status !== null) return stripCodeSpanMarks(view.status)
+  return stripCodeSpanMarks(`${view.title}. ${view.body}`)
 }
 
 export function runtimeGateAnnounceKey(

@@ -3,6 +3,7 @@ import { idleObservation } from '../adapters/mock/mockObservation'
 import {
   createLoadContextUseCase,
   createRetryRecentWorkOlderUseCase,
+  createRetryWorkRefreshUseCase,
   createStartTaskUseCase,
   type EnginePort,
 } from '../application'
@@ -206,6 +207,9 @@ function createTestEngine(options?: {
     observeRecentWorkOlder() {
       return idleObservation()
     },
+    observeWorkRefresh() {
+      return idleObservation()
+    },
     observeTaskEvents(_query, onUpdate) {
       queueMicrotask(() =>
         onUpdate({
@@ -311,6 +315,7 @@ function createPresenter(engine: EnginePort) {
     loadContext: createLoadContextUseCase(engine),
     startTask: createStartTaskUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
+    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
   })
 }
 

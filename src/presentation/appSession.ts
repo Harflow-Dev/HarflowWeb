@@ -39,10 +39,11 @@ import {
   gateOpenWorkflowRun,
 } from './appSessionGateNav'
 import type { TaskOpenSource } from './appSessionOpens'
+import { runtimeGateBlocksWork } from './appSessionRuntimeGate'
 import {
-  runtimeGateAllowsSidebarListing,
-  runtimeGateBlocksWork,
-} from './appSessionRuntimeGate'
+  dispatchRuntimeGateAction,
+  runGatedSidebarRetry,
+} from './appSessionSidebarRetry'
 import { appSessionNewTaskSurface } from './appSessionNewTaskSurface'
 import { appSessionTaskChrome } from './appSessionTaskChrome'
 import { appSessionSurfaces } from './appSessionSurfaces'
@@ -177,8 +178,14 @@ export class AppSession extends AppSessionCollaborators {
     this.children.statistics.retry()
   }
 
-  runRuntimeGateAction(action: RuntimeGateAction): void {
-    this.children.runtimeGate.runAction(action)
+  runRuntimeGateAction(action: RuntimeGateAction | 'recheck'): void {
+    dispatchRuntimeGateAction(this.children.runtimeGate, action)
+  }
+
+  retryWorkRefresh(): void {
+    runGatedSidebarRetry(this.children.runtimeGate.getState(), () =>
+      this.newTaskSurface.retryWorkRefresh(),
+    )
   }
 
   selectSettingsSection(section: SettingsSection): void {
@@ -199,14 +206,9 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   override retryOlderRecentWork(): void {
-    const gate = this.children.runtimeGate.getState()
-    if (
-      runtimeGateBlocksWork(gate) &&
-      !runtimeGateAllowsSidebarListing(gate.load)
-    ) {
-      return
-    }
-    super.retryOlderRecentWork()
+    runGatedSidebarRetry(this.children.runtimeGate.getState(), () =>
+      super.retryOlderRecentWork(),
+    )
   }
 
   override setTaskChangesPaneOpen(open: boolean): void {

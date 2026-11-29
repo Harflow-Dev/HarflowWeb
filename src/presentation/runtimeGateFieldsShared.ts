@@ -11,15 +11,22 @@ export type RuntimeGateSidebarMode =
   | 'nav_only'
   | 'populated'
 
+export type RuntimeGateDetailRow = {
+  readonly label: string
+  readonly value: string
+}
+
 export type RuntimeGateFields = {
   readonly title: string
   readonly body: string
   readonly status: string | null
   readonly statusIsFailure: boolean
   readonly actionLabel: string | null
-  readonly action: RuntimeGateAction | null
+  readonly action: RuntimeGateAction | 'recheck' | null
   readonly sidebarMode: RuntimeGateSidebarMode
   readonly stateKind: RuntimeGateState['kind'] | 'loading' | 'unavailable'
+  readonly rows: readonly RuntimeGateDetailRow[]
+  readonly engineStyle: boolean
 }
 
 export function withKind(
@@ -42,6 +49,8 @@ export function plain(
     actionLabel: null,
     action: null,
     sidebarMode,
+    rows: [],
+    engineStyle: false,
   }
 }
 
@@ -60,6 +69,8 @@ export function actioned(
     actionLabel,
     action,
     sidebarMode,
+    rows: [],
+    engineStyle: false,
   }
 }
 
@@ -78,6 +89,8 @@ export function statused(
     actionLabel: null,
     action: null,
     sidebarMode,
+    rows: [],
+    engineStyle: false,
   }
 }
 
@@ -96,5 +109,7 @@ export function failure(
     actionLabel: RUNTIME_GATE_ACTION_RETRY_SETUP,
     action,
     sidebarMode,
+    rows: [],
+    engineStyle: false,
   }
 }

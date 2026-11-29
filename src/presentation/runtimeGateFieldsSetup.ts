@@ -122,5 +122,7 @@ function deepLinkHeldFields(): RuntimeGateFields {
     action: 'install',
     sidebarMode: 'gate_line',
     stateKind: 'deep_link_held',
+    rows: [],
+    engineStyle: true,
   }
 }

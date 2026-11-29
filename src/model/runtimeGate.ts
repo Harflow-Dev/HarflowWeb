@@ -35,6 +35,12 @@ export type RuntimeGateState =
   | { readonly kind: 'updating' }
   | { readonly kind: 'update_failed'; readonly message: string }
   | { readonly kind: 'deep_link_held'; readonly heldTaskId: TaskId }
+  | { readonly kind: 'contract_refused'; readonly message: string }
+  | {
+      readonly kind: 'capability_missing'
+      readonly message: string
+      readonly code: string
+    }
 
 /**
  * Observation load. `ready` means no gate. `loading` / `unavailable` never

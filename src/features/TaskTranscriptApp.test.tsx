@@ -29,6 +29,7 @@ import {
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
   createRetryRecentWorkOlderUseCase,
+  createRetryWorkRefreshUseCase,
 
   type EnginePort,
 } from '../application'
@@ -131,6 +132,9 @@ function transcriptEngine(): EnginePort {
     observeRecentWorkOlder() {
       return idleObservation()
     },
+    observeWorkRefresh() {
+      return idleObservation()
+    },
     observeTaskEvents(query, onUpdate) {
       queueMicrotask(() => onUpdate(taskEventsLoadFor(query)))
       return handle('events')
@@ -226,6 +230,7 @@ function renderApp(engine: EnginePort) {
     loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
     performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
+    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
   })
   render(<AppFeature presenter={presenter} />)
   return presenter

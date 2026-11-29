@@ -89,6 +89,16 @@ export type SidebarEntry = {
   readonly mappedParallelGroupId: import('./ids').ParallelGroupId | null
 }
 
+/** Sidebar note after a failed work refresh (not a gate). */
+export type WorkRefreshFailure = {
+  readonly message: string
+}
+
+/** One-shot outcome of an explicit work-refresh Retry. */
+export type WorkRefreshOutcome =
+  | { readonly kind: 'refreshed' }
+  | { readonly kind: 'failed'; readonly message: string }
+
 export type SidebarData = {
   readonly running: readonly SidebarEntry[]
   /**
@@ -109,6 +119,11 @@ export type SidebarData = {
    */
   readonly coverageIncomplete: boolean
   readonly coverageNote: string | null
+  /**
+   * Non-gate failure after a work refresh. Null when the last refresh
+   * succeeded or no failure has been reported. Last known rows stay.
+   */
+  readonly refreshFailure: WorkRefreshFailure | null
 }
 
 /**

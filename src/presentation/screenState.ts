@@ -72,6 +72,8 @@ export type NewTaskScreenState = {
   readonly approvals: ApprovalsMode
   readonly submission: SubmissionStatus
   readonly canSubmit: boolean
+  /** Explicit work-refresh Retry flight (sidebar note). */
+  readonly workRefresh: { readonly kind: 'idle' } | { readonly kind: 'pending' }
 }
 
 export function initialScreenState(
@@ -102,5 +104,6 @@ export function initialScreenState(
     approvals: DEFAULT_APPROVALS,
     submission: { kind: 'idle' },
     canSubmit: false,
+    workRefresh: { kind: 'idle' },
   }
 }

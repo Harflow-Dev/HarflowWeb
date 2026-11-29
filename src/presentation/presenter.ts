@@ -1,6 +1,7 @@
 import type {
   LoadContextUseCase,
   RetryRecentWorkOlderUseCase,
+  RetryWorkRefreshUseCase,
   StartTaskUseCase,
 } from '../application'
 import type {
@@ -47,6 +48,7 @@ export type NewTaskPresenter = {
   seedRepositoryChipFocus(path: string | null): void
   submit(): void
   retryOlderRecentWork(): void
+  retryWorkRefresh(): void
   clearRecentWorkUiCue(nonce?: number): void
   focusRecentWorkSection(): void
 }
@@ -55,6 +57,7 @@ type Deps = {
   readonly loadContext: LoadContextUseCase
   readonly startTask: StartTaskUseCase
   readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
+  readonly retryWorkRefresh: RetryWorkRefreshUseCase
 }
 
 export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
@@ -87,6 +90,7 @@ export function createNewTaskPresenter(deps: Deps): NewTaskPresenter {
     seedRepositoryChipFocus: (path) => session.seedRepositoryChipFocus(path),
     submit: () => session.submit(),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
+    retryWorkRefresh: () => session.retryWorkRefresh(),
     clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),
     focusRecentWorkSection: () => session.focusRecentWorkSection(),
   }

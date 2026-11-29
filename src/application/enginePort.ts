@@ -33,6 +33,7 @@ import type {
   TaskEventsQuery,
   TaskId,
   TaskLoad,
+  WorkRefreshOutcome,
   WorkflowCheckpointAnswerOutcome,
   WorkflowCheckpointRefreshResult,
   WorkflowEditorLoad,
@@ -173,6 +174,15 @@ export type EnginePort = {
   observeRecentWorkOlder(
     query: RecentWorkOlderQuery,
     onUpdate: (load: RecentWorkOlderLoad) => void,
+  ): ObservationHandle
+
+  /**
+   * Explicit Retry after a work refresh failure. Answers once with refreshed
+   * or failed. Mock-only — not a public ctl claim; does not restart
+   * observeContext (composer state rides on the live context observation).
+   */
+  observeWorkRefresh(
+    onUpdate: (outcome: WorkRefreshOutcome) => void,
   ): ObservationHandle
 
   /**

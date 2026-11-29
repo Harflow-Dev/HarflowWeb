@@ -24,6 +24,7 @@ import type {
   RefreshWorkflowAttentionCheckpointUseCase,
   RespondTaskApprovalUseCase,
   RetryRecentWorkOlderUseCase,
+  RetryWorkRefreshUseCase,
   StartTaskUseCase,
 } from '../application'
 import type {
@@ -134,8 +135,8 @@ export type AppPresenter = {
   retryResources(): void
   /** Explicit Statistics Retry / Retry refresh (unavailable / stale). */
   retryStatistics(): void
-  /** Explicit runtime-gate Install / Update / Retry (never automatic). */
-  runRuntimeGateAction(action: RuntimeGateAction): void
+  /** Explicit runtime-gate Install / Update / Retry / recheck (never automatic). */
+  runRuntimeGateAction(action: RuntimeGateAction | 'recheck'): void
   selectSettingsSection(section: SettingsSection): void
   setExpandedHarness(id: string | null): void
   setAppearance(appearance: Appearance): void
@@ -162,6 +163,8 @@ export type AppPresenter = {
   submit(): void
   /** Explicit Retry older work for the Recent work listing. */
   retryOlderRecentWork(): void
+  /** Explicit Retry after a work refresh failure. */
+  retryWorkRefresh(): void
   clearRecentWorkUiCue(nonce?: number): void
   /** Focus the sidebar Recent work section (unknown-outcome Review). */
   focusRecentWorkSection(): void
@@ -194,6 +197,7 @@ type Deps = {
   readonly loadRuntimeGate: LoadRuntimeGateUseCase
   readonly performRuntimeGateAction: PerformRuntimeGateActionUseCase
   readonly retryRecentWorkOlder: RetryRecentWorkOlderUseCase
+  readonly retryWorkRefresh: RetryWorkRefreshUseCase
 }
 
 export function createAppPresenter(deps: Deps): AppPresenter {

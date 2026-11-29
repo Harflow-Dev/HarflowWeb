@@ -41,6 +41,8 @@ function gate(
     actionDisabled: false,
     sidebarMode: 'gate_line',
     stateKind,
+    rows: [],
+    engineStyle: false,
   }
 }
 

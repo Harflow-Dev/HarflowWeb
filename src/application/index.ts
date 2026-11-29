@@ -48,6 +48,10 @@ export {
   type RetryRecentWorkOlderUseCase,
 } from './retryRecentWorkOlder'
 export {
+  createRetryWorkRefreshUseCase,
+  type RetryWorkRefreshUseCase,
+} from './retryWorkRefresh'
+export {
   createLoadHarnessesUseCase,
   type LoadHarnessesUseCase,
 } from './loadHarnesses'

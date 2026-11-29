@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import type { RuntimeGateAction } from '../model'
 import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
 
 type GateView = Extract<RuntimeGateScreenView, { kind: 'gate' }>
+type GateAction = NonNullable<GateView['action']>
 
 type Props = {
   readonly view: GateView
-  readonly onAction: (action: RuntimeGateAction) => void
+  readonly onAction: (action: GateAction) => void
   /** Incremented after an action so focus moves to the heading. */
   readonly focusHeadingNonce?: number
 }

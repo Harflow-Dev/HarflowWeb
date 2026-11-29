@@ -35,6 +35,7 @@ function historySidebar(
     needsYouCount: 2,
     coverageIncomplete: false,
     coverageNote: null,
+    refreshFailure: null,
     historySpecimen: true,
     running,
     recentListing,

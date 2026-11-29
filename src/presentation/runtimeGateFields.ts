@@ -5,6 +5,7 @@ import {
   RUNTIME_GATE_UNAVAILABLE_BODY,
   RUNTIME_GATE_UNAVAILABLE_TITLE,
 } from './runtimeGateCopy'
+import { engineGateFields } from './runtimeGateFieldsEngine'
 import { progressGateFields } from './runtimeGateFieldsProgress'
 import {
   plain,
@@ -34,6 +35,8 @@ export function unavailableGateFields(
     action: 'retry_setup',
     sidebarMode: 'gate_line',
     stateKind: 'unavailable',
+    rows: [],
+    engineStyle: false,
   }
 }
 
@@ -50,5 +53,8 @@ export function gateFields(state: RuntimeGateState): RuntimeGateFields {
     case 'updating':
     case 'update_failed':
       return progressGateFields(state)
+    case 'contract_refused':
+    case 'capability_missing':
+      return engineGateFields(state)
   }
 }

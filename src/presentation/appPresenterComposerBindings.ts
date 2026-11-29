@@ -51,6 +51,7 @@ export function bindComposerRepository(session: AppSession): Pick<
   | 'seedRepositoryChipTip'
   | 'seedRepositoryChipFocus'
   | 'retryOlderRecentWork'
+  | 'retryWorkRefresh'
   | 'clearRecentWorkUiCue'
   | 'focusRecentWorkSection'
   | 'selectStatisticsRange'
@@ -68,6 +69,7 @@ export function bindComposerRepository(session: AppSession): Pick<
     seedRepositoryChipTip: (path) => session.seedRepositoryChipTip(path),
     seedRepositoryChipFocus: (path) => session.seedRepositoryChipFocus(path),
     retryOlderRecentWork: () => session.retryOlderRecentWork(),
+    retryWorkRefresh: () => session.retryWorkRefresh(),
     clearRecentWorkUiCue: (nonce) => session.clearRecentWorkUiCue(nonce),
     focusRecentWorkSection: () => session.focusRecentWorkSection(),
     selectStatisticsRange: (range) => session.selectStatisticsRange(range),

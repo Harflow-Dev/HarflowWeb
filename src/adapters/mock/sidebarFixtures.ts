@@ -121,6 +121,7 @@ export function populatedSidebarData(): SidebarData {
     needsYouCount: 2,
     coverageIncomplete: false,
     coverageNote: null,
+    refreshFailure: null,
     running: POPULATED_RUNNING,
     recentListing: readyRecentListing(POPULATED_RECENT),
   }

@@ -79,3 +79,19 @@ export function runtimeGateDeepLinkHeldLoad(
 ): RuntimeGateLoad {
   return { kind: 'gate', state: { kind: 'deep_link_held', heldTaskId } }
 }
+
+export function runtimeGateContractRefusedLoad(
+  message = '`harflow-ctl` answered with contract version 2; this app understands version 1. Update the app or harflow so they match.',
+): RuntimeGateLoad {
+  return { kind: 'gate', state: { kind: 'contract_refused', message } }
+}
+
+export function runtimeGateCapabilityMissingLoad(
+  message = 'Incompatible Harflow runtime: missing required events.v1 contract/capability',
+  code = 'incompatible_runtime',
+): RuntimeGateLoad {
+  return {
+    kind: 'gate',
+    state: { kind: 'capability_missing', message, code },
+  }
+}

@@ -225,6 +225,7 @@ export function emptySidebar(): SidebarData {
     needsYouCount: 0,
     coverageIncomplete: false,
     coverageNote: null,
+    refreshFailure: null,
     running: [],
     recentListing: { kind: 'ready', rows: [], nextCursor: null, hasMore: false },
   }
@@ -236,6 +237,7 @@ export function partialSidebar(): SidebarData {
     coverageIncomplete: true,
     coverageNote:
       'Proposal: partial sidebar coverage shown as incomplete — not a design-approved specimen.',
+    refreshFailure: null,
     running: [
       {
         id: 'run-partial',

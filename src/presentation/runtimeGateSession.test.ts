@@ -10,6 +10,11 @@ import {
   stubEnginePort,
 } from '../test/stubEnginePort'
 import { RuntimeGateSession } from './runtimeGateSession'
+import {
+  runtimeGateAnnounceKey,
+  runtimeGateAnnounceText,
+  runtimeGateScreenView,
+} from './runtimeGateView'
 
 type OutcomeBox = {
   resolve?: (o: RuntimeGateActionOutcome) => void
@@ -630,5 +635,153 @@ describe('RuntimeGateSession', () => {
     session.runAction('retry_setup')
     expect(actionCount).toBe(1)
     expect(session.getState().actionInFlight).toBe(false)
+  })
+
+  it('recheck: Retry → checking → same refusal → Retry enabled; second Retry while pending ignored', async () => {
+    const message =
+      '`harflow-ctl` answered with contract version 2; this app understands version 1. Update the app or harflow so they match.'
+    let observeCount = 0
+    const gate: PushBox = {}
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        observeCount += 1
+        gate.push = onUpdate
+        queueMicrotask(() =>
+          onUpdate({
+            kind: 'gate',
+            state: { kind: 'contract_refused', message },
+          }),
+        )
+        return noopObservation(`gate-recheck-${observeCount}`)
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    expect(session.getState().load).toEqual({
+      kind: 'gate',
+      state: { kind: 'contract_refused', message },
+    })
+    expect(observeCount).toBe(1)
+
+    session.recheck()
+    expect(session.getState().load.kind).toBe('loading')
+    expect(observeCount).toBe(2)
+    session.recheck()
+    expect(observeCount).toBe(2)
+
+    await flushMicrotasks()
+    expect(session.getState().load).toEqual({
+      kind: 'gate',
+      state: { kind: 'contract_refused', message },
+    })
+    const view = runtimeGateScreenView(session.getState())
+    expect(view.kind).toBe('gate')
+    if (view.kind !== 'gate') throw new Error('gate')
+    expect(view.action).toBe('recheck')
+    expect(view.actionDisabled).toBe(false)
+  })
+
+  it('recheck is ignored when disposed, loading, or on the wrong gate', async () => {
+    let observeCount = 0
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        observeCount += 1
+        queueMicrotask(() =>
+          onUpdate({ kind: 'gate', state: { kind: 'install_required' } }),
+        )
+        return noopObservation(`gate-recheck-guard-${observeCount}`)
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    expect(observeCount).toBe(1)
+    session.recheck()
+    expect(observeCount).toBe(1)
+
+    const heldPort = stubEnginePort({
+      observeRuntimeGate() {
+        observeCount += 1
+        return noopObservation('gate-recheck-loading')
+      },
+    })
+    const loadingSession = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(heldPort),
+      createPerformRuntimeGateActionUseCase(heldPort),
+    )
+    loadingSession.start()
+    expect(loadingSession.getState().load.kind).toBe('loading')
+    const before = observeCount
+    loadingSession.recheck()
+    expect(observeCount).toBe(before)
+
+    const refusedPort = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        observeCount += 1
+        queueMicrotask(() =>
+          onUpdate({
+            kind: 'gate',
+            state: { kind: 'contract_refused', message: 'x' },
+          }),
+        )
+        return noopObservation(`gate-recheck-disposed-${observeCount}`)
+      },
+    })
+    const disposedSession = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(refusedPort),
+      createPerformRuntimeGateActionUseCase(refusedPort),
+    )
+    disposedSession.start()
+    await flushMicrotasks()
+    const afterReady = observeCount
+    disposedSession.dispose()
+    disposedSession.recheck()
+    expect(observeCount).toBe(afterReady)
+  })
+
+  it('announces again after recheck returns the same refusal (fold 3)', async () => {
+    const message = '`harflow-ctl` refused'
+    let observeCount = 0
+    const port = stubEnginePort({
+      observeRuntimeGate(onUpdate) {
+        observeCount += 1
+        queueMicrotask(() =>
+          onUpdate({
+            kind: 'gate',
+            state: { kind: 'contract_refused', message },
+          }),
+        )
+        return noopObservation(`gate-announce-${observeCount}`)
+      },
+    })
+    const session = new RuntimeGateSession(
+      createLoadRuntimeGateUseCase(port),
+      createPerformRuntimeGateActionUseCase(port),
+    )
+    session.start()
+    await flushMicrotasks()
+    const first = runtimeGateScreenView(session.getState())
+    const firstKey = runtimeGateAnnounceKey(first)
+    const firstText = runtimeGateAnnounceText(first)
+    expect(firstText).toBe('harflow-ctl refused')
+
+    session.recheck()
+    const loading = runtimeGateScreenView(session.getState())
+    expect(loading.kind).toBe('gate')
+    if (loading.kind !== 'gate') throw new Error('gate')
+    expect(loading.stateKind).toBe('loading')
+    expect(runtimeGateAnnounceKey(loading)).not.toBe(firstKey)
+
+    await flushMicrotasks()
+    const second = runtimeGateScreenView(session.getState())
+    expect(runtimeGateAnnounceKey(second)).toBe(firstKey)
+    expect(runtimeGateAnnounceText(second)).toBe(firstText)
   })
 })

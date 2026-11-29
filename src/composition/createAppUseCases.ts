@@ -24,6 +24,7 @@ import {
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
   createRetryRecentWorkOlderUseCase,
+  createRetryWorkRefreshUseCase,
   createStartTaskUseCase,
   type EnginePort,
 } from '../application'
@@ -61,5 +62,6 @@ export function createAppUseCases(engine: EnginePort): AppSessionDeps {
     loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
     performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
+    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
   }
 }

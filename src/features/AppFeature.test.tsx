@@ -29,6 +29,7 @@ import {
   createRefreshWorkflowAttentionCheckpointUseCase,
   createRespondTaskApprovalUseCase,
   createRetryRecentWorkOlderUseCase,
+  createRetryWorkRefreshUseCase,
 
   type EnginePort,
 } from '../application'
@@ -370,6 +371,9 @@ function createTestEngine(options?: {
     observeRecentWorkOlder() {
       return idleObservation()
     },
+    observeWorkRefresh() {
+      return idleObservation()
+    },
     observeTaskEvents(query, onUpdate) {
       queueMicrotask(() => onUpdate(taskEventsLoadFor(query)))
       return {
@@ -539,6 +543,7 @@ function renderApp(engine: EnginePort) {
     loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
     performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
     retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
+    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
   })
   const view = render(<AppFeature presenter={presenter} />)
   return { presenter, ...view }

@@ -149,6 +149,9 @@ function createCapturingPort(
         message: 'unused',
       }))
     },
+    observeWorkRefresh() {
+      return noopHandle('work-refresh')
+    },
     observeTaskEvents(query, onUpdate) {
       queueMicrotask(() => onUpdate(taskEventsLoadFor(query)))
       return {
@@ -279,6 +282,9 @@ function createDeferredPort(): {
       },
       observeRecentWorkOlder() {
         return noopHandle('recent-older')
+      },
+      observeWorkRefresh() {
+        return noopHandle('work-refresh')
       },
       observeTaskEvents(query, onUpdate) {
         lastEventsCallback = onUpdate

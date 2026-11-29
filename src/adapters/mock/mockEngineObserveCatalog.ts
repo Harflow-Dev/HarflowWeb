@@ -2,17 +2,16 @@ import type {
   ContextLoad,
   HarnessesLoad,
   NeedsYouLoad,
-  RecentWorkOlderLoad,
-  RecentWorkOlderQuery,
   ResourcesLoad,
   RuntimeGateLoad,
   SettingsGeneralLoad,
   WorkflowsLoad,
 } from '../../model'
-import { createObservation, createOneShotObservation } from './mockObservation'
+import { createObservation } from './mockObservation'
 import { messagingCapabilityFor } from './messagingCapabilityFixtures'
 import type { MockEngineObserveOptions } from './mockEngineObserve'
-import { recentWorkOlderLoadFor } from './sidebarHistoryFixtures'
+import { mockObserveRecentWorkOlder } from './mockEngineObserveRecentWork'
+import { mockObserveWorkRefresh } from './mockEngineObserveWorkRefresh'
 
 export function mockObserveShellSurfaces(options: MockEngineObserveOptions) {
   const { getScenario, listeners } = options
@@ -25,23 +24,8 @@ export function mockObserveShellSurfaces(options: MockEngineObserveOptions) {
           : scenario.context
       })
     },
-    observeRecentWorkOlder(
-      query: RecentWorkOlderQuery,
-      onUpdate: (load: RecentWorkOlderLoad) => void,
-    ) {
-      const scenario = getScenario()
-      return createOneShotObservation(onUpdate, () => {
-        if (scenario.id === 'sidebar-history-error') {
-          // Default scenario answer stays an error so Retry can be tested with
-          // a scripted port; success is exercised in unit tests via overrides.
-          return {
-            kind: 'unavailable' as const,
-            message: 'Older work could not be loaded.',
-          }
-        }
-        return recentWorkOlderLoadFor(query.olderCursor)
-      })
-    },
+    ...mockObserveRecentWorkOlder(options),
+    ...mockObserveWorkRefresh(options),
     observeWorkflows(onUpdate: (load: WorkflowsLoad) => void) {
       return createObservation(listeners.workflows, onUpdate, () => {
         const scenario = getScenario()

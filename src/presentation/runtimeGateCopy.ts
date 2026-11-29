@@ -35,6 +35,9 @@ export const RUNTIME_GATE_TITLE = {
   updating: 'Updating runtime',
   update_failed: 'Update could not finish',
   deep_link_held: 'Set up Harflow',
+  contract_refused: "This Harflow runtime doesn't match the app",
+  capability_missing:
+    'This Harflow runtime is missing a feature the app needs',
 } as const
 
 export const RUNTIME_GATE_BODY = {
@@ -49,6 +52,10 @@ export const RUNTIME_GATE_BODY = {
   update_failed:
     'The installed runtime was kept. Review the failure and retry when ready.',
   deep_link_held: 'The required runtime is not installed.',
+  contract_refused:
+    'Update the Harflow app to a version that matches this runtime.',
+  capability_missing:
+    'Update the Harflow app to get a runtime that has it.',
 } as const
 
 export const RUNTIME_GATE_STATUS = {

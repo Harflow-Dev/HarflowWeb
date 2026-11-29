@@ -12,6 +12,9 @@ export function newTaskActionMethods(newTask: PresenterSession) {
     retryOlderRecentWork(): void {
       newTask.retryOlderRecentWork()
     },
+    retryWorkRefresh(): void {
+      newTask.retryWorkRefresh()
+    },
     clearRecentWorkUiCue(nonce?: number): void {
       newTask.clearRecentWorkUiCue(nonce)
     },

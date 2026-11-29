@@ -78,6 +78,19 @@ export class RuntimeGateSession {
   }
 
   /**
+   * Explicit re-check for contract_refused / capability_missing.
+   * Ignored when disposed, while loading (single-flight), or on any other gate.
+   */
+  recheck(): void {
+    if (this.disposed) return
+    if (this.state.load.kind === 'loading') return
+    if (this.state.load.kind !== 'gate') return
+    const kind = this.state.load.state.kind
+    if (kind !== 'contract_refused' && kind !== 'capability_missing') return
+    this.reobserve()
+  }
+
+  /**
    * Explicit Install / Update / Retry setup / Retry loading.
    * Ignored while in flight, while unknown blocks retry, or when the current
    * gate does not offer the action.

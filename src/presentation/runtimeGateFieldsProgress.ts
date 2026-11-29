@@ -32,6 +32,8 @@ export function progressGateFields(
         action: failed ? 'retry_listing' : null,
         sidebarMode: 'nav_only',
         stateKind: 'listing',
+        rows: [],
+        engineStyle: false,
       }
     }
     case 'updating':
@@ -46,15 +48,18 @@ export function progressGateFields(
         'updating',
       )
     case 'update_failed':
-      return withKind(
-        failure(
+      return {
+        ...withKind(
+          failure(
+            'update_failed',
+            RUNTIME_GATE_BODY.update_failed,
+            state.message,
+            'retry_setup',
+            'populated',
+          ),
           'update_failed',
-          RUNTIME_GATE_BODY.update_failed,
-          state.message,
-          'retry_setup',
-          'populated',
         ),
-        'update_failed',
-      )
+        engineStyle: true,
+      }
   }
 }

@@ -33,6 +33,7 @@ function baseState(
     approvals: DEFAULT_APPROVALS,
     canSubmit: false,
     submission: { kind: 'idle' },
+    workRefresh: { kind: 'idle' },
     recentWorkFirstPage: null,
     recentWorkSession: null,
     recentWorkUiCue: null,

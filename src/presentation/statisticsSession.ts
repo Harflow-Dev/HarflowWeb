@@ -10,6 +10,7 @@ import {
   initialStatisticsState,
   type StatisticsScreenState,
 } from './statisticsState'
+import { adoptObservation } from './adoptObservation'
 
 export type StatisticsListener = (state: StatisticsScreenState) => void
 
@@ -77,8 +78,15 @@ export class StatisticsSession {
       load: current,
       retryInFlight: true,
     })
-    this.observation = this.loadStatistics.observe(range, (load) =>
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadStatistics.observe(range, (load) =>
       this.applyRetry(load, gen, range, current),
+    ),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 
@@ -93,8 +101,15 @@ export class StatisticsSession {
       load: { kind: 'loading' },
       retryInFlight: false,
     })
-    this.observation = this.loadStatistics.observe(range, (load) =>
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadStatistics.observe(range, (load) =>
       this.applyLoad(load, gen, range),
+    ),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

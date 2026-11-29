@@ -81,6 +81,25 @@ function createCapturingPort(): {
         },
       }
     },
+    observeTaskStore(onUpdate) {
+      queueMicrotask(() =>
+        onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+      )
+      return {
+        id: asObservationId('unused-task-store'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
+    inspectTaskStore() {
+      return {
+        id: asObservationId('unused-inspect-task-store'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
     observeRuntimeGate(onUpdate) {
       queueMicrotask(() => onUpdate({ kind: 'ready' }))
       return {

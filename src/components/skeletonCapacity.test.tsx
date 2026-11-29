@@ -37,6 +37,9 @@ describe('Capacity and settings loading skeletons', () => {
     render(
       <SettingsGeneral
         load={{ kind: 'loading' }}
+        taskStore={{ kind: 'loading' }}
+        inspectInFlight={false}
+        onInspectTaskStore={() => undefined}
         appearance="light"
         onAppearance={() => undefined}
         onUnavailable={() => undefined}

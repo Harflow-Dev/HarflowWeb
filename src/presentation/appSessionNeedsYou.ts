@@ -1,15 +1,17 @@
 import type { ApprovalDecision } from '../model'
 import type { AppNavContext } from './appSessionParallel'
-import { runtimeGateBlocksWork } from './appSessionRuntimeGate'
-import type { NeedsYouApprovalSeed } from './needsYouSession'
+import { routeWorkBlocked } from './appSessionGatePolicy'
 
 function gateBlocks(ctx: AppNavContext): boolean {
-  return runtimeGateBlocksWork(ctx.children.runtimeGate.getState())
+  return routeWorkBlocked({
+    runtime: ctx.children.runtimeGate.getState(),
+    store: ctx.children.taskStore.getState(),
+  })
 }
 
 export function seedNeedsYouApprovalChrome(
   ctx: AppNavContext,
-  seed: NeedsYouApprovalSeed,
+  seed: import('./needsYouSession').NeedsYouApprovalSeed,
 ): void {
   ctx.children.needsYou.seedApprovalChrome(seed)
   ctx.emit()

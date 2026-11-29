@@ -8,7 +8,6 @@ import type {
   WorkflowRunId,
 } from '../model'
 import {
-  buildAppSnapshot,
   createAppChildSessions,
   disposeAppChildSessions,
   subscribeAppChildSessions,
@@ -17,14 +16,16 @@ import {
 import {
   initialChildStartFlags,
   startRuntimeGateSession,
-  type ChildStartFlags,
 } from './appChildSessionStart'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
+import {
+  markAppSessionStarted,
+  markAppSessionStopped,
+} from './appSessionEmit'
 import { armChildrenForGateStart } from './appSessionRouting'
 import {
   appSessionNavHost,
   emitFromSource,
-  type AppSessionHostSource,
 } from './appSessionHosts'
 import * as parallelNav from './appSessionParallel'
 import { AppSessionCollaborators } from './appSessionCollaborators'
@@ -39,14 +40,41 @@ import {
   gateOpenWorkflowRun,
 } from './appSessionGateNav'
 import type { TaskOpenSource } from './appSessionOpens'
-import { runtimeGateBlocksWork } from './appSessionRuntimeGate'
+import { runPolicySidebarRetry } from './appSessionGatePolicy'
 import {
-  dispatchRuntimeGateAction,
-  runGatedSidebarRetry,
-} from './appSessionSidebarRetry'
+  closeSettingsOverGate,
+  openSettingsOverGate,
+} from './appSessionSettingsOverGate'
+import { dispatchRuntimeGateAction } from './appSessionSidebarRetry'
+import {
+  gatedCancelTaskQueuedMessage,
+  gatedLoadTaskEarlierEvents,
+  gatedRefreshTaskApproval,
+  gatedRespondTaskApproval,
+  gatedRevealTaskEventsFacts,
+  gatedSelectTaskChangedEntry,
+  gatedSelectTaskChangesTurn,
+  gatedSetPendingLaunchStopConfirm,
+  gatedSetTaskChangesPaneOpen,
+  gatedSetTaskPaneTab,
+  gatedSubmit,
+  unlessRouteWorkBlocked,
+  type RouteWorkGateDelegates,
+} from './appSessionGatedActions'
 import { appSessionNewTaskSurface } from './appSessionNewTaskSurface'
 import { appSessionTaskChrome } from './appSessionTaskChrome'
 import { appSessionSurfaces } from './appSessionSurfaces'
+import {
+  createAppSessionShell,
+  shellHostSource,
+  shellPolicyInput,
+  shellRouteWorkBlocked,
+  shellSetRoute,
+  shellSettingsBlocked,
+  shellSettingsOverHost,
+  shellStoreGateShowing,
+  type AppSessionShell,
+} from './appSessionShell'
 
 export type AppListener = (state: AppScreenState) => void
 
@@ -56,15 +84,7 @@ export type AppListener = (state: AppScreenState) => void
  * appearance, and in-flight launches survive.
  */
 export class AppSession extends AppSessionCollaborators {
-  private route: AppRoute = 'new-task'
-  private readonly children: ReturnType<typeof createAppChildSessions>
-  private readonly nav: parallelNav.AppNavContext
-  private settingsSection: SettingsSection = 'general'
-  private readonly listeners = new Set<AppListener>()
-  private snapshot: AppScreenState
-  private heldTaskId: TaskId | null = null
-  private incomingTaskLinkId: TaskId | null = null
-  private childStarts: ChildStartFlags = initialChildStartFlags()
+  private readonly shell: AppSessionShell
 
   constructor(deps: AppSessionDeps) {
     const children = createAppChildSessions(deps)
@@ -89,50 +109,87 @@ export class AppSession extends AppSessionCollaborators {
       ),
       appSessionNewTaskSurface(children),
     )
-    this.children = children
-    this.nav = nav
-    this.snapshot = this.buildSnapshot()
-    routeHolder.setRoute = (route) => this.setRoute(route)
+    const listeners = new Set<AppListener>()
+    this.shell = createAppSessionShell(children, nav, listeners)
+    routeHolder.setRoute = (route) => shellSetRoute(this.shell, route)
     emit = () => this.emit()
-    subscribeAppChildSessions(this.children, () => this.emit())
+    subscribeAppChildSessions(children, () => this.emit())
   }
 
   subscribe(listener: AppListener): () => void {
-    this.listeners.add(listener)
-    listener(this.snapshot)
+    this.shell.listeners.add(listener)
+    listener(this.shell.snapshot)
     return () => {
-      this.listeners.delete(listener)
+      this.shell.listeners.delete(listener)
     }
   }
 
   getState(): AppScreenState {
-    return this.snapshot
+    return this.shell.snapshot
   }
 
   /** @internal Wiring for presenter bindings in this package. */
   presenterNav(): parallelNav.AppNavContext {
-    return this.nav
+    return this.shell.nav
   }
 
   start(): void {
-    this.childStarts = initialChildStartFlags()
-    startRuntimeGateSession(this.children)
-    // Route surfaces wait on observationConfirmed; identical retained ready
-    // still reconciles on false→true via emit.
-    this.heldTaskId = armChildrenForGateStart(
-      this.children,
-      this.childStarts,
-      this.heldTaskId,
+    markAppSessionStarted(this.shell.children)
+    this.shell.childStarts = initialChildStartFlags()
+    startRuntimeGateSession(this.shell.children)
+    this.shell.heldTaskId = armChildrenForGateStart(
+      this.shell.children,
+      this.shell.heldTaskId,
     )
+    this.emit()
   }
 
   dispose(): void {
-    this.childStarts = initialChildStartFlags()
-    disposeAppChildSessions(this.children)
+    markAppSessionStopped(this.shell.children)
+    this.shell.childStarts = initialChildStartFlags()
+    this.shell.settingsOverGate = false
+    this.shell.previousStoreGateShows = false
+    this.shell.routeBeforeSettings = 'new-task'
+    disposeAppChildSessions(this.shell.children)
   }
 
   navigate(route: AppRoute): void {
+    if (this.shell.settingsOverGate && route !== 'settings') {
+      this.closeSettingsOverGate()
+      return
+    }
+    if (
+      shellRouteWorkBlocked(this.shell) &&
+      route === 'settings' &&
+      shellStoreGateShowing(this.shell)
+    ) {
+      this.openSettingsOverGate()
+      return
+    }
     gateNavigate(this.navHost(), route)
+  }
+
+  openSettingsOverGate(section?: SettingsSection): void {
+    if (!shellStoreGateShowing(this.shell)) {
+      if (shellSettingsBlocked(this.shell)) return
+      const changed =
+        section !== undefined && section !== this.shell.settingsSection
+      if (section !== undefined) this.shell.settingsSection = section
+      gateNavigate(this.navHost(), 'settings')
+      // Already on Settings: navigation emits nothing, the section did change.
+      if (changed) this.emit()
+      return
+    }
+    openSettingsOverGate(this.settingsOverHost(), section)
+  }
+
+  closeSettingsOverGate(): void {
+    closeSettingsOverGate(this.settingsOverHost())
+  }
+
+  inspectTaskStore(): void {
+    if (shellSettingsBlocked(this.shell)) return
+    this.shell.children.taskStore.inspect()
   }
 
   openWorkflowExecution(id: WorkflowRunId): void {
@@ -140,6 +197,10 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   openTask(taskId: TaskId, source: TaskOpenSource = 'link'): void {
+    if (this.shell.settingsOverGate && source === 'sidebar') {
+      this.closeSettingsOverGate()
+      return
+    }
     gateOpenTask(this.navHost(), taskId, source)
   }
 
@@ -164,160 +225,142 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   selectStatisticsRange(range: StatisticsRangeId): void {
-    if (this.gateBlocksWork()) return
-    this.children.statistics.selectRange(range)
+    unlessRouteWorkBlocked(shellPolicyInput(this.shell), () =>
+      this.shell.children.statistics.selectRange(range),
+    )
   }
 
   retryResources(): void {
-    if (this.gateBlocksWork()) return
-    this.children.resources.retry()
+    unlessRouteWorkBlocked(shellPolicyInput(this.shell), () =>
+      this.shell.children.resources.retry(),
+    )
   }
 
   retryStatistics(): void {
-    if (this.gateBlocksWork()) return
-    this.children.statistics.retry()
+    unlessRouteWorkBlocked(shellPolicyInput(this.shell), () =>
+      this.shell.children.statistics.retry(),
+    )
   }
 
   runRuntimeGateAction(action: RuntimeGateAction | 'recheck'): void {
-    dispatchRuntimeGateAction(this.children.runtimeGate, action)
+    dispatchRuntimeGateAction(this.shell.children.runtimeGate, action)
   }
 
   retryWorkRefresh(): void {
-    runGatedSidebarRetry(this.children.runtimeGate.getState(), () =>
+    runPolicySidebarRetry(shellPolicyInput(this.shell), () =>
       this.newTaskSurface.retryWorkRefresh(),
     )
   }
 
   selectSettingsSection(section: SettingsSection): void {
-    if (this.gateBlocksWork()) return
-    if (this.settingsSection === section) return
-    this.settingsSection = section
+    if (shellSettingsBlocked(this.shell)) return
+    if (this.shell.settingsSection === section) return
+    this.shell.settingsSection = section
     this.emit()
   }
 
   setExpandedHarness(id: string | null): void {
-    if (this.gateBlocksWork()) return
-    this.children.harnesses.setExpandedId(id)
+    if (shellSettingsBlocked(this.shell)) return
+    this.shell.children.harnesses.setExpandedId(id)
   }
 
   override submit(): void {
-    if (this.gateBlocksWork()) return
-    super.submit()
+    gatedSubmit(this.routeWorkDelegates())
   }
 
   override retryOlderRecentWork(): void {
-    runGatedSidebarRetry(this.children.runtimeGate.getState(), () =>
+    runPolicySidebarRetry(shellPolicyInput(this.shell), () =>
       super.retryOlderRecentWork(),
     )
   }
 
   override setTaskChangesPaneOpen(open: boolean): void {
-    if (this.gateBlocksWork()) return
-    super.setTaskChangesPaneOpen(open)
+    gatedSetTaskChangesPaneOpen(this.routeWorkDelegates(), open)
   }
 
   override setTaskPaneTab(tab: 'changes' | 'events'): void {
-    if (this.gateBlocksWork()) return
-    super.setTaskPaneTab(tab)
+    gatedSetTaskPaneTab(this.routeWorkDelegates(), tab)
   }
 
   override selectTaskChangedEntry(
     entry: import('../model').TaskChangesEntryRef,
   ): void {
-    if (this.gateBlocksWork()) return
-    super.selectTaskChangedEntry(entry)
+    gatedSelectTaskChangedEntry(this.routeWorkDelegates(), entry)
   }
 
   override selectTaskChangesTurn(taskId: TaskId): void {
-    if (this.gateBlocksWork()) return
-    super.selectTaskChangesTurn(taskId)
+    gatedSelectTaskChangesTurn(this.routeWorkDelegates(), taskId)
   }
 
   override respondTaskApproval(
     decision: import('../model').ApprovalDecision,
   ): void {
-    if (this.gateBlocksWork()) return
-    super.respondTaskApproval(decision)
+    gatedRespondTaskApproval(this.routeWorkDelegates(), decision)
   }
 
   override refreshTaskApproval(): void {
-    if (this.gateBlocksWork()) return
-    super.refreshTaskApproval()
+    gatedRefreshTaskApproval(this.routeWorkDelegates())
   }
 
   override cancelTaskQueuedMessage(messageId: string): boolean {
-    if (this.gateBlocksWork()) return false
-    return super.cancelTaskQueuedMessage(messageId)
+    return gatedCancelTaskQueuedMessage(this.routeWorkDelegates(), messageId)
   }
 
   override setPendingLaunchStopConfirm(open: boolean): void {
-    if (open && this.gateBlocksWork()) return
-    super.setPendingLaunchStopConfirm(open)
+    gatedSetPendingLaunchStopConfirm(this.routeWorkDelegates(), open)
   }
 
   override revealTaskEventsFacts(
     group: import('./taskTopbarChips').EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ): void {
-    if (this.gateBlocksWork()) return
-    super.revealTaskEventsFacts(group, options)
+    gatedRevealTaskEventsFacts(this.routeWorkDelegates(), group, options)
   }
 
   override loadTaskEarlierEvents(): void {
-    if (this.gateBlocksWork()) return
-    super.loadTaskEarlierEvents()
+    gatedLoadTaskEarlierEvents(this.routeWorkDelegates())
   }
 
-  private setRoute(next: AppRoute): void {
-    if (this.route === 'task' && next !== 'task') {
-      this.children.task.clearCommandChrome()
-    }
-    if (this.route === 'needs-you' && next !== 'needs-you') {
-      this.children.needsYou.leave()
-    }
-    this.route = next
-  }
-
-  private buildSnapshot(): AppScreenState {
-    return buildAppSnapshot(this.route, this.settingsSection, this.children)
-  }
-
-  private gateBlocksWork(): boolean {
-    return runtimeGateBlocksWork(this.children.runtimeGate.getState())
-  }
-
-  private hostSource(): AppSessionHostSource {
+  private routeWorkDelegates(): RouteWorkGateDelegates {
     return {
-      children: this.children,
-      nav: this.nav,
-      listeners: this.listeners,
-      getChildStarts: () => this.childStarts,
-      getRoute: () => this.route,
-      // Property setter must keep setRoute side effects (task chrome / needs-you).
-      setRouteField: (route) => this.setRoute(route),
-      getHeldTaskId: () => this.heldTaskId,
-      setHeldTaskId: (id) => {
-        this.heldTaskId = id
-      },
-      getIncomingTaskLinkId: () => this.incomingTaskLinkId,
-      setIncomingTaskLinkId: (id) => {
-        this.incomingTaskLinkId = id
-      },
-      gateBlocksWork: () => this.gateBlocksWork(),
-      setRoute: (route) => this.setRoute(route),
-      emit: () => this.emit(),
-      buildSnapshot: () => this.buildSnapshot(),
-      setSnapshot: (snapshot) => {
-        this.snapshot = snapshot
-      },
-      getSnapshot: () => this.snapshot,
-      openWorkflowRunSuper: (id) => {
-        super.openWorkflowRun(id)
-      },
-      openWorkflowEditorSuper: (id) => {
-        super.openWorkflowEditor(id)
-      },
+      policyInput: () => shellPolicyInput(this.shell),
+      submitSuper: () => super.submit(),
+      setTaskChangesPaneOpenSuper: (open) =>
+        super.setTaskChangesPaneOpen(open),
+      setTaskPaneTabSuper: (tab) => super.setTaskPaneTab(tab),
+      selectTaskChangedEntrySuper: (entry) =>
+        super.selectTaskChangedEntry(entry),
+      selectTaskChangesTurnSuper: (taskId) =>
+        super.selectTaskChangesTurn(taskId),
+      respondTaskApprovalSuper: (decision) =>
+        super.respondTaskApproval(decision),
+      refreshTaskApprovalSuper: () => super.refreshTaskApproval(),
+      cancelTaskQueuedMessageSuper: (messageId) =>
+        super.cancelTaskQueuedMessage(messageId),
+      setPendingLaunchStopConfirmSuper: (open) =>
+        super.setPendingLaunchStopConfirm(open),
+      revealTaskEventsFactsSuper: (group, options) =>
+        super.revealTaskEventsFacts(group, options),
+      loadTaskEarlierEventsSuper: () => super.loadTaskEarlierEvents(),
     }
+  }
+
+  private settingsOverHost() {
+    return shellSettingsOverHost(
+      this.shell,
+      () => gateNavigate(this.navHost(), 'settings'),
+      () => this.emit(),
+    )
+  }
+
+  private hostSource() {
+    return shellHostSource(
+      this.shell,
+      () => gateNavigate(this.navHost(), 'settings'),
+      () => this.emit(),
+      (id) => super.openWorkflowRun(id),
+      (id) => super.openWorkflowEditor(id),
+    )
   }
 
   private navHost() {

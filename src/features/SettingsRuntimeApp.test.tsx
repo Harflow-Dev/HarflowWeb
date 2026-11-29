@@ -72,14 +72,13 @@ describe('Settings runtime/store row scenarios', () => {
     ).toBeTruthy()
   })
 
-  it('enabled store Inspect reports unavailable through StatusRegion', async () => {
+  it('enabled store Inspect publishes inspecting then restores the fact', async () => {
     await openScenario('settings-store-missing')
     const store = await screen.findByRole('region', { name: 'Task store' })
     fireEvent.click(
       within(store).getByRole('button', { name: 'Inspect task store' }),
     )
-    expect(screen.getByRole('status').textContent).toContain(
-      'Inspect task store',
-    )
+    expect(store.textContent).toContain('Inspecting task store…')
+    await screen.findByText('Task store has not been created')
   })
 })

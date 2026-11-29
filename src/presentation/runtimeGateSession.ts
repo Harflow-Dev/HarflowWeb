@@ -12,6 +12,7 @@ import {
   initialRuntimeGateState,
   type RuntimeGateScreenState,
 } from './runtimeGateState'
+import { adoptObservation } from './adoptObservation'
 
 export type RuntimeGateListener = (state: RuntimeGateScreenState) => void
 
@@ -74,8 +75,12 @@ export class RuntimeGateSession {
       observationConfirmed: false,
       actionInFlight: false,
     })
-    this.observation = this.loadRuntimeGate.observe((load) =>
-      this.applyLoad(load, gen),
+    adoptObservation(
+      this.loadRuntimeGate.observe((load) => this.applyLoad(load, gen)),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 
@@ -153,8 +158,12 @@ export class RuntimeGateSession {
       unknownBlocksRetry: false,
       recheckGeneration,
     })
-    this.observation = this.loadRuntimeGate.observe((load) =>
-      this.applyLoad(load, gen),
+    adoptObservation(
+      this.loadRuntimeGate.observe((load) => this.applyLoad(load, gen)),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

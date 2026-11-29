@@ -2,37 +2,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { idleObservation } from '../adapters/mock/mockObservation'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import {
-  createLoadContextUseCase,
-  createLoadHarnessesUseCase,
-  createLoadNeedsYouUseCase,
-  createLoadSettingsGeneralUseCase,
-  createLoadParallelGroupUseCase,
-  createLoadMessagingCapabilityUseCase,
-  createLoadPendingLaunchCapabilityUseCase,
-  createLoadPendingLaunchInventoryUseCase,
-  createLoadPendingLaunchStatusUseCase,
-  createLoadResourcesUseCase,
-  createLoadRuntimeGateUseCase,
-  createLoadStatisticsUseCase,
-  createLoadTaskChangesUseCase,
-  createLoadTaskEventsUseCase,
-  createLoadTaskUseCase,
-  createLoadWorkflowEditorUseCase,
-  createLoadWorkflowExecutionUseCase,
-  createLoadWorkflowRunUseCase,
-  createLoadWorkflowsUseCase,
-  createStartTaskUseCase,
-  createAnswerWorkflowAttentionCheckpointUseCase,
-  createPerformRuntimeGateActionUseCase,
-  createRefreshTaskApprovalUseCase,
-  createRefreshWorkflowAttentionCheckpointUseCase,
-  createRespondTaskApprovalUseCase,
-  createRetryRecentWorkOlderUseCase,
-  createRetryWorkRefreshUseCase,
-
-  type EnginePort,
-} from '../application'
+import { type EnginePort } from '../application'
+import { createAppUseCases } from '../composition/createAppUseCases'
 import {
   asObservationId,
   asParallelGroupId,
@@ -415,6 +386,15 @@ function createTestEngine(options?: {
         },
       }
     },
+    observeTaskStore(onUpdate) {
+      queueMicrotask(() =>
+        onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+      )
+      return { id: asObservationId('ui-task-store'), cancel() {} }
+    },
+    inspectTaskStore() {
+      return { id: asObservationId('ui-inspect-task-store'), cancel() {} }
+    },
     observeRuntimeGate(onUpdate) {
       queueMicrotask(() => onUpdate({ kind: 'ready' }))
       return { id: asObservationId('ui-runtime-gate'), cancel() {} }
@@ -513,38 +493,7 @@ function createTestEngine(options?: {
 }
 
 function renderApp(engine: EnginePort) {
-  const presenter = createAppPresenter({
-    loadContext: createLoadContextUseCase(engine),
-    startTask: createStartTaskUseCase(engine),
-    loadWorkflows: createLoadWorkflowsUseCase(engine),
-    loadResources: createLoadResourcesUseCase(engine),
-    loadStatistics: createLoadStatisticsUseCase(engine),
-    loadTask: createLoadTaskUseCase(engine),
-    loadTaskChanges: createLoadTaskChangesUseCase(engine),
-    loadTaskEvents: createLoadTaskEventsUseCase(engine),
-    respondTaskApproval: createRespondTaskApprovalUseCase(engine),
-    refreshTaskApproval: createRefreshTaskApprovalUseCase(engine),
-    answerWorkflowAttentionCheckpoint:
-      createAnswerWorkflowAttentionCheckpointUseCase(engine),
-    refreshWorkflowAttentionCheckpoint:
-      createRefreshWorkflowAttentionCheckpointUseCase(engine),
-    loadHarnesses: createLoadHarnessesUseCase(engine),
-    loadNeedsYou: createLoadNeedsYouUseCase(engine),
-    loadSettingsGeneral: createLoadSettingsGeneralUseCase(engine),
-    loadWorkflowRun: createLoadWorkflowRunUseCase(engine),
-    loadWorkflowEditor: createLoadWorkflowEditorUseCase(engine),
-    loadWorkflowExecution: createLoadWorkflowExecutionUseCase(engine),
-    loadParallelGroup: createLoadParallelGroupUseCase(engine),
-    loadMessagingCapability: createLoadMessagingCapabilityUseCase(engine),
-    loadPendingLaunchCapability:
-      createLoadPendingLaunchCapabilityUseCase(engine),
-    loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
-    loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
-    loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
-    performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
-    retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
-    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
-  })
+  const presenter = createAppPresenter(createAppUseCases(engine))
   const view = render(<AppFeature presenter={presenter} />)
   return { presenter, ...view }
 }

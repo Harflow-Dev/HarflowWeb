@@ -33,6 +33,7 @@ import type {
   TaskEventsQuery,
   TaskId,
   TaskLoad,
+  TaskStoreLoad,
   WorkRefreshOutcome,
   WorkflowCheckpointAnswerOutcome,
   WorkflowCheckpointRefreshResult,
@@ -195,13 +196,27 @@ export type EnginePort = {
   ): ObservationHandle
 
   /**
-   * Read Settings General facts: runtime readiness and task store
-   * compatibility. Unknown is not ready. Mock-only — not a host probe,
-   * not an update check, and not a public ctl claim.
+   * Read Settings General facts: runtime readiness. Unknown is not ready.
+   * Mock-only — not a host probe, not an update check, and not a public
+   * ctl claim. Task store compatibility uses observeTaskStore.
    */
   observeSettingsGeneral(
     onUpdate: (load: SettingsGeneralLoad) => void,
   ): ObservationHandle
+
+  /**
+   * Read task store compatibility. Observed only while the runtime gate
+   * is ready. Mock-only — not a host probe or public ctl claim.
+   */
+  observeTaskStore(
+    onUpdate: (load: TaskStoreLoad) => void,
+  ): ObservationHandle
+
+  /**
+   * Explicit Inspect task store. Outcome publishes through observeTaskStore
+   * (`inspecting`, then the next fact or `inspect_failed`). Mock-only.
+   */
+  inspectTaskStore(): ObservationHandle
 
   /**
    * Read the managed-runtime gate observation (checking, install, update,

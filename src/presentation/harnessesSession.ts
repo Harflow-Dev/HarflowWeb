@@ -4,6 +4,7 @@ import {
   initialHarnessesState,
   type HarnessesScreenState,
 } from './harnessesState'
+import { adoptObservation } from './adoptObservation'
 
 export type HarnessesListener = (state: HarnessesScreenState) => void
 
@@ -41,8 +42,13 @@ export class HarnessesSession {
     const gen = this.observationEpoch
     this.observation?.cancel()
     this.publish({ ...this.state, load: { kind: 'loading' } })
-    this.observation = this.loadHarnesses.observe((load) =>
-      this.applyLoad(load, gen),
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadHarnesses.observe((load) => this.applyLoad(load, gen)),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

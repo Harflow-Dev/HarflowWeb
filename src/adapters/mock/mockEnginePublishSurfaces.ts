@@ -10,6 +10,7 @@ import type {
   SettingsGeneralLoad,
   TaskChangesLoad,
   TaskChangesQuery,
+  TaskStoreLoad,
   WorkflowEditorLoad,
   WorkflowId,
   WorkflowRunContextLoad,
@@ -24,6 +25,9 @@ export function settingsSurfacePublishers(listeners: MockListenerSets) {
     },
     publishSettingsGeneral(load: SettingsGeneralLoad) {
       for (const listener of listeners.settingsGeneral) listener(load)
+    },
+    publishTaskStore(load: TaskStoreLoad) {
+      for (const listener of listeners.taskStore) listener(load)
     },
     publishNeedsYou(load: NeedsYouLoad) {
       for (const listener of listeners.needsYou) listener(load)

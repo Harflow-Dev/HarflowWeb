@@ -7,6 +7,7 @@ import type {
   RuntimeGateLoad,
   SettingsGeneralLoad,
   StartTaskOutcome,
+  TaskStoreLoad,
   StatisticsLoad,
   StatisticsRangeId,
   TaskChangesLoad,
@@ -68,6 +69,8 @@ export type ScenarioDefinition = {
   readonly taskEvents: TaskEventsScenario
   readonly harnesses: HarnessesLoad | 'defer'
   readonly settingsGeneral: SettingsGeneralLoad | 'defer'
+  /** Task store compatibility; defaults to compatible ready. */
+  readonly taskStore: TaskStoreLoad
   readonly needsYou: NeedsYouLoad | 'defer'
   readonly workflowEditors: DeferredSurface
   readonly workflowExecutions: DeferredSurface

@@ -1,36 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { idleObservation } from '../adapters/mock/mockObservation'
-import {
-  createLoadContextUseCase,
-  createLoadHarnessesUseCase,
-  createLoadNeedsYouUseCase,
-  createLoadSettingsGeneralUseCase,
-  createLoadParallelGroupUseCase,
-  createLoadMessagingCapabilityUseCase,
-  createLoadPendingLaunchCapabilityUseCase,
-  createLoadPendingLaunchInventoryUseCase,
-  createLoadPendingLaunchStatusUseCase,
-  createLoadResourcesUseCase,
-  createLoadRuntimeGateUseCase,
-  createLoadStatisticsUseCase,
-  createLoadTaskChangesUseCase,
-  createLoadTaskEventsUseCase,
-  createLoadTaskUseCase,
-  createLoadWorkflowEditorUseCase,
-  createLoadWorkflowExecutionUseCase,
-  createLoadWorkflowRunUseCase,
-  createLoadWorkflowsUseCase,
-  createStartTaskUseCase,
-  createAnswerWorkflowAttentionCheckpointUseCase,
-  createPerformRuntimeGateActionUseCase,
-  createRefreshTaskApprovalUseCase,
-  createRefreshWorkflowAttentionCheckpointUseCase,
-  createRespondTaskApprovalUseCase,
-  createRetryRecentWorkOlderUseCase,
-  createRetryWorkRefreshUseCase,
-
-  type EnginePort,
-} from '../application'
+import { createAppUseCases } from '../composition/createAppUseCases'
+import { type EnginePort } from '../application'
 import {
   asHarnessId,
   asModelId,
@@ -281,6 +252,25 @@ function createTestEngine(options?: {
         },
       }
     },
+    observeTaskStore(onUpdate) {
+      queueMicrotask(() =>
+        onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+      )
+      return {
+        id: asObservationId('app-task-store'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
+    inspectTaskStore() {
+      return {
+        id: asObservationId('app-inspect-task-store'),
+        cancel() {
+          /* no-op */
+        },
+      }
+    },
     observeRuntimeGate(onUpdate) {
       queueMicrotask(() => onUpdate({ kind: 'ready' }))
       return {
@@ -352,38 +342,7 @@ function createTestEngine(options?: {
 }
 
 function createPresenter(engine: EnginePort) {
-  return createAppPresenter({
-    loadContext: createLoadContextUseCase(engine),
-    startTask: createStartTaskUseCase(engine),
-    loadWorkflows: createLoadWorkflowsUseCase(engine),
-    loadResources: createLoadResourcesUseCase(engine),
-    loadStatistics: createLoadStatisticsUseCase(engine),
-    loadTask: createLoadTaskUseCase(engine),
-    loadTaskChanges: createLoadTaskChangesUseCase(engine),
-    loadTaskEvents: createLoadTaskEventsUseCase(engine),
-    respondTaskApproval: createRespondTaskApprovalUseCase(engine),
-    refreshTaskApproval: createRefreshTaskApprovalUseCase(engine),
-    answerWorkflowAttentionCheckpoint:
-      createAnswerWorkflowAttentionCheckpointUseCase(engine),
-    refreshWorkflowAttentionCheckpoint:
-      createRefreshWorkflowAttentionCheckpointUseCase(engine),
-    loadHarnesses: createLoadHarnessesUseCase(engine),
-    loadNeedsYou: createLoadNeedsYouUseCase(engine),
-    loadSettingsGeneral: createLoadSettingsGeneralUseCase(engine),
-    loadWorkflowRun: createLoadWorkflowRunUseCase(engine),
-    loadWorkflowEditor: createLoadWorkflowEditorUseCase(engine),
-    loadWorkflowExecution: createLoadWorkflowExecutionUseCase(engine),
-    loadParallelGroup: createLoadParallelGroupUseCase(engine),
-    loadMessagingCapability: createLoadMessagingCapabilityUseCase(engine),
-    loadPendingLaunchCapability:
-      createLoadPendingLaunchCapabilityUseCase(engine),
-    loadPendingLaunchInventory: createLoadPendingLaunchInventoryUseCase(engine),
-    loadPendingLaunchStatus: createLoadPendingLaunchStatusUseCase(engine),
-    loadRuntimeGate: createLoadRuntimeGateUseCase(engine),
-    performRuntimeGateAction: createPerformRuntimeGateActionUseCase(engine),
-    retryRecentWorkOlder: createRetryRecentWorkOlderUseCase(engine),
-    retryWorkRefresh: createRetryWorkRefreshUseCase(engine),
-  })
+  return createAppPresenter(createAppUseCases(engine))
 }
 
 async function flush(): Promise<void> {

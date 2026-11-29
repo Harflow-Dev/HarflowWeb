@@ -36,6 +36,7 @@ export function runWorkRefreshRetry(host: WorkRefreshHost): void {
     host.retryWorkRefresh.observe((outcome) =>
       applyWorkRefreshOutcome(host, outcome, gen),
     ),
+    gen,
   )
 }
 

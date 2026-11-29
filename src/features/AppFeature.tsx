@@ -19,6 +19,7 @@ import {
   type AppPresenter,
 } from '../presentation'
 import { runtimeGateScreenView } from '../presentation/runtimeGateView'
+import { storeGateChrome } from '../presentation/storeGateView'
 import { AppFeatureMain } from './AppFeatureMain'
 import { appFeatureDialogOpen } from './appFeatureDialogs'
 import { refreshNoteModel } from './appFeatureRefreshNote'
@@ -53,7 +54,15 @@ export function AppFeature({
   const runtimeGateView = runtimeGateScreenView(state.runtimeGate)
   const runtimeGateSidebar =
     runtimeGateView.kind === 'gate' ? runtimeGateView.sidebarMode : 'hidden'
-  const gateShowing = runtimeGateView.kind === 'gate'
+  const runtimeGateShowing = runtimeGateView.kind === 'gate'
+  const chrome = storeGateChrome(
+    state.runtimeGate,
+    state.taskStore,
+    state.settingsOverGate,
+    runtimeGateShowing,
+  )
+  const storeGateShowing = chrome.storeGate.kind === 'gate'
+  const gateShowing = runtimeGateShowing || storeGateShowing
   const dialogOpen = appFeatureDialogOpen(state, gateShowing)
   useRuntimeGateAnnounce(runtimeGateView, {
     show: (note) => ephemeral.show(note),
@@ -116,7 +125,9 @@ export function AppFeature({
           <Sidebar
             collapsed={newTask.sidebarCollapsed}
             appearance={newTask.appearance}
-            activeRoute={state.route}
+            activeRoute={
+              state.settingsOverGate ? 'settings' : state.route
+            }
             activeTaskId={state.task.selectedTaskId}
             activeParallelGroupId={state.parallelGroup.groupId}
             sidebar={sidebar}
@@ -127,7 +138,13 @@ export function AppFeature({
             needsYouLoading={state.needsYou.load.kind === 'loading'}
             onCollapse={(collapsed) => presenter.setSidebarCollapsed(collapsed)}
             onAppearance={(appearance) => presenter.setAppearance(appearance)}
-            onNavigate={(route) => presenter.navigate(route)}
+            onNavigate={(route) => {
+              if (state.settingsOverGate && route !== 'settings') {
+                presenter.closeSettingsOverGate()
+                return
+              }
+              presenter.navigate(route)
+            }}
             onOpenTask={(taskId) => presenter.openTask(taskId, 'sidebar')}
             onOpenParallelGroup={(groupId) =>
               presenter.openParallelGroup(groupId)
@@ -141,13 +158,15 @@ export function AppFeature({
               state.pendingLaunches,
             )}
             runtimeGateSidebar={runtimeGateSidebar}
-            navigationDisabled={gateShowing}
+            navigationDisabled={chrome.navigationDisabled}
             refreshNote={refreshNote}
           />
           <main
             ref={setMainElement}
             className={
-              gateShowing || state.route !== 'task'
+              gateShowing ||
+              state.settingsOverGate ||
+              state.route !== 'task'
                 ? 'hd-main'
                 : 'hd-main hd-m05-main'
             }

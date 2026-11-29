@@ -8,9 +8,16 @@ import {
   unavailableHarnessesLoad,
 } from '../adapters/mock/harnessFixtures'
 import { populatedSettingsGeneralLoad } from '../adapters/mock/settingsGeneralFixtures'
+import { compatibleTaskStoreLoad } from '../adapters/mock/taskStoreFixtures'
 import type { HarnessesLoad } from '../model'
 import type { SettingsSection } from '../presentation'
 import { SettingsPage } from './SettingsPage'
+
+const STORE_PROPS = {
+  taskStore: compatibleTaskStoreLoad(),
+  inspectInFlight: false,
+  onInspectTaskStore: () => undefined,
+} as const
 
 const EXPLANATION =
   'Mock specimen values. These are not saved preferences or active notification settings.'
@@ -33,6 +40,7 @@ describe('SettingsPage behaviour switches', () => {
     render(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="general"
@@ -74,6 +82,7 @@ describe('SettingsPage behaviour switches', () => {
     const view = render(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="general"
@@ -92,6 +101,7 @@ describe('SettingsPage behaviour switches', () => {
     view.rerender(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="general"
@@ -121,6 +131,7 @@ describe('Settings section tabs', () => {
     render(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="general"
@@ -194,6 +205,7 @@ describe('Settings section tabs', () => {
     const view = render(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="harnesses"
@@ -210,6 +222,7 @@ describe('Settings section tabs', () => {
     view.rerender(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="harnesses"
@@ -231,6 +244,7 @@ describe('Settings section tabs', () => {
     view.rerender(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="harnesses"
@@ -254,6 +268,7 @@ describe('Settings section tabs', () => {
     render(
       <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
         section="harnesses"
@@ -298,6 +313,7 @@ function ControlledSettings({
   return (
     <SettingsPage
         general={populatedSettingsGeneralLoad()}
+        {...STORE_PROPS}
         expandedHarnessId={null}
         onExpandHarness={() => undefined}
       section={section}

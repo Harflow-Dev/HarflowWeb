@@ -20,4 +20,6 @@ export * from './harnesses'
 export * from './needsYou'
 export * from './workflowCheckpoint'
 export * from './settingsGeneral'
+export * from './taskStore'
 export * from './runtimeGate'
+

@@ -80,13 +80,18 @@ export {
   settingsRuntimeUpdateFailedLoad,
   settingsRuntimeUpdateRequiredLoad,
   settingsRuntimeUpdatingLoad,
-  settingsStoreIncompatibleLoad,
-  settingsStoreInspectFailedLoad,
-  settingsStoreInspectingLoad,
-  settingsStoreInterruptedLoad,
-  settingsStoreMissingLoad,
   unavailableSettingsGeneralLoad,
 } from './settingsGeneralFixtures'
+export {
+  compatibleTaskStoreFact,
+  compatibleTaskStoreLoad,
+  incompatibleTaskStoreLoad,
+  inspectFailedTaskStoreLoad,
+  inspectingTaskStoreLoad,
+  interruptedTaskStoreLoad,
+  missingTaskStoreLoad,
+  storeUnusableTaskStoreLoad,
+} from './taskStoreFixtures'
 export {
   contextWithRefreshFailure,
   sidebarWithRefreshFailure,

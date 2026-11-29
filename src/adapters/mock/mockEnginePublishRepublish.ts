@@ -34,6 +34,9 @@ function republishAuxSurfaces(
         : scenario.settingsGeneral,
     )
   }
+  for (const listener of listeners.taskStore) {
+    listener(scenario.taskStore)
+  }
   republishRuntimeGate(scenario, listeners)
   for (const listener of listeners.needsYou) {
     listener(

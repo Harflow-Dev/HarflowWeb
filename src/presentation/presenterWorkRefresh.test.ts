@@ -39,7 +39,8 @@ import {
   runtimeGateAllowsSidebarListing,
   runtimeGateBlocksWork,
 } from './appSessionRuntimeGate'
-import { runtimeGateAllowsSidebarRetry } from './appSessionSidebarRetry'
+import { allowsSidebarRetry } from './appSessionGatePolicy'
+import { initialTaskStoreState } from './taskStoreState'
 import { createNewTaskPresenter } from './presenter'
 import { PresenterSession } from './presenterSession'
 import type { RuntimeGateScreenState } from './runtimeGateState'
@@ -317,6 +318,11 @@ describe('work refresh gate policy', () => {
     }
     expect(runtimeGateBlocksWork(unconfirmed)).toBe(true)
     expect(runtimeGateAllowsSidebarListing(unconfirmed.load)).toBe(true)
-    expect(runtimeGateAllowsSidebarRetry(unconfirmed)).toBe(true)
+    expect(
+      allowsSidebarRetry({
+        runtime: unconfirmed,
+        store: initialTaskStoreState(),
+      }),
+    ).toBe(true)
   })
 })

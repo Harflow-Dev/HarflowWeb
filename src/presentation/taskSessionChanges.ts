@@ -18,6 +18,8 @@ export function beginTaskChangesObservation(args: {
   readonly loadTaskChanges: LoadTaskChangesUseCase
   readonly bumpEpoch: () => number
   readonly setHandle: (handle: ObservationHandle | null) => void
+  /** True while `gen` is still the current generation and not disposed. */
+  readonly isCurrent: (gen: number) => boolean
   readonly apply: (
     load: TaskChangesLoad,
     gen: number,
@@ -32,13 +34,15 @@ export function beginTaskChangesObservation(args: {
   const queryEntry = args.state.changesQueryEntry
   const turnTaskId = args.state.changesTurnTaskId
   args.setHandle(null)
-  args.setHandle(
-    args.loadTaskChanges.observe(
-      { taskId, selectedEntry: queryEntry, turnTaskId },
-      (load) =>
-        args.apply(load, gen, taskId, queryEntry, turnTaskId),
-    ),
+  const handle = args.loadTaskChanges.observe(
+    { taskId, selectedEntry: queryEntry, turnTaskId },
+    (load) => args.apply(load, gen, taskId, queryEntry, turnTaskId),
   )
+  if (!args.isCurrent(gen)) {
+    handle.cancel()
+    return
+  }
+  args.setHandle(handle)
 }
 
 export function applyTaskChangesLoad(

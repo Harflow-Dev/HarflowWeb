@@ -210,8 +210,10 @@ export class NeedsYouSession {
             displayItems: [],
           },
     )
+    if (!this.watch.accepts(gen)) return
     this.watch.attach(
       this.loadNeedsYou.observe((load) => this.applyLoad(load, gen)),
+      gen,
     )
   }
 

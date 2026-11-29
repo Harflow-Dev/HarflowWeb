@@ -16,6 +16,7 @@ import {
   initialWorkflowsState,
   type WorkflowsScreenState,
 } from './workflowsState'
+import { adoptObservation } from './adoptObservation'
 
 export type WorkflowsListener = (state: WorkflowsScreenState) => void
 
@@ -66,9 +67,16 @@ export class WorkflowsSession {
       load: { kind: 'loading' },
       ...(runId === null ? {} : { runContext: { kind: 'loading' as const } }),
     })
-    this.observation = this.loadWorkflows.observe((load) =>
-      this.applyLoad(load, listGen),
+    if (this.disposed || listGen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadWorkflows.observe((load) => this.applyLoad(load, listGen)),
+      () => !this.disposed && listGen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
+    // Disposed while observing: no run observation either.
+    if (this.disposed || listGen !== this.observationEpoch) return
     if (runId !== null && runGen !== null) this.observeRun(runId, runGen)
   }
 
@@ -94,6 +102,7 @@ export class WorkflowsSession {
       drafts,
       runContext: { kind: 'loading' },
     })
+    if (this.disposed || gen !== this.runEpoch) return
     this.observeRun(id, gen)
   }
 
@@ -160,8 +169,12 @@ export class WorkflowsSession {
   }
 
   private observeRun(id: WorkflowId, gen: number): void {
-    this.runObservation = this.loadWorkflowRun.observe(id, (load) =>
-      this.applyRun(id, gen, load),
+    adoptObservation(
+      this.loadWorkflowRun.observe(id, (load) => this.applyRun(id, gen, load)),
+      () => !this.disposed && gen === this.runEpoch,
+      (handle) => {
+        this.runObservation = handle
+      },
     )
   }
 

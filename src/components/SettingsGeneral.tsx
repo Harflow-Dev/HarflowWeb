@@ -1,10 +1,21 @@
-import type { Appearance, SettingsGeneralLoad } from '../model'
-import { SettingsRuntimeSection, SettingsStoreSection } from './SettingsGeneralFacts'
+import type {
+  Appearance,
+  RuntimeFact,
+  SettingsGeneralLoad,
+  TaskStoreLoad,
+} from '../model'
+import {
+  SettingsRuntimeSection,
+  SettingsStoreSection,
+} from './SettingsGeneralFacts'
 import { SkelBlock, SkelStatus } from './skeletonPrimitives'
 import { ThemeToggle } from './ThemeToggle'
 
 type Props = {
   readonly load: SettingsGeneralLoad
+  readonly taskStore: TaskStoreLoad
+  readonly inspectInFlight: boolean
+  readonly onInspectTaskStore: () => void
   readonly appearance: Appearance
   readonly onAppearance: (appearance: Appearance) => void
   readonly onUnavailable: (label: string) => void
@@ -14,15 +25,21 @@ type Props = {
  * Approved settings/general. Loading keeps every section, gap, and divider of
  * the loaded page; only the observed values become placeholders. Appearance
  * is the same element in every state, so the theme control is never remounted.
+ * Store row comes from TaskStoreSession even when General is unavailable.
  */
 export function SettingsGeneral({
   load,
+  taskStore,
+  inspectInFlight,
+  onInspectTaskStore,
   appearance,
   onAppearance,
   onUnavailable,
 }: Props) {
   const loading = load.kind === 'loading'
   const observation = load.kind === 'ready' ? load.observation : null
+  const storeLoading = taskStore.kind === 'loading'
+  const storeFact = taskStore.kind === 'ready' ? taskStore.fact : null
   return (
     <>
       {loading ? <SkelStatus>Loading settings…</SkelStatus> : null}
@@ -37,22 +54,32 @@ export function SettingsGeneral({
           {load.message}
         </p>
       ) : (
-        <>
-          <SettingsRuntimeSection
-            loading={loading}
-            runtime={observation?.runtime ?? null}
-            onUnavailable={onUnavailable}
-          />
-          <SettingsStoreSection
-            loading={loading}
-            runtime={observation?.runtime ?? null}
-            taskStore={observation?.taskStore ?? null}
-            onUnavailable={onUnavailable}
-          />
-        </>
+        <SettingsRuntimeSection
+          loading={loading}
+          runtime={observation?.runtime ?? null}
+          onUnavailable={onUnavailable}
+        />
       )}
+      <SettingsStoreSection
+        loading={storeLoading || loading}
+        runtime={runtimeForStoreRow(load, observation?.runtime ?? null)}
+        taskStore={storeFact}
+        inspectInFlight={inspectInFlight}
+        onInspect={onInspectTaskStore}
+      />
     </>
   )
+}
+
+function runtimeForStoreRow(
+  load: SettingsGeneralLoad,
+  runtime: RuntimeFact | null,
+): RuntimeFact | null {
+  if (load.kind === 'unavailable') {
+    // Rule 11: store row still shows; treat runtime as unknown for row rules.
+    return { kind: 'unknown' }
+  }
+  return runtime
 }
 
 function AppearanceSection({

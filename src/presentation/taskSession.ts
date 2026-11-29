@@ -68,6 +68,7 @@ import { MessagingCapabilityWatch } from './taskMessagingCapabilityWatch'
 import { TaskPaneObservers } from './taskSessionObservers'
 import type { EventsFactsRevealId } from './taskTopbarChips'
 import type { ApprovalDecision } from '../model'
+import { adoptObservation } from './adoptObservation'
 
 export type TaskListener = (state: TaskScreenState) => void
 
@@ -148,7 +149,11 @@ export class TaskSession {
     this.suspended = false
     this.started = true
     this.capability.start()
-    if (this.state.selectedTaskId && !this.selectionHeld) {
+    if (
+      this.state.selectedTaskId &&
+      !this.selectionHeld &&
+      !this.observation
+    ) {
       this.beginObservation(this.state.selectedTaskId)
     }
   }
@@ -179,7 +184,11 @@ export class TaskSession {
     if (!this.suspended) return
     this.suspended = false
     this.capability.start()
-    if (this.state.selectedTaskId && !this.selectionHeld) {
+    if (
+      this.state.selectedTaskId &&
+      !this.selectionHeld &&
+      !this.observation
+    ) {
       this.beginObservation(this.state.selectedTaskId)
     }
   }
@@ -211,6 +220,8 @@ export class TaskSession {
 
   /** Deep-link hold: selection without observeTask. */
   holdSelection(taskId: TaskId): void {
+    // Idempotent: a repeat hold must not republish (emit -> sync -> hold).
+    if (this.selectionHeld && this.state.selectedTaskId === taskId) return
     // Set before publish so a nested emit → task.start() cannot auto-observe.
     this.selectionHeld = true
     applyHeldTaskSelection(this.buildHoldHost(), taskId)
@@ -390,9 +401,17 @@ export class TaskSession {
       ),
       approvalChrome: this.registry.retainNonRefusal(),
     })
-    this.observation = this.loadTask.observe(taskId, (load) =>
-      this.applyLoad(load, gen, taskId),
+    if (this.closed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadTask.observe(taskId, (load) =>
+        this.applyLoad(load, gen, taskId),
+      ),
+      () => !this.closed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
+    if (this.closed || gen !== this.observationEpoch) return
     if (remembered?.open === true) this.setChangesPaneOpen(true)
   }
 

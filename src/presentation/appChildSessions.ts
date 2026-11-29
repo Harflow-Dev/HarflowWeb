@@ -10,6 +10,8 @@ import type {
   LoadResourcesUseCase,
   LoadRuntimeGateUseCase,
   LoadSettingsGeneralUseCase,
+  LoadTaskStoreUseCase,
+  InspectTaskStoreUseCase,
   LoadWorkflowEditorUseCase,
   LoadWorkflowExecutionUseCase,
   LoadWorkflowRunUseCase,
@@ -39,6 +41,7 @@ import { SettingsGeneralSession } from './settingsGeneralSession'
 import { StatisticsSession } from './statisticsSession'
 import { TaskApprovalRegistry } from './taskApprovalRegistry'
 import { TaskSession } from './taskSession'
+import { TaskStoreSession } from './taskStoreSession'
 import { WorkflowEditorSession } from './workflowEditorSession'
 import { WorkflowExecutionSession } from './workflowExecutionSession'
 import { WorkflowsSession } from './workflowsSession'
@@ -54,6 +57,8 @@ export type AppSessionDeps = {
   readonly loadTaskEvents: LoadTaskEventsUseCase
   readonly loadHarnesses: LoadHarnessesUseCase
   readonly loadSettingsGeneral: LoadSettingsGeneralUseCase
+  readonly loadTaskStore: LoadTaskStoreUseCase
+  readonly inspectTaskStore: InspectTaskStoreUseCase
   readonly loadNeedsYou: LoadNeedsYouUseCase
   readonly loadWorkflowRun: LoadWorkflowRunUseCase
   readonly loadWorkflowEditor: LoadWorkflowEditorUseCase
@@ -81,6 +86,7 @@ export type AppChildSessions = {
   readonly task: TaskSession
   readonly harnesses: HarnessesSession
   readonly settingsGeneral: SettingsGeneralSession
+  readonly taskStore: TaskStoreSession
   readonly needsYou: NeedsYouSession
   readonly workflowEditor: WorkflowEditorSession
   readonly workflowExecution: WorkflowExecutionSession
@@ -112,6 +118,7 @@ export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
     ),
     harnesses: new HarnessesSession(deps.loadHarnesses),
     settingsGeneral: new SettingsGeneralSession(deps.loadSettingsGeneral),
+    taskStore: new TaskStoreSession(deps.loadTaskStore, deps.inspectTaskStore),
     needsYou: new NeedsYouSession(
       deps.loadNeedsYou,
       taskApprovals,
@@ -146,6 +153,7 @@ export function subscribeAppChildSessions(
   children.task.subscribe(onChange)
   children.harnesses.subscribe(onChange)
   children.settingsGeneral.subscribe(onChange)
+  children.taskStore.subscribe(onChange)
   children.needsYou.subscribe(onChange)
   children.workflowEditor.subscribe(onChange)
   children.workflowExecution.subscribe(onChange)
@@ -162,6 +170,7 @@ export function disposeAppChildSessions(children: AppChildSessions): void {
   children.task.dispose()
   children.harnesses.dispose()
   children.settingsGeneral.dispose()
+  children.taskStore.dispose()
   children.needsYou.dispose()
   children.workflowEditor.dispose()
   children.workflowExecution.dispose()
@@ -174,6 +183,7 @@ export function buildAppSnapshot(
   route: AppRoute,
   settingsSection: SettingsSection,
   children: AppChildSessions,
+  settingsOverGate: boolean,
 ): AppScreenState {
   return {
     route,
@@ -184,6 +194,8 @@ export function buildAppSnapshot(
     task: children.task.getState(),
     settingsSection,
     settingsGeneral: children.settingsGeneral.getState(),
+    taskStore: children.taskStore.getState(),
+    settingsOverGate,
     harnesses: children.harnesses.getState(),
     needsYou: children.needsYou.getState(),
     workflowEditor: children.workflowEditor.getState(),

@@ -16,6 +16,7 @@ import type {
   StartTaskRequest,
   StatisticsLoad,
   StatisticsRangeId,
+  TaskStoreLoad,
   TaskChangesLoad,
   TaskChangesQuery,
   TaskEventsLoad,
@@ -39,6 +40,7 @@ import {
 } from './mockEnginePublish'
 import { surfacePublishers } from './mockEnginePublishSurfaces'
 import { createMockRuntimeGateStore } from './mockRuntimeGateStore'
+import { createMockTaskStoreStore } from './mockTaskStoreStore'
 import { scenarioById, type ScenarioId } from './scenarios'
 
 export type MockEngineControls = {
@@ -53,6 +55,7 @@ export type MockEngineControls = {
   publishTaskEvents(query: TaskEventsQuery, load: TaskEventsLoad): void
   publishHarnesses(load: HarnessesLoad): void
   publishSettingsGeneral(load: SettingsGeneralLoad): void
+  publishTaskStore(load: TaskStoreLoad): void
   publishRuntimeGate(load: RuntimeGateLoad): void
   publishNeedsYou(load: NeedsYouLoad): void
   publishWorkflowRun(workflowId: WorkflowId, load: WorkflowRunContextLoad): void
@@ -85,11 +88,13 @@ export function createMockEngine(
   })
   const callbacks = mockEnginePortCallbacks(runtime)
   const runtimeGateStore = createMockRuntimeGateStore(runtime.getScenario)
+  const taskStoreStore = createMockTaskStoreStore(runtime.getScenario)
   const surfaces = surfacePublishers(listeners)
   const engine = buildMockEnginePort({
     getScenario: runtime.getScenario,
     listeners,
     runtimeGateStore,
+    taskStoreStore,
     patchContext: runtime.patchContext,
     onStart: runtime.onStartTracked,
     ...callbacks,
@@ -101,18 +106,33 @@ export function createMockEngine(
       held.take()
       runtime.setScenarioRef(scenarioById(id))
       runtimeGateStore.resetToScenario()
+      taskStoreStore.resetToScenario()
       republishScenario(runtime.getScenario(), listeners)
     },
     ...catalogPublishers(listeners),
     ...surfaces,
-    publishRuntimeGate(load: RuntimeGateLoad) {
-      runtimeGateStore.set(load)
-      surfaces.publishRuntimeGate(load)
-    },
+    ...storeBackedPublishers(surfaces, runtimeGateStore, taskStoreStore),
     resolveHeldStart(outcome) {
       held.take()?.resolve(outcome ?? runtime.getScenario().startOutcome)
     },
     startRequestCount: () => startCount,
     lastStartRequest: () => lastStart,
+  }
+}
+/** Publishers whose latest value is also kept in a mutable mock store. */
+function storeBackedPublishers(
+  surfaces: ReturnType<typeof surfacePublishers>,
+  runtimeGateStore: ReturnType<typeof createMockRuntimeGateStore>,
+  taskStoreStore: ReturnType<typeof createMockTaskStoreStore>,
+) {
+  return {
+    publishTaskStore(load: TaskStoreLoad) {
+      taskStoreStore.set(load)
+      surfaces.publishTaskStore(load)
+    },
+    publishRuntimeGate(load: RuntimeGateLoad) {
+      runtimeGateStore.set(load)
+      surfaces.publishRuntimeGate(load)
+    },
   }
 }

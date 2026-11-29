@@ -5,6 +5,7 @@ import type { ResourcesScreenState } from './resourcesState'
 import type { SettingsGeneralScreenState } from './settingsGeneralState'
 import type { StatisticsScreenState } from './statisticsState'
 import type { TaskScreenState } from './taskState'
+import type { TaskStoreScreenState } from './taskStoreState'
 import type { ParallelGroupScreenState } from './parallelGroupState'
 import type { PendingLaunchesScreenState } from './pendingLaunchesState'
 import type { RuntimeGateScreenState } from './runtimeGateState'
@@ -35,6 +36,9 @@ export type AppScreenState = {
   readonly task: TaskScreenState
   readonly settingsSection: SettingsSection
   readonly settingsGeneral: SettingsGeneralScreenState
+  readonly taskStore: TaskStoreScreenState
+  /** Settings overlay while the store gate shows (route stays underneath). */
+  readonly settingsOverGate: boolean
   readonly harnesses: HarnessesScreenState
   readonly needsYou: NeedsYouScreenState
   readonly workflowEditor: WorkflowEditorScreenState

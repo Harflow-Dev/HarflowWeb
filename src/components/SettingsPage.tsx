@@ -1,4 +1,9 @@
-import type { Appearance, HarnessesLoad, SettingsGeneralLoad } from '../model'
+import type {
+  Appearance,
+  HarnessesLoad,
+  SettingsGeneralLoad,
+  TaskStoreLoad,
+} from '../model'
 import type { SettingsSection } from '../presentation'
 import { SettingsGeneral } from './SettingsGeneral'
 import { SettingsHarnesses } from './SettingsHarnesses'
@@ -11,6 +16,9 @@ type Props = {
   readonly onAppearance: (appearance: Appearance) => void
   readonly onUnavailable: (label: string) => void
   readonly general: SettingsGeneralLoad
+  readonly taskStore: TaskStoreLoad
+  readonly inspectInFlight: boolean
+  readonly onInspectTaskStore: () => void
   readonly harnesses: HarnessesLoad
   readonly expandedHarnessId: string | null
   readonly onExpandHarness: (id: string | null) => void
@@ -28,6 +36,9 @@ export function SettingsPage({
   onAppearance,
   onUnavailable,
   general,
+  taskStore,
+  inspectInFlight,
+  onInspectTaskStore,
   harnesses,
   expandedHarnessId,
   onExpandHarness,
@@ -60,6 +71,9 @@ export function SettingsPage({
             onAppearance={onAppearance}
             onUnavailable={onUnavailable}
             load={general}
+            taskStore={taskStore}
+            inspectInFlight={inspectInFlight}
+            onInspectTaskStore={onInspectTaskStore}
           />
         )}
       </SettingsSectionPanel>

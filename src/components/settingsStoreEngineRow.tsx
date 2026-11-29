@@ -11,19 +11,21 @@ const LABEL_STYLE = {
 /** Engine / waiting store row: secondary button + message/details/note. */
 export function SettingsStoreEngineRow({
   view,
-  onUnavailable,
+  inspectInFlight = false,
+  onInspect,
 }: {
   readonly view: SettingsGeneralRowView
-  readonly onUnavailable: (label: string) => void
+  readonly inspectInFlight?: boolean
+  readonly onInspect: () => void
 }) {
-  const disabled = view.disabled
+  const disabled = view.disabled || inspectInFlight
   const label = view.actionLabel
   return (
     <>
       <div
-        className={`hd-form-row${disabled ? ' hd-ev-disabled' : ''}`}
+        className={`hd-form-row${view.disabled ? ' hd-ev-disabled' : ''}`}
         style={{ minHeight: 40 }}
-        aria-disabled={disabled ? true : undefined}
+        aria-disabled={view.disabled ? true : undefined}
       >
         <div className="hd-form-row__label">
           <span style={LABEL_STYLE}>
@@ -39,16 +41,17 @@ export function SettingsStoreEngineRow({
             type="button"
             className="hd-btn hd-btn--secondary"
             disabled={disabled}
+            aria-disabled={disabled ? true : undefined}
             onClick={() => {
               if (disabled) return
-              onUnavailable(label)
+              onInspect()
             }}
           >
             {label}
           </button>
         ) : null}
       </div>
-      <StoreEngineExtras view={view} disabled={disabled} />
+      <StoreEngineExtras view={view} disabled={view.disabled} />
     </>
   )
 }

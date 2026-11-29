@@ -23,9 +23,15 @@ export class MessagingCapabilityWatch {
   start(): void {
     this.stop()
     const gen = this.epoch
-    this.handle = this.source.observe((load) => {
+    const handle = this.source.observe((load) => {
       if (gen === this.epoch) this.apply(load)
     })
+    // stop() during synchronous delivery: the handle is stale.
+    if (gen !== this.epoch) {
+      handle.cancel()
+      return
+    }
+    this.handle = handle
   }
 
   stop(): void {

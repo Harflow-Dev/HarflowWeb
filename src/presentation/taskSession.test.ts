@@ -172,6 +172,15 @@ function createCapturingPort(
         },
       }
     },
+    observeTaskStore(onUpdate) {
+      queueMicrotask(() =>
+        onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+      )
+      return noopHandle('task-store')
+    },
+    inspectTaskStore() {
+      return noopHandle('inspect-task-store')
+    },
     observeRuntimeGate(onUpdate) {
       queueMicrotask(() => onUpdate({ kind: 'ready' }))
       return {
@@ -308,6 +317,15 @@ function createDeferredPort(): {
             /* no-op */
           },
         }
+      },
+      observeTaskStore(onUpdate) {
+        queueMicrotask(() =>
+          onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+        )
+        return noopHandle('task-store')
+      },
+      inspectTaskStore() {
+        return noopHandle('inspect-task-store')
       },
       observeRuntimeGate(onUpdate) {
         queueMicrotask(() => onUpdate({ kind: 'ready' }))

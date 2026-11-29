@@ -209,17 +209,20 @@ export function beginPaneEventsObservation(host: EventsPaneHost): void {
   if (state.eventsEarlier.status !== 'idle') {
     host.publish({ ...state, eventsEarlier: IDLE_EVENTS_EARLIER })
   }
-  host.setEventsObservation(
-    host.loadTaskEvents.observe({ taskId }, (load) =>
-      applyTaskEventsLoad({
-        state: host.getState(),
-        disposed: host.isDisposed(),
-        epoch: host.eventsEpoch(),
-        gen,
-        expectedTask: taskId,
-        load,
-        publish: (next) => host.publish(next),
-      }),
-    ),
+  const handle = host.loadTaskEvents.observe({ taskId }, (load) =>
+    applyTaskEventsLoad({
+      state: host.getState(),
+      disposed: host.isDisposed(),
+      epoch: host.eventsEpoch(),
+      gen,
+      expectedTask: taskId,
+      load,
+      publish: (next) => host.publish(next),
+    }),
   )
+  if (host.isDisposed() || gen !== host.eventsEpoch()) {
+    handle.cancel()
+    return
+  }
+  host.setEventsObservation(handle)
 }

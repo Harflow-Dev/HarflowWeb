@@ -6,12 +6,15 @@ import {
   settingsRuntimeUpdateFailedLoad,
   settingsRuntimeUpdateRequiredLoad,
   settingsRuntimeUpdatingLoad,
-  settingsStoreIncompatibleLoad,
-  settingsStoreInspectFailedLoad,
-  settingsStoreInspectingLoad,
-  settingsStoreInterruptedLoad,
-  settingsStoreMissingLoad,
+  populatedSettingsGeneralLoad,
 } from './settingsGeneralFixtures'
+import {
+  incompatibleTaskStoreLoad,
+  inspectFailedTaskStoreLoad,
+  inspectingTaskStoreLoad,
+  interruptedTaskStoreLoad,
+  missingTaskStoreLoad,
+} from './taskStoreFixtures'
 import { accepted, base, readyContext } from './scenarioBase'
 import type { ScenarioDefinition } from './scenarios'
 
@@ -106,7 +109,8 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    settingsGeneral: settingsStoreInspectingLoad(),
+    settingsGeneral: populatedSettingsGeneralLoad(),
+    taskStore: inspectingTaskStoreLoad(),
     seed: SETTINGS_SEED,
   }),
   base({
@@ -116,7 +120,8 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    settingsGeneral: settingsStoreMissingLoad(),
+    settingsGeneral: populatedSettingsGeneralLoad(),
+    taskStore: missingTaskStoreLoad(),
     seed: SETTINGS_SEED,
   }),
   base({
@@ -126,7 +131,8 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    settingsGeneral: settingsStoreIncompatibleLoad(),
+    settingsGeneral: populatedSettingsGeneralLoad(),
+    taskStore: incompatibleTaskStoreLoad(),
     seed: SETTINGS_SEED,
   }),
   base({
@@ -136,7 +142,8 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    settingsGeneral: settingsStoreInterruptedLoad(),
+    settingsGeneral: populatedSettingsGeneralLoad(),
+    taskStore: interruptedTaskStoreLoad(),
     seed: SETTINGS_SEED,
   }),
   base({
@@ -146,7 +153,8 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
-    settingsGeneral: settingsStoreInspectFailedLoad(),
+    settingsGeneral: populatedSettingsGeneralLoad(),
+    taskStore: inspectFailedTaskStoreLoad(),
     seed: SETTINGS_SEED,
   }),
 ]

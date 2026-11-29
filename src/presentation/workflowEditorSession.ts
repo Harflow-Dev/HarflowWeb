@@ -10,6 +10,7 @@ import {
   initialWorkflowEditorState,
   type WorkflowEditorScreenState,
 } from './workflowEditorState'
+import { adoptObservation } from './adoptObservation'
 
 export type WorkflowEditorListener = (state: WorkflowEditorScreenState) => void
 
@@ -60,6 +61,7 @@ export class WorkflowEditorSession {
     const gen = this.epoch
     this.observation?.cancel()
     this.publish({ ...this.state, workflowId: id, load: { kind: 'loading' } })
+    if (this.disposed || gen !== this.epoch) return
     this.watch(id, gen)
   }
 
@@ -90,7 +92,13 @@ export class WorkflowEditorSession {
   }
 
   private watch(id: WorkflowId, gen: number): void {
-    this.observation = this.loadEditor.observe(id, (load) => this.apply(id, gen, load))
+    adoptObservation(
+      this.loadEditor.observe(id, (load) => this.apply(id, gen, load)),
+      () => !this.disposed && gen === this.epoch,
+      (handle) => {
+        this.observation = handle
+      },
+    )
   }
 
   private apply(id: WorkflowId, gen: number, load: WorkflowEditorLoad): void {

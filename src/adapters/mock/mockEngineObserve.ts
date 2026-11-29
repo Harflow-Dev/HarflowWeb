@@ -18,12 +18,14 @@ import {
   mockObserveWorkflowRunSurfaces,
 } from './mockEngineObserveWorkflows'
 import type { MockRuntimeGateStore } from './mockRuntimeGateStore'
+import type { MockTaskStoreStore } from './mockTaskStoreStore'
 
 export type MockEngineObserveOptions = {
   readonly getScenario: () => ScenarioDefinition
   readonly listeners: MockListenerSets
   readonly resolveTask: (taskId: TaskId) => TaskLoad
   readonly runtimeGateStore: MockRuntimeGateStore
+  readonly taskStoreStore: MockTaskStoreStore
   /** Persist a cleared/updated context for later observeContext reads. */
   readonly patchContext: (context: ScenarioDefinition['context']) => void
 }

@@ -40,12 +40,14 @@ export function SettingsStoreSection({
   loading,
   runtime,
   taskStore,
-  onUnavailable,
+  inspectInFlight,
+  onInspect,
 }: {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
   readonly taskStore: TaskStoreFact | null
-  readonly onUnavailable: (label: string) => void
+  readonly inspectInFlight: boolean
+  readonly onInspect: () => void
 }) {
   return (
     <section
@@ -60,7 +62,8 @@ export function SettingsStoreSection({
         loading={loading}
         runtime={runtime}
         taskStore={taskStore}
-        onUnavailable={onUnavailable}
+        inspectInFlight={inspectInFlight}
+        onInspect={onInspect}
       />
     </section>
   )

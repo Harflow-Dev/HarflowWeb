@@ -10,6 +10,8 @@ import type {
   LoadResourcesUseCase,
   LoadRuntimeGateUseCase,
   LoadSettingsGeneralUseCase,
+  LoadTaskStoreUseCase,
+  InspectTaskStoreUseCase,
   LoadWorkflowEditorUseCase,
   LoadWorkflowExecutionUseCase,
   LoadWorkflowRunUseCase,
@@ -139,6 +141,9 @@ export type AppPresenter = {
   runRuntimeGateAction(action: RuntimeGateAction | 'recheck'): void
   selectSettingsSection(section: SettingsSection): void
   setExpandedHarness(id: string | null): void
+  openSettingsOverGate(section?: SettingsSection): void
+  closeSettingsOverGate(): void
+  inspectTaskStore(): void
   setAppearance(appearance: Appearance): void
   cycleAppearance(): void
   setSidebarCollapsed(collapsed: boolean): void
@@ -185,6 +190,8 @@ type Deps = {
   readonly refreshWorkflowAttentionCheckpoint: RefreshWorkflowAttentionCheckpointUseCase
   readonly loadHarnesses: LoadHarnessesUseCase
   readonly loadSettingsGeneral: LoadSettingsGeneralUseCase
+  readonly loadTaskStore: LoadTaskStoreUseCase
+  readonly inspectTaskStore: InspectTaskStoreUseCase
   readonly loadNeedsYou: LoadNeedsYouUseCase
   readonly loadWorkflowRun: LoadWorkflowRunUseCase
   readonly loadWorkflowEditor: LoadWorkflowEditorUseCase

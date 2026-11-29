@@ -15,7 +15,8 @@ type Props = {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
   readonly taskStore: TaskStoreFact | null
-  readonly onUnavailable: (label: string) => void
+  readonly inspectInFlight: boolean
+  readonly onInspect: () => void
 }
 
 /** Task store section body for Settings → General. */
@@ -23,16 +24,29 @@ export function SettingsStoreRow({
   loading,
   runtime,
   taskStore,
-  onUnavailable,
+  inspectInFlight,
+  onInspect,
 }: Props) {
   if (loading || runtime === null || taskStore === null) {
-    return <LoadingStoreRow onUnavailable={onUnavailable} />
+    return <LoadingStoreRow />
   }
   const view = settingsStoreRowForRuntime(runtime, taskStore)
   if (isLegacyCompatibleRow(runtime, taskStore, view)) {
-    return <CompatibleStoreRow view={view} onUnavailable={onUnavailable} />
+    return (
+      <CompatibleStoreRow
+        view={view}
+        inspectInFlight={inspectInFlight}
+        onInspect={onInspect}
+      />
+    )
   }
-  return <SettingsStoreEngineRow view={view} onUnavailable={onUnavailable} />
+  return (
+    <SettingsStoreEngineRow
+      view={view}
+      inspectInFlight={inspectInFlight}
+      onInspect={onInspect}
+    />
+  )
 }
 
 function isLegacyCompatibleRow(
@@ -48,11 +62,7 @@ function isLegacyCompatibleRow(
   return runtime.kind === 'ready' || runtime.kind === 'unknown'
 }
 
-function LoadingStoreRow({
-  onUnavailable,
-}: {
-  readonly onUnavailable: (label: string) => void
-}) {
+function LoadingStoreRow() {
   return (
     <div className="hd-form-row" style={{ minHeight: 40 }}>
       <div className="hd-form-row__label">
@@ -63,7 +73,6 @@ function LoadingStoreRow({
         className="hd-btn hd-btn--secondary"
         disabled
         aria-disabled="true"
-        onClick={() => onUnavailable('Inspect task store')}
       >
         Inspect task store
       </button>
@@ -73,10 +82,12 @@ function LoadingStoreRow({
 
 function CompatibleStoreRow({
   view,
-  onUnavailable,
+  inspectInFlight,
+  onInspect,
 }: {
   readonly view: SettingsGeneralRowView
-  readonly onUnavailable: (label: string) => void
+  readonly inspectInFlight: boolean
+  readonly onInspect: () => void
 }) {
   return (
     <div className="hd-form-row" style={{ minHeight: 40 }}>
@@ -93,7 +104,9 @@ function CompatibleStoreRow({
       <button
         type="button"
         className="hd-btn hd-btn--secondary"
-        onClick={() => onUnavailable(view.actionLabel ?? 'Inspect task store')}
+        disabled={inspectInFlight}
+        aria-disabled={inspectInFlight ? true : undefined}
+        onClick={() => onInspect()}
       >
         {view.actionLabel ?? 'Inspect task store'}
       </button>

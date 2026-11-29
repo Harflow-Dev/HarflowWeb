@@ -66,7 +66,12 @@ export class SuspendableObservation {
   }
 
   /** Replace the live handle for the current generation. */
-  attach(handle: ObservationHandle): void {
+  attach(handle: ObservationHandle, gen?: number): void {
+    // Stale generation (disposed or restarted meanwhile): drop the handle.
+    if (gen !== undefined && !this.accepts(gen)) {
+      handle.cancel()
+      return
+    }
     this.handle?.cancel()
     this.handle = handle
   }

@@ -20,6 +20,7 @@ import { buildMockEngineObservePort } from './mockEngineObserve'
 import type { MockListenerSets } from './mockEngineCore'
 import { mockPerformRuntimeGateAction } from './mockRuntimeGateAction'
 import type { MockRuntimeGateStore } from './mockRuntimeGateStore'
+import type { MockTaskStoreStore } from './mockTaskStoreStore'
 
 export function buildMockEnginePort(options: {
   readonly getScenario: Parameters<
@@ -27,6 +28,7 @@ export function buildMockEnginePort(options: {
   >[0]['getScenario']
   readonly listeners: MockListenerSets
   readonly runtimeGateStore: MockRuntimeGateStore
+  readonly taskStoreStore: MockTaskStoreStore
   readonly patchContext: Parameters<
     typeof buildMockEngineObservePort
   >[0]['patchContext']

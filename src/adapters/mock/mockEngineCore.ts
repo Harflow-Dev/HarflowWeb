@@ -15,6 +15,7 @@ import {
   type SettingsGeneralLoad,
   type StartTaskOutcome,
   type StatisticsLoad,
+  type TaskStoreLoad,
   type StatisticsRangeId,
   type TaskChangesLoad,
   type TaskChangesQuery,
@@ -59,6 +60,7 @@ export type MockListenerSets = {
   readonly taskEvents: Set<KeyedListener<TaskEventsKey, TaskEventsLoad>>
   readonly harnesses: Set<(load: HarnessesLoad) => void>
   readonly settingsGeneral: Set<(load: SettingsGeneralLoad) => void>
+  readonly taskStore: Set<(load: TaskStoreLoad) => void>
   readonly runtimeGate: Set<(load: RuntimeGateLoad) => void>
   readonly needsYou: Set<(load: NeedsYouLoad) => void>
   readonly workflowRuns: Set<KeyedListener<WorkflowId, WorkflowRunContextLoad>>
@@ -84,6 +86,7 @@ export function createListenerSets(): MockListenerSets {
     taskEvents: new Set(),
     harnesses: new Set(),
     settingsGeneral: new Set(),
+    taskStore: new Set(),
     runtimeGate: new Set(),
     needsYou: new Set(),
     workflowRuns: new Set(),

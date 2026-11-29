@@ -1,27 +1,20 @@
 import type { TaskId } from '../model'
 import type { AppChildSessions } from './appChildSessions'
-import {
-  syncChildSessionsToGate,
-  type ChildStartFlags,
-} from './appChildSessionStart'
 import { syncHeldTaskFromGate } from './appSessionRuntimeGate'
 
 /**
- * After the gate session starts (or restarts), sync a held deep-link id and
- * reconcile children against the current confirmation.
+ * After the gate session starts (or restarts), sync a held deep-link id from
+ * the current gate. Child reconciliation is the caller's emit, so it runs in
+ * the same non-reentrant loop as every other reconciliation.
  */
 export function armChildrenForGateStart(
   children: AppChildSessions,
-  flags: ChildStartFlags,
   heldTaskId: TaskId | null,
 ): TaskId | null {
-  const load = children.runtimeGate.getState().load
-  const nextHeld = syncHeldTaskFromGate(
-    load,
+  return syncHeldTaskFromGate(
+    children.runtimeGate.getState().load,
     heldTaskId,
     children.task.getState().selectedTaskId,
     (id) => children.task.holdSelection(id),
   )
-  syncChildSessionsToGate(children, flags)
-  return nextHeld
 }

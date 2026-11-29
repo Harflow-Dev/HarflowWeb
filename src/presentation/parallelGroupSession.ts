@@ -11,6 +11,7 @@ import {
   type ParallelGroupQueuedOutcome,
   type ParallelGroupScreenState,
 } from './parallelGroupState'
+import { adoptObservation } from './adoptObservation'
 
 export type ParallelGroupListener = (state: ParallelGroupScreenState) => void
 
@@ -75,6 +76,7 @@ export class ParallelGroupSession {
       cancelAllConfirm: false,
       queuedCancelOutcome: null,
     })
+    if (this.disposed || gen !== this.epoch) return
     this.watch(id, gen)
   }
 
@@ -144,12 +146,19 @@ export class ParallelGroupSession {
       ...this.state,
       load: { kind: 'loading', memberCount: null },
     })
+    if (this.disposed || gen !== this.epoch) return
     this.watch(id, gen)
   }
 
   private watch(id: ParallelGroupId, gen: number): void {
-    this.observation = this.loadGroup.observe(id, (load) =>
+    adoptObservation(
+      this.loadGroup.observe(id, (load) =>
       this.apply(id, gen, load),
+    ),
+      () => !this.disposed && gen === this.epoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

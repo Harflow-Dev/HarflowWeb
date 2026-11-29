@@ -2,6 +2,7 @@ import type { AppPresenter, AppScreenState } from '../presentation'
 import type { SidebarData } from '../model'
 import type { NewTaskScreenState } from '../presentation/screenState'
 import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
+import { storeGateShows } from '../presentation/storeGate'
 import { NeedsYouMain } from './NeedsYouMain'
 import { NewTaskMain } from './NewTaskMain'
 import { ParallelGroupMain } from './ParallelGroupMain'
@@ -44,6 +45,31 @@ export function AppFeatureMain({
   if (runtimeGateView.kind === 'gate') {
     return (
       <RuntimeGateMain view={runtimeGateView} presenter={presenter} />
+    )
+  }
+  // Stage 1: Settings over store gate (store gate chrome arrives in stage 2).
+  const showSettings =
+    state.settingsOverGate ||
+    (state.route === 'settings' &&
+      !storeGateShows(state.runtimeGate, state.taskStore))
+  if (showSettings) {
+    return (
+      <SettingsMain
+        section={state.settingsSection}
+        onSection={(section) => presenter.selectSettingsSection(section)}
+        appearance={newTask.appearance}
+        onAppearance={(appearance) => presenter.setAppearance(appearance)}
+        onUnavailable={(label) =>
+          ephemeral.show({ kind: 'unavailable', text: label })
+        }
+        general={state.settingsGeneral.load}
+        taskStore={state.taskStore.load}
+        inspectInFlight={state.taskStore.inspectInFlight}
+        onInspectTaskStore={() => presenter.inspectTaskStore()}
+        harnesses={state.harnesses.load}
+        expandedHarnessId={state.harnesses.expandedId}
+        onExpandHarness={(id) => presenter.setExpandedHarness(id)}
+      />
     )
   }
   if (state.route === 'parallel-group') {
@@ -112,23 +138,6 @@ export function AppFeatureMain({
         state={state.statistics}
         onSelectRange={(range) => presenter.selectStatisticsRange(range)}
         onRetry={() => presenter.retryStatistics()}
-      />
-    )
-  }
-  if (state.route === 'settings') {
-    return (
-      <SettingsMain
-        section={state.settingsSection}
-        onSection={(section) => presenter.selectSettingsSection(section)}
-        appearance={newTask.appearance}
-        onAppearance={(appearance) => presenter.setAppearance(appearance)}
-        onUnavailable={(label) =>
-          ephemeral.show({ kind: 'unavailable', text: label })
-        }
-        general={state.settingsGeneral.load}
-        harnesses={state.harnesses.load}
-        expandedHarnessId={state.harnesses.expandedId}
-        onExpandHarness={(id) => presenter.setExpandedHarness(id)}
       />
     )
   }

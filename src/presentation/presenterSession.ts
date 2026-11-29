@@ -176,6 +176,7 @@ export class PresenterSession extends PresenterSessionEdits {
       this.deps.loadContext.observe((load) =>
         this.applyContext(load, observationGen),
       ),
+      observationGen,
     )
   }
 

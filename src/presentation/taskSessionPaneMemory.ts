@@ -111,6 +111,7 @@ export function beginPaneChangesObservation(host: ChangesPaneHost): void {
     loadTaskChanges: host.loadTaskChanges,
     bumpEpoch: () => host.bumpChangesEpoch(),
     setHandle: (handle) => host.setChangesObservation(handle),
+    isCurrent: (gen) => !host.isDisposed() && gen === host.changesEpoch(),
     apply: (load, gen, expectedTask, expectedEntry, expectedTurn) =>
       applyTaskChangesLoad({
         state: host.getState(),

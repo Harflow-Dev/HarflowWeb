@@ -1,7 +1,7 @@
 import type { TaskId, WorkflowId } from '../model'
 import type { AppChildSessions } from './appChildSessions'
 import type { ChildStartFlags } from './appChildSessionStart'
-import type { AppRoute, AppScreenState } from './appState'
+import type { AppRoute, AppScreenState, SettingsSection } from './appState'
 import { emitAppSession } from './appSessionEmit'
 import type { GateNavHost } from './appSessionGateNav'
 import { appNavHost } from './appSessionNavHost'
@@ -11,7 +11,6 @@ export type AppSessionHostSource = {
   readonly children: AppChildSessions
   readonly nav: AppNavContext
   readonly listeners: Set<(state: AppScreenState) => void>
-  /** Always read live flags — `start()` / `dispose()` replace the object. */
   getChildStarts(): ChildStartFlags
   getRoute(): AppRoute
   setRouteField(route: AppRoute): void
@@ -20,12 +19,20 @@ export type AppSessionHostSource = {
   getIncomingTaskLinkId(): TaskId | null
   setIncomingTaskLinkId(id: TaskId | null): void
   gateBlocksWork(): boolean
+  bumpReconcileGeneration(): number
+  getReconcileGeneration(): number
+  getSettingsOverGate(): boolean
+  setSettingsOverGate(value: boolean): void
+  setRouteDirect(route: AppRoute): void
+  getRouteBeforeSettings(): AppRoute
+  setSettingsSection(section: SettingsSection): void
+  navigateToSettings(): void
+  getPreviousStoreGateShows(): boolean
+  setPreviousStoreGateShows(value: boolean): void
   setRoute(route: AppRoute): void
-  /** Live session emit — never close over a frozen hostSource. */
   emit(): void
   buildSnapshot(): AppScreenState
   setSnapshot(snapshot: AppScreenState): void
-  /** Live field — nested emit must not leave outer listeners on a stale copy. */
   getSnapshot(): AppScreenState
   openWorkflowRunSuper(id: WorkflowId): void
   openWorkflowEditorSuper(id: WorkflowId): void
@@ -43,7 +50,6 @@ export function appSessionNavHost(source: AppSessionHostSource): GateNavHost {
     setIncomingTaskLinkId: (id) => source.setIncomingTaskLinkId(id),
     gateBlocksWork: () => source.gateBlocksWork(),
     setRoute: (route) => source.setRoute(route),
-    // Must call the session emit so childStarts is read live after start().
     emit: () => source.emit(),
     openWorkflowRunSuper: (id) => source.openWorkflowRunSuper(id),
     openWorkflowEditorSuper: (id) => source.openWorkflowEditorSuper(id),
@@ -59,6 +65,18 @@ export function emitFromSource(source: AppSessionHostSource): void {
     setHeldTaskId: (id) => source.setHeldTaskId(id),
     getIncomingTaskLinkId: () => source.getIncomingTaskLinkId(),
     setIncomingTaskLinkId: (id) => source.setIncomingTaskLinkId(id),
+    bumpReconcileGeneration: () => source.bumpReconcileGeneration(),
+    getReconcileGeneration: () => source.getReconcileGeneration(),
+    getSettingsOverGate: () => source.getSettingsOverGate(),
+    setSettingsOverGate: (value) => source.setSettingsOverGate(value),
+    getRoute: () => source.getRoute(),
+    setRouteDirect: (route) => source.setRouteDirect(route),
+    getRouteBeforeSettings: () => source.getRouteBeforeSettings(),
+    setSettingsSection: (section) => source.setSettingsSection(section),
+    navigateToSettings: () => source.navigateToSettings(),
+    getPreviousStoreGateShows: () => source.getPreviousStoreGateShows(),
+    setPreviousStoreGateShows: (value) =>
+      source.setPreviousStoreGateShows(value),
     setSnapshot: (snapshot) => source.setSnapshot(snapshot),
     buildSnapshot: () => source.buildSnapshot(),
     notify: () => {

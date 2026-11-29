@@ -4,6 +4,7 @@ import {
   initialSettingsGeneralState,
   type SettingsGeneralScreenState,
 } from './settingsGeneralState'
+import { adoptObservation } from './adoptObservation'
 
 export type SettingsGeneralListener = (state: SettingsGeneralScreenState) => void
 
@@ -41,8 +42,13 @@ export class SettingsGeneralSession {
     const gen = this.observationEpoch
     this.observation?.cancel()
     this.publish({ load: { kind: 'loading' } })
-    this.observation = this.loadSettingsGeneral.observe((load) =>
-      this.applyLoad(load, gen),
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadSettingsGeneral.observe((load) => this.applyLoad(load, gen)),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

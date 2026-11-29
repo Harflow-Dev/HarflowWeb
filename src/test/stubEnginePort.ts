@@ -12,6 +12,31 @@ export function noopObservation(id: string): ObservationHandle {
   return { id: asObservationId(id), cancel() {} }
 }
 
+function stubGateAndStorePorts(): Pick<
+  EnginePort,
+  | 'observeTaskStore'
+  | 'inspectTaskStore'
+  | 'observeRuntimeGate'
+  | 'performRuntimeGateAction'
+> {
+  return {
+    observeTaskStore(onUpdate) {
+      queueMicrotask(() =>
+        onUpdate({ kind: 'ready', fact: { kind: 'compatible' } }),
+      )
+      return noopObservation('task-store')
+    },
+    inspectTaskStore: () => noopObservation('inspect-task-store'),
+    observeRuntimeGate(onUpdate) {
+      queueMicrotask(() => onUpdate({ kind: 'ready' }))
+      return noopObservation('runtime-gate')
+    },
+    async performRuntimeGateAction() {
+      return { kind: 'unknown' as const, message: 'stub' }
+    },
+  }
+}
+
 /** Minimal EnginePort for presentation tests; override only the surface under test. */
 export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
   return {
@@ -32,13 +57,7 @@ export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
     observeTaskEvents: () => noopObservation('events'),
     observeHarnesses: () => noopObservation('harnesses'),
     observeSettingsGeneral: () => noopObservation('settings-general'),
-    observeRuntimeGate(onUpdate) {
-      queueMicrotask(() => onUpdate({ kind: 'ready' }))
-      return noopObservation('runtime-gate')
-    },
-    async performRuntimeGateAction() {
-      return { kind: 'unknown' as const, message: 'stub' }
-    },
+    ...stubGateAndStorePorts(),
     observeNeedsYou: () => noopObservation('needs'),
     async startTask(_request: StartTaskRequest) {
       return { kind: 'accepted', taskId: asTaskId('unused') }

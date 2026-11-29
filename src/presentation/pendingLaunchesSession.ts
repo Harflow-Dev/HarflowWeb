@@ -26,6 +26,7 @@ import {
   initialPendingStopFlight,
   requestPendingLaunchStop,
 } from './pendingLaunchesStop'
+import { adoptObservation } from './adoptObservation'
 
 export type PendingLaunchesListener = (
   state: PendingLaunchesScreenState,
@@ -115,8 +116,12 @@ export class PendingLaunchesSession {
       const gen = this.statusEpoch
       this.statusObs?.cancel()
       this.ensureInventory()
-      this.statusObs = this.loadStatus.observe(id, (load) =>
-        this.applyStatus(id, gen, load),
+      adoptObservation(
+        this.loadStatus.observe(id, (load) => this.applyStatus(id, gen, load)),
+        () => !this.disposed && gen === this.statusEpoch,
+        (handle) => {
+          this.statusObs = handle
+        },
       )
     } else if (this.inventoryDesired) {
       this.ensureInventory()
@@ -180,9 +185,14 @@ export class PendingLaunchesSession {
       stopConfirm: false,
       stopOutcome: null,
     })
+    if (this.disposed || gen !== this.statusEpoch) return
     this.ensureInventory()
-    this.statusObs = this.loadStatus.observe(id, (load) =>
-      this.applyStatus(id, gen, load),
+    adoptObservation(
+      this.loadStatus.observe(id, (load) => this.applyStatus(id, gen, load)),
+      () => !this.disposed && gen === this.statusEpoch,
+      (handle) => {
+        this.statusObs = handle
+      },
     )
   }
 
@@ -237,8 +247,12 @@ export class PendingLaunchesSession {
     this.capabilityEpoch += 1
     const gen = this.capabilityEpoch
     this.capabilityObs?.cancel()
-    this.capabilityObs = this.loadCapability.observe((load) =>
-      this.applyCapability(gen, load),
+    adoptObservation(
+      this.loadCapability.observe((load) => this.applyCapability(gen, load)),
+      () => !this.disposed && gen === this.capabilityEpoch,
+      (handle) => {
+        this.capabilityObs = handle
+      },
     )
   }
 
@@ -250,8 +264,13 @@ export class PendingLaunchesSession {
     const gen = this.inventoryEpoch
     this.inventoryObs?.cancel()
     this.publish({ ...this.state, inventory: { kind: 'loading' } })
-    this.inventoryObs = this.loadInventory.observe((load) =>
-      this.applyInventory(gen, load),
+    if (this.disposed || gen !== this.inventoryEpoch) return
+    adoptObservation(
+      this.loadInventory.observe((load) => this.applyInventory(gen, load)),
+      () => !this.disposed && gen === this.inventoryEpoch,
+      (handle) => {
+        this.inventoryObs = handle
+      },
     )
   }
 

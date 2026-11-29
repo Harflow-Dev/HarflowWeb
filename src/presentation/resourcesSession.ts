@@ -4,6 +4,7 @@ import {
   initialResourcesState,
   type ResourcesScreenState,
 } from './resourcesState'
+import { adoptObservation } from './adoptObservation'
 
 export type ResourcesListener = (state: ResourcesScreenState) => void
 
@@ -37,8 +38,15 @@ export class ResourcesSession {
     const gen = this.observationEpoch
     this.observation?.cancel()
     this.publish({ load: { kind: 'loading' }, retryInFlight: false })
-    this.observation = this.loadResources.observe((load) =>
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadResources.observe((load) =>
       this.applyLoad(load, gen),
+    ),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 
@@ -55,8 +63,15 @@ export class ResourcesSession {
     this.observation?.cancel()
     this.observation = null
     this.publish({ load: current, retryInFlight: true })
-    this.observation = this.loadResources.observe((load) =>
+    if (this.disposed || gen !== this.observationEpoch) return
+    adoptObservation(
+      this.loadResources.observe((load) =>
       this.applyRetry(load, gen, current),
+    ),
+      () => !this.disposed && gen === this.observationEpoch,
+      (handle) => {
+        this.observation = handle
+      },
     )
   }
 

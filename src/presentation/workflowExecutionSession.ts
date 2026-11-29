@@ -99,6 +99,7 @@ export class WorkflowExecutionSession {
       selectedNodeId: null,
       viewMode: 'graph',
     })
+    if (!this.watch.accepts(gen)) return
     this.watchRun(id, gen)
   }
 
@@ -137,12 +138,14 @@ export class WorkflowExecutionSession {
   private begin(id: WorkflowRunId): void {
     const gen = this.watch.begin()
     this.publish({ ...this.state, load: { kind: 'loading' } })
+    if (!this.watch.accepts(gen)) return
     this.watchRun(id, gen)
   }
 
   private watchRun(id: WorkflowRunId, gen: number): void {
     this.watch.attach(
       this.loadRun.observe(id, (load) => this.apply(id, gen, load)),
+      gen,
     )
   }
 

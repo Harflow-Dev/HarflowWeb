@@ -13,6 +13,7 @@ import {
   createMockEngine,
   SLOT_RELEASE_TASK_ID,
   WORK_REFRESH_FAILED_MESSAGE,
+  WORK_REFRESH_TIMED_OUT_MESSAGE,
 } from '../adapters/mock'
 import { populatedSidebar } from '../adapters/mock/fixtures'
 import {
@@ -269,6 +270,59 @@ describe('Engine call failure chrome', () => {
     // Mouse-leave must not hide the tip while the trigger still has focus.
     fireEvent.mouseLeave(conn)
     expect(screen.getByRole('tooltip')).not.toHaveAttribute('hidden')
+  })
+
+  it('keeps the tip open with the new message when the failure changes while focused', async () => {
+    const mock = createMockEngine('app-states-engine-call-failed')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    const conn = document.querySelector('.hd-ev-conn') as HTMLElement
+    act(() => {
+      conn.focus()
+    })
+    const tip = screen.getByRole('tooltip')
+    expect(tip).not.toHaveAttribute('hidden')
+    const tipId = tip.getAttribute('id')
+    expect(conn.getAttribute('aria-describedby')).toBe(tipId)
+    await act(async () => {
+      mock.publishContext(
+        contextWithRefreshFailure(
+          workRefreshFailure(WORK_REFRESH_TIMED_OUT_MESSAGE),
+        ),
+      )
+      await flushMicrotasks()
+    })
+    const next = screen.getByRole('tooltip')
+    expect(next).not.toHaveAttribute('hidden')
+    expect(next.textContent ?? '').toContain('did not answer within 30 s')
+    expect(conn.getAttribute('aria-describedby')).toBe(next.getAttribute('id'))
+  })
+
+  it('keeps the tip open with the new message when the failure changes while hovered', async () => {
+    const mock = createMockEngine('app-states-engine-call-failed')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+    })
+    const conn = document.querySelector('.hd-ev-conn') as HTMLElement
+    fireEvent.mouseEnter(conn)
+    expect(screen.getByRole('tooltip')).not.toHaveAttribute('hidden')
+    await act(async () => {
+      mock.publishContext(
+        contextWithRefreshFailure(
+          workRefreshFailure(WORK_REFRESH_TIMED_OUT_MESSAGE),
+        ),
+      )
+      await flushMicrotasks()
+    })
+    const tip = screen.getByRole('tooltip')
+    expect(tip).not.toHaveAttribute('hidden')
+    expect(tip.textContent ?? '').toContain('did not answer within 30 s')
+    expect(conn.getAttribute('aria-describedby')).toBe(tip.getAttribute('id'))
   })
 
   it('keeps the note under update_failed with a working Retry', async () => {

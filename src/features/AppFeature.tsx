@@ -93,7 +93,6 @@ export function AppFeature({
   const refreshNote = refreshNoteModel(
     failureMessage,
     runtimeGateSidebar,
-    runtimeGateView.kind === 'gate' ? runtimeGateView.stateKind : null,
     newTask.workRefresh.kind === 'pending',
     () => presenter.retryWorkRefresh(),
   )

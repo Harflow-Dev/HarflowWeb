@@ -894,6 +894,9 @@ grant approvals, answer questions, or touch the task store.
   pane chrome). Loading skeletons (task / workflow editor / workflow run /
   parallel group) also show the dot so a retained failure stays visible while
   those screens load — inferred placement, same as other main-pane topbars.
+  The trigger is `role="img"`, so the inner `role="tooltip"` may be
+  presentational to assistive tech; the message still reaches users through
+  `aria-describedby` (accepted).
 - **Settings specimens:** `settings-runtime-*` (7) and `settings-store-*` (5)
   open Settings → General with the gate ready. Descriptions note specimen
   reachability; store missing/incompatible/interrupted note the parked store

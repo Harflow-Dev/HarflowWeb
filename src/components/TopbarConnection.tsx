@@ -41,15 +41,13 @@ function useConnectionTip(
   const hoveredRef = useRef(false)
   const tipKey = `${failureMessage ?? ''}\0${tipOpenInitially}`
   const [seenKey, setSeenKey] = useState(tipKey)
+  // Keep real focus/hover across message changes so a Retry that lands a new
+  // failure while the user is on the dot does not hide the tip.
   if (tipKey !== seenKey) {
     setSeenKey(tipKey)
-    setFocusedState(false)
-    setHoveredState(false)
     setEscapeDismissed(false)
     setSeedOpen(tipOpenInitially)
   }
-
-  useSyncedRefs(focusedRef, hoveredRef, focused, hovered)
 
   const setFocused = (value: boolean) => {
     focusedRef.current = value
@@ -121,17 +119,4 @@ function ConnectionChrome({
       </span>
     </span>
   )
-}
-
-/** Keep the handler refs in step with a render-time reset. */
-function useSyncedRefs(
-  focusedRef: { current: boolean },
-  hoveredRef: { current: boolean },
-  focused: boolean,
-  hovered: boolean,
-): void {
-  useEffect(() => {
-    focusedRef.current = focused
-    hoveredRef.current = hovered
-  }, [focusedRef, hoveredRef, focused, hovered])
 }

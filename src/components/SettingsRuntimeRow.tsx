@@ -66,6 +66,7 @@ function ProgressRuntimeRow({
   readonly view: SettingsGeneralRowView
   readonly onUnavailable: (label: string) => void
 }) {
+  const label = view.actionLabel
   return (
     <div className="hd-form-row" style={{ minHeight: 40 }}>
       <div className="hd-form-row__label">
@@ -77,13 +78,13 @@ function ProgressRuntimeRow({
           <span className="hd-form-row__hint">{view.detail}</span>
         ) : null}
       </div>
-      {view.actionLabel !== null ? (
+      {label !== null ? (
         <button
           type="button"
           className="hd-btn hd-btn--secondary"
-          onClick={() => onUnavailable(view.actionLabel!)}
+          onClick={() => onUnavailable(label)}
         >
-          {view.actionLabel}
+          {label}
         </button>
       ) : null}
     </div>

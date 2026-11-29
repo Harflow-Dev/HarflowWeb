@@ -9,6 +9,7 @@ import {
 import { LoadingTaskPane } from './skeletonTaskLoadingPane'
 import { TaskTranscriptSkeleton } from './skeletonWork'
 import { TASK_PANE_ASIDE_ID } from './TaskPaneTabs'
+import { TopbarConnection } from './TopbarConnection'
 
 type LoadingProps = {
   readonly knownTitle?: string | null
@@ -113,6 +114,7 @@ function LoadingBar({
             <Icon name="more" />
           </button>
         </span>
+        <TopbarConnection />
       </div>
     </div>
   )

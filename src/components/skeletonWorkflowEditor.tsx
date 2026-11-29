@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { GraphSkeleton, StandaloneNodesSkeleton } from './skeletonLanes'
 import { SkelBlock, SkelLine, SkelStatus } from './skeletonPrimitives'
+import { TopbarConnection } from './TopbarConnection'
 
 function EditorTopbarSkeleton({ onClose }: { readonly onClose: () => void }) {
   return (
@@ -64,6 +65,7 @@ function EditorTopbarSkeleton({ onClose }: { readonly onClose: () => void }) {
         <Icon name="play" size="sm" />
         Run
       </button>
+      <TopbarConnection />
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
 import { CodeSpans } from './CodeSpans'
-import { TopbarConnection } from './TopbarConnection'
 
 type GateView = Extract<RuntimeGateScreenView, { kind: 'gate' }>
 type GateAction = NonNullable<GateView['action']>
@@ -31,7 +30,6 @@ export function RuntimeGate({
       <div className="hd-topbar">
         <span className="caption hd-faint">{view.topbar}</span>
         <span className="hd-topbar__spacer" />
-        <TopbarConnection />
       </div>
       <div className={gateClass}>
         <h1 ref={headingRef} tabIndex={-1} className="display">

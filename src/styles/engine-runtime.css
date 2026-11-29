@@ -3,7 +3,9 @@
    - `.hd-sidebar__scroll>.hd-ev-note` → `.hw-sidebar-scroll .hd-ev-note` (Web nest)
    - `.hd-m04-gate.hd-ev-gate [role="status"]` → `.hd-m04-gate.hd-ev-gate .hd-m04-gate__status`
      (and its `code`, and `:empty`) — StatusRegion is the sole live region
-   - `.hd-nav-item.hd-ev-attention` omitted (parked store-unusable gate) */
+   - `.hd-nav-item.hd-ev-attention` omitted (parked store-unusable gate)
+   - `.hd-ev-tip[hidden]{display:none}` — hd-bundle `.hd-tooltip{display:inline-flex}`
+     otherwise overrides the UA `[hidden]{display:none}` */
 
 /* Detail rows: a small label over a monospace value, as the Mac task store panel draws them. */
 .hd-ev-details{display:flex;flex-direction:column;gap:var(--space-3)}
@@ -26,3 +28,6 @@
 .hd-ev-conn{position:relative;display:flex;align-items:center;padding:0 var(--space-2)}
 .hd-ev-dot{width:8px;height:8px;border-radius:var(--radius-full);background:var(--danger);flex:none}
 .hd-ev-tip{position:absolute;top:calc(100% + 4px);right:var(--space-2);z-index:5;white-space:nowrap}
+.hd-ev-tip[hidden]{display:none}
+/* Transparent hover bridge over the 4px gap so the pointer can reach the tip. */
+.hd-ev-tip::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:4px}

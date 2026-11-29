@@ -888,8 +888,12 @@ grant approvals, answer questions, or touch the task store.
   updating/update_failed). Dot hidden under any gate. Collapsed rail does not
   draw the note (dot still can). StatusRegion announces the note once when
   failure appears. Focus recovery only when the disappearing Retry still has
-  focus: ready → first enabled main nav item; updating/update_failed → gate
-  heading.
+  focus: after commit, gate heading if present else first enabled main nav
+  item (so a simultaneous ready transition does not chase a removed heading).
+  Task screen: one dot on the main task topbar only (not the Changes/Events
+  pane chrome). Loading skeletons (task / workflow editor / workflow run /
+  parallel group) also show the dot so a retained failure stays visible while
+  those screens load — inferred placement, same as other main-pane topbars.
 - **Settings specimens:** `settings-runtime-*` (7) and `settings-store-*` (5)
   open Settings → General with the gate ready. Descriptions note specimen
   reachability; store missing/incompatible/interrupted note the parked store
@@ -904,11 +908,13 @@ grant approvals, answer questions, or touch the task store.
   (StatusRegion is the sole live region); Settings glyphs use `aria-hidden`
   instead of the design's role-less `aria-label="In progress"`; connection-dot
   placement on screens other than Needs you waiting is inferred (mechanical
-  last child of every main-pane topbar); collapsed rail omits the refresh note;
-  Settings rows are preview specimens with the gate ready; `hd-ev-gate` added
-  to update_failed and deep_link_held.
+  last child of every main-pane topbar, including loading skeletons; task pane
+  chrome deliberately omits a second dot); collapsed rail omits the refresh
+  note; Settings rows are preview specimens with the gate ready; `hd-ev-gate`
+  added to update_failed and deep_link_held.
 - CSS port of `engine-runtime.css` with documented exceptions (scroll nest,
-  status selector, omitted attention nav).
+  status selector, omitted attention nav, `.hd-ev-tip[hidden]{display:none}`
+  so hd-bundle `.hd-tooltip{display:inline-flex}` cannot override UA hidden).
 
 ## Harness runtime gate (2026-11-24)
 

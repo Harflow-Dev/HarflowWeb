@@ -12,6 +12,7 @@ import {
   SkelStatus,
   SkelToolRow,
 } from './skeletonPrimitives'
+import { TopbarConnection } from './TopbarConnection'
 
 function RunTopbarSkeleton({ actions }: { readonly actions: ReactNode }) {
   return (
@@ -23,6 +24,7 @@ function RunTopbarSkeleton({ actions }: { readonly actions: ReactNode }) {
       </span>
       <span className="hd-topbar__spacer" />
       {actions}
+      <TopbarConnection />
     </div>
   )
 }
@@ -237,6 +239,7 @@ export function ParallelGroupLoadingPage({
         >
           Cancel all
         </button>
+        <TopbarConnection />
       </div>
       <LanesSkeleton count={laneCount} />
     </div>

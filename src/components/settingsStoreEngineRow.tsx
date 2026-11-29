@@ -17,6 +17,7 @@ export function SettingsStoreEngineRow({
   readonly onUnavailable: (label: string) => void
 }) {
   const disabled = view.disabled
+  const label = view.actionLabel
   return (
     <>
       <div
@@ -33,17 +34,17 @@ export function SettingsStoreEngineRow({
             <span className="hd-form-row__hint">{view.detail}</span>
           ) : null}
         </div>
-        {view.actionLabel !== null ? (
+        {label !== null ? (
           <button
             type="button"
             className="hd-btn hd-btn--secondary"
             disabled={disabled}
             onClick={() => {
               if (disabled) return
-              onUnavailable(view.actionLabel!)
+              onUnavailable(label)
             }}
           >
-            {view.actionLabel}
+            {label}
           </button>
         ) : null}
       </div>

@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   createMockEngine,
+  SLOT_RELEASE_TASK_ID,
   WORK_REFRESH_FAILED_MESSAGE,
 } from '../adapters/mock'
 import { populatedSidebar } from '../adapters/mock/fixtures'
@@ -125,6 +126,39 @@ describe('Engine app-states gates', () => {
       }),
     ).toBeTruthy()
   })
+
+  it.each([
+    {
+      id: 'app-states-contract-refused',
+      title: RUNTIME_GATE_TITLE.contract_refused,
+    },
+    {
+      id: 'app-states-capability-missing',
+      title: RUNTIME_GATE_TITLE.capability_missing,
+    },
+  ] as const)(
+    '$id Retry rechecks then returns the same refusal with focus on the heading',
+    async ({ id, title }) => {
+      await openScenario(id)
+      expect(await screen.findByRole('heading', { name: title })).toBeTruthy()
+      act(() => {
+        fireEvent.click(
+          screen.getByRole('button', { name: RUNTIME_GATE_ACTION_RETRY }),
+        )
+      })
+      expect(
+        screen.getByRole('heading', { name: RUNTIME_GATE_TITLE.checking }),
+      ).toBeTruthy()
+      await act(async () => {
+        await flushMicrotasks()
+      })
+      const heading = await screen.findByRole('heading', { name: title })
+      expect(
+        screen.getByRole('button', { name: RUNTIME_GATE_ACTION_RETRY }),
+      ).not.toBeDisabled()
+      expect(heading).toHaveFocus()
+    },
+  )
 })
 
 describe('Engine call failure chrome', () => {
@@ -188,6 +222,22 @@ describe('Engine call failure chrome', () => {
     expect(document.querySelector('.hd-ev-note')).toBeNull()
   })
 
+  it('keeps the connection dot on a loading task screen', async () => {
+    const mock = createMockEngine('task-loading')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      mock.publishContext(contextWithRefreshFailure())
+      presenter.openTask(SLOT_RELEASE_TASK_ID)
+      await flushMicrotasks()
+    })
+    expect(
+      await screen.findByRole('img', { name: 'Harflow runtime error' }),
+    ).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Loading Task' })).toBeTruthy()
+  })
+
   it('tip opens on focus/hover and Escape dismisses', async () => {
     const user = userEvent.setup()
     await openScenario('app-states-engine-call-failed')
@@ -202,17 +252,22 @@ describe('Engine call failure chrome', () => {
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute(
       'hidden',
     )
+    // Escape sticks until both focus and hover have ended.
+    act(() => {
+      conn.blur()
+    })
     fireEvent.mouseEnter(conn)
     expect(screen.getByRole('tooltip')).not.toHaveAttribute('hidden')
     fireEvent.mouseLeave(conn)
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute(
       'hidden',
     )
-    // focus() is a no-op when already focused; blur first so onFocus runs.
     act(() => {
-      conn.blur()
       conn.focus()
     })
+    expect(screen.getByRole('tooltip')).not.toHaveAttribute('hidden')
+    // Mouse-leave must not hide the tip while the trigger still has focus.
+    fireEvent.mouseLeave(conn)
     expect(screen.getByRole('tooltip')).not.toHaveAttribute('hidden')
   })
 
@@ -272,6 +327,39 @@ describe('Work-refresh focus recovery (fold 5)', () => {
     expect(
       screen.getByRole('heading', { name: RUNTIME_GATE_TITLE.update_failed }),
     ).toHaveFocus()
+  })
+
+  it('focuses nav when failure clears and the gate goes ready together', async () => {
+    const mock = createMockEngine('populated')
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await act(async () => {
+      await flushMicrotasks()
+      mock.publishContext(contextWithRefreshFailure())
+      mock.publishRuntimeGate(runtimeGateUpdateFailedLoad())
+      await flushMicrotasks()
+    })
+    const sidebar = screen.getByRole('complementary', { name: 'Sidebar' })
+    const retry = within(sidebar).getByRole('button', { name: 'Retry' })
+    retry.focus()
+    await act(async () => {
+      mock.publishContext(
+        readyContext({
+          ...populatedSidebar(),
+          refreshFailure: null,
+        }),
+      )
+      mock.publishRuntimeGate({ kind: 'ready' })
+      await flushMicrotasks()
+    })
+    await waitFor(() => {
+      expect(sidebar.querySelector('.hd-ev-note')).toBeNull()
+    })
+    expect(
+      screen.queryByRole('heading', { name: RUNTIME_GATE_TITLE.update_failed }),
+    ).toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getAllByRole('button')[0]).toHaveFocus()
   })
 
   it('does not steal focus from another control', async () => {

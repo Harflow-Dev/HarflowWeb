@@ -9,6 +9,9 @@ import { SettingsGeneral } from './SettingsGeneral'
 import { SettingsHarnesses } from './SettingsHarnesses'
 import { SettingsSectionPanel, SettingsSectionTabs } from './SettingsSectionTabs'
 
+/** Stable id of the page title, the focus target after Settings opens over a gate. */
+export const SETTINGS_TITLE_ID = 'settings-page-title'
+
 type Props = {
   readonly section: SettingsSection
   readonly onSection: (section: SettingsSection) => void
@@ -54,7 +57,12 @@ export function SettingsPage({
         gap: 'var(--space-4)',
       }}
     >
-      <h1 className="hd-page__title" style={{ flex: 'none' }}>
+      <h1
+        id={SETTINGS_TITLE_ID}
+        tabIndex={-1}
+        className="hd-page__title"
+        style={{ flex: 'none' }}
+      >
         Settings
       </h1>
       <SettingsSectionTabs section={section} onSection={onSection} />

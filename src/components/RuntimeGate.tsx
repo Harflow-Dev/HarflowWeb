@@ -1,13 +1,23 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
+import type { RuntimeGateDetailRow } from '../presentation/runtimeGateFieldsShared'
 import { CodeSpans } from './CodeSpans'
 
-type GateView = Extract<RuntimeGateScreenView, { kind: 'gate' }>
-type GateAction = NonNullable<GateView['action']>
+/** Shared main-pane gate chrome (runtime gates and store gate). */
+export type MainGatePaneView = {
+  readonly topbar: string
+  readonly title: string
+  readonly body: string
+  readonly status: string | null
+  readonly statusIsFailure: boolean
+  readonly actionLabel: string | null
+  readonly actionDisabled: boolean
+  readonly rows: readonly RuntimeGateDetailRow[]
+  readonly engineStyle: boolean
+}
 
 type Props = {
-  readonly view: GateView
-  readonly onAction: (action: GateAction) => void
+  readonly view: MainGatePaneView
+  readonly onAction: () => void
   /** Incremented after an action so focus moves to the heading. */
   readonly focusHeadingNonce?: number
 }
@@ -64,7 +74,7 @@ function useGateHeadingFocus(
 function GateRows({
   rows,
 }: {
-  readonly rows: GateView['rows']
+  readonly rows: MainGatePaneView['rows']
 }) {
   if (rows.length === 0) return null
   return (
@@ -72,14 +82,16 @@ function GateRows({
       {rows.map((row) => (
         <div key={`${row.label}:${row.value}`} className="hd-ev-detail">
           <span className="caption hd-faint">{row.label}</span>
-          <span className="hd-ev-mono">{row.value}</span>
+          <span className="hd-ev-mono">
+            <CodeSpans text={row.value} />
+          </span>
         </div>
       ))}
     </div>
   )
 }
 
-function GateStatus({ view }: { readonly view: GateView }) {
+function GateStatus({ view }: { readonly view: MainGatePaneView }) {
   if (view.status === null) return null
   return (
     <div
@@ -97,10 +109,10 @@ function GateActionButton({
   view,
   onAction,
 }: {
-  readonly view: GateView
-  readonly onAction: (action: GateAction) => void
+  readonly view: MainGatePaneView
+  readonly onAction: () => void
 }) {
-  if (view.actionLabel === null || view.action === null) return null
+  if (view.actionLabel === null) return null
   return (
     <div className="hd-m04-actions">
       <button
@@ -108,9 +120,7 @@ function GateActionButton({
         className="hd-btn hd-btn--secondary hd-btn--sm"
         disabled={view.actionDisabled}
         onClick={() => {
-          if (!view.actionDisabled && view.action !== null) {
-            onAction(view.action)
-          }
+          if (!view.actionDisabled) onAction()
         }}
       >
         {view.actionLabel}

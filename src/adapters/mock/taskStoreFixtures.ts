@@ -43,13 +43,14 @@ export function incompatibleTaskStoreLoad(): TaskStoreLoad {
   }
 }
 
-/** Design store-unusable specimen (foreign_store). */
+/** Design store-unusable specimen (foreign_store, Design 09fd1d6). */
 export function storeUnusableTaskStoreLoad(): TaskStoreLoad {
   return {
     kind: 'ready',
     fact: {
       kind: 'incompatible',
-      message: 'Unmarked state root contains data',
+      message:
+        'Unsupported state root: foreign store marker; inspect state or select a fresh state root',
       stateRoot: STATE_ROOT,
       reason: 'foreign_store',
     },

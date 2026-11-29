@@ -50,6 +50,14 @@ type Props = {
   readonly runtimeGateSidebar?: RuntimeGateSidebarMode
   /** Nav items and task rows ignored under a gate (aria-disabled). */
   readonly navigationDisabled?: boolean
+  /**
+   * Footer / rail Settings ignored under a runtime gate. Stays enabled under
+   * the store gate so Settings can open over it.
+   */
+  readonly settingsNavigationDisabled?: boolean
+  /** First main-nav attention item for an unusable task store. */
+  readonly storeAttentionVisible?: boolean
+  readonly onStoreAttention?: (() => void) | undefined
   /** Work-refresh failure note; not drawn on the collapsed rail. */
   readonly refreshNote?: SidebarRefreshNoteModel | null
 }
@@ -77,6 +85,9 @@ export function Sidebar({
   showPendingLaunches = false,
   runtimeGateSidebar = 'hidden',
   navigationDisabled = false,
+  settingsNavigationDisabled = false,
+  storeAttentionVisible = false,
+  onStoreAttention,
   refreshNote = null,
 }: Props) {
   const runningCount = sidebar?.running.length ?? 0
@@ -106,6 +117,7 @@ export function Sidebar({
         navItems={navItems}
         runtimeGateSidebar={runtimeGateSidebar}
         navigationDisabled={navigationDisabled}
+        settingsNavigationDisabled={settingsNavigationDisabled}
       />
     )
   }
@@ -137,6 +149,9 @@ export function Sidebar({
       onUnavailable={onUnavailable}
       onRetryOlder={onRetryOlderRecentWork ?? null}
       navigationDisabled={navigationDisabled}
+      settingsNavigationDisabled={settingsNavigationDisabled}
+      storeAttentionVisible={storeAttentionVisible}
+      onStoreAttention={onStoreAttention}
       refreshNote={refreshNote}
     />
   )

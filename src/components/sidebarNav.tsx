@@ -108,6 +108,7 @@ export function CollapsedRail({
   navItems = NAV,
   runtimeGateSidebar = 'hidden',
   navigationDisabled = false,
+  settingsNavigationDisabled = false,
 }: {
   appearance: Appearance
   activeRoute: AppRoute
@@ -121,6 +122,7 @@ export function CollapsedRail({
   /** When gate_line, hide nav items and the Running count (design). */
   runtimeGateSidebar?: RuntimeGateSidebarMode
   navigationDisabled?: boolean
+  settingsNavigationDisabled?: boolean
 }) {
   const gateLine = runtimeGateSidebar === 'gate_line'
   return (
@@ -183,10 +185,10 @@ export function CollapsedRail({
           }
           aria-label="Settings"
           aria-current={activeRoute === 'settings' ? 'page' : undefined}
-          aria-disabled={navigationDisabled || undefined}
+          aria-disabled={settingsNavigationDisabled || undefined}
           title="Settings"
           onClick={() => {
-            if (navigationDisabled) return
+            if (settingsNavigationDisabled) return
             onNavigate('settings')
           }}
         >

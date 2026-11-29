@@ -24,9 +24,11 @@ const SETTINGS_SEED = {
 }
 
 const SPECIMEN =
-  'specimen: in the app a non-ready runtime shows the gate; whether Settings stays reachable is an open owner question'
-const PARKED_STORE =
-  'In the app this would come with the parked store-unusable gate.'
+  'specimen: in the app a non-ready runtime shows the gate; Settings under a runtime gate waits for Design 1b40c25 + owner approval'
+const STORE_OVER_GATE =
+  'Raises the store gate with Settings open over it.'
+const STORE_NO_GATE =
+  'No store gate (compatible / missing / inspecting / inspect_failed without a prior refusal).'
 
 /**
  * Approved Settings → General runtime/store row specimens (Design be5c743).
@@ -105,7 +107,7 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'settings-store-inspecting',
     label: 'Settings · Task store inspecting',
-    description: `Approved settings/store-inspecting (Design be5c743). ${SPECIMEN}`,
+    description: `Approved settings/store-inspecting (Design be5c743). ${STORE_NO_GATE}`,
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
@@ -116,7 +118,7 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'settings-store-missing',
     label: 'Settings · Task store not created',
-    description: `Approved settings/store-missing (Design be5c743). ${PARKED_STORE}`,
+    description: `Approved settings/store-missing (Design be5c743). ${STORE_NO_GATE}`,
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
@@ -127,7 +129,7 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'settings-store-incompatible',
     label: 'Settings · Task store incompatible',
-    description: `Approved settings/store-incompatible (Design be5c743). ${PARKED_STORE}`,
+    description: `Approved settings/store-incompatible (Design be5c743). ${STORE_OVER_GATE}`,
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
@@ -138,7 +140,7 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'settings-store-interrupted',
     label: 'Settings · Task store recovery interrupted',
-    description: `Approved settings/store-interrupted (Design be5c743). ${PARKED_STORE}`,
+    description: `Approved settings/store-interrupted (Design be5c743). ${STORE_OVER_GATE}`,
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,
@@ -149,7 +151,7 @@ export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'settings-store-inspect-failed',
     label: 'Settings · Task store inspection failed',
-    description: `Approved settings/store-inspect-failed (Design be5c743). ${SPECIMEN}`,
+    description: `Approved settings/store-inspect-failed (Design be5c743). ${STORE_NO_GATE}`,
     context: readyContext(),
     startOutcome: accepted,
     holdStart: false,

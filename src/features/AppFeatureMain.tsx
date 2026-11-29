@@ -2,15 +2,16 @@ import type { AppPresenter, AppScreenState } from '../presentation'
 import type { SidebarData } from '../model'
 import type { NewTaskScreenState } from '../presentation/screenState'
 import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
-import { storeGateShows } from '../presentation/storeGate'
+import type { StoreGateScreenView } from '../presentation/storeGateView'
+import { AppFeatureSettingsMain } from './AppFeatureSettingsMain'
 import { NeedsYouMain } from './NeedsYouMain'
 import { NewTaskMain } from './NewTaskMain'
 import { ParallelGroupMain } from './ParallelGroupMain'
 import { PendingLaunchesMain } from './PendingLaunchesMain'
 import { ResourcesMain } from './ResourcesMain'
 import { RuntimeGateMain } from './RuntimeGateMain'
-import { SettingsMain } from './SettingsMain'
 import { StatisticsMain } from './StatisticsMain'
+import { StoreGateMain } from './StoreGateMain'
 import { TaskMainHost } from './TaskMainHost'
 import { WorkflowRunMain } from './WorkflowRunMain'
 import { WorkflowsMain } from './WorkflowsMain'
@@ -30,9 +31,16 @@ type Props = {
   readonly mainElement: HTMLElement | null
   readonly ephemeral: Ephemeral
   readonly runtimeGateView: RuntimeGateScreenView
+  readonly storeGateView: StoreGateScreenView
+  readonly storeGateFocusPending: boolean
+  readonly onStoreGateFocusConsumed: () => void
+  readonly onOpenSettingsFromGate: () => void
 }
 
-/** Route body inside `.hd-main` for the exploratory app shell. */
+/**
+ * Route body inside `.hd-main`. Order (rev 3 rule 1): runtime gate > Settings
+ * when settingsOverGate > store gate > ordinary route.
+ */
 export function AppFeatureMain({
   state,
   presenter,
@@ -41,37 +49,67 @@ export function AppFeatureMain({
   mainElement,
   ephemeral,
   runtimeGateView,
+  storeGateView,
+  storeGateFocusPending,
+  onStoreGateFocusConsumed,
+  onOpenSettingsFromGate,
 }: Props) {
   if (runtimeGateView.kind === 'gate') {
     return (
       <RuntimeGateMain view={runtimeGateView} presenter={presenter} />
     )
   }
-  // Stage 1: Settings over store gate (store gate chrome arrives in stage 2).
-  const showSettings =
-    state.settingsOverGate ||
-    (state.route === 'settings' &&
-      !storeGateShows(state.runtimeGate, state.taskStore))
-  if (showSettings) {
+  if (state.settingsOverGate || state.route === 'settings') {
+    // settingsOverGate alone decides Settings while the store gate shows;
+    // ordinary Settings only when no store gate (caller hides store then).
+    if (state.settingsOverGate || storeGateView.kind !== 'gate') {
+      return (
+        <AppFeatureSettingsMain
+          state={state}
+          presenter={presenter}
+          appearance={newTask.appearance}
+          ephemeral={ephemeral}
+        />
+      )
+    }
+  }
+  if (storeGateView.kind === 'gate') {
     return (
-      <SettingsMain
-        section={state.settingsSection}
-        onSection={(section) => presenter.selectSettingsSection(section)}
-        appearance={newTask.appearance}
-        onAppearance={(appearance) => presenter.setAppearance(appearance)}
-        onUnavailable={(label) =>
-          ephemeral.show({ kind: 'unavailable', text: label })
-        }
-        general={state.settingsGeneral.load}
-        taskStore={state.taskStore.load}
-        inspectInFlight={state.taskStore.inspectInFlight}
-        onInspectTaskStore={() => presenter.inspectTaskStore()}
-        harnesses={state.harnesses.load}
-        expandedHarnessId={state.harnesses.expandedId}
-        onExpandHarness={(id) => presenter.setExpandedHarness(id)}
+      <StoreGateMain
+        view={storeGateView}
+        onOpenSettings={onOpenSettingsFromGate}
+        focusPending={storeGateFocusPending}
+        onFocusConsumed={onStoreGateFocusConsumed}
       />
     )
   }
+  return (
+    <AppFeatureRouteMain
+      state={state}
+      presenter={presenter}
+      newTask={newTask}
+      sidebar={sidebar}
+      mainElement={mainElement}
+      ephemeral={ephemeral}
+    />
+  )
+}
+
+function AppFeatureRouteMain({
+  state,
+  presenter,
+  newTask,
+  sidebar,
+  mainElement,
+  ephemeral,
+}: {
+  readonly state: AppScreenState
+  readonly presenter: AppPresenter
+  readonly newTask: NewTaskScreenState
+  readonly sidebar: SidebarData | null
+  readonly mainElement: HTMLElement | null
+  readonly ephemeral: Ephemeral
+}) {
   if (state.route === 'parallel-group') {
     return (
       <ParallelGroupMain state={state.parallelGroup} presenter={presenter} />

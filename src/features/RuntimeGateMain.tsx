@@ -8,16 +8,13 @@ type Props = {
   readonly presenter: AppPresenter
 }
 
-type GateAction = NonNullable<
-  Extract<RuntimeGateScreenView, { kind: 'gate' }>['action']
->
-
 /** Main-pane body while a managed-runtime gate replaces the route screen. */
 export function RuntimeGateMain({ view, presenter }: Props) {
   const [focusHeadingNonce, setFocusHeadingNonce] = useState(0)
 
-  function handleAction(action: GateAction): void {
-    presenter.runRuntimeGateAction(action)
+  function handleAction(): void {
+    if (view.action === null) return
+    presenter.runRuntimeGateAction(view.action)
     setFocusHeadingNonce((n) => n + 1)
   }
 

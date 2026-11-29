@@ -9,6 +9,10 @@ import { waitingNeedsYouLoad } from './needsYouFixtures'
 import { accepted, base, readyContext } from './scenarioBase'
 import type { ScenarioDefinition } from './scenarios'
 import {
+  interruptedTaskStoreLoad,
+  storeUnusableTaskStoreLoad,
+} from './taskStoreFixtures'
+import {
   contextWithRefreshFailure,
   timedOutWorkRefreshContext,
 } from './workRefreshFixtures'
@@ -142,5 +146,36 @@ export const ENGINE_STATES_SCENARIOS: readonly ScenarioDefinition[] = [
     holdStart: false,
     runtimeGate: runtimeGateDeepLinkHeldLoad(),
     seed: { frame: 'minimum', openTaskId: RUNTIME_GATE_HELD_TASK_ID },
+  }),
+  base({
+    id: 'app-states-store-unusable',
+    label: 'Task store needs attention',
+    description:
+      'Approved app-states/store-unusable (Design 09fd1d6). Runtime ready; store incompatible; populated sidebar.',
+    context: readyContext(),
+    startOutcome: accepted,
+    holdStart: false,
+    taskStore: storeUnusableTaskStoreLoad(),
+  }),
+  base({
+    id: 'app-states-store-unusable-minimum',
+    label: 'Task store needs attention · minimum',
+    description:
+      'Approved app-states/store-unusable-minimum (Design 09fd1d6).',
+    context: readyContext(),
+    startOutcome: accepted,
+    holdStart: false,
+    taskStore: storeUnusableTaskStoreLoad(),
+    seed: { frame: 'minimum' },
+  }),
+  base({
+    id: 'app-states-store-interrupted',
+    label: 'Recovery was interrupted',
+    description:
+      'Derived (undrawn) state: runtime ready with an interrupted task store. Title from the Mac StoreAttention; not a Design specimen.',
+    context: readyContext(),
+    startOutcome: accepted,
+    holdStart: false,
+    taskStore: interruptedTaskStoreLoad(),
   }),
 ]

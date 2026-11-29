@@ -46,6 +46,9 @@ type Props = {
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
   readonly navigationDisabled?: boolean
+  readonly settingsNavigationDisabled?: boolean
+  readonly storeAttentionVisible?: boolean
+  readonly onStoreAttention?: (() => void) | undefined
   readonly refreshNote?: SidebarRefreshNoteModel | null
 }
 
@@ -82,6 +85,8 @@ export function ExpandedSidebar(props: Props) {
           onUnavailable={props.onUnavailable}
           onRetryOlder={props.onRetryOlder}
           navigationDisabled={props.navigationDisabled === true}
+          storeAttentionVisible={props.storeAttentionVisible === true}
+          onStoreAttention={props.onStoreAttention}
           refreshNote={props.refreshNote ?? null}
         />
       </div>
@@ -90,7 +95,7 @@ export function ExpandedSidebar(props: Props) {
         appearance={props.appearance}
         onNavigate={props.onNavigate}
         onAppearance={props.onAppearance}
-        navigationDisabled={props.navigationDisabled === true}
+        navigationDisabled={props.settingsNavigationDisabled === true}
       />
     </aside>
   )

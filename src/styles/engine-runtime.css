@@ -1,9 +1,11 @@
 /* Engine and runtime states (states-engine-runtime.js). Tokens only, so light and dark follow the theme.
-   Ported from HarflowDesign be5c743 v2/styles/engine-runtime.css with Web exceptions:
+   Ported from HarflowDesign be5c743 / 09fd1d6 v2/styles/engine-runtime.css with Web exceptions:
    - `.hd-sidebar__scroll>.hd-ev-note` → `.hw-sidebar-scroll .hd-ev-note` (Web nest)
    - `.hd-m04-gate.hd-ev-gate [role="status"]` → `.hd-m04-gate.hd-ev-gate .hd-m04-gate__status`
      (and its `code`, and `:empty`) — StatusRegion is the sole live region
-   - `.hd-nav-item.hd-ev-attention` omitted (parked store-unusable gate)
+   - `.hd-nav-item.hd-ev-attention` ported for the store gate; only
+     `appearance` is reset on the `<button>`. Font and colour come from the
+     bundle's zero-specificity button reset, as for the other nav buttons
    - `.hd-ev-tip[hidden]{display:none}` — hd-bundle `.hd-tooltip{display:inline-flex}`
      otherwise overrides the UA `[hidden]{display:none}` */
 
@@ -23,6 +25,10 @@
 .hd-ev-note{display:flex;align-items:center;gap:var(--space-2);margin:0 var(--space-2) var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--danger-subtle);font-size:13px;line-height:18px;color:var(--text)}
 .hd-ev-note>span{flex:1;min-width:0}
 .hw-sidebar-scroll .hd-ev-note{margin-top:var(--space-1)}
+
+/* Sidebar link of an unusable task store (Design app-states/store-unusable). */
+.hd-nav-item.hd-ev-attention .hd-i{color:var(--warning)}
+button.hd-nav-item.hd-ev-attention{appearance:none;-webkit-appearance:none}
 
 /* Title bar connection dot and its help tag, drawn open. */
 .hd-ev-conn{position:relative;display:flex;align-items:center;padding:0 var(--space-2)}

@@ -1,8 +1,8 @@
-import type { TaskStoreFact } from '../model'
 import type { RuntimeGateDetailRow } from './runtimeGateFieldsShared'
-import type { TaskStoreRefusalFact, TaskStoreScreenState } from './taskStoreState'
-import { storeAttentionShows, storeGateShows } from './storeGate'
 import type { RuntimeGateScreenState } from './runtimeGateState'
+import { stripCodeSpanMarks } from './splitCodeSpans'
+import { storeAttentionShows, storeGateShows } from './storeGate'
+import type { TaskStoreRefusalFact, TaskStoreScreenState } from './taskStoreState'
 
 export type StoreGateScreenView =
   | { readonly kind: 'hidden' }
@@ -21,10 +21,15 @@ export type StoreGateChrome = {
   readonly attentionVisible: boolean
   readonly settingsOverGate: boolean
   /**
-   * Nav items: false when settingsOverGate (even if store gate shows);
-   * true when store gate without overlay OR runtime gate.
+   * Nav items and task rows: false when settingsOverGate; true under a
+   * runtime gate or the store gate without the overlay.
    */
   readonly navigationDisabled: boolean
+  /**
+   * Footer / rail Settings: disabled only under a runtime gate. Under the
+   * store gate (with or without overlay) Settings stays reachable.
+   */
+  readonly settingsNavigationDisabled: boolean
 }
 
 export function storeGateScreenView(
@@ -56,6 +61,7 @@ export function storeGateChrome(
     settingsOverGate,
     navigationDisabled:
       runtimeGateShowing || (gateShows && !settingsOverGate),
+    settingsNavigationDisabled: runtimeGateShowing,
   }
 }
 
@@ -73,22 +79,17 @@ function storeGateRows(
   ]
 }
 
-/** Announce text for StatusRegion (stage 2). */
+/** Announce text for StatusRegion. */
 export function storeGateAnnounceText(view: StoreGateScreenView): string | null {
   if (view.kind !== 'gate') return null
-  return `${view.title}. ${view.body}`
+  return stripCodeSpanMarks(`${view.title}. ${view.body}`)
 }
 
+/**
+ * Gate kind + title only: the refusal kind changes the title, while sticky
+ * inspecting / inspect_failed keep the gate and must not re-announce it.
+ */
 export function storeGateAnnounceKey(view: StoreGateScreenView): string | null {
   if (view.kind !== 'gate') return null
-  return `${view.stateKind}:${view.title}:${view.body}`
-}
-
-/** Fact kind for announce freshness while sticky through inspecting. */
-export function storeGateStatusKind(
-  store: TaskStoreScreenState,
-): TaskStoreFact['kind'] | null {
-  if (store.retainedRefusal === null) return null
-  if (store.load.kind === 'ready') return store.load.fact.kind
-  return store.retainedRefusal.kind
+  return `${view.stateKind}:${view.title}`
 }

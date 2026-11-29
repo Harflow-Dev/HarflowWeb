@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import type { TaskStoreLoad } from '../model'
+import { initialRuntimeGateState } from './runtimeGateState'
+import {
+  storeGateAnnounceKey,
+  storeGateAnnounceText,
+  storeGateChrome,
+  storeGateScreenView,
+} from './storeGateView'
+import { initialTaskStoreState, type TaskStoreScreenState } from './taskStoreState'
+
+const incompatible: TaskStoreLoad = {
+  kind: 'ready',
+  fact: {
+    kind: 'incompatible',
+    message: 'Unsupported state root: foreign store marker',
+    stateRoot: '/tmp/state',
+    reason: 'foreign_store',
+  },
+}
+
+function storeWithRefusal(): TaskStoreScreenState {
+  if (incompatible.kind !== 'ready') throw new Error('expected ready')
+  const fact = incompatible.fact
+  if (fact.kind !== 'incompatible') throw new Error('expected incompatible')
+  return {
+    load: incompatible,
+    retainedRefusal: fact,
+    inspectInFlight: false,
+  }
+}
+
+describe('storeGateChrome', () => {
+  it('keeps Settings enabled under the store gate without overlay', () => {
+    const chrome = storeGateChrome(
+      { ...initialRuntimeGateState(), load: { kind: 'ready' }, observationConfirmed: true },
+      storeWithRefusal(),
+      false,
+      false,
+    )
+    expect(chrome.storeGate.kind).toBe('gate')
+    expect(chrome.navigationDisabled).toBe(true)
+    expect(chrome.settingsNavigationDisabled).toBe(false)
+    expect(chrome.attentionVisible).toBe(true)
+  })
+
+  it('disables Settings only under a runtime gate', () => {
+    const chrome = storeGateChrome(
+      {
+        ...initialRuntimeGateState(),
+        load: {
+          kind: 'gate',
+          state: { kind: 'install_required' },
+        },
+        observationConfirmed: true,
+      },
+      initialTaskStoreState(),
+      false,
+      true,
+    )
+    expect(chrome.settingsNavigationDisabled).toBe(true)
+    expect(chrome.navigationDisabled).toBe(true)
+  })
+
+  it('drops nav disabled while settingsOverGate', () => {
+    const chrome = storeGateChrome(
+      { ...initialRuntimeGateState(), load: { kind: 'ready' }, observationConfirmed: true },
+      storeWithRefusal(),
+      true,
+      false,
+    )
+    expect(chrome.navigationDisabled).toBe(false)
+    expect(chrome.settingsNavigationDisabled).toBe(false)
+  })
+})
+
+describe('storeGate announce', () => {
+  it('keys on gate kind and title only, so inspecting does not re-announce', () => {
+    const view = storeGateScreenView(storeWithRefusal())
+    expect(storeGateAnnounceText(view)).toContain('Task store needs attention')
+    const key = storeGateAnnounceKey(view)
+    expect(key).toContain('Task store needs attention')
+    const inspecting = storeGateScreenView({
+      ...storeWithRefusal(),
+      load: { kind: 'ready', fact: { kind: 'inspecting' } },
+      inspectInFlight: true,
+    })
+    expect(storeGateAnnounceKey(inspecting)).toBe(key)
+  })
+})

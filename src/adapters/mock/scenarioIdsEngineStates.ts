@@ -1,4 +1,4 @@
-/** Scenario ids for Design be5c743 app-states + harness-runtime minimum twins. */
+/** Scenario ids for Design be5c743 / 09fd1d6 app-states + harness-runtime twins. */
 export type EngineStatesScenarioId =
   | 'app-states-contract-refused'
   | 'app-states-contract-refused-minimum'
@@ -10,3 +10,6 @@ export type EngineStatesScenarioId =
   | 'app-states-engine-call-timed-out-minimum'
   | 'harness-runtime-update-failed-minimum'
   | 'harness-runtime-deep-link-held-minimum'
+  | 'app-states-store-unusable'
+  | 'app-states-store-unusable-minimum'
+  | 'app-states-store-interrupted'

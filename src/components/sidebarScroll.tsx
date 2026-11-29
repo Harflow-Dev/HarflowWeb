@@ -13,6 +13,7 @@ import {
   SidebarRefreshNote,
   type SidebarRefreshNoteModel,
 } from './SidebarRefreshNote'
+import { SidebarStoreAttention } from './SidebarStoreAttention'
 import { ExpandedNavItem } from './sidebarNav'
 import { NAV } from './sidebarNavConfig'
 import { TaskSection } from './sidebarSections'
@@ -46,6 +47,8 @@ type Props = {
   readonly onUnavailable: (label: string) => void
   readonly onRetryOlder: (() => void) | null
   readonly navigationDisabled?: boolean
+  readonly storeAttentionVisible?: boolean
+  readonly onStoreAttention?: (() => void) | undefined
   /** Work-refresh failure note between nav and Running; null when hidden. */
   readonly refreshNote?: SidebarRefreshNoteModel | null
 }
@@ -74,6 +77,8 @@ export function SidebarScrollBody({
   onUnavailable,
   onRetryOlder,
   navigationDisabled = false,
+  storeAttentionVisible = false,
+  onStoreAttention,
   refreshNote = null,
 }: Props) {
   if (gateLine) {
@@ -84,6 +89,9 @@ export function SidebarScrollBody({
   return (
     <>
       <nav className="hd-nav" aria-label="Main">
+        {storeAttentionVisible && onStoreAttention !== undefined ? (
+          <SidebarStoreAttention onOpen={onStoreAttention} />
+        ) : null}
         {navItems.map((item) => (
           <ExpandedNavItem
             key={item.id}

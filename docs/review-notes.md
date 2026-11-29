@@ -44,13 +44,13 @@ grant approvals, answer questions, or touch the task store.
   `task/topbar-minimum` and `task/pane-overlay`, `task/artifacts-loading` and
   other `task/artifacts-*` (provisional),
   `new-task/centered-loading` (separate first-load path already covered by
-  `new-task-loading`), and the parked `app-states/store-unusable` gate (+ twin).
-  Implemented: `contract-refused`, `capability-missing`, `engine-call-failed`,
-  `engine-call-timed-out` (+ `-minimum` twins), Settings `runtime-*` /
+  `new-task-loading`). Implemented: `contract-refused`, `capability-missing`,
+  `engine-call-failed`, `engine-call-timed-out`, `store-unusable` (+ `-minimum`
+  twins), derived `app-states-store-interrupted`, Settings `runtime-*` /
   `store-*` row specimens, and missing harness-runtime minimum twins for
-  update-failed / deep-link-held (see Engine app states below). The nine
-  approved `harness-runtime/*` main-pane gates remain (see Harness runtime gate).
-  Design retired (2026-11-23): `app-states/setup` →
+  update-failed / deep-link-held (see Engine app states and Task store gate).
+  The nine approved `harness-runtime/*` main-pane gates remain (see Harness
+  runtime gate). Design retired (2026-11-23): `app-states/setup` →
   `harness-runtime/install-required` (Web opens that gate); `app-states/engine-error` →
   `app-states/engine-call-failed` (Web implements `engine-call-failed` as the
   successor of that retired route).
@@ -403,7 +403,8 @@ grant approvals, answer questions, or touch the task store.
   notification settings. The ready row reads “Harflow runtime is ready” with
   detail “MCP registrations are managed separately in Harnesses.” (version
   remains on the runtime fact but is not drawn). “Task store is compatible”
-  stays; Inspect task store remains unavailable. Check for updates and Show
+  stays; Inspect task store calls the mock port (publishes inspecting, then
+  the fact). Check for updates and Show
   backup in Finder are removed from the drawing and from this mock.
   Settings → Harnesses shows fixture install, MCP registration, and
   qualification independently. Unknown does not become “not installed”,
@@ -898,26 +899,64 @@ grant approvals, answer questions, or touch the task store.
   presentational to assistive tech; the message still reaches users through
   `aria-describedby` (accepted).
 - **Settings specimens:** `settings-runtime-*` (7) and `settings-store-*` (5)
-  open Settings → General with the gate ready. Descriptions note specimen
-  reachability; store missing/incompatible/interrupted note the parked store
-  gate. Enabled row buttons report unavailable through StatusRegion.
-- **Parked (owner question — "Task store unusable gate"):**
-  `app-states/store-unusable` (+ twin). Open: (a) may sidebar lists and Needs
-  you keep loading under that gate; (b) may Settings open under a gate, and do
-  its observations / Inspect count as acting on the runtime; (c) ship only the
-  sidebar link "Task store needs attention" in the meantime?
-  `.hd-nav-item.hd-ev-attention` CSS is not ported until then.
+  open Settings → General with the runtime ready. `settings-store-incompatible`
+  and `settings-store-interrupted` raise the store gate with Settings open over
+  it. Other enabled row buttons report unavailable through StatusRegion;
+  Inspect task store calls the port.
 - **Deviations:** no `role=status` on gate status or the sidebar note
   (StatusRegion is the sole live region); Settings glyphs use `aria-hidden`
   instead of the design's role-less `aria-label="In progress"`; connection-dot
   placement on screens other than Needs you waiting is inferred (mechanical
   last child of every main-pane topbar, including loading skeletons; task pane
   chrome deliberately omits a second dot); collapsed rail omits the refresh
-  note; Settings rows are preview specimens with the gate ready; `hd-ev-gate`
+  note; the Settings runtime row is a preview specimen with the gate ready and
+  the store row comes from TaskStoreSession; `hd-ev-gate`
   added to update_failed and deep_link_held.
 - CSS port of `engine-runtime.css` with documented exceptions (scroll nest,
-  status selector, omitted attention nav, `.hd-ev-tip[hidden]{display:none}`
+  status selector, attention nav (button appearance reset only), `.hd-ev-tip[hidden]{display:none}`
   so hd-bundle `.hd-tooltip{display:inline-flex}` cannot override UA hidden).
+
+## Task store gate (2026-11-29)
+
+- Design `09fd1d6` `app-states/store-unusable` (+ twin); Mac evidence
+  `143a8cb4`. Owner decisions the same day: "Yes, follow the Mac" (store gate,
+  Settings reachable under gates) and, after plan review, "Yes, both" — ship the
+  store gate and Settings under the store gate now; Settings under a runtime
+  gate waits for the provisional HarflowDesign drawing `1b40c25` ("Settings
+  over a runtime gate") and owner approval.
+- **Precedence:** any non-ready runtime load (loading, unavailable, every gate
+  state including listing pending/failed, updating, update_failed,
+  deep_link_held, contract_refused, capability_missing) → no store gate, no
+  attention link, store not read. Ready → store gate from the retained refusal.
+  Recorded deviation from the Mac: the Mac checks the store before the contract
+  gate because its store state is passive; the Web reads the store only when
+  the runtime is ready.
+- **Stricter-order consequence:** a broken store that makes the first work
+  listing fail shows "listing failed", not the store gate (owner declined a
+  store read when the first listing fails).
+- **Sticky gate:** while the gate shows, `inspecting` and `inspect_failed` keep
+  it with the last refusal (TaskStoreSession `retainedRefusal`); it clears only
+  on `compatible`, `missing`, or `unknown`. Recorded deviation from the Mac
+  (whose classify drops the gate while inspecting / after a failed inspection);
+  otherwise Inspect would briefly release the gate and start route surfaces.
+- **Settings over the store gate:** gate button, attention button, footer
+  Settings and rail Settings open Settings → General (or leave the section for
+  gear/rail) without changing the underlying route. While the overlay is open,
+  nav / footer / rail drop `aria-disabled` and a click closes the overlay
+  without opening the destination; Settings is `aria-current`. Closing focuses
+  the gate title. Under the store gate without the overlay, footer and rail
+  Settings stay enabled; other nav stays disabled. No rail attention item.
+  Connection dot hidden whenever any gate shows, including the store gate.
+- **Runtime-gate Settings:** deferred to provisional Design `1b40c25`; until
+  approved, Settings stays unreachable under runtime gates exactly as today.
+- **Non-reentrant reconciliation:** one emit loop per session; an emit that
+  arrives mid-pass only marks it dirty and the outermost call repeats with fresh
+  policy until a pass is clean. TaskStoreSession starts first; held / incoming
+  task links are held before work children start and opened once, only when the
+  final policy is unblocked. Dispose ends the loop.
+- **Derived interrupted state:** `app-states-store-interrupted` is labelled
+  derived (undrawn) in its scenario description; title "Recovery was interrupted"
+  from the Mac StoreAttention, not a Design specimen.
 
 ## Harness runtime gate (2026-11-24)
 

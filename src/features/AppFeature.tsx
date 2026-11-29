@@ -27,6 +27,9 @@ import { mainLoadingLabel } from './mainLoadingLabel'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
 import { useRecentWorkSidebar } from './useRecentWorkSidebar'
 import { useRuntimeGateAnnounce } from './useRuntimeGateAnnounce'
+import { useStoreGateAnnounce } from './useStoreGateAnnounce'
+import { useSettingsOverlayFocus } from './useSettingsOverlayFocus'
+import { useStoreGateFocusRequest } from './useStoreGateFocusRequest'
 import { useSystemPrefersDark } from './useSystemPrefersDark'
 import { useWorkRefreshAnnounce } from './useWorkRefreshAnnounce'
 
@@ -63,11 +66,29 @@ export function AppFeature({
   )
   const storeGateShowing = chrome.storeGate.kind === 'gate'
   const gateShowing = runtimeGateShowing || storeGateShowing
+  const storeGateFocus = useStoreGateFocusRequest(
+    storeGateShowing,
+    state.settingsOverGate,
+  )
+  const [settingsFocusNonce, setSettingsFocusNonce] = useState(0)
+  /** While Settings is over the gate, any sidebar row only closes it. */
+  const dismissOverlay = (): boolean => {
+    if (!state.settingsOverGate) return false
+    presenter.closeSettingsOverGate()
+    return true
+  }
+  const openSettingsFromGate = (): void => {
+    presenter.openSettingsOverGate('general')
+    setSettingsFocusNonce((n) => n + 1)
+  }
+  useSettingsOverlayFocus(settingsFocusNonce)
   const dialogOpen = appFeatureDialogOpen(state, gateShowing)
-  useRuntimeGateAnnounce(runtimeGateView, {
-    show: (note) => ephemeral.show(note),
+  const ephemeralBridge = {
+    show: (note: StatusNote) => ephemeral.show(note),
     clearAnnounce: () => ephemeral.clearAnnounce(),
-  })
+  }
+  useRuntimeGateAnnounce(runtimeGateView, ephemeralBridge)
+  useStoreGateAnnounce(chrome.storeGate, runtimeGateShowing, ephemeralBridge)
 
   const resolvedTheme =
     newTask.appearance === 'system'
@@ -139,19 +160,18 @@ export function AppFeature({
             onCollapse={(collapsed) => presenter.setSidebarCollapsed(collapsed)}
             onAppearance={(appearance) => presenter.setAppearance(appearance)}
             onNavigate={(route) => {
-              if (state.settingsOverGate && route !== 'settings') {
-                presenter.closeSettingsOverGate()
-                return
-              }
+              if (route !== 'settings' && dismissOverlay()) return
               presenter.navigate(route)
             }}
             onOpenTask={(taskId) => presenter.openTask(taskId, 'sidebar')}
-            onOpenParallelGroup={(groupId) =>
+            onOpenParallelGroup={(groupId) => {
+              if (dismissOverlay()) return
               presenter.openParallelGroup(groupId)
-            }
-            onUnavailable={(label) =>
+            }}
+            onUnavailable={(label) => {
+              if (dismissOverlay()) return
               ephemeral.show({ kind: 'unavailable', text: label })
-            }
+            }}
             onRetryOlderRecentWork={() => presenter.retryOlderRecentWork()}
             inert={dialogOpen}
             showPendingLaunches={pendingLaunchesNavVisible(
@@ -159,6 +179,9 @@ export function AppFeature({
             )}
             runtimeGateSidebar={runtimeGateSidebar}
             navigationDisabled={chrome.navigationDisabled}
+            settingsNavigationDisabled={chrome.settingsNavigationDisabled}
+            storeAttentionVisible={chrome.attentionVisible}
+            onStoreAttention={openSettingsFromGate}
             refreshNote={refreshNote}
           />
           <main
@@ -180,6 +203,10 @@ export function AppFeature({
               mainElement={mainElement}
               ephemeral={ephemeral}
               runtimeGateView={runtimeGateView}
+              storeGateView={chrome.storeGate}
+              storeGateFocusPending={storeGateFocus.pending}
+              onStoreGateFocusConsumed={storeGateFocus.consume}
+              onOpenSettingsFromGate={openSettingsFromGate}
             />
           </main>
           {!gateShowing && cancelAllOpen ? (

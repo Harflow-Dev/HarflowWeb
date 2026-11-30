@@ -89,6 +89,20 @@ describe('runtimeGateScreenView', () => {
     expect(view.sidebarMode).toBe('gate_line')
   })
 
+  it('keeps cached action controls disabled until a restarted observation confirms', () => {
+    const view = runtimeGateScreenView(
+      gateState(
+        { kind: 'gate', state: { kind: 'install_required' } },
+        false,
+        { observationConfirmed: false },
+      ),
+    )
+    expect(view.kind).toBe('gate')
+    if (view.kind !== 'gate') throw new Error('gate')
+    expect(view.actionLabel).toBe(RUNTIME_GATE_ACTION_INSTALL)
+    expect(view.actionDisabled).toBe(true)
+  })
+
   it('maps update-required with version body and Update runtime', () => {
     const view = runtimeGateScreenView(
       gateState({

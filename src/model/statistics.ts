@@ -78,7 +78,7 @@ export type AgentTimeMetric =
     }
   | { readonly kind: 'unknown' }
 
-export type CostHeadline =
+export type CostHeadline = (
   | {
       readonly kind: 'reported'
       readonly amountUsd: number
@@ -90,6 +90,11 @@ export type CostHeadline =
       readonly caption: string
     }
   | { readonly kind: 'unavailable'; readonly caption: string }
+) & {
+  readonly captionAsProvided?: boolean
+  /** Prevent rejected evidence from becoming recoverable after normalization. */
+  readonly recoveryBlocked?: boolean
+}
 
 export type DailyTaskBucket = {
   readonly dateLabel: string

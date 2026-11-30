@@ -50,9 +50,12 @@ export function runtimeGateScreenView(
   // update_failed / listing-failed). Never inject Retry into progress states.
   const action = fields.action
   const actionLabel = fields.actionLabel
+  const observationOnlyAction = action === 'recheck' ||
+    (load.kind === 'unavailable' && action === 'retry_setup')
   const actionDisabled =
+    !state.observationConfirmed ||
     actionInFlight ||
-    unknownBlocksRetry ||
+    (unknownBlocksRetry && !observationOnlyAction) ||
     (action !== null && load.kind === 'loading')
   return {
     kind: 'gate',

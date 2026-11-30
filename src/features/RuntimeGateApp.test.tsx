@@ -9,6 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createMockEngine,
+  PRELOAD_TASK_ID,
   scenarioById,
   SLOT_RELEASE_TASK_ID,
   type MockEngineControls,
@@ -29,7 +30,7 @@ import { APPROVAL_EXACT_TASK_ID } from '../adapters/mock/taskApprovalFixtures'
 import { applyNewTaskSeed, PreviewShell } from '../composition'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { AppFeature } from './AppFeature'
-import { asTaskId, type ObservationHandle } from '../model'
+import { asObservationId, asTaskId, type ObservationHandle } from '../model'
 import { createAppPresenter } from '../presentation'
 import { PENDING_COPY } from '../presentation/pendingLaunchCopy'
 import {
@@ -97,6 +98,32 @@ describe('Harness runtime gate scenarios', () => {
     expect(
       screen.queryByRole('button', { name: RUNTIME_GATE_ACTION_INSTALL }),
     ).toBeNull()
+  })
+
+  it('suppresses route loading announcements under the runtime gate and restores them when ready', async () => {
+    const mock = createMockEngine('populated')
+    vi.spyOn(mock.engine, 'observeTask').mockImplementation(() => ({
+      id: asObservationId('held-loading-task-observation'),
+      cancel() {},
+    }))
+    const presenter = createAppPresenter(createAppUseCases(mock.engine))
+    render(<AppFeature presenter={presenter} />)
+    await screen.findByRole('complementary', { name: 'Sidebar' })
+
+    act(() => presenter.openTask(PRELOAD_TASK_ID))
+    expect(presenter.getState().task.load.kind).toBe('loading')
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Loading task')
+    })
+
+    act(() => mock.publishRuntimeGate(runtimeGateCheckingLoad()))
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.checking })
+    expect(screen.getByRole('status')).not.toHaveTextContent('Loading task')
+
+    act(() => mock.publishRuntimeGate(runtimeGateReadyLoad()))
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Loading task')
+    })
   })
 
   it('harness-runtime-install-required offers Install runtime', async () => {

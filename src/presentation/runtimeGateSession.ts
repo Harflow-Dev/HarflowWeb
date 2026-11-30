@@ -28,6 +28,9 @@ export class RuntimeGateSession {
   private inFlightAction: RuntimeGateAction | null = null
   /** After accepted, keep the flight until observation moves on. */
   private acceptedAwaitingMove = false
+  private actionOrigin: string | null = null
+  private actionOriginLoad: RuntimeGateLoad | null = null
+  private matchingProgressObserved = false
   private lastGateIdentity: string | null = null
   private disposed = false
   private observation: ObservationHandle | null = null
@@ -62,9 +65,7 @@ export class RuntimeGateSession {
     this.observationEpoch += 1
     const gen = this.observationEpoch
     this.observation?.cancel()
-    this.inFlightActionId = null
-    this.inFlightAction = null
-    this.acceptedAwaitingMove = false
+    // Keep pending actions across observation restarts.
     // Keep lastGateIdentity across restart so an identical first answer does
     // not clear a retained failure / unknown lock.
     // Keep the current load until observation answers. Constructor seeds
@@ -73,7 +74,7 @@ export class RuntimeGateSession {
     this.publish({
       ...this.state,
       observationConfirmed: false,
-      actionInFlight: false,
+      actionInFlight: this.inFlightActionId !== null,
     })
     adoptObservation(
       this.loadRuntimeGate.observe((load) => this.applyLoad(load, gen)),
@@ -89,11 +90,11 @@ export class RuntimeGateSession {
    * Ignored when disposed, while loading (single-flight), or on any other gate.
    */
   recheck(): void {
-    if (this.disposed) return
-    if (this.state.load.kind === 'loading') return
-    if (this.state.load.kind !== 'gate') return
-    const kind = this.state.load.state.kind
-    if (kind !== 'contract_refused' && kind !== 'capability_missing') return
+    if (
+      this.disposed || !this.state.observationConfirmed ||
+      this.inFlightActionId !== null
+    ) return
+    if (offeredOperation(this.state.load) !== 'recheck') return
     this.pendingRecheckBump = true
     this.reobserve()
   }
@@ -104,17 +105,23 @@ export class RuntimeGateSession {
    * gate does not offer the action.
    */
   runAction(action: RuntimeGateAction): void {
-    if (this.disposed || this.inFlightActionId !== null) return
-    if (this.state.unknownBlocksRetry) return
+    if (
+      this.disposed || !this.state.observationConfirmed ||
+      this.inFlightActionId !== null
+    ) return
     if (this.state.load.kind === 'unavailable') {
       if (action !== 'retry_setup') return
       this.reobserve()
       return
     }
+    if (this.state.unknownBlocksRetry) return
     if (!this.actionAllowed(action)) return
     const flightId = ++this.actionFlightId
     this.inFlightActionId = flightId
     this.inFlightAction = action
+    this.actionOrigin = gateIdentity(this.state.load)
+    this.actionOriginLoad = this.state.load
+    this.matchingProgressObserved = false
     this.acceptedAwaitingMove = false
     this.publish({ ...this.state, actionInFlight: true })
     void this.performAction.perform(action).then(
@@ -131,9 +138,7 @@ export class RuntimeGateSession {
     this.disposed = true
     this.observationEpoch += 1
     this.actionFlightId += 1
-    this.inFlightActionId = null
-    this.inFlightAction = null
-    this.acceptedAwaitingMove = false
+    this.clearFlight()
     this.observation?.cancel()
     this.observation = null
   }
@@ -142,20 +147,16 @@ export class RuntimeGateSession {
     this.observationEpoch += 1
     const gen = this.observationEpoch
     this.observation?.cancel()
-    this.inFlightActionId = null
-    this.inFlightAction = null
-    this.acceptedAwaitingMove = false
-    this.lastGateIdentity = null
     const recheckGeneration = this.pendingRecheckBump
       ? this.state.recheckGeneration + 1
       : this.state.recheckGeneration
     this.pendingRecheckBump = false
     this.publish({
       load: { kind: 'loading' },
-      observationConfirmed: this.state.observationConfirmed,
-      actionInFlight: false,
-      retainedStatus: null,
-      unknownBlocksRetry: false,
+      observationConfirmed: false,
+      actionInFlight: this.inFlightActionId !== null,
+      retainedStatus: this.state.retainedStatus,
+      unknownBlocksRetry: this.state.unknownBlocksRetry,
       recheckGeneration,
     })
     adoptObservation(
@@ -168,24 +169,32 @@ export class RuntimeGateSession {
   }
 
   private actionAllowed(action: RuntimeGateAction): boolean {
-    const load = this.state.load
-    if (load.kind !== 'gate') return false
-    return allowedAction(load.state.kind, action, load.state)
+    const operation = offeredOperation(this.state.load)
+    if (operation === 'retry_install' || operation === 'retry_update') {
+      return action === 'retry_setup'
+    }
+    return operation === action
   }
 
   private applyLoad(load: RuntimeGateLoad, gen: number): void {
     if (this.disposed || gen !== this.observationEpoch) return
+    const authoritative = isAuthoritative(load)
     const identity = gateIdentity(load)
     const previous = this.lastGateIdentity
-    this.lastGateIdentity = identity
-    const stateChanged = previous !== null && previous !== identity
-    if (stateChanged) {
-      this.retireFlightOnObservationMove(load)
+    const stateChanged = authoritative && previous !== null && previous !== identity
+    if (authoritative) this.lastGateIdentity = identity
+    if (isActionProgress(load, this.inFlightAction, this.actionOriginLoad)) {
+      this.matchingProgressObserved = true
     }
-    // Retained-outcome clearing follows identity only (item 3). Confirmation
-    // always publishes so AppSession can start children on false→true even
-    // when the ready load is unchanged.
-    const clearRetained = stateChanged || previous === null
+    if (
+      this.acceptedAwaitingMove && (
+        this.actionCompleted(load, true, true) ||
+        this.acceptedActionSuperseded(load, true)
+      )
+    ) {
+      this.clearFlight()
+    }
+    const clearRetained = authoritative && (stateChanged || previous === null)
     this.publish({
       load,
       observationConfirmed: true,
@@ -196,21 +205,48 @@ export class RuntimeGateSession {
     })
   }
 
-  private retireFlightOnObservationMove(next: RuntimeGateLoad): void {
-    // Progress for the in-flight action keeps identity (including after
-    // accepted, until observation moves on).
-    if (isActionProgress(next, this.inFlightAction)) return
-    if (this.acceptedAwaitingMove) {
-      this.inFlightActionId = null
-      this.inFlightAction = null
-      this.acceptedAwaitingMove = false
-      return
-    }
-    // Non-progress state change replaces the flight so a new action can start.
-    if (this.inFlightActionId !== null) {
-      this.inFlightActionId = null
-      this.inFlightAction = null
-    }
+  private actionCompleted(
+    load: RuntimeGateLoad,
+    allowReturn: boolean,
+    confirmed = this.state.observationConfirmed,
+  ): boolean {
+    if (!confirmed) return false
+    if (load.kind === 'ready') return true
+    if (!allowReturn && gateIdentity(load) === this.actionOrigin) return false
+    if (
+      allowReturn && this.matchingProgressObserved &&
+      gateIdentity(load) === this.actionOrigin
+    ) return true
+    if (load.kind !== 'gate') return false
+    const state = load.state
+    const updating = isUpdateAction(this.inFlightAction, this.actionOriginLoad)
+    const terminal = this.inFlightAction === 'retry_listing'
+      ? state.kind === 'listing' && state.phase === 'failed'
+      : (state.kind === (updating ? 'update_failed' : 'failed') ||
+        (state.kind === 'listing' && state.phase === 'failed'))
+    return terminal && (gateIdentity(load) !== this.actionOrigin || this.matchingProgressObserved)
+  }
+
+  /** Acceptance can release the UI for a different operation without proving completion. */
+  private acceptedActionSuperseded(
+    load: RuntimeGateLoad,
+    confirmed = this.state.observationConfirmed,
+  ): boolean {
+    if (!confirmed || load.kind !== 'gate') return false
+    if (gateIdentity(load) === this.actionOrigin) return false
+    const nextOperation = offeredOperation(load)
+    const originOperation = this.actionOriginLoad === null
+      ? null : offeredOperation(this.actionOriginLoad)
+    return nextOperation !== null && nextOperation !== originOperation
+  }
+
+  private clearFlight(): void {
+    this.inFlightActionId = null
+    this.inFlightAction = null
+    this.acceptedAwaitingMove = false
+    this.actionOrigin = null
+    this.actionOriginLoad = null
+    this.matchingProgressObserved = false
   }
 
   private settleAction(
@@ -219,14 +255,25 @@ export class RuntimeGateSession {
   ): void {
     if (this.disposed) return
     if (this.inFlightActionId !== flightId) return
+    if (
+      this.actionCompleted(this.state.load, outcome.kind === 'accepted') ||
+      (outcome.kind === 'accepted' && this.acceptedActionSuperseded(this.state.load))
+    ) {
+      this.clearFlight()
+      this.publish({
+        ...this.state,
+        actionInFlight: false,
+        retainedStatus: null,
+        unknownBlocksRetry: false,
+      })
+      return
+    }
     if (outcome.kind === 'accepted') {
       this.acceptedAwaitingMove = true
       this.publish({ ...this.state, actionInFlight: true })
       return
     }
-    this.inFlightActionId = null
-    this.inFlightAction = null
-    this.acceptedAwaitingMove = false
+    this.clearFlight()
     this.publish({
       ...this.state,
       actionInFlight: false,
@@ -249,31 +296,51 @@ function gateIdentity(load: RuntimeGateLoad): string {
   return JSON.stringify(load.state)
 }
 
+function isAuthoritative(load: RuntimeGateLoad): boolean {
+  return load.kind === 'ready' || (load.kind === 'gate' && load.state.kind !== 'checking')
+}
+
 function isActionProgress(
   load: RuntimeGateLoad,
   action: RuntimeGateAction | null,
+  origin: RuntimeGateLoad | null,
 ): boolean {
   if (load.kind !== 'gate' || action === null) return false
   if (action === 'retry_listing') {
     return load.state.kind === 'listing' && load.state.phase === 'pending'
   }
-  return load.state.kind === 'installing' || load.state.kind === 'updating'
+  const updating = isUpdateAction(action, origin)
+  return load.state.kind === (updating ? 'updating' : 'installing')
 }
 
-function allowedAction(
-  kind: string,
-  action: RuntimeGateAction,
-  state: Extract<RuntimeGateLoad, { kind: 'gate' }>['state'],
+function isUpdateAction(
+  action: RuntimeGateAction | null,
+  origin: RuntimeGateLoad | null,
 ): boolean {
-  if (action === 'install') {
-    return kind === 'install_required' || kind === 'deep_link_held'
+  return action === 'update' || (
+    action === 'retry_setup' && origin?.kind === 'gate' &&
+    origin.state.kind === 'update_failed'
+  )
+}
+
+function offeredOperation(load: RuntimeGateLoad): string | null {
+  if (load.kind !== 'gate') return null
+  switch (load.state.kind) {
+    case 'contract_refused':
+    case 'capability_missing':
+      return 'recheck'
+    case 'install_required':
+    case 'deep_link_held':
+      return 'install'
+    case 'update_required':
+      return 'update'
+    case 'failed':
+      return 'retry_install'
+    case 'update_failed':
+      return 'retry_update'
+    case 'listing':
+      return load.state.phase === 'failed' ? 'retry_listing' : null
+    default:
+      return null
   }
-  if (action === 'update') return kind === 'update_required'
-  if (action === 'retry_setup') {
-    return kind === 'failed' || kind === 'update_failed'
-  }
-  if (action === 'retry_listing') {
-    return kind === 'listing' && state.kind === 'listing' && state.phase === 'failed'
-  }
-  return false
 }

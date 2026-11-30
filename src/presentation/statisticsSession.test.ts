@@ -312,6 +312,7 @@ describe('StatisticsSession', () => {
       kind: 'partial',
       amountUsd: 182.4,
       caption: "as reported by harness; 3 harnesses don't report cost",
+      captionAsProvided: true,
     })
 
     session.selectRange('7d')

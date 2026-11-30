@@ -96,6 +96,7 @@ function observation30d(): StatisticsObservation {
     reportedCost: {
       kind: 'partial',
       amountUsd: 182.4,
+      captionAsProvided: true,
       caption: "as reported by harness; 3 harnesses don't report cost",
     },
     // Overview specimen: cost reported for some harnesses; accounting complete.
@@ -127,6 +128,7 @@ function observation7d(): StatisticsObservation {
     reportedCost: {
       kind: 'partial',
       amountUsd: 42.1,
+      captionAsProvided: true,
       caption: 'as reported by harness; some harnesses do not report cost',
     },
     accountingCoverage: {

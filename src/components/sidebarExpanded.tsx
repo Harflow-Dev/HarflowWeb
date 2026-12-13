@@ -50,6 +50,7 @@ type Props = {
   readonly storeAttentionVisible?: boolean
   readonly onStoreAttention?: (() => void) | undefined
   readonly refreshNote?: SidebarRefreshNoteModel | null
+  readonly onBackToRuntimeSetup?: (() => void) | null
 }
 
 /** Expanded sidebar shell: brand, scroll body, settings foot. */
@@ -88,6 +89,7 @@ export function ExpandedSidebar(props: Props) {
           storeAttentionVisible={props.storeAttentionVisible === true}
           onStoreAttention={props.onStoreAttention}
           refreshNote={props.refreshNote ?? null}
+          onBackToRuntimeSetup={props.onBackToRuntimeSetup ?? null}
         />
       </div>
       <SidebarFoot

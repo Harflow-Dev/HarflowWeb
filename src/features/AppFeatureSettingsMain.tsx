@@ -1,5 +1,6 @@
 import type { AppPresenter, AppScreenState } from '../presentation'
 import type { NewTaskScreenState } from '../presentation/screenState'
+import type { SettingsOverRuntimeGateView } from '../presentation/settingsOverRuntimeGate'
 import { SettingsMain } from './SettingsMain'
 
 type Ephemeral = {
@@ -14,15 +15,27 @@ type Props = {
   readonly presenter: AppPresenter
   readonly appearance: NewTaskScreenState['appearance']
   readonly ephemeral: Ephemeral
+  /**
+   * Settings over a runtime gate (Design `461e10c`): General and the store
+   * row come from the gate state, and Open setup returns to the gate.
+   */
+  readonly overRuntimeGate?: SettingsOverRuntimeGateView | null
+  readonly onBackToRuntimeSetup?: () => void
 }
 
-/** Settings body shared by ordinary Settings and Settings-over-store-gate. */
+/**
+ * Settings body shared by ordinary Settings and Settings over a gate (the
+ * store gate, or a runtime gate with an approved Settings row).
+ */
 export function AppFeatureSettingsMain({
   state,
   presenter,
   appearance,
   ephemeral,
+  overRuntimeGate = null,
+  onBackToRuntimeSetup,
 }: Props) {
+  const runtimeAction = overRuntimeGate?.runtimeAction ?? null
   return (
     <SettingsMain
       section={state.settingsSection}
@@ -32,13 +45,31 @@ export function AppFeatureSettingsMain({
       onUnavailable={(label) =>
         ephemeral.show({ kind: 'unavailable', text: label })
       }
-      general={state.settingsGeneral.load}
-      taskStore={state.taskStore.load}
+      general={overRuntimeGate?.general ?? state.settingsGeneral.load}
+      taskStore={overRuntimeGate?.taskStore ?? state.taskStore.load}
       inspectInFlight={state.taskStore.inspectInFlight}
       onInspectTaskStore={() => presenter.inspectTaskStore()}
       harnesses={state.harnesses.load}
       expandedHarnessId={state.harnesses.expandedId}
       onExpandHarness={(id) => presenter.setExpandedHarness(id)}
+      overRuntimeGate={
+        overRuntimeGate === null
+          ? null
+          : {
+              runtimeAction:
+                runtimeAction === null
+                  ? null
+                  : {
+                      disabled: runtimeAction.disabled,
+                      run: () =>
+                        presenter.runRuntimeGateAction(runtimeAction.action),
+                    },
+              onOpenSetup: () =>
+                onBackToRuntimeSetup !== undefined
+                  ? onBackToRuntimeSetup()
+                  : presenter.closeSettingsOverGate(),
+            }
+      }
     />
   )
 }

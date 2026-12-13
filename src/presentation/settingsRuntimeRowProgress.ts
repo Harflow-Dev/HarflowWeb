@@ -27,7 +27,9 @@ export function settingsRuntimeProgressRow(
     case 'install_required':
       return actioned(
         'Prepare Harflow',
-        `Install the components Harflow needs to run. Required runtime: ${runtime.requiredVersion}.`,
+        runtime.requiredVersion === null
+          ? 'Install the components Harflow needs to run.'
+          : `Install the components Harflow needs to run. Required runtime: ${runtime.requiredVersion}.`,
         'Install required components',
       )
     case 'update_required':

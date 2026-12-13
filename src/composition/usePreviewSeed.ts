@@ -30,6 +30,12 @@ function previewSeedReady(
   state: AppScreenState,
   seed: NewTaskScenarioSeed,
 ): boolean {
-  if (state.newTask.context.kind !== 'ready') return false
+  // Settings over a runtime gate reads no work context behind the gate.
+  if (
+    state.newTask.context.kind !== 'ready' &&
+    seed.applyUnderRuntimeGate !== true
+  ) {
+    return false
+  }
   return previewSeedGateReady(state, seed)
 }

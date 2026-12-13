@@ -3,6 +3,7 @@ import {
   runtimeGateAllowsSidebarListing,
   runtimeGateBlocksWork,
 } from './appSessionRuntimeGate'
+import { settingsOpensOverRuntimeGate } from './settingsOverRuntimeGate'
 import { storeGateShows } from './storeGate'
 import type { TaskStoreScreenState } from './taskStoreState'
 
@@ -19,9 +20,21 @@ export function routeWorkBlocked(input: GatePolicyInput): boolean {
   )
 }
 
-/** Settings section / harness expand / Inspect — runtime gate only. */
+/** Harness expand / Inspect — runtime gate only. */
 export function settingsBlocked(input: GatePolicyInput): boolean {
   return runtimeGateBlocksWork(input.runtime)
+}
+
+/**
+ * Opening Settings and choosing its section. Allowed under the runtime
+ * gates that have an approved Settings row (Design `461e10c`); the panes
+ * there read nothing behind the gate.
+ */
+export function settingsOpenBlocked(input: GatePolicyInput): boolean {
+  return (
+    runtimeGateBlocksWork(input.runtime) &&
+    !settingsOpensOverRuntimeGate(input.runtime)
+  )
 }
 
 /**

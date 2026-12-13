@@ -1,5 +1,9 @@
 import type { Appearance, NeedsYouBadge } from '../model'
 import type { AppRoute } from '../presentation'
+import {
+  RUNTIME_GATE_BACK_LABEL,
+  RUNTIME_GATE_SIDEBAR_LINE,
+} from '../presentation/runtimeGateCopy'
 import type { RuntimeGateSidebarMode } from '../presentation/runtimeGateView'
 import { Icon } from './Icon'
 import { NAV, isAppRoute } from './sidebarNavConfig'
@@ -109,6 +113,7 @@ export function CollapsedRail({
   runtimeGateSidebar = 'hidden',
   navigationDisabled = false,
   settingsNavigationDisabled = false,
+  onBackToRuntimeSetup = null,
 }: {
   appearance: Appearance
   activeRoute: AppRoute
@@ -119,10 +124,16 @@ export function CollapsedRail({
   onNavigate: (route: AppRoute) => void
   inert?: boolean
   navItems?: typeof NAV
-  /** When gate_line, hide nav items and the Running count (design). */
+  /**
+   * When gate_line, the nav items and the Running count give way to one
+   * static alert item for the setup line (Design `461e10c`,
+   * harness-runtime/install-required-rail).
+   */
   runtimeGateSidebar?: RuntimeGateSidebarMode
   navigationDisabled?: boolean
   settingsNavigationDisabled?: boolean
+  /** Settings is open over the gate: the alert item becomes the back link. */
+  onBackToRuntimeSetup?: (() => void) | null
 }) {
   const gateLine = runtimeGateSidebar === 'gate_line'
   return (
@@ -138,63 +149,94 @@ export function CollapsedRail({
           <span className="hd-brand__mark" aria-hidden="true" />
         </button>
       </div>
-      {gateLine
-        ? null
-        : navItems.map((item) => {
-            if (!isAppRoute(item.id)) return null
-            const route = item.id
-            const active = route === activeRoute
-            const name =
-              item.id === 'needs-you' ? needsYouRailName(needsYou) : item.label
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={active ? 'hd-rail-item is-active' : 'hd-rail-item'}
-                aria-label={name}
-                aria-current={active ? 'page' : undefined}
-                aria-disabled={navigationDisabled || undefined}
-                title={name}
-                onClick={() => {
-                  if (navigationDisabled) return
-                  onNavigate(route)
-                }}
-              >
-                <Icon name={item.icon} />
-                {item.id === 'new-task' && runningCount > 0 ? (
-                  <span
-                    className="hd-rail-item__badge"
-                    aria-label={`${runningCount} running`}
-                  >
-                    {runningCount}
-                  </span>
-                ) : null}
-                {item.id === 'needs-you' && needsYouVisible(needsYou) ? (
-                  <span className="hd-dot" aria-hidden="true" />
-                ) : null}
-              </button>
-            )
-          })}
+      {gateLine ? (
+        <RailGateItem onBack={onBackToRuntimeSetup} />
+      ) : (
+        navItems.map((item) => {
+          if (!isAppRoute(item.id)) return null
+          const route = item.id
+          const active = route === activeRoute
+          const name =
+            item.id === 'needs-you' ? needsYouRailName(needsYou) : item.label
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={active ? 'hd-rail-item is-active' : 'hd-rail-item'}
+              aria-label={name}
+              aria-current={active ? 'page' : undefined}
+              aria-disabled={navigationDisabled || undefined}
+              title={name}
+              onClick={() => {
+                if (navigationDisabled) return
+                onNavigate(route)
+              }}
+            >
+              <Icon name={item.icon} />
+              {item.id === 'new-task' && runningCount > 0 ? (
+                <span
+                  className="hd-rail-item__badge"
+                  aria-label={`${runningCount} running`}
+                >
+                  {runningCount}
+                </span>
+              ) : null}
+              {item.id === 'needs-you' && needsYouVisible(needsYou) ? (
+                <span className="hd-dot" aria-hidden="true" />
+              ) : null}
+            </button>
+          )
+        })
+      )}
       <span className="hd-rail__spacer" />
       <ThemeToggle appearance={appearance} onChange={onAppearance} compact />
-      {gateLine ? null : (
-        <button
-          type="button"
-          className={
-            activeRoute === 'settings' ? 'hd-rail-item is-active' : 'hd-rail-item'
-          }
-          aria-label="Settings"
-          aria-current={activeRoute === 'settings' ? 'page' : undefined}
-          aria-disabled={settingsNavigationDisabled || undefined}
-          title="Settings"
-          onClick={() => {
-            if (settingsNavigationDisabled) return
-            onNavigate('settings')
-          }}
-        >
-          <Icon name="settings" />
-        </button>
-      )}
+      {/* Settings stays in the gated rail (owner answer (b), 2026-12-13). */}
+      <button
+        type="button"
+        className={
+          activeRoute === 'settings' ? 'hd-rail-item is-active' : 'hd-rail-item'
+        }
+        aria-label="Settings"
+        aria-current={activeRoute === 'settings' ? 'page' : undefined}
+        aria-disabled={settingsNavigationDisabled || undefined}
+        title="Settings"
+        onClick={() => {
+          if (settingsNavigationDisabled) return
+          onNavigate('settings')
+        }}
+      >
+        <Icon name="settings" />
+      </button>
     </aside>
+  )
+}
+
+/**
+ * The setup line in rail form: a static indicator (an image labelled with the
+ * line), or, while Settings is open over the gate, a link back to the gate.
+ */
+function RailGateItem({ onBack }: { readonly onBack: (() => void) | null }) {
+  if (onBack !== null) {
+    return (
+      <button
+        type="button"
+        className="hd-rail-item"
+        aria-label={RUNTIME_GATE_BACK_LABEL}
+        title={RUNTIME_GATE_BACK_LABEL}
+        onClick={onBack}
+      >
+        <Icon name="arrow-left" />
+      </button>
+    )
+  }
+  return (
+    <span
+      className="hd-rail-item hd-rail-item--static is-active"
+      role="img"
+      aria-label={RUNTIME_GATE_SIDEBAR_LINE}
+      title={RUNTIME_GATE_SIDEBAR_LINE}
+    >
+      <Icon name="alert" />
+    </span>
   )
 }

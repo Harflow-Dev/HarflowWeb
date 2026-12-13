@@ -15,6 +15,7 @@ import {
   interruptedTaskStoreLoad,
   missingTaskStoreLoad,
 } from './taskStoreFixtures'
+import { runtimeGateInstallRequiredLoad } from './runtimeGateFixtures'
 import { accepted, base, readyContext } from './scenarioBase'
 import type { ScenarioDefinition } from './scenarios'
 
@@ -24,7 +25,16 @@ const SETTINGS_SEED = {
 }
 
 const SPECIMEN =
-  'specimen: in the app a non-ready runtime shows the gate; Settings under a runtime gate waits for Design 1b40c25 + owner approval'
+  'specimen: in the app a non-ready runtime shows the gate; Settings over that gate is settings-over-runtime-gate (Design 461e10c)'
+
+const OVER_RUNTIME_GATE =
+  'Approved by the owner 2026-12-13 (Design 461e10c, drawing 1b40c25).'
+
+const GATE_REFUSED = {
+  kind: 'refused',
+  code: 'unavailable',
+  reason: 'Runtime setup is required.',
+} as const
 const STORE_OVER_GATE =
   'Raises the store gate with Settings open over it.'
 const STORE_NO_GATE =
@@ -34,6 +44,59 @@ const STORE_NO_GATE =
  * Approved Settings → General runtime/store row specimens (Design be5c743).
  */
 export const SETTINGS_RUNTIME_SCENARIOS: readonly ScenarioDefinition[] = [
+  base({
+    id: 'settings-over-runtime-gate',
+    label: 'Settings · Runtime setup required',
+    description: `settings/over-runtime-gate. ${OVER_RUNTIME_GATE} Settings over the install-required gate: back item above the setup line, runtime row from the gate, store waiting row.`,
+    context: readyContext(),
+    startOutcome: GATE_REFUSED,
+    holdStart: false,
+    runtimeGate: runtimeGateInstallRequiredLoad(),
+    seed: {
+      openRoute: 'settings',
+      settingsSection: 'general',
+      applyUnderRuntimeGate: true,
+    },
+  }),
+  base({
+    id: 'settings-harnesses-over-runtime-gate',
+    label: 'Harnesses · Runtime setup required',
+    description: `settings/harnesses-over-runtime-gate. ${OVER_RUNTIME_GATE} Harnesses runtime-not-ready note with Open setup beside the gate sidebar.`,
+    context: readyContext(),
+    startOutcome: GATE_REFUSED,
+    holdStart: false,
+    runtimeGate: runtimeGateInstallRequiredLoad(),
+    seed: {
+      openRoute: 'settings',
+      settingsSection: 'harnesses',
+      applyUnderRuntimeGate: true,
+    },
+  }),
+  base({
+    id: 'harness-runtime-install-required-rail',
+    label: 'Runtime · Install required · Sidebar collapsed',
+    description: `harness-runtime/install-required-rail. ${OVER_RUNTIME_GATE} The rail keeps expand and footer; one static alert item stands for the setup line.`,
+    context: readyContext(),
+    startOutcome: GATE_REFUSED,
+    holdStart: false,
+    runtimeGate: runtimeGateInstallRequiredLoad(),
+    seed: { sidebarCollapsed: true, applyUnderRuntimeGate: true },
+  }),
+  base({
+    id: 'settings-over-runtime-gate-rail',
+    label: 'Settings · Runtime setup required · Sidebar collapsed',
+    description: `settings/over-runtime-gate-rail. ${OVER_RUNTIME_GATE} The alert item becomes the back link; Settings in the rail is current.`,
+    context: readyContext(),
+    startOutcome: GATE_REFUSED,
+    holdStart: false,
+    runtimeGate: runtimeGateInstallRequiredLoad(),
+    seed: {
+      sidebarCollapsed: true,
+      openRoute: 'settings',
+      settingsSection: 'general',
+      applyUnderRuntimeGate: true,
+    },
+  }),
   base({
     id: 'settings-runtime-checking',
     label: 'Settings · Runtime checking',

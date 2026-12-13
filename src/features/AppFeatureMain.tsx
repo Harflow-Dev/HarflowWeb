@@ -2,6 +2,7 @@ import type { AppPresenter, AppScreenState } from '../presentation'
 import type { SidebarData } from '../model'
 import type { NewTaskScreenState } from '../presentation/screenState'
 import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
+import type { SettingsOverRuntimeGateView } from '../presentation/settingsOverRuntimeGate'
 import type { StoreGateScreenView } from '../presentation/storeGateView'
 import { AppFeatureSettingsMain } from './AppFeatureSettingsMain'
 import { NeedsYouMain } from './NeedsYouMain'
@@ -35,11 +36,17 @@ type Props = {
   readonly storeGateFocusPending: boolean
   readonly onStoreGateFocusConsumed: () => void
   readonly onOpenSettingsFromGate: () => void
+  /** Non-null while a runtime gate with an approved Settings row shows. */
+  readonly settingsOverRuntimeGate: SettingsOverRuntimeGateView | null
+  readonly runtimeGateFocusNonce: number
+  readonly onBackToRuntimeSetup: () => void
 }
 
 /**
- * Route body inside `.hd-main`. Order (rev 3 rule 1): runtime gate > Settings
- * when settingsOverGate > store gate > ordinary route.
+ * Route body inside `.hd-main`. Order (rev 3 rule 1): Settings when
+ * settingsOverGate over a runtime gate with an approved row (Design
+ * `461e10c`) > runtime gate > Settings when settingsOverGate > store gate >
+ * ordinary route.
  */
 export function AppFeatureMain({
   state,
@@ -53,10 +60,29 @@ export function AppFeatureMain({
   storeGateFocusPending,
   onStoreGateFocusConsumed,
   onOpenSettingsFromGate,
+  settingsOverRuntimeGate,
+  runtimeGateFocusNonce,
+  onBackToRuntimeSetup,
 }: Props) {
   if (runtimeGateView.kind === 'gate') {
+    if (state.settingsOverGate && settingsOverRuntimeGate !== null) {
+      return (
+        <AppFeatureSettingsMain
+          state={state}
+          presenter={presenter}
+          appearance={newTask.appearance}
+          ephemeral={ephemeral}
+          overRuntimeGate={settingsOverRuntimeGate}
+          onBackToRuntimeSetup={onBackToRuntimeSetup}
+        />
+      )
+    }
     return (
-      <RuntimeGateMain view={runtimeGateView} presenter={presenter} />
+      <RuntimeGateMain
+        view={runtimeGateView}
+        presenter={presenter}
+        focusNonce={runtimeGateFocusNonce}
+      />
     )
   }
   if (state.settingsOverGate || state.route === 'settings') {

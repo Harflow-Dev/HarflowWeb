@@ -16,10 +16,23 @@ type Props = {
   /** Harness whose MCP approvals are expanded (session state). */
   readonly expandedId: string | null
   readonly onExpand: (id: string | null) => void
+  /**
+   * Settings is open over a runtime gate: the approved Harnesses · Runtime
+   * not ready page, whose Open setup returns to the gate. Nothing is read.
+   */
+  readonly onOpenRuntimeSetup?: (() => void) | null
 }
 
 /** Approved settings/harnesses composition. Mutations stay disabled. */
-export function SettingsHarnesses({ load, expandedId, onExpand }: Props) {
+export function SettingsHarnesses({
+  load,
+  expandedId,
+  onExpand,
+  onOpenRuntimeSetup = null,
+}: Props) {
+  if (onOpenRuntimeSetup !== null) {
+    return <HarnessesRuntimeNotReady onOpenSetup={onOpenRuntimeSetup} />
+  }
   if (load.kind === 'loading') {
     return expandedId !== null ? (
       <SettingsMcpApprovalsLoading />
@@ -55,6 +68,56 @@ export function SettingsHarnesses({ load, expandedId, onExpand }: Props) {
     </div>
   )
 }
+
+/**
+ * Design `settings/harnesses-runtime-not-ready` (HarflowDesign `be5c743`
+ * family, used by `settings/harnesses-over-runtime-gate` at `461e10c`): the
+ * harness list gives way to a note with Open setup, Refresh is disabled and
+ * the qualification section is hidden. The server label is left out because
+ * nothing is read behind the gate.
+ */
+function HarnessesRuntimeNotReady({
+  onOpenSetup,
+}: {
+  readonly onOpenSetup: () => void
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      <p id={UNAVAILABLE_ID} className="hd-sr">
+        {HARNESS_ACTION_EXPLANATION}
+      </p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="body" style={{ margin: 0 }}>
+            Where Harflow is registered as an MCP server
+          </div>
+        </div>
+        <UnavailableIconButton
+          label="Refresh"
+          icon="refresh"
+          unavailableId={UNAVAILABLE_ID}
+        />
+      </div>
+      <div className="hd-hs-block">
+        <p className="hd-hs-sentence" role="status">
+          {HARNESSES_RUNTIME_NOT_READY}
+        </p>
+        <div>
+          <button
+            type="button"
+            className="hd-btn hd-btn--secondary"
+            onClick={onOpenSetup}
+          >
+            Open setup
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export const HARNESSES_RUNTIME_NOT_READY =
+  'Finish runtime setup to register Harflow with your harnesses.'
 
 function ServerRow({
   server,

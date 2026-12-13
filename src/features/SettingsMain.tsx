@@ -1,4 +1,5 @@
 import { SettingsPage, TopbarConnection } from '../components'
+import type { SettingsRuntimeRowGateAction } from '../components/SettingsRuntimeRow'
 import type {
   Appearance,
   HarnessesLoad,
@@ -20,6 +21,10 @@ type Props = {
   readonly harnesses: HarnessesLoad
   readonly expandedHarnessId: string | null
   readonly onExpandHarness: (id: string | null) => void
+  readonly overRuntimeGate?: {
+    readonly runtimeAction: SettingsRuntimeRowGateAction | null
+    readonly onOpenSetup: () => void
+  } | null
 }
 
 /** Settings general page. Appearance is the shared session value. */
@@ -36,6 +41,7 @@ export function SettingsMain({
   harnesses,
   expandedHarnessId,
   onExpandHarness,
+  overRuntimeGate = null,
 }: Props) {
   return (
     <>
@@ -57,6 +63,7 @@ export function SettingsMain({
           harnesses={harnesses}
           expandedHarnessId={expandedHarnessId}
           onExpandHarness={onExpandHarness}
+          overRuntimeGate={overRuntimeGate}
         />
       </div>
     </>

@@ -1,5 +1,8 @@
 import type { RuntimeFact, TaskStoreFact } from '../model'
-import { SettingsRuntimeRow } from './SettingsRuntimeRow'
+import {
+  SettingsRuntimeRow,
+  type SettingsRuntimeRowGateAction,
+} from './SettingsRuntimeRow'
 import { SettingsStoreRow } from './SettingsStoreRow'
 
 const SECTION_STYLE = {
@@ -13,10 +16,12 @@ export function SettingsRuntimeSection({
   loading,
   runtime,
   onUnavailable,
+  gateAction = null,
 }: {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
   readonly onUnavailable: (label: string) => void
+  readonly gateAction?: SettingsRuntimeRowGateAction | null
 }) {
   return (
     <section
@@ -31,6 +36,7 @@ export function SettingsRuntimeSection({
         loading={loading}
         runtime={runtime}
         onUnavailable={onUnavailable}
+        gateAction={gateAction}
       />
     </section>
   )

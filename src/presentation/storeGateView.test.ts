@@ -44,7 +44,7 @@ describe('storeGateChrome', () => {
     expect(chrome.attentionVisible).toBe(true)
   })
 
-  it('disables Settings only under a runtime gate', () => {
+  it('keeps Settings enabled under a runtime gate with an approved row', () => {
     const chrome = storeGateChrome(
       {
         ...initialRuntimeGateState(),
@@ -58,8 +58,41 @@ describe('storeGateChrome', () => {
       false,
       true,
     )
-    expect(chrome.settingsNavigationDisabled).toBe(true)
+    expect(chrome.settingsNavigationDisabled).toBe(false)
     expect(chrome.navigationDisabled).toBe(true)
+    expect(chrome.backToRuntimeSetup).toBe(false)
+  })
+
+  it('shows the way back while Settings is open over a runtime gate', () => {
+    const chrome = storeGateChrome(
+      {
+        ...initialRuntimeGateState(),
+        load: { kind: 'gate', state: { kind: 'installing' } },
+        observationConfirmed: true,
+      },
+      initialTaskStoreState(),
+      true,
+      true,
+    )
+    expect(chrome.backToRuntimeSetup).toBe(true)
+    expect(chrome.navigationDisabled).toBe(true)
+  })
+
+  it('disables Settings under a deferred runtime gate', () => {
+    const chrome = storeGateChrome(
+      {
+        ...initialRuntimeGateState(),
+        load: {
+          kind: 'gate',
+          state: { kind: 'contract_refused', message: 'Refused' },
+        },
+        observationConfirmed: true,
+      },
+      initialTaskStoreState(),
+      false,
+      true,
+    )
+    expect(chrome.settingsNavigationDisabled).toBe(true)
   })
 
   it('drops nav disabled while settingsOverGate', () => {

@@ -11,10 +11,22 @@ const LABEL_STYLE = {
   gap: 'var(--space-2)',
 } as const
 
+/** The runtime gate's own action, when Settings is open over that gate. */
+export type SettingsRuntimeRowGateAction = {
+  readonly run: () => void
+  readonly disabled: boolean
+}
+
 type Props = {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
   readonly onUnavailable: (label: string) => void
+  /**
+   * Over a runtime gate the row button runs the gate's action (Design
+   * `461e10c`: the same installer action as the gate). Null elsewhere: the
+   * button stays an unavailable specimen.
+   */
+  readonly gateAction?: SettingsRuntimeRowGateAction | null
 }
 
 /** Harflow runtime section body for Settings → General. */
@@ -22,6 +34,7 @@ export function SettingsRuntimeRow({
   loading,
   runtime,
   onUnavailable,
+  gateAction = null,
 }: Props) {
   if (loading || runtime === null) {
     return (
@@ -36,7 +49,13 @@ export function SettingsRuntimeRow({
   if (runtime.kind === 'ready' || runtime.kind === 'unknown') {
     return <ReadyRuntimeRow view={view} />
   }
-  return <ProgressRuntimeRow view={view} onUnavailable={onUnavailable} />
+  return (
+    <ProgressRuntimeRow
+      view={view}
+      onUnavailable={onUnavailable}
+      gateAction={gateAction}
+    />
+  )
 }
 
 function ReadyRuntimeRow({ view }: { readonly view: SettingsGeneralRowView }) {
@@ -62,9 +81,11 @@ function ReadyRuntimeRow({ view }: { readonly view: SettingsGeneralRowView }) {
 function ProgressRuntimeRow({
   view,
   onUnavailable,
+  gateAction,
 }: {
   readonly view: SettingsGeneralRowView
   readonly onUnavailable: (label: string) => void
+  readonly gateAction: SettingsRuntimeRowGateAction | null
 }) {
   const label = view.actionLabel
   return (
@@ -79,13 +100,24 @@ function ProgressRuntimeRow({
         ) : null}
       </div>
       {label !== null ? (
-        <button
-          type="button"
-          className="hd-btn hd-btn--secondary"
-          onClick={() => onUnavailable(label)}
-        >
-          {label}
-        </button>
+        gateAction !== null ? (
+          <button
+            type="button"
+            className="hd-btn hd-btn--secondary"
+            disabled={gateAction.disabled}
+            onClick={gateAction.run}
+          >
+            {label}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="hd-btn hd-btn--secondary"
+            onClick={() => onUnavailable(label)}
+          >
+            {label}
+          </button>
+        )
       ) : null}
     </div>
   )

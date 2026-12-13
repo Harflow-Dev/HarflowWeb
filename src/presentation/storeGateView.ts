@@ -3,6 +3,7 @@ import type { RuntimeGateScreenState } from './runtimeGateState'
 import { stripCodeSpanMarks } from './splitCodeSpans'
 import { storeAttentionShows, storeGateShows } from './storeGate'
 import type { TaskStoreRefusalFact, TaskStoreScreenState } from './taskStoreState'
+import { settingsOpensOverRuntimeGate } from './settingsOverRuntimeGate'
 
 export type StoreGateScreenView =
   | { readonly kind: 'hidden' }
@@ -26,10 +27,16 @@ export type StoreGateChrome = {
    */
   readonly navigationDisabled: boolean
   /**
-   * Footer / rail Settings: disabled only under a runtime gate. Under the
-   * store gate (with or without overlay) Settings stays reachable.
+   * Footer / rail Settings: disabled only under a runtime gate that has no
+   * approved Settings row (settingsOverRuntimeGate.ts). Under the store gate
+   * (with or without overlay) Settings stays reachable.
    */
   readonly settingsNavigationDisabled: boolean
+  /**
+   * Settings is open over a runtime gate: the sidebar shows "Back to runtime
+   * setup" (Design `461e10c`, owner answers (a) and (b)).
+   */
+  readonly backToRuntimeSetup: boolean
 }
 
 export function storeGateScreenView(
@@ -61,7 +68,9 @@ export function storeGateChrome(
     settingsOverGate,
     navigationDisabled:
       runtimeGateShowing || (gateShows && !settingsOverGate),
-    settingsNavigationDisabled: runtimeGateShowing,
+    settingsNavigationDisabled:
+      runtimeGateShowing && !settingsOpensOverRuntimeGate(runtime),
+    backToRuntimeSetup: runtimeGateShowing && settingsOverGate,
   }
 }
 

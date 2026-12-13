@@ -39,6 +39,14 @@ const INSTALL: RuntimeGateLoad = {
   kind: 'gate',
   state: { kind: 'install_required' },
 }
+const INSTALLING: RuntimeGateLoad = {
+  kind: 'gate',
+  state: { kind: 'installing' },
+}
+const REFUSED: RuntimeGateLoad = {
+  kind: 'gate',
+  state: { kind: 'contract_refused', message: 'Refused' },
+}
 
 type Rig = {
   readonly presenter: ReturnType<typeof createAppPresenter>
@@ -307,8 +315,8 @@ describe('openSettingsOverGate guard', () => {
     r.presenter.dispose()
   })
 
-  it('does nothing while a runtime gate blocks Settings', async () => {
-    const r = await rig(INSTALL)
+  it('does nothing under a runtime gate without an approved Settings row', async () => {
+    const r = await rig(REFUSED)
     r.presenter.openSettingsOverGate('harnesses')
     const state = r.presenter.getState()
     expect(state.settingsOverGate).toBe(false)
@@ -367,12 +375,12 @@ describe('Settings over the store gate', () => {
     r.presenter.dispose()
   })
 
-  it('rule 3: a runtime gate clears the overlay', async () => {
+  it('rule 3: a deferred runtime gate clears the overlay', async () => {
     const r = await rig()
     r.store(incompatible)
     r.presenter.openSettingsOverGate('general')
     expect(r.presenter.getState().settingsOverGate).toBe(true)
-    r.gate(INSTALL)
+    r.gate(REFUSED)
     await flushMicrotasks()
     expect(r.presenter.getState().settingsOverGate).toBe(false)
     r.presenter.dispose()
@@ -483,6 +491,88 @@ describe('openSettingsOverGate section change on Settings', () => {
     r.presenter.openSettingsOverGate('harnesses')
     expect(r.presenter.getState().settingsSection).toBe('harnesses')
     expect(r.presenter.getState().route).toBe('settings')
+    r.presenter.dispose()
+  })
+})
+
+describe('Settings over a runtime gate (Design 461e10c)', () => {
+  it('opens over an install-required gate and keeps the underlying route', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.navigate('settings')
+    const state = r.presenter.getState()
+    expect(state.settingsOverGate).toBe(true)
+    expect(state.route).toBe('new-task')
+    r.presenter.dispose()
+  })
+
+  it('reads nothing behind the gate while Settings is open', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.presenter.selectSettingsSection('harnesses')
+    await flushMicrotasks()
+    expect(r.presenter.getState().settingsSection).toBe('harnesses')
+    expect(r.live.harnesses ?? 0).toBe(0)
+    expect(r.live.settingsGeneral ?? 0).toBe(0)
+    r.presenter.dispose()
+  })
+
+  it('keeps the overlay while the gate moves between approved rows', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.gate(INSTALLING)
+    await flushMicrotasks()
+    expect(r.presenter.getState().settingsOverGate).toBe(true)
+    r.presenter.dispose()
+  })
+
+  it('clears the overlay when the gate turns to a deferred state', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.gate(REFUSED)
+    await flushMicrotasks()
+    expect(r.presenter.getState().settingsOverGate).toBe(false)
+    r.presenter.dispose()
+  })
+
+  it('closes back to the gate from any other route', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.presenter.navigate('workflows')
+    const state = r.presenter.getState()
+    expect(state.settingsOverGate).toBe(false)
+    expect(state.route).toBe('new-task')
+    r.presenter.dispose()
+  })
+
+  it('becomes ordinary Settings when the runtime goes ready', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.gate(READY)
+    await flushMicrotasks()
+    const state = r.presenter.getState()
+    expect(state.settingsOverGate).toBe(false)
+    expect(state.route).toBe('settings')
+    r.presenter.dispose()
+  })
+
+  it('stays over the store gate when the runtime goes ready into a refusal', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.gate(READY)
+    r.store(incompatible)
+    await flushMicrotasks()
+    const state = r.presenter.getState()
+    expect(state.taskStore.retainedRefusal).not.toBeNull()
+    expect(state.settingsOverGate).toBe(true)
+    expect(state.route).toBe('new-task')
+    r.presenter.dispose()
+  })
+
+  it('does not inspect the task store behind a runtime gate', async () => {
+    const r = await rig(INSTALL)
+    r.presenter.openSettingsOverGate('general')
+    r.presenter.inspectTaskStore()
+    expect(r.presenter.getState().taskStore.inspectInFlight).toBe(false)
     r.presenter.dispose()
   })
 })

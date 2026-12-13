@@ -69,8 +69,10 @@ import {
   shellHostSource,
   shellPolicyInput,
   shellRouteWorkBlocked,
+  shellRuntimeGateShowing,
   shellSetRoute,
   shellSettingsBlocked,
+  shellSettingsOpenBlocked,
   shellSettingsOverHost,
   shellStoreGateShowing,
   type AppSessionShell,
@@ -161,7 +163,8 @@ export class AppSession extends AppSessionCollaborators {
     if (
       shellRouteWorkBlocked(this.shell) &&
       route === 'settings' &&
-      shellStoreGateShowing(this.shell)
+      (shellRuntimeGateShowing(this.shell) ||
+        shellStoreGateShowing(this.shell))
     ) {
       this.openSettingsOverGate()
       return
@@ -169,9 +172,16 @@ export class AppSession extends AppSessionCollaborators {
     gateNavigate(this.navHost(), route)
   }
 
+  /**
+   * Settings over a gate: the store gate, or a runtime gate with an approved
+   * Settings row (Design `461e10c`). Otherwise ordinary navigation.
+   */
   openSettingsOverGate(section?: SettingsSection): void {
-    if (!shellStoreGateShowing(this.shell)) {
-      if (shellSettingsBlocked(this.shell)) return
+    if (shellSettingsOpenBlocked(this.shell)) return
+    if (
+      !shellRuntimeGateShowing(this.shell) &&
+      !shellStoreGateShowing(this.shell)
+    ) {
       const changed =
         section !== undefined && section !== this.shell.settingsSection
       if (section !== undefined) this.shell.settingsSection = section
@@ -253,7 +263,7 @@ export class AppSession extends AppSessionCollaborators {
   }
 
   selectSettingsSection(section: SettingsSection): void {
-    if (shellSettingsBlocked(this.shell)) return
+    if (shellSettingsOpenBlocked(this.shell)) return
     if (this.shell.settingsSection === section) return
     this.shell.settingsSection = section
     this.emit()

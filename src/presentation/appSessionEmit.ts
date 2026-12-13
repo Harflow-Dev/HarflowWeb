@@ -11,6 +11,7 @@ import {
   runtimeGateBlocksWork,
   syncHeldTaskFromGate,
 } from './appSessionRuntimeGate'
+import { settingsOpensOverRuntimeGate } from './settingsOverRuntimeGate'
 import { storeGateShows } from './storeGate'
 import {
   adoptSettingsOverStoreGate,
@@ -141,17 +142,24 @@ function reconcileSettingsOverGate(host: AppEmitHost): void {
   host.setPreviousStoreGateShows(shows)
 
   if (runtimeGateBlocksWork(runtime)) {
-    clearSettingsOverGateForRuntime(settingsHost(host))
+    // Settings stays over the runtime gates with an approved row (Design
+    // `461e10c`); any other runtime gate clears the overlay.
+    if (!settingsOpensOverRuntimeGate(runtime)) {
+      clearSettingsOverGateForRuntime(settingsHost(host))
+    }
     return
   }
 
   if (shows && !wasShowing) {
+    // An overlay kept from a runtime gate stays over the store gate.
     adoptSettingsOverStoreGate(settingsHost(host))
     return
   }
 
-  if (!shows && wasShowing && host.getSettingsOverGate()) {
-    // Link wins: ids stay for the release step; otherwise converts to Settings.
+  if (!shows && host.getSettingsOverGate()) {
+    // No gate left (store gate cleared, or the runtime gate went ready with
+    // no store gate). Link wins: ids stay for the release step; otherwise
+    // converts to ordinary Settings.
     resolveSettingsOverGateOnStoreClear(settingsHost(host))
   }
 }

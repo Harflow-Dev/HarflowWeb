@@ -2361,3 +2361,37 @@ body,
   opacity: 0.45;
   cursor: default;
 }
+
+/* Settings over a runtime gate: the setup line in rail form is a static
+   indicator, not a control. HarflowDesign 461e10c
+   v2/styles/settings-over-gate.css (drawing 1b40c25). */
+.hd-rail-item--static {
+  cursor: default;
+}
+.hd-rail-item--static:hover {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.hd-rail-item--static.is-active:hover {
+  background: var(--surface-active);
+  color: var(--text);
+}
+
+/* Harnesses · Runtime not ready note block. HarflowDesign
+   v2/styles/harness-settings.css (used by settings/harnesses-over-runtime-gate
+   at 461e10c). */
+.hd-hs-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.hd-hs-sentence {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text);
+}

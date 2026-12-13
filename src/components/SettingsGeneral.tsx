@@ -8,6 +8,7 @@ import {
   SettingsRuntimeSection,
   SettingsStoreSection,
 } from './SettingsGeneralFacts'
+import type { SettingsRuntimeRowGateAction } from './SettingsRuntimeRow'
 import { SkelBlock, SkelStatus } from './skeletonPrimitives'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -19,6 +20,8 @@ type Props = {
   readonly appearance: Appearance
   readonly onAppearance: (appearance: Appearance) => void
   readonly onUnavailable: (label: string) => void
+  /** Over a runtime gate: the gate's action for the runtime row button. */
+  readonly runtimeGateAction?: SettingsRuntimeRowGateAction | null
 }
 
 /**
@@ -35,6 +38,7 @@ export function SettingsGeneral({
   appearance,
   onAppearance,
   onUnavailable,
+  runtimeGateAction = null,
 }: Props) {
   const loading = load.kind === 'loading'
   const observation = load.kind === 'ready' ? load.observation : null
@@ -58,6 +62,7 @@ export function SettingsGeneral({
           loading={loading}
           runtime={observation?.runtime ?? null}
           onUnavailable={onUnavailable}
+          gateAction={runtimeGateAction}
         />
       )}
       <SettingsStoreSection

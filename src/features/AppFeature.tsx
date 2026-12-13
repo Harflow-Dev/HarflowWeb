@@ -28,7 +28,7 @@ import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePrese
 import { useRecentWorkSidebar } from './useRecentWorkSidebar'
 import { useRuntimeGateAnnounce } from './useRuntimeGateAnnounce'
 import { useStoreGateAnnounce } from './useStoreGateAnnounce'
-import { useSettingsOverlayFocus } from './useSettingsOverlayFocus'
+import { useSettingsOverGate } from './useSettingsOverGate'
 import { useStoreGateFocusRequest } from './useStoreGateFocusRequest'
 import { useSystemPrefersDark } from './useSystemPrefersDark'
 import { useWorkRefreshAnnounce } from './useWorkRefreshAnnounce'
@@ -70,18 +70,8 @@ export function AppFeature({
     storeGateShowing,
     state.settingsOverGate,
   )
-  const [settingsFocusNonce, setSettingsFocusNonce] = useState(0)
-  /** While Settings is over the gate, any sidebar row only closes it. */
-  const dismissOverlay = (): boolean => {
-    if (!state.settingsOverGate) return false
-    presenter.closeSettingsOverGate()
-    return true
-  }
-  const openSettingsFromGate = (): void => {
-    presenter.openSettingsOverGate('general')
-    setSettingsFocusNonce((n) => n + 1)
-  }
-  useSettingsOverlayFocus(settingsFocusNonce)
+  const overGate = useSettingsOverGate(presenter, state, runtimeGateShowing)
+  const { dismissOverlay, openSettingsFromGate } = overGate
   const dialogOpen = appFeatureDialogOpen(state, gateShowing)
   const ephemeralBridge = {
     show: (note: StatusNote) => ephemeral.show(note),
@@ -183,6 +173,9 @@ export function AppFeature({
             storeAttentionVisible={chrome.attentionVisible}
             onStoreAttention={openSettingsFromGate}
             refreshNote={refreshNote}
+            onBackToRuntimeSetup={
+              chrome.backToRuntimeSetup ? overGate.backToRuntimeSetup : null
+            }
           />
           <main
             ref={setMainElement}
@@ -207,6 +200,9 @@ export function AppFeature({
               storeGateFocusPending={storeGateFocus.pending}
               onStoreGateFocusConsumed={storeGateFocus.consume}
               onOpenSettingsFromGate={openSettingsFromGate}
+              settingsOverRuntimeGate={overGate.runtimeView}
+              runtimeGateFocusNonce={overGate.gateFocusNonce}
+              onBackToRuntimeSetup={overGate.backToRuntimeSetup}
             />
           </main>
           {!gateShowing && cancelAllOpen ? (

@@ -5,10 +5,14 @@ import {
   type TaskId,
 } from '../model'
 import type { AppRoute } from '../presentation'
-import { RUNTIME_GATE_SIDEBAR_LINE } from '../presentation/runtimeGateCopy'
+import {
+  RUNTIME_GATE_BACK_LABEL,
+  RUNTIME_GATE_SIDEBAR_LINE,
+} from '../presentation/runtimeGateCopy'
 import type { RecentWorkUiCue } from '../presentation/sidebarHistorySession'
 import type { RecentWorkHistoryChrome } from '../presentation/sidebarHistoryView'
 import { HISTORY_RUNNING_EMPTY } from '../presentation/sidebarHistoryCopy'
+import { Icon } from './Icon'
 import {
   SidebarRefreshNote,
   type SidebarRefreshNoteModel,
@@ -51,6 +55,11 @@ type Props = {
   readonly onStoreAttention?: (() => void) | undefined
   /** Work-refresh failure note between nav and Running; null when hidden. */
   readonly refreshNote?: SidebarRefreshNoteModel | null
+  /**
+   * Settings is open over a runtime gate: "Back to runtime setup" sits in a
+   * navigation of its own above the setup line (Design `461e10c`).
+   */
+  readonly onBackToRuntimeSetup?: (() => void) | null
 }
 
 /** Expanded sidebar scroll: gate line, or nav + optional Running/Recent. */
@@ -80,10 +89,27 @@ export function SidebarScrollBody({
   storeAttentionVisible = false,
   onStoreAttention,
   refreshNote = null,
+  onBackToRuntimeSetup = null,
 }: Props) {
   if (gateLine) {
     return (
-      <div className="hd-m04-sidebar-gate">{RUNTIME_GATE_SIDEBAR_LINE}</div>
+      <>
+        {onBackToRuntimeSetup !== null ? (
+          <nav className="hd-nav" aria-label="Main">
+            <button
+              type="button"
+              className="hd-nav-item"
+              onClick={onBackToRuntimeSetup}
+            >
+              <Icon name="arrow-left" />
+              <span className="hd-nav-item__label">
+                {RUNTIME_GATE_BACK_LABEL}
+              </span>
+            </button>
+          </nav>
+        ) : null}
+        <div className="hd-m04-sidebar-gate">{RUNTIME_GATE_SIDEBAR_LINE}</div>
+      </>
     )
   }
   return (

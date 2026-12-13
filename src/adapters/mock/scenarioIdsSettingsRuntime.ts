@@ -12,3 +12,7 @@ export type SettingsRuntimeScenarioId =
   | 'settings-store-incompatible'
   | 'settings-store-interrupted'
   | 'settings-store-inspect-failed'
+  | 'settings-over-runtime-gate'
+  | 'settings-harnesses-over-runtime-gate'
+  | 'settings-over-runtime-gate-rail'
+  | 'harness-runtime-install-required-rail'

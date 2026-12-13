@@ -6,10 +6,15 @@ import type { RuntimeGateScreenView } from '../presentation/runtimeGateView'
 type Props = {
   readonly view: Extract<RuntimeGateScreenView, { kind: 'gate' }>
   readonly presenter: AppPresenter
+  /**
+   * Bumped when Settings closes back to the gate (the back item is gone), so
+   * focus moves to the gate heading. 0 does nothing.
+   */
+  readonly focusNonce?: number
 }
 
 /** Main-pane body while a managed-runtime gate replaces the route screen. */
-export function RuntimeGateMain({ view, presenter }: Props) {
+export function RuntimeGateMain({ view, presenter, focusNonce = 0 }: Props) {
   const [focusHeadingNonce, setFocusHeadingNonce] = useState(0)
 
   function handleAction(): void {
@@ -22,7 +27,7 @@ export function RuntimeGateMain({ view, presenter }: Props) {
     <RuntimeGate
       view={view}
       onAction={handleAction}
-      focusHeadingNonce={focusHeadingNonce}
+      focusHeadingNonce={focusHeadingNonce + focusNonce}
     />
   )
 }

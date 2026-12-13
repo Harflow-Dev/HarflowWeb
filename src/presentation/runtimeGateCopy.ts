@@ -5,6 +5,12 @@ export const RUNTIME_GATE_TOPBAR = 'Harflow · Runtime setup'
 export const RUNTIME_GATE_SIDEBAR_LINE =
   'Runtime setup required before creating or loading work.'
 
+/**
+ * Sidebar and rail item while Settings is open over a runtime gate
+ * (HarflowDesign `461e10c`, owner answer (a)).
+ */
+export const RUNTIME_GATE_BACK_LABEL = 'Back to runtime setup'
+
 export const RUNTIME_GATE_INSTALLING_BODY =
   'Preparing and verifying the required runtime…'
 

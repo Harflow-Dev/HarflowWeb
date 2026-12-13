@@ -869,6 +869,43 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Settings over a runtime gate (2026-12-13)
+
+- Implements Design `461e10c` (owner approval of the `settings-over-gate`
+  drawing `1b40c25`, answers (a) to (e)). Settings opens over the runtime gate
+  without changing the route and without reading anything behind the gate: the
+  settings, harnesses and task store children stay stopped.
+- Gates with an approved runtime row: loading / unconfirmed and checking
+  (checking row), install_required and deep_link_held (install row),
+  update_required, installing and failed. Footer, rail and gear Settings open
+  the overlay; the runtime row's button runs the gate's own action (Install,
+  Update, Retry setup) and is disabled while it runs.
+- (a) The expanded sidebar shows "Back to runtime setup" above the setup line
+  while the overlay is open; it closes the overlay and focuses the gate title.
+- (b) The collapsed rail shows the setup line as a static alert item that
+  becomes the back link while the overlay is open; rail Settings stays
+  available under these gates.
+- (c) contract_refused and capability_missing keep Settings unreachable, and a
+  runtime gate without an approved row clears an open overlay.
+- (d) No new runtime-* sidebars; the settings/runtime-* states stay row-only.
+- (e) No 1000 × 620 Settings drawing was added.
+- Harnesses over the gate shows "Finish runtime setup to register Harflow with
+  your harnesses." with Open setup and a disabled Refresh; no live harness list.
+- Leaving the gate: ready turns the overlay into ordinary Settings (a held task
+  link still wins); a store gate that follows keeps the overlay.
+- Recorded deviations: the install row omits the required version because the
+  gate state carries none; the Harnesses note omits the server label; the
+  store row shows the waiting state because the store is not read; the
+  Harnesses tab stays usable from the collapsed rail (the drawing leaves it
+  inert only for lack of a specimen).
+- Not wired, follow-up: listing, updating and update_failed (their gate state
+  has no versions for the approved rows), and unavailable (no drawn row). A
+  runtime gate that arrives while ordinary Settings is open still replaces the
+  pane; Settings is one click away.
+- The Design `e4e91f0` orchestrator attention cue is not ported in this slice.
+- Preview: `settings-over-runtime-gate`, `settings-harnesses-over-runtime-gate`,
+  `settings-over-runtime-gate-rail`, `harness-runtime-install-required-rail`.
+
 ## Engine app states and Settings runtime/store rows (2026-11-29)
 
 - Design `be5c743` (`v2/docs/decisions/engine-and-runtime.md`,
@@ -947,8 +984,8 @@ grant approvals, answer questions, or touch the task store.
   the gate title. Under the store gate without the overlay, footer and rail
   Settings stay enabled; other nav stays disabled. No rail attention item.
   Connection dot hidden whenever any gate shows, including the store gate.
-- **Runtime-gate Settings:** deferred to provisional Design `1b40c25`; until
-  approved, Settings stays unreachable under runtime gates exactly as today.
+- **Runtime-gate Settings:** approved at Design `461e10c` (drawing `1b40c25`);
+  see "Settings over a runtime gate (2026-12-13)".
 - **Non-reentrant reconciliation:** one emit loop per session; an emit that
   arrives mid-pass only marks it dirty and the outermost call repeats with fresh
   policy until a pass is clean. TaskStoreSession starts first; held / incoming

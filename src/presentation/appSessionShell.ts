@@ -12,7 +12,9 @@ import type { GatePolicyInput } from './appSessionGatePolicy'
 import {
   routeWorkBlocked,
   settingsBlocked,
+  settingsOpenBlocked,
 } from './appSessionGatePolicy'
+import { runtimeGateBlocksWork } from './appSessionRuntimeGate'
 import { buildAppSessionHostSource } from './appSessionHostSource'
 import type { AppSessionHostSource } from './appSessionHosts'
 import type { AppNavContext } from './appSessionParallel'
@@ -74,6 +76,14 @@ export function shellRouteWorkBlocked(shell: AppSessionShell): boolean {
 
 export function shellSettingsBlocked(shell: AppSessionShell): boolean {
   return settingsBlocked(shellPolicyInput(shell))
+}
+
+export function shellSettingsOpenBlocked(shell: AppSessionShell): boolean {
+  return settingsOpenBlocked(shellPolicyInput(shell))
+}
+
+export function shellRuntimeGateShowing(shell: AppSessionShell): boolean {
+  return runtimeGateBlocksWork(shell.children.runtimeGate.getState())
 }
 
 export function shellStoreGateShowing(shell: AppSessionShell): boolean {

@@ -7,6 +7,7 @@ import type {
 import type { SettingsSection } from '../presentation'
 import { SettingsGeneral } from './SettingsGeneral'
 import { SettingsHarnesses } from './SettingsHarnesses'
+import type { SettingsRuntimeRowGateAction } from './SettingsRuntimeRow'
 import { SettingsSectionPanel, SettingsSectionTabs } from './SettingsSectionTabs'
 
 /** Stable id of the page title, the focus target after Settings opens over a gate. */
@@ -25,6 +26,14 @@ type Props = {
   readonly harnesses: HarnessesLoad
   readonly expandedHarnessId: string | null
   readonly onExpandHarness: (id: string | null) => void
+  /**
+   * Settings is open over a runtime gate (Design `461e10c`): the runtime row
+   * runs the gate's action and Harnesses shows its runtime-not-ready note.
+   */
+  readonly overRuntimeGate?: {
+    readonly runtimeAction: SettingsRuntimeRowGateAction | null
+    readonly onOpenSetup: () => void
+  } | null
 }
 
 /**
@@ -45,6 +54,7 @@ export function SettingsPage({
   harnesses,
   expandedHarnessId,
   onExpandHarness,
+  overRuntimeGate = null,
 }: Props) {
   return (
     <div
@@ -72,6 +82,7 @@ export function SettingsPage({
             load={harnesses}
             expandedId={expandedHarnessId}
             onExpand={onExpandHarness}
+            onOpenRuntimeSetup={overRuntimeGate?.onOpenSetup ?? null}
           />
         ) : (
           <SettingsGeneral
@@ -82,6 +93,7 @@ export function SettingsPage({
             taskStore={taskStore}
             inspectInFlight={inspectInFlight}
             onInspectTaskStore={onInspectTaskStore}
+            runtimeGateAction={overRuntimeGate?.runtimeAction ?? null}
           />
         )}
       </SettingsSectionPanel>

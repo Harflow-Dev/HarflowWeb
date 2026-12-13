@@ -60,6 +60,11 @@ type Props = {
   readonly onStoreAttention?: (() => void) | undefined
   /** Work-refresh failure note; not drawn on the collapsed rail. */
   readonly refreshNote?: SidebarRefreshNoteModel | null
+  /**
+   * Settings is open over a runtime gate: the sidebar's back item, and the
+   * rail's alert item in its link form, close it (Design `461e10c`).
+   */
+  readonly onBackToRuntimeSetup?: (() => void) | null
 }
 
 export function Sidebar({
@@ -89,6 +94,7 @@ export function Sidebar({
   storeAttentionVisible = false,
   onStoreAttention,
   refreshNote = null,
+  onBackToRuntimeSetup = null,
 }: Props) {
   const runningCount = sidebar?.running.length ?? 0
   const recentRows =
@@ -118,6 +124,7 @@ export function Sidebar({
         runtimeGateSidebar={runtimeGateSidebar}
         navigationDisabled={navigationDisabled}
         settingsNavigationDisabled={settingsNavigationDisabled}
+        onBackToRuntimeSetup={onBackToRuntimeSetup}
       />
     )
   }
@@ -153,6 +160,7 @@ export function Sidebar({
       storeAttentionVisible={storeAttentionVisible}
       onStoreAttention={onStoreAttention}
       refreshNote={refreshNote}
+      onBackToRuntimeSetup={onBackToRuntimeSetup}
     />
   )
 }

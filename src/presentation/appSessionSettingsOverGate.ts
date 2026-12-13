@@ -33,7 +33,8 @@ export function settingsOverGateHostFrom(fields: {
 }
 
 /**
- * Open Settings over the store gate without changing the underlying route.
+ * Open Settings over a gate (the store gate, or a runtime gate with an
+ * approved Settings row) without changing the underlying route.
  * `section` 'general' for gate button / attention; omit for gear / rail.
  */
 export function openSettingsOverGate(
@@ -68,7 +69,10 @@ export function adoptSettingsOverStoreGate(host: SettingsOverGateEdgeHost): void
   host.setRouteDirect(underlying === 'settings' ? 'new-task' : underlying)
 }
 
-/** Runtime gate arriving clears the overlay. */
+/**
+ * A runtime gate without an approved Settings row clears the overlay
+ * (settingsOverRuntimeGate.ts decides which gates keep it).
+ */
 export function clearSettingsOverGateForRuntime(
   host: SettingsOverGateEdgeHost,
 ): void {
@@ -77,7 +81,8 @@ export function clearSettingsOverGateForRuntime(
 }
 
 /**
- * Store gate cleared while overlay open: link wins, else convert to ordinary
+ * No gate left while the overlay is open (store gate cleared, or a runtime
+ * gate went ready with no store gate): link wins, else convert to ordinary
  * Settings. Returns whether a pending link should be opened by the caller.
  */
 export function resolveSettingsOverGateOnStoreClear(

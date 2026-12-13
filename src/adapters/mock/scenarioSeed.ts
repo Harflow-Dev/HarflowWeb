@@ -186,6 +186,12 @@ export type NewTaskScenarioSeed = {
   readonly pendingLaunchStopOutcome?: 'requested' | 'uncertain' | 'refused'
   readonly workflowRunView?: 'graph' | 'parallel'
   readonly settingsSection?: 'general' | 'harnesses'
+  /**
+   * Apply under the scenario's confirmed runtime gate instead of waiting for
+   * ready (preview only), so `openRoute: 'settings'` opens Settings over that
+   * gate and `sidebarCollapsed` draws the gated rail (Design `461e10c`).
+   */
+  readonly applyUnderRuntimeGate?: boolean
   /** Harness id whose MCP approvals start expanded (Settings Harnesses). */
   readonly settingsExpandedHarnessId?: string
   /** Open the work-refresh connection tip on first paint (preview only). */

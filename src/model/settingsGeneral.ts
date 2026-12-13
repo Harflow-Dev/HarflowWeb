@@ -8,7 +8,14 @@ export type RuntimeFact =
   | { readonly kind: 'ready'; readonly version: string }
   | { readonly kind: 'unknown' }
   | { readonly kind: 'checking' }
-  | { readonly kind: 'install_required'; readonly requiredVersion: string }
+  | {
+      readonly kind: 'install_required'
+      /**
+       * Null when Settings opens over the install-required runtime gate: the
+       * gate state carries no version and nothing is read behind the gate.
+       */
+      readonly requiredVersion: string | null
+    }
   | {
       readonly kind: 'update_required'
       readonly installedVersion: string

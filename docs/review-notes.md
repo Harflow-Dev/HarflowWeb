@@ -869,6 +869,53 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Orchestrator attention cue (2026-12-15)
+
+- Implements HarflowDesign `e4e91f0` (owner approval of 2026-12-08 of the
+  drawing `dbb933a`, `v2/scripts/states-orchestrator-attention.js`,
+  `v2/styles/orchestrator-attention.css`; decision record
+  `v2/docs/decisions/README.md#orchestrator-attention-cue`). Mock-only; no
+  engine or contract change.
+- The graph run's Standalone strip now starts with the locked orchestrator
+  card, as every approved run drawing shows it: lock icon and "Always
+  present", "Orchestrator", running glyph and "Choosing the next node"
+  (`WorkflowRunObservation.orchestrator`, fixture fact). Before this change
+  the Web left the card out of the run strip (see the on-demand capture notes
+  in `visual-validation.md`).
+- `workflow-run/orchestrator-attention`: while a worker waits for the person,
+  the card takes the attention border and tint and adds a "Run needs you" line
+  with the hand icon under the running line. The worker keeps its own Needs
+  you state and approval; the orchestrator keeps its running metadata. Its
+  name reads "Orchestrator, locked, run needs you" (otherwise "Orchestrator,
+  locked"), as drawn.
+- `workflow-run/orchestrator-attention-minimum`: the same at 1000 × 620. At a
+  main pane of 800 or less the run canvas keeps 400 and the run pane narrows
+  to what is left, no narrower than 220 (Design `run-questions.css` graph
+  minimum rules), and strip cards keep 200. The top bar meta drop to the dot
+  was already in place.
+- Preview: `workflow-run-orchestrator-attention`,
+  `workflow-run-orchestrator-attention-minimum`. The existing
+  `workflow-run-topbar-no-more` (which Design now redirects to the cue) shows
+  the same run.
+- Deviations:
+  - The cue is derived: it shows whenever any worker node on the run is in
+    Needs you. The Web run model does not tell an approval from a question on
+    a node; every Needs you worker in the fixtures is an approval, which is
+    the drawn case.
+  - The card is a disabled button described by "Unavailable. The orchestrator
+    conversation does not open here." (Web wording, screen-reader only). The
+    drawing's card is a live button that opens the orchestrator pane, which the
+    Web does not render.
+  - The card is not drawn in the Parallel view footer (no approved drawing);
+    the footer is unchanged.
+  - Paused and other orchestrator states have no run-strip drawing; the model
+    carries only `running`.
+- Not ported: `workflow-run/orchestrator-attention-waiting` ("Needs you" on
+  the card with the question, reply field and Dismiss in the inspector). It
+  needs the orchestrator conversation pane, which stays out of scope here.
+- Visual capture not taken for this slice (cloud workspace, no browser);
+  checked with component tests and the stylesheet rules only.
+
 ## Settings over a runtime gate (2026-12-13)
 
 - Implements Design `461e10c` (owner approval of the `settings-over-gate`
@@ -902,7 +949,8 @@ grant approvals, answer questions, or touch the task store.
   has no versions for the approved rows), and unavailable (no drawn row). A
   runtime gate that arrives while ordinary Settings is open still replaces the
   pane; Settings is one click away.
-- The Design `e4e91f0` orchestrator attention cue is not ported in this slice.
+- The Design `e4e91f0` orchestrator attention cue was not ported in this
+  slice; see "Orchestrator attention cue (2026-12-15)".
 - Preview: `settings-over-runtime-gate`, `settings-harnesses-over-runtime-gate`,
   `settings-over-runtime-gate-rail`, `harness-runtime-install-required-rail`.
 

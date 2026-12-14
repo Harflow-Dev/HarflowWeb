@@ -1271,6 +1271,27 @@ body,
   gap: 4px;
 }
 
+/* Orchestrator attention cue: HarflowDesign dbb933a orchestrator-attention.css,
+   approved e4e91f0. The run card is inert on the Web (no conversation pane). */
+.hd-orchestrator-attention {
+  border-color: var(--attention);
+  background: var(--attention-subtle);
+}
+
+.hd-orchestrator-attention__cue {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hd-orchestrator-attention__cue .hd-i {
+  color: var(--attention);
+  flex: none;
+}
+
+.hd-standalone .hd-node--orchestrator:disabled {
+  cursor: default;
+}
+
 /* Approved slim scrollbar: HarflowDesign 5b37a3d, tertiary at 72%. */
 .hd-canvas {
   display: flex;
@@ -1980,6 +2001,26 @@ body,
 }
 
 @container hd-main (max-width: 800px) {
+  /* Graph run at the minimum window: HarflowDesign run-questions.css
+     (workflow-run/orchestrator-attention-minimum, approved e4e91f0). The
+     canvas keeps 400 and the run pane narrows to what is left, no narrower
+     than 220. */
+  .hw-run-split > .hd-canvas {
+    flex: 1 0 400px;
+    min-width: 400px;
+  }
+
+  .hw-run-split > .hd-pane {
+    flex: 0 1 460px !important;
+    width: auto !important;
+    min-width: 220px;
+    max-width: 500px;
+  }
+
+  .hw-run-standalone .hd-standalone__nodes > .hd-node {
+    flex: 0 0 200px;
+  }
+
   .hd-inspector {
     width: 288px;
     flex: 0 0 288px;

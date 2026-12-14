@@ -175,6 +175,16 @@ export type WorkflowRunParallel = {
   readonly decisionAttemptsLabel: string
 }
 
+/**
+ * The run's orchestrator card, first in the Standalone strip.
+ * It is not a graph node. Design draws it running ("Choosing the next node");
+ * other orchestrator states have no approved run-strip drawing yet.
+ */
+export type WorkflowRunOrchestrator = {
+  readonly status: 'running'
+  readonly meta: string
+}
+
 export type WorkflowRunObservation = {
   readonly runId: WorkflowRunId
   readonly definitionId: WorkflowId
@@ -185,6 +195,7 @@ export type WorkflowRunObservation = {
   readonly boardWidth: number
   readonly boardHeight: number
   readonly nodes: readonly WorkflowRunNode[]
+  readonly orchestrator: WorkflowRunOrchestrator
   readonly edges: readonly WorkflowRunEdge[]
   readonly selectedNodeId: WorkflowNodeId
   readonly detail: WorkflowRunDetail

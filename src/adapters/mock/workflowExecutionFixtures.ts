@@ -120,6 +120,7 @@ export function nightlyAuditRun(): WorkflowRunObservation {
     boardHeight: 620,
     selectedNodeId: OPEN_PR,
     nodes: nightlyAuditNodes(),
+    orchestrator: { status: 'running', meta: 'Choosing the next node' },
     edges: nightlyAuditEdges(),
     detail: nightlyAuditDetail(),
     onDemand: [securityReviewerOnDemand()],

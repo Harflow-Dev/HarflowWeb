@@ -20,6 +20,7 @@ import { TopbarMeta } from './TopbarMeta'
 import { WorkflowRunCanvas } from './WorkflowRunCanvas'
 import { WorkflowRunDetail } from './WorkflowRunDetail'
 import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
+import { WorkflowRunOrchestratorCard } from './WorkflowRunOrchestratorCard'
 import { WorkflowRunParallelView } from './WorkflowRunParallelView'
 import { WorkflowRunViewToggle } from './WorkflowRunViewToggle'
 import {
@@ -121,7 +122,7 @@ export function WorkflowRunView({
             reviewerButton={reviewerButton}
             {...(onSelectNode ? { onSelectNode } : {})}
           />
-          <div className="hd-split">
+          <div className="hd-split hw-run-split">
             <WorkflowRunCanvas run={run} selectedNodeId={display.nodeId} />
             {display.onDemand ? (
               <WorkflowRunOnDemandPane detail={display.onDemand} onClose={closeInspector} />
@@ -170,12 +171,13 @@ function Standalone({
 }) {
   const nodes = run.nodes.filter((node) => node.placement === 'standalone')
   return (
-    <div className="hd-standalone" style={{ flex: 'none' }}>
+    <div className="hd-standalone hw-run-standalone" style={{ flex: 'none' }}>
       <span className="hd-standalone__label">
         <strong>Standalone</strong>
         Outside the workflow path
       </span>
       <div className="hd-standalone__nodes hd-thin-scroll">
+        <WorkflowRunOrchestratorCard run={run} />
         {nodes.map((node) => {
           const selectable = workflowRunOnDemandFor(run, node.id) !== null
           return (

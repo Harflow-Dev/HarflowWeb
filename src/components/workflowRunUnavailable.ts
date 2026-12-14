@@ -21,3 +21,9 @@ export const WORKFLOW_RUN_TOOL_EXPLANATION =
 export const RUN_ZOOM_UNAVAILABLE_ID = 'workflow-run-zoom-unavailable'
 export const WORKFLOW_RUN_ZOOM_EXPLANATION =
   'Unavailable. This mock stays at 70% and does not zoom the canvas.'
+
+export const RUN_ORCHESTRATOR_UNAVAILABLE_ID = 'workflow-run-orchestrator-unavailable'
+
+/** Web does not render the orchestrator conversation pane yet. */
+export const WORKFLOW_RUN_ORCHESTRATOR_EXPLANATION =
+  'Unavailable. The orchestrator conversation does not open here.'

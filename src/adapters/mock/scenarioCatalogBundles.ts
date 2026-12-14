@@ -14,6 +14,7 @@ import { RUNTIME_GATE_SCENARIOS } from './scenarioCatalogRuntimeGate'
 import { SETTINGS_RUNTIME_SCENARIOS } from './scenarioCatalogSettingsRuntime'
 import { SIDEBAR_HISTORY_SCENARIOS } from './scenarioCatalogSidebarHistory'
 import { DESIGN_APPROVED_SCENARIOS } from './scenarioCatalogDesignApproved'
+import { ORCHESTRATOR_ATTENTION_SCENARIOS } from './scenarioCatalogOrchestratorAttention'
 import { INSPECTOR_APPROVAL_SCENARIOS } from './scenarioCatalogInspectorApprovals'
 import { NEEDS_YOU_APPROVAL_SCENARIOS } from './scenarioCatalogNeedsYouApprovals'
 import { TASK_APPROVAL_SCENARIOS } from './scenarioCatalogTaskApprovals'
@@ -48,6 +49,7 @@ export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
   ...TASK_APPROVAL_SCENARIOS,
   ...NEEDS_YOU_APPROVAL_SCENARIOS,
   ...DESIGN_APPROVED_SCENARIOS,
+  ...ORCHESTRATOR_ATTENTION_SCENARIOS,
   ...INSPECTOR_APPROVAL_SCENARIOS,
   ...RUNTIME_GATE_SCENARIOS,
   ...ENGINE_STATES_SCENARIOS,

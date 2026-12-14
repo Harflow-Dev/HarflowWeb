@@ -66,6 +66,8 @@ export type ScenarioId =
   | 'workflow-run-composer-edge-parallel'
   | 'workflow-run-composer-edge-graph'
   | 'workflow-run-topbar-no-more'
+  | 'workflow-run-orchestrator-attention'
+  | 'workflow-run-orchestrator-attention-minimum'
   | 'workflow-run-inspector-approvals-single'
   | 'workflow-run-inspector-approvals'
   | 'workflow-run-inspector-approvals-expanded'

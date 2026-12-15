@@ -5,7 +5,14 @@
  */
 
 export type RuntimeFact =
-  | { readonly kind: 'ready'; readonly version: string }
+  | {
+      readonly kind: 'ready'
+      /**
+       * Null when Settings opens over the listing gate: the runtime is ready
+       * but the gate state carries no version. The ready row shows none.
+       */
+      readonly version: string | null
+    }
   | { readonly kind: 'unknown' }
   | { readonly kind: 'checking' }
   | {

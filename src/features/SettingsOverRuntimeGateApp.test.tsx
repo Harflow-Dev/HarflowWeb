@@ -166,4 +166,70 @@ describe('Settings over a runtime gate', () => {
     fireEvent.click(settings)
     expect(screen.queryByRole('heading', { name: 'Settings', level: 1 })).toBeNull()
   })
+
+  it('harness-runtime-update-failed: Settings shows the update-failed row and navigation leads back', async () => {
+    await openScenario('harness-runtime-update-failed')
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.update_failed })
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'Settings' }))
+    await settingsHeading()
+    expect(
+      within(sidebar()).queryByRole('button', { name: RUNTIME_GATE_BACK_LABEL }),
+    ).toBeNull()
+    const runtime = screen.getByRole('region', { name: 'Harflow runtime' })
+    expect(within(runtime).getByText('Update did not finish')).toBeTruthy()
+    expect(
+      within(runtime).getByText(/Installed runtime 0\.0\.7; required runtime 0\.0\.8\./),
+    ).toBeTruthy()
+    expect(
+      within(runtime).getByRole('button', { name: 'Retry update' }),
+    ).not.toBeDisabled()
+    const [newTask] = within(sidebar()).getAllByRole('button', { name: /New task/ })
+    if (newTask === undefined) throw new Error('New task nav item missing')
+    expect(newTask).not.toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(newTask)
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.update_failed })
+    expect(screen.queryByRole('heading', { name: 'Settings', level: 1 })).toBeNull()
+  })
+
+  it('harness-runtime-update-failed: Retry update in Settings starts the update', async () => {
+    await openScenario('harness-runtime-update-failed')
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.update_failed })
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'Settings' }))
+    await settingsHeading()
+    const runtime = screen.getByRole('region', { name: 'Harflow runtime' })
+    fireEvent.click(within(runtime).getByRole('button', { name: 'Retry update' }))
+    await screen.findByText('Updating Harflow…')
+    expect(
+      screen.getByText(
+        /Installing the update from runtime 0\.0\.7 to 0\.0\.8\. Your task history is preserved during the update\./,
+      ),
+    ).toBeTruthy()
+    expect(await settingsHeading()).toBeTruthy()
+  })
+
+  it('harness-runtime-updating: Settings shows the updating row with no action', async () => {
+    await openScenario('harness-runtime-updating')
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.updating })
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'Settings' }))
+    await settingsHeading()
+    const runtime = screen.getByRole('region', { name: 'Harflow runtime' })
+    expect(within(runtime).getByText('Updating Harflow…')).toBeTruthy()
+    expect(within(runtime).queryByRole('button')).toBeNull()
+  })
+
+  it('harness-runtime-listing-failed: Settings shows the ready row and a waiting store row', async () => {
+    await openScenario('harness-runtime-listing-failed')
+    await screen.findByRole('heading', { name: RUNTIME_GATE_TITLE.listing })
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'Settings' }))
+    await settingsHeading()
+    const runtime = screen.getByRole('region', { name: 'Harflow runtime' })
+    expect(within(runtime).getByText('Harflow runtime is ready')).toBeTruthy()
+    expect(within(runtime).queryByRole('button')).toBeNull()
+    const store = screen.getByRole('region', { name: 'Task store' })
+    const inspect = within(store).getByRole('button', { name: /Inspect/ })
+    expect(
+      inspect.hasAttribute('disabled') ||
+        inspect.getAttribute('aria-disabled') === 'true',
+    ).toBe(true)
+  })
 })

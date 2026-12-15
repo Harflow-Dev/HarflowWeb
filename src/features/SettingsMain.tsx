@@ -24,6 +24,7 @@ type Props = {
   readonly overRuntimeGate?: {
     readonly runtimeAction: SettingsRuntimeRowGateAction | null
     readonly onOpenSetup: () => void
+    readonly storeWaiting?: boolean
   } | null
 }
 

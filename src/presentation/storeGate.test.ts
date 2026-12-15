@@ -76,8 +76,8 @@ const GATE_KINDS: RuntimeGateLoad[] = [
       requiredVersion: '0.0.8',
     },
   },
-  { kind: 'gate', state: { kind: 'updating' } },
-  { kind: 'gate', state: { kind: 'update_failed', message: 'fail' } },
+  { kind: 'gate', state: { kind: 'updating', installedVersion: '0.0.7', requiredVersion: '0.0.8' } },
+  { kind: 'gate', state: { kind: 'update_failed', installedVersion: '0.0.7', requiredVersion: '0.0.8', message: 'fail' } },
   { kind: 'gate', state: { kind: 'failed', message: 'fail' } },
   {
     kind: 'gate',
@@ -232,7 +232,7 @@ describe('combined gate policy', () => {
   it('allows sidebar retry under update_failed listing', () => {
     const runtime = runtimeFor({
       kind: 'gate',
-      state: { kind: 'update_failed', message: 'fail' },
+      state: { kind: 'update_failed', installedVersion: '0.0.7', requiredVersion: '0.0.8', message: 'fail' },
     })
     expect(runtimeGateBlocksWork(runtime)).toBe(true)
     expect(runtimeGateAllowsSidebarListing(runtime.load)).toBe(true)

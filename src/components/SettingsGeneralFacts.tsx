@@ -48,12 +48,14 @@ export function SettingsStoreSection({
   taskStore,
   inspectInFlight,
   onInspect,
+  storeWaiting = false,
 }: {
   readonly loading: boolean
   readonly runtime: RuntimeFact | null
   readonly taskStore: TaskStoreFact | null
   readonly inspectInFlight: boolean
   readonly onInspect: () => void
+  readonly storeWaiting?: boolean
 }) {
   return (
     <section
@@ -70,6 +72,7 @@ export function SettingsStoreSection({
         taskStore={taskStore}
         inspectInFlight={inspectInFlight}
         onInspect={onInspect}
+        storeWaiting={storeWaiting}
       />
     </section>
   )

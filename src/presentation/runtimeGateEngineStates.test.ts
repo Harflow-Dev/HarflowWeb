@@ -69,6 +69,7 @@ describe('engine app-state gates', () => {
     expect(
       gateFields({
         kind: 'update_failed',
+        installedVersion: '0.0.7', requiredVersion: '0.0.8',
         message: RUNTIME_GATE_PACKAGE_FAILURE,
       }).engineStyle,
     ).toBe(true)

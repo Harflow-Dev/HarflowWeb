@@ -22,6 +22,8 @@ type Props = {
   readonly onUnavailable: (label: string) => void
   /** Over a runtime gate: the gate's action for the runtime row button. */
   readonly runtimeGateAction?: SettingsRuntimeRowGateAction | null
+  /** Over the listing gate: the store is not read, so its row waits. */
+  readonly storeWaiting?: boolean
 }
 
 /**
@@ -39,6 +41,7 @@ export function SettingsGeneral({
   onAppearance,
   onUnavailable,
   runtimeGateAction = null,
+  storeWaiting = false,
 }: Props) {
   const loading = load.kind === 'loading'
   const observation = load.kind === 'ready' ? load.observation : null
@@ -71,6 +74,7 @@ export function SettingsGeneral({
         taskStore={storeFact}
         inspectInFlight={inspectInFlight}
         onInspect={onInspectTaskStore}
+        storeWaiting={storeWaiting}
       />
     </>
   )

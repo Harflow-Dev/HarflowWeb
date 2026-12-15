@@ -33,6 +33,7 @@ type Props = {
   readonly overRuntimeGate?: {
     readonly runtimeAction: SettingsRuntimeRowGateAction | null
     readonly onOpenSetup: () => void
+    readonly storeWaiting?: boolean
   } | null
 }
 
@@ -94,6 +95,7 @@ export function SettingsPage({
             inspectInFlight={inspectInFlight}
             onInspectTaskStore={onInspectTaskStore}
             runtimeGateAction={overRuntimeGate?.runtimeAction ?? null}
+            storeWaiting={overRuntimeGate?.storeWaiting ?? false}
           />
         )}
       </SettingsSectionPanel>

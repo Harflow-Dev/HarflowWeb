@@ -32,8 +32,22 @@ export type RuntimeGateState =
       readonly phase: 'pending' | 'failed'
       readonly message: string | null
     }
-  | { readonly kind: 'updating' }
-  | { readonly kind: 'update_failed'; readonly message: string }
+  /**
+   * Updating and update failed carry the same installed and required
+   * versions as `update_required`: the approved Settings rows
+   * (`settings/runtime-updating`, `runtime-update-failed`) name both.
+   */
+  | {
+      readonly kind: 'updating'
+      readonly installedVersion: string
+      readonly requiredVersion: string
+    }
+  | {
+      readonly kind: 'update_failed'
+      readonly installedVersion: string
+      readonly requiredVersion: string
+      readonly message: string
+    }
   | { readonly kind: 'deep_link_held'; readonly heldTaskId: TaskId }
   | { readonly kind: 'contract_refused'; readonly message: string }
   | {

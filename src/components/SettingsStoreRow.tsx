@@ -17,6 +17,8 @@ type Props = {
   readonly taskStore: TaskStoreFact | null
   readonly inspectInFlight: boolean
   readonly onInspect: () => void
+  /** The store is not read: show the disabled waiting row. */
+  readonly storeWaiting?: boolean
 }
 
 /** Task store section body for Settings → General. */
@@ -26,11 +28,12 @@ export function SettingsStoreRow({
   taskStore,
   inspectInFlight,
   onInspect,
+  storeWaiting = false,
 }: Props) {
   if (loading || runtime === null || taskStore === null) {
     return <LoadingStoreRow />
   }
-  const view = settingsStoreRowForRuntime(runtime, taskStore)
+  const view = settingsStoreRowForRuntime(runtime, taskStore, storeWaiting)
   if (isLegacyCompatibleRow(runtime, taskStore, view)) {
     return (
       <CompatibleStoreRow

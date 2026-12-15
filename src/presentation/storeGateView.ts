@@ -3,7 +3,10 @@ import type { RuntimeGateScreenState } from './runtimeGateState'
 import { stripCodeSpanMarks } from './splitCodeSpans'
 import { storeAttentionShows, storeGateShows } from './storeGate'
 import type { TaskStoreRefusalFact, TaskStoreScreenState } from './taskStoreState'
-import { settingsOpensOverRuntimeGate } from './settingsOverRuntimeGate'
+import {
+  runtimeGateKeepsNavigation,
+  settingsOpensOverRuntimeGate,
+} from './settingsOverRuntimeGate'
 
 export type StoreGateScreenView =
   | { readonly kind: 'hidden' }
@@ -22,8 +25,9 @@ export type StoreGateChrome = {
   readonly attentionVisible: boolean
   readonly settingsOverGate: boolean
   /**
-   * Nav items and task rows: false when settingsOverGate; true under a
-   * runtime gate or the store gate without the overlay.
+   * Nav items and task rows: false when settingsOverGate over the store gate
+   * or over a runtime gate that keeps its navigation; true otherwise under a
+   * runtime gate, and under the store gate without the overlay.
    */
   readonly navigationDisabled: boolean
   /**
@@ -62,15 +66,21 @@ export function storeGateChrome(
   runtimeGateShowing: boolean,
 ): StoreGateChrome {
   const gateShows = storeGateShows(runtime, store)
+  // Under listing, updating and update failed the navigation is the way back
+  // from Settings: while it is open, a nav item or task row closes it.
+  const navigationIsWayBack =
+    runtimeGateShowing && settingsOverGate && runtimeGateKeepsNavigation(runtime)
   return {
     storeGate: gateShows ? storeGateScreenView(store) : { kind: 'hidden' },
     attentionVisible: storeAttentionShows(runtime, store),
     settingsOverGate,
-    navigationDisabled:
-      runtimeGateShowing || (gateShows && !settingsOverGate),
+    navigationDisabled: navigationIsWayBack
+      ? false
+      : runtimeGateShowing || (gateShows && !settingsOverGate),
     settingsNavigationDisabled:
       runtimeGateShowing && !settingsOpensOverRuntimeGate(runtime),
-    backToRuntimeSetup: runtimeGateShowing && settingsOverGate,
+    backToRuntimeSetup:
+      runtimeGateShowing && settingsOverGate && !navigationIsWayBack,
   }
 }
 

@@ -916,6 +916,37 @@ grant approvals, answer questions, or touch the task store.
 - Visual capture not taken for this slice (cloud workspace, no browser);
   checked with component tests and the stylesheet rules only.
 
+## Settings over the listing, updating and update-failed gates (2026-12-15)
+
+- Follows Design `461e10c`, decision record
+  `v2/docs/decisions/settings-over-runtime-gate.md`, "Decisions in the
+  drawing": these gates keep their navigation, which is the way back, and use
+  approved rows; no new state is drawn.
+- Rows: updating uses `settings/runtime-updating` (busy, no action); update
+  failed uses `settings/runtime-update-failed` with "Retry update", which runs
+  the gate's own Retry (`retry_setup`); both listing phases use the ready row
+  of `settings/general` with no button.
+- Mock gate port change (HarflowWeb only, no engine change): the `updating`
+  and `update_failed` gate states now carry `installedVersion` and
+  `requiredVersion`, like `update_required`. The mock Update and Retry keep
+  the versions of the state they start from. A real adapter must supply them.
+  `RuntimeFact` ready `version` may be null (the listing gate carries none;
+  the ready row does not show it).
+- Sidebar: no "Back to runtime setup" under these gates. While Settings is
+  open over them, nav items and task rows are enabled and only close
+  Settings, so the gate shows again (same as Settings over the store gate).
+  Settings stays enabled in the footer and the rail.
+- Nothing behind the gate is read: the settings and harnesses children stay
+  stopped and the row comes from the gate state alone.
+- Recorded deviations: under listing the store row is the disabled waiting
+  row, not the compatible row of `settings/general`, because the store is not
+  read there (owner decision, store gate notes); under update failed the store
+  row waits as drawn (the record calls this an existing inconsistency).
+  Listing pending is not named in the record; it gets the same ready row as
+  failed listing because the record's reason (navigation kept, runtime ready)
+  holds for both. Harnesses over these gates keeps the runtime-not-ready note
+  and Open setup, which reads oddly under listing, where setup is finished.
+
 ## Settings over a runtime gate (2026-12-13)
 
 - Implements Design `461e10c` (owner approval of the `settings-over-gate`
@@ -945,10 +976,11 @@ grant approvals, answer questions, or touch the task store.
   store row shows the waiting state because the store is not read; the
   Harnesses tab stays usable from the collapsed rail (the drawing leaves it
   inert only for lack of a specimen).
-- Not wired, follow-up: listing, updating and update_failed (their gate state
-  has no versions for the approved rows), and unavailable (no drawn row). A
-  runtime gate that arrives while ordinary Settings is open still replaces the
-  pane; Settings is one click away.
+- Not wired, follow-up: unavailable (no drawn row). Listing, updating and
+  update_failed followed on 2026-12-15 (see "Settings over the listing,
+  updating and update-failed gates"). A runtime gate that arrives while
+  ordinary Settings is open still replaces the pane; Settings is one click
+  away.
 - The Design `e4e91f0` orchestrator attention cue was not ported in this
   slice; see "Orchestrator attention cue (2026-12-15)".
 - Preview: `settings-over-runtime-gate`, `settings-harnesses-over-runtime-gate`,

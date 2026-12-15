@@ -64,14 +64,25 @@ export function runtimeGateListingFailedLoad(
   }
 }
 
-export function runtimeGateUpdatingLoad(): RuntimeGateLoad {
-  return { kind: 'gate', state: { kind: 'updating' } }
+export function runtimeGateUpdatingLoad(
+  installedVersion: string = RUNTIME_GATE_INSTALLED_VERSION,
+  requiredVersion: string = RUNTIME_GATE_REQUIRED_VERSION,
+): RuntimeGateLoad {
+  return {
+    kind: 'gate',
+    state: { kind: 'updating', installedVersion, requiredVersion },
+  }
 }
 
 export function runtimeGateUpdateFailedLoad(
   message: string = RUNTIME_GATE_PACKAGE_FAILURE,
+  installedVersion: string = RUNTIME_GATE_INSTALLED_VERSION,
+  requiredVersion: string = RUNTIME_GATE_REQUIRED_VERSION,
 ): RuntimeGateLoad {
-  return { kind: 'gate', state: { kind: 'update_failed', message } }
+  return {
+    kind: 'gate',
+    state: { kind: 'update_failed', installedVersion, requiredVersion, message },
+  }
 }
 
 export function runtimeGateDeepLinkHeldLoad(

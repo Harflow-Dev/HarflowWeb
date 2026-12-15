@@ -34,7 +34,14 @@ export function mockPerformRuntimeGateAction(
     return Promise.resolve({ kind: 'accepted' })
   }
   if (action === 'update') {
-    gate.publish(runtimeGateUpdatingLoad())
+    gate.publish(
+      current.state.kind === 'update_required'
+        ? runtimeGateUpdatingLoad(
+            current.state.installedVersion,
+            current.state.requiredVersion,
+          )
+        : runtimeGateUpdatingLoad(),
+    )
     return Promise.resolve({ kind: 'accepted' })
   }
   if (action === 'retry_setup') {
@@ -54,7 +61,12 @@ function retrySetup(
   gate: GatePublisher,
 ): Promise<RuntimeGateActionOutcome> {
   if (current.state.kind === 'update_failed') {
-    gate.publish(runtimeGateUpdatingLoad())
+    gate.publish(
+      runtimeGateUpdatingLoad(
+        current.state.installedVersion,
+        current.state.requiredVersion,
+      ),
+    )
     return Promise.resolve({ kind: 'accepted' })
   }
   if (current.state.kind === 'failed') {

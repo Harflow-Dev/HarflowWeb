@@ -185,7 +185,7 @@ describe('runtimeGateScreenView', () => {
 
   it('maps updating with populated sidebar', () => {
     const view = runtimeGateScreenView(
-      gateState({ kind: 'gate', state: { kind: 'updating' } }),
+      gateState({ kind: 'gate', state: { kind: 'updating', installedVersion: '0.0.7', requiredVersion: '0.0.8' } }),
     )
     expect(view.kind).toBe('gate')
     if (view.kind !== 'gate') throw new Error('gate')
@@ -200,6 +200,7 @@ describe('runtimeGateScreenView', () => {
         kind: 'gate',
         state: {
           kind: 'update_failed',
+          installedVersion: '0.0.7', requiredVersion: '0.0.8',
           message: RUNTIME_GATE_PACKAGE_FAILURE,
         },
       }),
@@ -271,7 +272,7 @@ describe('runtimeGateScreenView', () => {
   it('does not inject Retry setup into progress states with a retained failure', () => {
     for (const state of [
       { kind: 'installing' as const },
-      { kind: 'updating' as const },
+      { kind: 'updating' as const, installedVersion: '0.0.7', requiredVersion: '0.0.8' },
       { kind: 'checking' as const },
       { kind: 'listing' as const, phase: 'pending' as const, message: null },
     ]) {

@@ -68,6 +68,7 @@ export function AppFeatureSettingsMain({
                 onBackToRuntimeSetup !== undefined
                   ? onBackToRuntimeSetup()
                   : presenter.closeSettingsOverGate(),
+              storeWaiting: overRuntimeGate.storeWaiting,
             }
       }
     />

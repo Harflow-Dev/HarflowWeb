@@ -78,6 +78,42 @@ describe('storeGateChrome', () => {
     expect(chrome.navigationDisabled).toBe(true)
   })
 
+  it('uses the navigation as the way back over gates that keep it', () => {
+    const chrome = storeGateChrome(
+      {
+        ...initialRuntimeGateState(),
+        load: {
+          kind: 'gate',
+          state: {
+            kind: 'update_failed',
+            installedVersion: '0.0.7',
+            requiredVersion: '0.0.8',
+            message: 'fail',
+          },
+        },
+        observationConfirmed: true,
+      },
+      initialTaskStoreState(),
+      true,
+      true,
+    )
+    expect(chrome.settingsNavigationDisabled).toBe(false)
+    expect(chrome.backToRuntimeSetup).toBe(false)
+    expect(chrome.navigationDisabled).toBe(false)
+    const closed = storeGateChrome(
+      {
+        ...initialRuntimeGateState(),
+        load: { kind: 'gate', state: { kind: 'listing', phase: 'pending', message: null } },
+        observationConfirmed: true,
+      },
+      initialTaskStoreState(),
+      false,
+      true,
+    )
+    expect(closed.settingsNavigationDisabled).toBe(false)
+    expect(closed.navigationDisabled).toBe(true)
+  })
+
   it('disables Settings under a deferred runtime gate', () => {
     const chrome = storeGateChrome(
       {

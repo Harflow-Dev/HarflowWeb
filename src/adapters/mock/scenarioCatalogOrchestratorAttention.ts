@@ -1,8 +1,8 @@
 /**
  * Approved orchestrator attention cue (HarflowDesign drawing dbb933a,
  * approval e4e91f0, `v2/docs/decisions/README.md#orchestrator-attention-cue`).
- * `workflow-run/orchestrator-attention-waiting` is not ported: the Web does
- * not render the orchestrator conversation pane.
+ * `workflow-run/orchestrator-attention-waiting` lives with the orchestrator
+ * conversation scenarios (scenarioCatalogOrchestratorConversation.ts).
  */
 import { accepted, base, readyContext } from './scenarioBase'
 import type { ScenarioDefinition } from './scenarios'

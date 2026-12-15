@@ -98,6 +98,7 @@ export type AppPresenter = {
   closeWorkflowEditor(): void
   selectWorkflowNode(id: WorkflowNodeId): void
   selectWorkflowRunNode(id: WorkflowNodeId | null): void
+  selectWorkflowRunOrchestrator(selected: boolean): void
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void
   openTask(taskId: TaskId, source?: 'link' | 'sidebar'): void
   setTaskChangesPaneOpen(open: boolean): void

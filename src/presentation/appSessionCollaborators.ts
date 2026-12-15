@@ -13,15 +13,9 @@ import type {
   WorkflowNodeId,
   WorkflowOverrideId,
 } from '../model'
-import {
-  appSessionTaskChrome,
-} from './appSessionTaskChrome'
-import {
-  appSessionSurfaces,
-} from './appSessionSurfaces'
-import {
-  appSessionNewTaskSurface,
-} from './appSessionNewTaskSurface'
+import { appSessionTaskChrome } from './appSessionTaskChrome'
+import { appSessionSurfaces } from './appSessionSurfaces'
+import { appSessionNewTaskSurface } from './appSessionNewTaskSurface'
 import type { ParallelGroupChrome } from './appSessionParallel'
 import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { PresenterSession } from './presenterSession'
@@ -185,6 +179,9 @@ export abstract class AppSessionCollaborators {
   }
   selectWorkflowRunNode(id: WorkflowNodeId | null): void {
     this.surfaces.selectWorkflowRunNode(id)
+  }
+  selectWorkflowRunOrchestrator(selected: boolean): void {
+    this.surfaces.selectWorkflowRunOrchestrator(selected)
   }
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void {
     this.surfaces.setWorkflowRunViewMode(mode)

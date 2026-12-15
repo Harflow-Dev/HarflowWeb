@@ -168,6 +168,8 @@ export type NewTaskScenarioSeed = {
   readonly openWorkflowExecutionId?: string
   /** Select a graph / on-demand node after the run observation is ready. */
   readonly openWorkflowExecutionNodeId?: string
+  /** Select the orchestrator card after the run observation is ready. */
+  readonly openWorkflowExecutionOrchestrator?: boolean
   readonly openParallelGroupId?: string
   /** Parallel group chrome after the group observation is ready. */
   readonly parallelGroupShowPrompt?: boolean

@@ -6,6 +6,8 @@ export type WorkflowExecutionScreenState = {
   readonly load: WorkflowRunLoad
   /** Presentation choice. Null uses the observation's selected node. */
   readonly selectedNodeId: WorkflowNodeId | null
+  /** Presentation choice. The orchestrator card is selected instead of a node. */
+  readonly orchestratorSelected: boolean
   /** Presentation choice. Graph when Parallel lanes are missing. */
   readonly viewMode: WorkflowRunViewMode
 }
@@ -15,6 +17,7 @@ export function initialWorkflowExecutionState(): WorkflowExecutionScreenState {
     runId: null,
     load: { kind: 'loading' },
     selectedNodeId: null,
+    orchestratorSelected: false,
     viewMode: 'graph',
   }
 }

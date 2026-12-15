@@ -274,8 +274,26 @@ decision recorded at `be78fa4`) live in
 | `workflow-run-inspector-approvals-expanded` | `workflow-run/inspector-approvals-expanded` | Several cards open; long commands wrap with no inner scroller |
 | `workflow-run-inspector-approvals-settled` | `workflow-run/inspector-approvals-settled` | First card answered elsewhere (`Answered in Harflow · approve`) |
 
-`workflow-run/inspector-approvals-steering` is out of scope: Web does not render
-the orchestrator steering pane.
+`workflow-run/inspector-approvals-steering` is not ported yet: it combines the
+inspector approvals with the orchestrator pane and has no scenario.
+
+Orchestrator conversation scenarios (`scenarioCatalogOrchestratorConversation.ts`)
+open the Nightly run with the orchestrator card selected (seed
+`openWorkflowExecutionOrchestrator`). Messages, Send and Dismiss stay disabled.
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-run-orchestrator-selected` | `workflow-run/orchestrator-selected` | Decision line, one earlier exchange, open composer |
+| `workflow-run-orchestrator-steering-open` | `workflow-run/orchestrator-steering-open` | `in_flight`: waiting status, Dismiss, locked composer |
+| `workflow-run-orchestrator-steering-unavailable` | `workflow-run/orchestrator-steering-unavailable` | `steering_question_pending`: locked composer, Open Needs you |
+| `workflow-run-orchestrator-steering-cancelling` | `workflow-run/orchestrator-steering-cancelling` | Cancelling badge, no Pause or Cancel run |
+| `workflow-run-orchestrator-steering-unknown` | `workflow-run/orchestrator-steering-unknown` | `delivery_unknown`: queued-bubble styles, Dismiss |
+| `workflow-run-orchestrator-attention-waiting` | `workflow-run/orchestrator-attention-waiting` | `awaiting_caller`: card shows Needs you; question and reply composer |
+| `workflow-run-orchestrator-steering-stale` | `workflow-run/orchestrator-steering-stale` | Held note with Dismiss; next message starts a new conversation |
+| `workflow-run-orchestrator-steering-expired` | `workflow-run/orchestrator-steering-expired` | Held note (30 minutes) with Dismiss |
+| `workflow-run-orchestrator-steering-command-refused` | `workflow-run/orchestrator-steering-command-refused` | Held note with reason line and Dismiss |
+| `workflow-run-orchestrator-steering-dismissing` | `workflow-run/orchestrator-steering-dismissing` | `dismiss_pending_settlement`: locked composer |
+| `workflow-run-orchestrator-steering-dismissed` | `workflow-run/orchestrator-steering-dismissed` | Paused badge, Resume disabled with the engine reason |
 
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.

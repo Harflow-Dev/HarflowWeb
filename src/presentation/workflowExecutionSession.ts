@@ -88,6 +88,7 @@ export class WorkflowExecutionSession {
         runId: id,
         load: { kind: 'loading' },
         selectedNodeId: null,
+        orchestratorSelected: false,
         viewMode: 'graph',
       })
       return
@@ -97,6 +98,7 @@ export class WorkflowExecutionSession {
       runId: id,
       load: { kind: 'loading' },
       selectedNodeId: null,
+      orchestratorSelected: false,
       viewMode: 'graph',
     })
     if (!this.watch.accepts(gen)) return
@@ -109,6 +111,7 @@ export class WorkflowExecutionSession {
       runId: null,
       load: { kind: 'loading' },
       selectedNodeId: null,
+      orchestratorSelected: false,
       viewMode: 'graph',
     })
   }
@@ -118,7 +121,20 @@ export class WorkflowExecutionSession {
     const current = this.state
     if (current.runId === null || current.load.kind !== 'ready') return
     if (current.load.run.runId !== current.runId) return
-    this.publish({ ...current, selectedNodeId: nodeId })
+    this.publish({ ...current, selectedNodeId: nodeId, orchestratorSelected: false })
+  }
+
+  /** Select or clear the orchestrator card. Selecting it clears a node choice. */
+  selectOrchestrator(selected: boolean): void {
+    const current = this.state
+    if (current.runId === null || current.load.kind !== 'ready') return
+    if (current.load.run.runId !== current.runId) return
+    if (selected && current.load.run.orchestrator.conversation === null) return
+    this.publish({
+      ...current,
+      selectedNodeId: selected ? null : current.selectedNodeId,
+      orchestratorSelected: selected,
+    })
   }
 
   /** Presentation-only Graph / Parallel choice. Does not mutate the observation. */
@@ -156,6 +172,7 @@ export class WorkflowExecutionSession {
       runId: id,
       load,
       selectedNodeId: selectionStillPresent(this.state.selectedNodeId, load),
+      orchestratorSelected: orchestratorStillPresent(this.state.orchestratorSelected, load),
       viewMode: effectiveWorkflowRunViewMode(this.state.viewMode, load),
     })
   }
@@ -176,4 +193,9 @@ function selectionStillPresent(
   const node = load.run.nodes.some((item) => item.id === selected)
   const inspector = load.run.onDemand.some((item) => item.nodeId === selected)
   return node && inspector ? selected : null
+}
+
+/** Keep the orchestrator choice while the observation still carries its conversation. */
+function orchestratorStillPresent(selected: boolean, load: WorkflowRunLoad): boolean {
+  return selected && load.kind === 'ready' && load.run.orchestrator.conversation !== null
 }

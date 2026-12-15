@@ -45,6 +45,9 @@ export function appSessionWorkflowRunSurface(
     selectWorkflowRunNode(id: WorkflowNodeId | null): void {
       children.workflowExecution.selectNode(id)
     },
+    selectWorkflowRunOrchestrator(selected: boolean): void {
+      children.workflowExecution.selectOrchestrator(selected)
+    },
     setWorkflowRunViewMode(mode: WorkflowRunViewMode): void {
       children.workflowExecution.setViewMode(mode)
     },

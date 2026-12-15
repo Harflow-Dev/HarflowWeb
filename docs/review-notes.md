@@ -905,16 +905,57 @@ grant approvals, answer questions, or touch the task store.
   - The card is a disabled button described by "Unavailable. The orchestrator
     conversation does not open here." (Web wording, screen-reader only). The
     drawing's card is a live button that opens the orchestrator pane, which the
-    Web does not render.
+    Web does not render. Superseded by "Orchestrator conversation" below: the
+    card is live whenever the run carries a conversation.
   - The card is not drawn in the Parallel view footer (no approved drawing);
     the footer is unchanged.
   - Paused and other orchestrator states have no run-strip drawing; the model
     carries only `running`.
-- Not ported: `workflow-run/orchestrator-attention-waiting` ("Needs you" on
-  the card with the question, reply field and Dismiss in the inspector). It
-  needs the orchestrator conversation pane, which stays out of scope here.
+- Not ported here: `workflow-run/orchestrator-attention-waiting`. Ported with
+  the orchestrator conversation pane (next section).
 - Visual capture not taken for this slice (cloud workspace, no browser);
   checked with component tests and the stylesheet rules only.
+
+## Orchestrator conversation (2026-12-15)
+
+- Implements the approved orchestrator pane states: `states-run-actions.js`
+  (`orchestrator-selected`, `-steering-open`, `-unavailable`, `-cancelling`,
+  `-unknown`; approved 2026-11-15, Dismiss added by the owner 2026-11-20),
+  `states-run-questions.js` (`-steering-stale`, `-expired`,
+  `-command-refused`, `-dismissing`, `-dismissed`; record
+  `orchestrator-steering-held`, approved 2026-11-20) and
+  `states-orchestrator-attention.js` `orchestrator-attention-waiting`
+  (approved 2026-12-08), at HarflowDesign `461e10c`. Mock-only; no engine or
+  contract change.
+- Model: `WorkflowRunOrchestrator.conversation` (earlier exchanges, the
+  current episode with its engine state, and the `steering_question_pending`
+  refusal); `WorkflowRunObservation.phase` (`cancelling`, `paused`) and
+  `resumeUnavailableReason`. Episode state names follow the engine states the
+  drawings cite. The mock fixture is the drawings' fixture text.
+- The orchestrator card is a toggle (`aria-pressed`) when the run carries a
+  conversation; selecting it replaces the run pane with "Selected
+  orchestrator", and selecting a node clears it. Close and a second press
+  deselect. A run without a conversation keeps the inert card.
+- The waiting state shows "Needs you" on the card in place of the running
+  metadata, as the attention redraw draws it.
+- Top bar: Cancelling (running-style badge, no Pause or Cancel run) and
+  Paused (warning badge, Resume disabled and described by the engine reason,
+  Cancel run) follow the drawings. The top bar moved to
+  `WorkflowRunTopbar.tsx`.
+- Deviations:
+  - Send, the composer and Dismiss are disabled, described by "Unavailable.
+    Messages and Dismiss do not reach the orchestrator in this mock." (Web
+    wording). Open Needs you navigates to Needs you, not to the
+    `needs-you/waiting` state.
+  - The derived "Run needs you" line also shows on the selected card while a
+    worker needs the person (the 2026-11 drawings predate the cue).
+  - The dismissed run's sidebar row keeps its glyph; the drawing switches it
+    to the paused glyph.
+  - `workflow-run/cancelled-orchestrator-locked` belongs to the run message
+    locks and is not in this slice; `inspector-approvals-steering` is not
+    ported.
+- Visual capture not taken (cloud workspace, no browser); checked with
+  component and session tests.
 
 ## Settings over the listing, updating and update-failed gates (2026-12-15)
 

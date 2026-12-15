@@ -40,6 +40,16 @@ function applyWorkflowExecutionSeed(
   if (seed.workflowRunView === 'parallel') {
     presenter.setWorkflowRunViewMode('parallel')
   }
+  if (seed.openWorkflowExecutionOrchestrator === true) {
+    whenLoaded(
+      presenter,
+      (state) => ({
+        open: state.workflowExecution.runId === runId,
+        kind: state.workflowExecution.load.kind,
+      }),
+      () => presenter.selectWorkflowRunOrchestrator(true),
+    )
+  }
   if (seed.openWorkflowExecutionNodeId === undefined) return
   const nodeId = asWorkflowNodeId(seed.openWorkflowExecutionNodeId)
   whenLoaded(

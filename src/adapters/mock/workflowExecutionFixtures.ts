@@ -11,6 +11,10 @@ import {
 } from '../../model'
 import { inspectorApprovalRunForScenario } from './inspectorApprovalFixtures'
 import {
+  nightlyOrchestratorConversation,
+  orchestratorConversationRunForScenario,
+} from './orchestratorConversationFixtures'
+import {
   NIGHTLY_PUBLISH_SNAPSHOT,
   NIGHTLY_REQUESTER_MODEL,
 } from './nightlyPublishSnapshot'
@@ -120,7 +124,11 @@ export function nightlyAuditRun(): WorkflowRunObservation {
     boardHeight: 620,
     selectedNodeId: OPEN_PR,
     nodes: nightlyAuditNodes(),
-    orchestrator: { status: 'running', meta: 'Choosing the next node' },
+    orchestrator: {
+      status: 'running',
+      meta: 'Choosing the next node',
+      conversation: nightlyOrchestratorConversation(),
+    },
     edges: nightlyAuditEdges(),
     detail: nightlyAuditDetail(),
     onDemand: [securityReviewerOnDemand()],
@@ -187,6 +195,10 @@ export function workflowExecutionLoadForScenario(
       }
     })
     return { kind: 'ready', run: { ...load.run, onDemand } }
+  }
+  const steering = orchestratorConversationRunForScenario(load.run, scenarioId)
+  if (steering !== null) {
+    return { kind: 'ready', run: steering }
   }
   const inspector = inspectorApprovalRunForScenario(load.run, scenarioId)
   if (inspector !== null) {

@@ -134,6 +134,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
   | 'seedPendingLaunchStopOutcome'
   | 'selectWorkflowNode'
   | 'selectWorkflowRunNode'
+  | 'selectWorkflowRunOrchestrator'
   | 'setWorkflowRunViewMode'
 > {
   return {
@@ -156,6 +157,8 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
       session.seedPendingLaunchStopOutcome(outcome),
     selectWorkflowNode: (id) => session.selectWorkflowNode(id),
     selectWorkflowRunNode: (id) => session.selectWorkflowRunNode(id),
+    selectWorkflowRunOrchestrator: (selected) =>
+      session.selectWorkflowRunOrchestrator(selected),
     setWorkflowRunViewMode: (mode) => session.setWorkflowRunViewMode(mode),
   }
 }

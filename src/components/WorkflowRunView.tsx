@@ -10,35 +10,21 @@ import {
   workflowRunOnDemandFor,
   type WorkflowRunViewMode,
 } from '../presentation'
+import { workflowRunOrchestratorPaneView } from '../presentation/workflowRunOrchestratorPane'
 import { Icon } from './Icon'
 import {
   WorkflowRunLoadingPage,
   WorkflowRunParallelLoadingPage,
 } from './skeleton'
-import { TopbarConnection } from './TopbarConnection'
-import { TopbarMeta } from './TopbarMeta'
 import { WorkflowRunCanvas } from './WorkflowRunCanvas'
 import { WorkflowRunDetail } from './WorkflowRunDetail'
 import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
 import { WorkflowRunOrchestratorCard } from './WorkflowRunOrchestratorCard'
 import { WorkflowRunParallelView } from './WorkflowRunParallelView'
-import { WorkflowRunViewToggle } from './WorkflowRunViewToggle'
-import {
-  PARALLEL_GROUP_QUEUED_CANCEL_EXPLANATION,
-  PARALLEL_GROUP_QUEUED_CANCEL_UNAVAILABLE_ID,
-} from './parallelGroupUnavailable'
-import {
-  RUN_CALL_UNAVAILABLE_ID,
-  RUN_LANE_UNAVAILABLE_ID,
-  RUN_PARALLEL_UNAVAILABLE_ID,
-  RUN_TOOL_UNAVAILABLE_ID,
-  RUN_UNAVAILABLE_ID,
-  WORKFLOW_RUN_ACTION_EXPLANATION,
-  WORKFLOW_RUN_CALL_EXPLANATION,
-  WORKFLOW_RUN_LANE_EXPLANATION,
-  WORKFLOW_RUN_PARALLEL_EXPLANATION,
-  WORKFLOW_RUN_TOOL_EXPLANATION,
-} from './workflowRunUnavailable'
+import { WorkflowRunOrchestratorPane } from './WorkflowRunOrchestratorPane'
+import { WorkflowRunTopbar } from './WorkflowRunTopbar'
+import { WorkflowRunExplanations } from './WorkflowRunExplanations'
+import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
 type Props = {
   readonly load: WorkflowRunLoad
@@ -47,6 +33,9 @@ type Props = {
   readonly parallelAvailable?: boolean
   readonly onSelectNode?: (id: WorkflowNodeId | null) => void
   readonly onViewMode?: (mode: WorkflowRunViewMode) => void
+  readonly orchestratorSelected?: boolean
+  readonly onSelectOrchestrator?: (selected: boolean) => void
+  readonly onOpenNeedsYou?: () => void
 }
 
 /** Approved workflow-run graph or Parallel lanes. Mutations stay disabled. */
@@ -57,8 +46,12 @@ export function WorkflowRunView({
   parallelAvailable = false,
   onSelectNode,
   onViewMode,
+  orchestratorSelected = false,
+  onSelectOrchestrator,
+  onOpenNeedsYou,
 }: Props) {
   const reviewerButton = useRef<HTMLButtonElement>(null)
+  const orchestratorButton = useRef<HTMLButtonElement>(null)
   if (load.kind === 'loading') {
     return activeView === 'parallel' ? (
       <WorkflowRunParallelLoadingPage />
@@ -71,60 +64,46 @@ export function WorkflowRunView({
   }
   const run = load.run
   const display = resolveWorkflowRunSelection(run, selectedNodeId)
+  const orchestratorPane = orchestratorSelected ? workflowRunOrchestratorPaneView(run) : null
   const closeInspector = () => {
     onSelectNode?.(null)
     reviewerButton.current?.focus()
   }
+  const closeOrchestrator = () => {
+    onSelectOrchestrator?.(false)
+    orchestratorButton.current?.focus()
+  }
   return (
     <>
-      <p id={RUN_UNAVAILABLE_ID} className="hd-sr">
-        {WORKFLOW_RUN_ACTION_EXPLANATION}
-      </p>
-      <p id={RUN_CALL_UNAVAILABLE_ID} className="hd-sr">
-        {WORKFLOW_RUN_CALL_EXPLANATION}
-      </p>
-      <p id={RUN_TOOL_UNAVAILABLE_ID} className="hd-sr">
-        {WORKFLOW_RUN_TOOL_EXPLANATION}
-      </p>
-      <p id={RUN_LANE_UNAVAILABLE_ID} className="hd-sr">
-        {WORKFLOW_RUN_LANE_EXPLANATION}
-      </p>
-      <p id={RUN_PARALLEL_UNAVAILABLE_ID} className="hd-sr">
-        {WORKFLOW_RUN_PARALLEL_EXPLANATION}
-      </p>
-      <p id={PARALLEL_GROUP_QUEUED_CANCEL_UNAVAILABLE_ID} className="hd-sr">
-        {PARALLEL_GROUP_QUEUED_CANCEL_EXPLANATION}
-      </p>
-      <div className="hd-topbar">
-        <span className="hd-topbar__title">{run.title}</span>
-        <span className="hd-badge hd-badge--attention">
-          <Icon name="hand" size="sm" />
-          {run.statusLabel}
-        </span>
-        <TopbarMeta>{run.progressLabel}</TopbarMeta>
-        <span className="hd-topbar__spacer" />
-        <WorkflowRunViewToggle
-          activeView={activeView}
-          parallelAvailable={parallelAvailable}
-          onViewMode={(mode) => onViewMode?.(mode)}
-        />
-        <DisabledBar label="Pause" icon="pause" />
-        <DisabledBar label="Cancel run" />
-        <TopbarConnection />
-      </div>
+      <WorkflowRunExplanations />
+      <WorkflowRunTopbar
+        run={run}
+        activeView={activeView}
+        parallelAvailable={parallelAvailable}
+        {...(onViewMode ? { onViewMode } : {})}
+      />
       {activeView === 'parallel' && run.parallel && run.parallel.lanes.length > 0 ? (
         <WorkflowRunParallelView parallel={run.parallel} />
       ) : (
         <>
           <Standalone
             run={run}
-            selectedNodeId={display.nodeId}
+            selectedNodeId={orchestratorPane ? null : display.nodeId}
             reviewerButton={reviewerButton}
+            orchestratorButton={orchestratorButton}
+            orchestratorSelected={orchestratorPane !== null}
             {...(onSelectNode ? { onSelectNode } : {})}
+            {...(onSelectOrchestrator ? { onSelectOrchestrator } : {})}
           />
           <div className="hd-split hw-run-split">
             <WorkflowRunCanvas run={run} selectedNodeId={display.nodeId} />
-            {display.onDemand ? (
+            {orchestratorPane ? (
+              <WorkflowRunOrchestratorPane
+                view={orchestratorPane}
+                onClose={closeOrchestrator}
+                {...(onOpenNeedsYou ? { onOpenNeedsYou } : {})}
+              />
+            ) : display.onDemand ? (
               <WorkflowRunOnDemandPane detail={display.onDemand} onClose={closeInspector} />
             ) : (
               <WorkflowRunDetail detail={run.detail} />
@@ -136,38 +115,22 @@ export function WorkflowRunView({
   )
 }
 
-function DisabledBar({
-  label,
-  icon,
-}: {
-  readonly label: string
-  readonly icon?: 'pause'
-}) {
-  return (
-    <button
-      type="button"
-      className="hd-btn hd-btn--ghost"
-      disabled
-      aria-disabled="true"
-      aria-describedby={RUN_UNAVAILABLE_ID}
-      style={{ opacity: 0.45, cursor: 'default' }}
-    >
-      {icon ? <Icon name={icon} size="sm" /> : null}
-      {label}
-    </button>
-  )
-}
-
 function Standalone({
   run,
   selectedNodeId,
   reviewerButton,
+  orchestratorButton,
+  orchestratorSelected,
   onSelectNode,
+  onSelectOrchestrator,
 }: {
   readonly run: WorkflowRunObservation
-  readonly selectedNodeId: WorkflowNodeId
+  readonly selectedNodeId: WorkflowNodeId | null
   readonly reviewerButton: RefObject<HTMLButtonElement | null>
+  readonly orchestratorButton: RefObject<HTMLButtonElement | null>
+  readonly orchestratorSelected: boolean
   readonly onSelectNode?: (id: WorkflowNodeId | null) => void
+  readonly onSelectOrchestrator?: (selected: boolean) => void
 }) {
   const nodes = run.nodes.filter((node) => node.placement === 'standalone')
   return (
@@ -177,7 +140,12 @@ function Standalone({
         Outside the workflow path
       </span>
       <div className="hd-standalone__nodes hd-thin-scroll">
-        <WorkflowRunOrchestratorCard run={run} />
+        <WorkflowRunOrchestratorCard
+          run={run}
+          buttonRef={orchestratorButton}
+          selected={orchestratorSelected}
+          {...(onSelectOrchestrator ? { onSelect: onSelectOrchestrator } : {})}
+        />
         {nodes.map((node) => {
           const selectable = workflowRunOnDemandFor(run, node.id) !== null
           return (

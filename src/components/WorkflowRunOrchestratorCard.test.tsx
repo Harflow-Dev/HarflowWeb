@@ -39,13 +39,24 @@ describe('Run orchestrator attention cue (Design workflow-run/orchestrator-atten
     expect(cue.querySelector('.hd-i-hand')).not.toBeNull()
   })
 
-  it('keeps the card inert because the Web has no orchestrator conversation', () => {
-    renderRun(workflowExecutionLoadFor(NIGHTLY_AUDIT_RUN_ID))
+  it('keeps the card inert when the run has no orchestrator conversation', () => {
+    const run = nightlyAuditRun()
+    renderRun({
+      kind: 'ready',
+      run: { ...run, orchestrator: { ...run.orchestrator, conversation: null } },
+    })
     const card = screen.getByRole('button', { name: 'Orchestrator, locked, run needs you' })
     expect(card).toBeDisabled()
     expect(card).toHaveAttribute('aria-disabled', 'true')
     expect(card).toHaveAccessibleDescription(WORKFLOW_RUN_ORCHESTRATOR_EXPLANATION)
     expect(card).not.toHaveAttribute('aria-pressed')
+  })
+
+  it('makes the card a toggle when the run has a conversation', () => {
+    renderRun(workflowExecutionLoadFor(NIGHTLY_AUDIT_RUN_ID))
+    const card = screen.getByRole('button', { name: 'Orchestrator, locked, run needs you' })
+    expect(card).toBeEnabled()
+    expect(card).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('leaves the worker owning its request', () => {

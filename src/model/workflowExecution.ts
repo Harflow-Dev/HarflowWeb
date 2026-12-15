@@ -1,6 +1,10 @@
 import type { WorkflowId, WorkflowNodeId, WorkflowRunId } from './ids'
 import type { InlineRun } from './task'
 import type { WorkflowNodeFrame } from './workflowEditor'
+import type {
+  WorkflowOrchestratorConversation,
+  WorkflowRunPhase,
+} from './workflowOrchestratorConversation'
 
 /**
  * A running workflow observation.
@@ -177,12 +181,14 @@ export type WorkflowRunParallel = {
 
 /**
  * The run's orchestrator card, first in the Standalone strip.
- * It is not a graph node. Design draws it running ("Choosing the next node");
- * other orchestrator states have no approved run-strip drawing yet.
+ * It is not a graph node. Design draws it running ("Choosing the next node").
+ * A null conversation means the run has no steering observation: the card
+ * stays inert.
  */
 export type WorkflowRunOrchestrator = {
   readonly status: 'running'
   readonly meta: string
+  readonly conversation: WorkflowOrchestratorConversation | null
 }
 
 export type WorkflowRunObservation = {
@@ -196,6 +202,10 @@ export type WorkflowRunObservation = {
   readonly boardHeight: number
   readonly nodes: readonly WorkflowRunNode[]
   readonly orchestrator: WorkflowRunOrchestrator
+  /** Absent for the default run that waits for the person. */
+  readonly phase?: WorkflowRunPhase
+  /** Engine reason of the Resume monitor control while it is unavailable. */
+  readonly resumeUnavailableReason?: string
   readonly edges: readonly WorkflowRunEdge[]
   readonly selectedNodeId: WorkflowNodeId
   readonly detail: WorkflowRunDetail

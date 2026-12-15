@@ -24,6 +24,12 @@ export const WORKFLOW_RUN_ZOOM_EXPLANATION =
 
 export const RUN_ORCHESTRATOR_UNAVAILABLE_ID = 'workflow-run-orchestrator-unavailable'
 
-/** Web does not render the orchestrator conversation pane yet. */
+/** This run has no orchestrator conversation to open. */
 export const WORKFLOW_RUN_ORCHESTRATOR_EXPLANATION =
   'Unavailable. The orchestrator conversation does not open here.'
+
+export const RUN_STEER_UNAVAILABLE_ID = 'workflow-run-steer-unavailable'
+
+/** The orchestrator pane renders, but messages and Dismiss do not reach it in this mock. */
+export const WORKFLOW_RUN_STEER_EXPLANATION =
+  'Unavailable. Messages and Dismiss do not reach the orchestrator in this mock.'

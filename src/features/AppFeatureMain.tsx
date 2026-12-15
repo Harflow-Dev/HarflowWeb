@@ -157,6 +157,10 @@ function AppFeatureRouteMain({
       <WorkflowRunMain
         state={state.workflowExecution}
         onSelectNode={(id) => presenter.selectWorkflowRunNode(id)}
+        onSelectOrchestrator={(selected) =>
+          presenter.selectWorkflowRunOrchestrator(selected)
+        }
+        onOpenNeedsYou={() => presenter.navigate('needs-you')}
         onViewMode={(mode) => presenter.setWorkflowRunViewMode(mode)}
       />
     )

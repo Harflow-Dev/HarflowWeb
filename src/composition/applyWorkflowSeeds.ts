@@ -40,6 +40,20 @@ function applyWorkflowExecutionSeed(
   if (seed.workflowRunView === 'parallel') {
     presenter.setWorkflowRunViewMode('parallel')
   }
+  const pane = {
+    ...(seed.workflowRunNoStepSelected === true ? { stepSelected: false } : {}),
+    ...(seed.workflowRunPaneHidden === true ? { hidden: true } : {}),
+  }
+  if (Object.keys(pane).length > 0) {
+    whenLoaded(
+      presenter,
+      (state) => ({
+        open: state.workflowExecution.runId === runId,
+        kind: state.workflowExecution.load.kind,
+      }),
+      () => presenter.setWorkflowRunPane(pane),
+    )
+  }
   if (seed.openWorkflowExecutionOrchestrator === true) {
     whenLoaded(
       presenter,

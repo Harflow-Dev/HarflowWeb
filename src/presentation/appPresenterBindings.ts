@@ -136,6 +136,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
   | 'selectWorkflowRunNode'
   | 'selectWorkflowRunOrchestrator'
   | 'setWorkflowRunViewMode'
+  | 'setWorkflowRunPane'
 > {
   return {
     setWorkflowRunTask: (task) => session.setWorkflowRunTask(task),
@@ -160,6 +161,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
     selectWorkflowRunOrchestrator: (selected) =>
       session.selectWorkflowRunOrchestrator(selected),
     setWorkflowRunViewMode: (mode) => session.setWorkflowRunViewMode(mode),
+    setWorkflowRunPane: (change) => session.setWorkflowRunPane(change),
   }
 }
 

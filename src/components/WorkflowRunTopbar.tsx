@@ -4,6 +4,7 @@ import type { WorkflowRunViewMode } from '../presentation'
 import { Icon } from './Icon'
 import { TopbarConnection } from './TopbarConnection'
 import { TopbarMeta } from './TopbarMeta'
+import { WorkflowRunPaneToggle } from './WorkflowRunPaneToggle'
 import { WorkflowRunViewToggle } from './WorkflowRunViewToggle'
 import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
@@ -12,12 +13,20 @@ type Props = {
   readonly activeView: WorkflowRunViewMode
   readonly parallelAvailable: boolean
   readonly onViewMode?: (mode: WorkflowRunViewMode) => void
+  /** The run pane toggle, where the run pane is the right pane. */
+  readonly paneToggle?: { readonly open: boolean; readonly onToggle: (open: boolean) => void } | null
 }
 
 const RESUME_REASON_ID = 'workflow-run-resume-reason'
 
 /** Run top bar. Pause, Resume and Cancel run stay disabled in the mock. */
-export function WorkflowRunTopbar({ run, activeView, parallelAvailable, onViewMode }: Props) {
+export function WorkflowRunTopbar({
+  run,
+  activeView,
+  parallelAvailable,
+  onViewMode,
+  paneToggle = null,
+}: Props) {
   const view = workflowRunTopbarView(run)
   return (
     <div className="hd-topbar">
@@ -44,6 +53,9 @@ export function WorkflowRunTopbar({ run, activeView, parallelAvailable, onViewMo
         </span>
       ) : null}
       {view.cancel ? <DisabledBar label="Cancel run" /> : null}
+      {paneToggle ? (
+        <WorkflowRunPaneToggle open={paneToggle.open} onToggle={paneToggle.onToggle} />
+      ) : null}
       <TopbarConnection />
     </div>
   )

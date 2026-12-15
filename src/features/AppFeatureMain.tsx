@@ -162,6 +162,7 @@ function AppFeatureRouteMain({
         }
         onOpenNeedsYou={() => presenter.navigate('needs-you')}
         onViewMode={(mode) => presenter.setWorkflowRunViewMode(mode)}
+        onRunPane={(change) => presenter.setWorkflowRunPane(change)}
       />
     )
   }

@@ -21,6 +21,7 @@ import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { PresenterSession } from './presenterSession'
 import type { OpenMenu } from './screenState'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
+import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { TaskApprovalSeed } from './taskSessionApproval'
 import type { TaskMessagingSeed } from './taskSessionMessaging'
 import type {
@@ -185,6 +186,9 @@ export abstract class AppSessionCollaborators {
   }
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void {
     this.surfaces.setWorkflowRunViewMode(mode)
+  }
+  setWorkflowRunPane(change: WorkflowRunPaneChange): void {
+    this.surfaces.setWorkflowRunPane(change)
   }
 
   setAppearance(appearance: Appearance): void {

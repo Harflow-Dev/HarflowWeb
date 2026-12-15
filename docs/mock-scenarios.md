@@ -295,6 +295,20 @@ open the Nightly run with the orchestrator card selected (seed
 | `workflow-run-orchestrator-steering-dismissing` | `workflow-run/orchestrator-steering-dismissing` | `dismiss_pending_settlement`: locked composer |
 | `workflow-run-orchestrator-steering-dismissed` | `workflow-run/orchestrator-steering-dismissed` | Paused badge, Resume disabled with the engine reason |
 
+Run pane scenarios (`scenarioCatalogRunPane.ts`, Design `461e10c`, decision
+`parallel-run-pane`) open the Nightly run. The Parallel scenarios draw the lane
+plan; Graph with no step selected draws the graph plan. Revise goal stays
+disabled.
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-run-parallel-run-pane` | `workflow-run/parallel-run-pane` | Run pane (288) beside the lanes; Hide right pane |
+| `workflow-run-parallel-run-pane-minimum` | `workflow-run/parallel-run-pane-minimum` | Same at 1000×620; lanes scroll beside the pane |
+| `workflow-run-parallel-run-pane-collapsed` | `workflow-run/parallel-run-pane-collapsed` | Seed `workflowRunPaneHidden`; Show right pane, full-width lanes |
+| `workflow-run-parallel-run-pane-collapsed-minimum` | `workflow-run/parallel-run-pane-collapsed-minimum` | Same at 1000×620 |
+| `workflow-run-graph-no-selection` | `workflow-run/graph-no-selection` | Seed `workflowRunNoStepSelected`; run pane in place of the step pane |
+| `workflow-run-graph-no-selection-minimum` | `workflow-run/graph-no-selection-minimum` | Same at 1000×620; pane narrows to no less than 220 |
+
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.
 M05 G-ADAPTIVE pane layout and top-bar content scenarios live in

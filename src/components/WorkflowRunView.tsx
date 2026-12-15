@@ -1,17 +1,12 @@
-import { useRef, type RefObject } from 'react'
-import type {
-  WorkflowNodeId,
-  WorkflowRunLoad,
-  WorkflowRunNode,
-  WorkflowRunObservation,
-} from '../model'
+import { useRef } from 'react'
+import type { WorkflowNodeId, WorkflowRunLoad } from '../model'
 import {
   resolveWorkflowRunSelection,
-  workflowRunOnDemandFor,
   type WorkflowRunViewMode,
 } from '../presentation'
+import type { WorkflowRunPaneChange } from '../presentation/workflowExecutionState'
 import { workflowRunOrchestratorPaneView } from '../presentation/workflowRunOrchestratorPane'
-import { Icon } from './Icon'
+import { workflowRunPaneLayout } from '../presentation/workflowRunPane'
 import {
   WorkflowRunLoadingPage,
   WorkflowRunParallelLoadingPage,
@@ -19,12 +14,12 @@ import {
 import { WorkflowRunCanvas } from './WorkflowRunCanvas'
 import { WorkflowRunDetail } from './WorkflowRunDetail'
 import { WorkflowRunOnDemandPane } from './WorkflowRunOnDemandPane'
-import { WorkflowRunOrchestratorCard } from './WorkflowRunOrchestratorCard'
 import { WorkflowRunParallelView } from './WorkflowRunParallelView'
 import { WorkflowRunOrchestratorPane } from './WorkflowRunOrchestratorPane'
+import { WorkflowRunPane } from './WorkflowRunPane'
 import { WorkflowRunTopbar } from './WorkflowRunTopbar'
 import { WorkflowRunExplanations } from './WorkflowRunExplanations'
-import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
+import { Standalone } from './WorkflowRunStandalone'
 
 type Props = {
   readonly load: WorkflowRunLoad
@@ -36,6 +31,11 @@ type Props = {
   readonly orchestratorSelected?: boolean
   readonly onSelectOrchestrator?: (selected: boolean) => void
   readonly onOpenNeedsYou?: () => void
+  /** Graph view with the run's step deselected (run pane shown). */
+  readonly noStepSelected?: boolean
+  /** The run pane toggle is off. */
+  readonly runPaneHidden?: boolean
+  readonly onRunPane?: (change: WorkflowRunPaneChange) => void
 }
 
 /** Approved workflow-run graph or Parallel lanes. Mutations stay disabled. */
@@ -49,6 +49,9 @@ export function WorkflowRunView({
   orchestratorSelected = false,
   onSelectOrchestrator,
   onOpenNeedsYou,
+  noStepSelected = false,
+  runPaneHidden = false,
+  onRunPane,
 }: Props) {
   const reviewerButton = useRef<HTMLButtonElement>(null)
   const orchestratorButton = useRef<HTMLButtonElement>(null)
@@ -65,6 +68,15 @@ export function WorkflowRunView({
   const run = load.run
   const display = resolveWorkflowRunSelection(run, selectedNodeId)
   const orchestratorPane = orchestratorSelected ? workflowRunOrchestratorPaneView(run) : null
+  const parallelShown =
+    activeView === 'parallel' && run.parallel !== null && run.parallel.lanes.length > 0
+  const layout = workflowRunPaneLayout(run, {
+    view: parallelShown ? 'parallel' : 'graph',
+    orchestratorSelected: orchestratorPane !== null,
+    onDemandSelected: display.onDemand !== null,
+    noStepSelected,
+    runPaneHidden,
+  })
   const closeInspector = () => {
     onSelectNode?.(null)
     reviewerButton.current?.focus()
@@ -73,6 +85,22 @@ export function WorkflowRunView({
     onSelectOrchestrator?.(false)
     orchestratorButton.current?.focus()
   }
+  const runPane =
+    layout.slot === 'run' && run.overview ? <WorkflowRunPane overview={run.overview} /> : null
+  const paneToggle =
+    layout.toggle && onRunPane
+      ? { open: layout.toggle.open, onToggle: (open: boolean) => onRunPane({ hidden: !open }) }
+      : null
+  const stepDeselected = !parallelShown && noStepSelected && run.overview !== undefined
+  const canvasSelection = stepDeselected && display.onDemand === null ? null : display.nodeId
+  const stepToggle =
+    run.overview && onRunPane
+      ? {
+          nodeId: run.selectedNodeId,
+          pressed: layout.slot === 'step',
+          onToggle: (selected: boolean) => onRunPane({ stepSelected: selected }),
+        }
+      : null
   return (
     <>
       <WorkflowRunExplanations />
@@ -80,10 +108,11 @@ export function WorkflowRunView({
         run={run}
         activeView={activeView}
         parallelAvailable={parallelAvailable}
+        paneToggle={paneToggle}
         {...(onViewMode ? { onViewMode } : {})}
       />
-      {activeView === 'parallel' && run.parallel && run.parallel.lanes.length > 0 ? (
-        <WorkflowRunParallelView parallel={run.parallel} />
+      {parallelShown && run.parallel ? (
+        <WorkflowRunParallelView parallel={run.parallel} pane={runPane} />
       ) : (
         <>
           <Standalone
@@ -96,7 +125,11 @@ export function WorkflowRunView({
             {...(onSelectOrchestrator ? { onSelectOrchestrator } : {})}
           />
           <div className="hd-split hw-run-split">
-            <WorkflowRunCanvas run={run} selectedNodeId={display.nodeId} />
+            <WorkflowRunCanvas
+              run={run}
+              selectedNodeId={canvasSelection}
+              stepToggle={stepToggle}
+            />
             {orchestratorPane ? (
               <WorkflowRunOrchestratorPane
                 view={orchestratorPane}
@@ -105,119 +138,14 @@ export function WorkflowRunView({
               />
             ) : display.onDemand ? (
               <WorkflowRunOnDemandPane detail={display.onDemand} onClose={closeInspector} />
-            ) : (
+            ) : layout.slot === 'run' ? (
+              runPane
+            ) : layout.slot === 'step' ? (
               <WorkflowRunDetail detail={run.detail} />
-            )}
+            ) : null}
           </div>
         </>
       )}
     </>
   )
-}
-
-function Standalone({
-  run,
-  selectedNodeId,
-  reviewerButton,
-  orchestratorButton,
-  orchestratorSelected,
-  onSelectNode,
-  onSelectOrchestrator,
-}: {
-  readonly run: WorkflowRunObservation
-  readonly selectedNodeId: WorkflowNodeId | null
-  readonly reviewerButton: RefObject<HTMLButtonElement | null>
-  readonly orchestratorButton: RefObject<HTMLButtonElement | null>
-  readonly orchestratorSelected: boolean
-  readonly onSelectNode?: (id: WorkflowNodeId | null) => void
-  readonly onSelectOrchestrator?: (selected: boolean) => void
-}) {
-  const nodes = run.nodes.filter((node) => node.placement === 'standalone')
-  return (
-    <div className="hd-standalone hw-run-standalone" style={{ flex: 'none' }}>
-      <span className="hd-standalone__label">
-        <strong>Standalone</strong>
-        Outside the workflow path
-      </span>
-      <div className="hd-standalone__nodes hd-thin-scroll">
-        <WorkflowRunOrchestratorCard
-          run={run}
-          buttonRef={orchestratorButton}
-          selected={orchestratorSelected}
-          {...(onSelectOrchestrator ? { onSelect: onSelectOrchestrator } : {})}
-        />
-        {nodes.map((node) => {
-          const selectable = workflowRunOnDemandFor(run, node.id) !== null
-          return (
-            <StandaloneNode
-              key={node.id}
-              node={node}
-              selectable={selectable}
-              selected={node.id === selectedNodeId}
-              buttonRef={selectable ? reviewerButton : null}
-              {...(onSelectNode ? { onSelectNode } : {})}
-            />
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function StandaloneNode({
-  node,
-  selectable,
-  selected,
-  buttonRef,
-  onSelectNode,
-}: {
-  readonly node: WorkflowRunNode
-  readonly selectable: boolean
-  readonly selected: boolean
-  readonly buttonRef: RefObject<HTMLButtonElement | null> | null
-  readonly onSelectNode?: (id: WorkflowNodeId | null) => void
-}) {
-  const pressed = selectable && selected
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className={`hd-node hd-node--ondemand${node.status === 'idle' ? ' hd-node--idle' : ''}${pressed ? ' is-selected' : ''}`}
-      aria-label={standaloneName(node, pressed)}
-      aria-pressed={selectable ? pressed : undefined}
-      disabled={!selectable}
-      aria-disabled={selectable ? undefined : 'true'}
-      aria-describedby={selectable ? undefined : RUN_UNAVAILABLE_ID}
-      onClick={(event) => {
-        if (!selectable) return
-        if (selected) {
-          onSelectNode?.(null)
-          event.currentTarget.focus()
-          return
-        }
-        onSelectNode?.(node.id)
-      }}
-    >
-      <div className="hd-node__kind">
-        <Icon name="zap" size="sm" />
-        {node.kindLabel}
-      </div>
-      <div className="hd-node__head">
-        <span>{node.title}</span>
-      </div>
-      <div className="hd-node__meta">
-        {node.status === 'done' ? (
-          <span className="hd-glyph hd-glyph--done" aria-label="Done">
-            <Icon name="check" size="sm" />
-          </span>
-        ) : null}
-        {node.meta}
-      </div>
-    </button>
-  )
-}
-
-function standaloneName(node: WorkflowRunNode, selected: boolean): string {
-  const status = node.status === 'idle' ? 'not called' : 'done'
-  return `${node.title}, on demand node, ${status}, ${selected ? 'selected' : 'not selected'}`
 }

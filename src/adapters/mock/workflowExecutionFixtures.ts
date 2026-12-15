@@ -18,6 +18,7 @@ import {
   NIGHTLY_PUBLISH_SNAPSHOT,
   NIGHTLY_REQUESTER_MODEL,
 } from './nightlyPublishSnapshot'
+import { nightlyRunGoal, nightlyRunOverview, runPaneOverviewForScenario } from './runOverviewFixtures'
 import {
   nightlyParallel,
   nightlyParallelWithComposerEdge,
@@ -83,8 +84,7 @@ function nightlyAuditDetail(): WorkflowRunObservation['detail'] {
   return {
     title: 'Open pull request',
     statusLabel: 'Needs you',
-    goal: 'Upgrade the three vulnerable dependencies with all tests passing, and open one pull request with the lockfile changes.',
-    assessment: 'Assessment: in progress',
+    ...nightlyRunGoal(),
     agent: `${NIGHTLY_REQUESTER_MODEL} · ${PUBLISH.repository}`,
     message:
       'The upgrade plan changes 3 packages: httpx, pydantic and pytest. The lockfile is updated on the branch.',
@@ -133,6 +133,7 @@ export function nightlyAuditRun(): WorkflowRunObservation {
     detail: nightlyAuditDetail(),
     onDemand: [securityReviewerOnDemand()],
     parallel: nightlyParallel(),
+    overview: nightlyRunOverview(),
   }
 }
 
@@ -178,6 +179,8 @@ export function workflowExecutionLoadForScenario(
       run: { ...load.run, parallel: nightlyParallelWithComposerEdge() },
     }
   }
+  const laneOverview = runPaneOverviewForScenario(scenarioId)
+  if (laneOverview) return { kind: 'ready', run: { ...load.run, overview: laneOverview } }
   if (scenarioId === 'workflow-run-composer-edge-graph') {
     const onDemand = load.run.onDemand.map((node) => {
       if (node.nodeId !== SECURITY_REVIEWER_NODE_ID) return node

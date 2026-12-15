@@ -1,12 +1,30 @@
+import type { ReactNode } from 'react'
 import type { WorkflowRunParallel } from '../presentation'
 import { WorkflowRunLane as Lane } from './WorkflowRunLane'
 
 type Props = {
   readonly parallel: WorkflowRunParallel
+  /** The run pane beside the lanes (Design parallel-run-pane). */
+  readonly pane?: ReactNode
 }
 
-/** Horizontal Parallel lanes and orchestrator footer for the open run. */
-export function WorkflowRunParallelView({ parallel }: Props) {
+/**
+ * Horizontal Parallel lanes and orchestrator footer for the open run. With a
+ * run pane, the lanes column shrinks and scrolls and the pane keeps its width.
+ */
+export function WorkflowRunParallelView({ parallel, pane = null }: Props) {
+  if (pane === null) return <Lanes parallel={parallel} />
+  return (
+    <div className="hd-split hw-run-split--lanes">
+      <div className="hd-rq-lanes">
+        <Lanes parallel={parallel} />
+      </div>
+      {pane}
+    </div>
+  )
+}
+
+function Lanes({ parallel }: { readonly parallel: WorkflowRunParallel }) {
   return (
     <>
       <div className="hd-lanes" role="region" aria-label="Parallel lanes">

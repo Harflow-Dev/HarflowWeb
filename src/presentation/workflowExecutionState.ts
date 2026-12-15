@@ -10,6 +10,20 @@ export type WorkflowExecutionScreenState = {
   readonly orchestratorSelected: boolean
   /** Presentation choice. Graph when Parallel lanes are missing. */
   readonly viewMode: WorkflowRunViewMode
+  /**
+   * Presentation choice. The run's step is deselected, so the Graph view
+   * shows the run pane (Design `workflow-run/graph-no-selection`).
+   */
+  readonly noStepSelected: boolean
+  /** Presentation choice. The run pane toggle is off ("Show right pane"). */
+  readonly runPaneHidden: boolean
+}
+
+/** A change to the run pane choices. Omitted fields keep their value. */
+export type WorkflowRunPaneChange = {
+  /** False deselects the run's step; true selects it again. */
+  readonly stepSelected?: boolean
+  readonly hidden?: boolean
 }
 
 export function initialWorkflowExecutionState(): WorkflowExecutionScreenState {
@@ -19,5 +33,7 @@ export function initialWorkflowExecutionState(): WorkflowExecutionScreenState {
     selectedNodeId: null,
     orchestratorSelected: false,
     viewMode: 'graph',
+    noStepSelected: false,
+    runPaneHidden: false,
   }
 }

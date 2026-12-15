@@ -1,6 +1,7 @@
 import type { WorkflowRunDetail as Detail, WorkflowRunTool } from '../model'
 import { Icon } from './Icon'
 import { InspectorApprovalCards } from './InspectorApprovalCards'
+import { WorkflowRunGoal } from './WorkflowRunGoal'
 import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
 type Props = {
@@ -36,7 +37,7 @@ export function WorkflowRunDetail({ detail }: Props) {
           gap: 'var(--space-4)',
         }}
       >
-        <Goal detail={detail} />
+        <WorkflowRunGoal goal={detail.goal} assessment={detail.assessment} />
         <div className="caption hd-faint">{detail.agent}</div>
         <div className="hd-msg-agent">
           <p>{detail.message}</p>
@@ -47,55 +48,6 @@ export function WorkflowRunDetail({ detail }: Props) {
         {trailing}
       </div>
     </aside>
-  )
-}
-
-function Goal({ detail }: { readonly detail: Detail }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--space-2)',
-        paddingBottom: 'var(--space-3)',
-        borderBottom: '1px solid var(--border)',
-      }}
-    >
-      <span className="hd-inspector__label">GOAL</span>
-      <p className="body" style={{ margin: 0 }}>
-        {detail.goal}
-      </p>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--space-2)',
-          fontSize: 13,
-          color: 'var(--text-secondary)',
-        }}
-      >
-        <Icon name="target" size="sm" />
-        <span>{detail.assessment}</span>
-      </div>
-      <button
-        type="button"
-        disabled
-        aria-disabled="true"
-        aria-describedby={RUN_UNAVAILABLE_ID}
-        style={{
-          fontSize: 13,
-          color: 'var(--accent)',
-          background: 'none',
-          border: 0,
-          padding: 0,
-          textAlign: 'left',
-          opacity: 0.45,
-          cursor: 'default',
-        }}
-      >
-        Revise goal…
-      </button>
-    </div>
   )
 }
 

@@ -13,6 +13,7 @@ import {
 import {
   initialWorkflowExecutionState,
   type WorkflowExecutionScreenState,
+  type WorkflowRunPaneChange,
 } from './workflowExecutionState'
 
 export type WorkflowExecutionListener = (state: WorkflowExecutionScreenState) => void
@@ -84,36 +85,18 @@ export class WorkflowExecutionSession {
   open(id: WorkflowRunId): void {
     // Record selection while suspended; resume() opens the read.
     if (this.watch.isSuspended) {
-      this.publish({
-        runId: id,
-        load: { kind: 'loading' },
-        selectedNodeId: null,
-        orchestratorSelected: false,
-        viewMode: 'graph',
-      })
+      this.publish({ ...initialWorkflowExecutionState(), runId: id })
       return
     }
     const gen = this.watch.begin()
-    this.publish({
-      runId: id,
-      load: { kind: 'loading' },
-      selectedNodeId: null,
-      orchestratorSelected: false,
-      viewMode: 'graph',
-    })
+    this.publish({ ...initialWorkflowExecutionState(), runId: id })
     if (!this.watch.accepts(gen)) return
     this.watchRun(id, gen)
   }
 
   close(): void {
     this.watch.begin()
-    this.publish({
-      runId: null,
-      load: { kind: 'loading' },
-      selectedNodeId: null,
-      orchestratorSelected: false,
-      viewMode: 'graph',
-    })
+    this.publish(initialWorkflowExecutionState())
   }
 
   /** Remember a node choice. Does not write the observation's selected node. */
@@ -135,6 +118,28 @@ export class WorkflowExecutionSession {
       selectedNodeId: selected ? null : current.selectedNodeId,
       orchestratorSelected: selected,
     })
+  }
+
+  /**
+   * Run pane choices (Design parallel-run-pane): deselect or reselect the
+   * run's step, and hide or show the pane. Only for a run with an overview.
+   */
+  setRunPane(change: WorkflowRunPaneChange): void {
+    const current = this.state
+    if (current.runId === null || current.load.kind !== 'ready') return
+    if (current.load.run.runId !== current.runId) return
+    if (current.load.run.overview === undefined) return
+    let next = current
+    if (change.stepSelected !== undefined) {
+      next = {
+        ...next,
+        selectedNodeId: null,
+        orchestratorSelected: false,
+        noStepSelected: !change.stepSelected,
+      }
+    }
+    if (change.hidden !== undefined) next = { ...next, runPaneHidden: change.hidden }
+    if (next !== current) this.publish(next)
   }
 
   /** Presentation-only Graph / Parallel choice. Does not mutate the observation. */
@@ -174,6 +179,8 @@ export class WorkflowExecutionSession {
       selectedNodeId: selectionStillPresent(this.state.selectedNodeId, load),
       orchestratorSelected: orchestratorStillPresent(this.state.orchestratorSelected, load),
       viewMode: effectiveWorkflowRunViewMode(this.state.viewMode, load),
+      noStepSelected: this.state.noStepSelected && hasOverview(load),
+      runPaneHidden: this.state.runPaneHidden && hasOverview(load),
     })
   }
 
@@ -193,6 +200,10 @@ function selectionStillPresent(
   const node = load.run.nodes.some((item) => item.id === selected)
   const inspector = load.run.onDemand.some((item) => item.nodeId === selected)
   return node && inspector ? selected : null
+}
+
+function hasOverview(load: WorkflowRunLoad): boolean {
+  return load.kind === 'ready' && load.run.overview !== undefined
 }
 
 /** Keep the orchestrator choice while the observation still carries its conversation. */

@@ -170,6 +170,10 @@ export type NewTaskScenarioSeed = {
   readonly openWorkflowExecutionNodeId?: string
   /** Select the orchestrator card after the run observation is ready. */
   readonly openWorkflowExecutionOrchestrator?: boolean
+  /** Deselect the run's step so Graph shows the run pane (graph-no-selection). */
+  readonly workflowRunNoStepSelected?: boolean
+  /** Turn the run pane toggle off (parallel-run-pane-collapsed). */
+  readonly workflowRunPaneHidden?: boolean
   readonly openParallelGroupId?: string
   /** Parallel group chrome after the group observation is ready. */
   readonly parallelGroupShowPrompt?: boolean

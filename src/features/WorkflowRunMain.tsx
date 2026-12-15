@@ -6,6 +6,7 @@ import {
   type WorkflowExecutionScreenState,
   type WorkflowRunViewMode,
 } from '../presentation'
+import type { WorkflowRunPaneChange } from '../presentation/workflowExecutionState'
 
 type Props = {
   readonly state: WorkflowExecutionScreenState
@@ -13,6 +14,7 @@ type Props = {
   readonly onViewMode: (mode: WorkflowRunViewMode) => void
   readonly onSelectOrchestrator: (selected: boolean) => void
   readonly onOpenNeedsYou: () => void
+  readonly onRunPane: (change: WorkflowRunPaneChange) => void
 }
 
 /** Running workflow graph or Parallel lanes for the open run id only. */
@@ -22,6 +24,7 @@ export function WorkflowRunMain({
   onViewMode,
   onSelectOrchestrator,
   onOpenNeedsYou,
+  onRunPane,
 }: Props) {
   const load = state.load
   const activeView = effectiveWorkflowRunViewMode(state.viewMode, load)
@@ -38,6 +41,9 @@ export function WorkflowRunMain({
       onViewMode={onViewMode}
       onSelectOrchestrator={onSelectOrchestrator}
       onOpenNeedsYou={onOpenNeedsYou}
+      noStepSelected={state.noStepSelected}
+      runPaneHidden={state.runPaneHidden}
+      onRunPane={onRunPane}
     />
   )
 }

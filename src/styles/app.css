@@ -2464,3 +2464,88 @@ body,
   font: inherit;
   cursor: pointer;
 }
+
+/* Run pane (HarflowDesign v2/styles/run-questions.css, decision
+   parallel-run-pane, approved 2026-11-20). */
+.hd-rq-toggle.is-active {
+  background: var(--surface-active);
+  color: var(--text);
+}
+.hd-rq-lanes {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hd-rq-disc {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text);
+}
+.hd-rq-disc summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+.hd-rq-disc summary::-webkit-details-marker {
+  display: none;
+}
+.hd-rq-disc summary .hd-i {
+  color: var(--text-tertiary);
+  transition: transform 120ms ease-out;
+}
+.hd-rq-disc[open] summary .hd-i {
+  transform: rotate(90deg);
+}
+.hd-rq-disc > *:not(summary) {
+  margin: var(--space-2) 0 0;
+}
+.hd-rq-quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-hover);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.hd-rq-plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.hd-rq-plan li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-rq-disc summary .hd-i {
+    transition: none;
+  }
+}
+/* The run's step as a toggle keeps the drawn node look. */
+.hw-run-step-toggle {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@container hd-main (max-width: 800px) {
+  /* Graph view run pane at the minimum window (run-questions.css): the canvas
+     keeps 400 and the pane narrows from 288 to what is left, no narrower than
+     220. */
+  .hw-run-split > .hd-pane.hw-run-pane {
+    flex: 0 1 288px !important;
+  }
+}

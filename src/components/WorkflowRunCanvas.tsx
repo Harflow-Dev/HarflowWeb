@@ -10,13 +10,26 @@ import { RUN_ZOOM_UNAVAILABLE_ID, WORKFLOW_RUN_ZOOM_EXPLANATION } from './workfl
 
 const SCALE = 0.7
 
+/**
+ * The run's step as a toggle (Design graph-no-selection): pressing it while
+ * selected deselects it and shows the run pane; pressing it again selects it.
+ */
+export type WorkflowRunStepToggle = {
+  readonly nodeId: WorkflowNodeId
+  /** True while the step's own pane shows. */
+  readonly pressed: boolean
+  readonly onToggle: (selected: boolean) => void
+}
+
 type Props = {
   readonly run: WorkflowRunObservation
-  readonly selectedNodeId: WorkflowNodeId
+  /** Null: no step is selected. */
+  readonly selectedNodeId: WorkflowNodeId | null
+  readonly stepToggle?: WorkflowRunStepToggle | null
 }
 
 /** Read-only run graph. Scale stays at the specimen 70%; overflow scrolls. */
-export function WorkflowRunCanvas({ run, selectedNodeId }: Props) {
+export function WorkflowRunCanvas({ run, selectedNodeId, stepToggle = null }: Props) {
   const scene = workflowRunScene(run)
   const markerId = `run-edge-${run.runId}`
   const active = new Set(run.edges.filter((edge) => edge.active).map((edge) => edge.id))
@@ -32,7 +45,10 @@ export function WorkflowRunCanvas({ run, selectedNodeId }: Props) {
         tabIndex={0}
         style={{ scrollbarGutter: 'auto' }}
       >
-        <div aria-hidden="true" style={{ width: scene.width * SCALE, height: scene.height * SCALE }}>
+        <div
+          aria-hidden={stepToggle ? undefined : 'true'}
+          style={{ width: scene.width * SCALE, height: scene.height * SCALE }}
+        >
           <div
             style={{
               width: scene.width,
@@ -63,6 +79,8 @@ export function WorkflowRunCanvas({ run, selectedNodeId }: Props) {
                   key={node.id}
                   node={node}
                   selected={node.id === selectedNodeId}
+                  toggle={stepToggle?.nodeId === node.id ? stepToggle : null}
+                  hiddenFromAssistiveTech={stepToggle !== null}
                 />
               ))}
           </div>
@@ -115,7 +133,7 @@ function NodeList({
   selectedNodeId,
 }: {
   readonly run: WorkflowRunObservation
-  readonly selectedNodeId: WorkflowNodeId
+  readonly selectedNodeId: WorkflowNodeId | null
 }) {
   return (
     <ul className="hd-sr" aria-label={run.graphLabel}>
@@ -172,30 +190,53 @@ function EdgeLayer({
 function PathNode({
   node,
   selected,
+  toggle,
+  hiddenFromAssistiveTech,
 }: {
   readonly node: WorkflowRunNode
   readonly selected: boolean
+  readonly toggle: WorkflowRunStepToggle | null
+  /** The node layer is exposed for the step toggle; plain nodes stay hidden. */
+  readonly hiddenFromAssistiveTech: boolean
 }) {
   if (!node.frame) return null
   const tone =
     node.status === 'done' ? ' hd-node--done' : node.status === 'needs-you' ? ' hd-node--waiting' : ''
-  return (
-    <div
-      className={`hd-node${tone}${selected ? ' is-selected' : ''}`}
-      style={{
-        left: node.frame.x,
-        top: node.frame.y,
-        minWidth: 0,
-        width: node.frame.width,
-        height: node.frame.height,
-      }}
-    >
+  const className = `hd-node${tone}${selected ? ' is-selected' : ''}`
+  const style = {
+    left: node.frame.x,
+    top: node.frame.y,
+    minWidth: 0,
+    width: node.frame.width,
+    height: node.frame.height,
+  }
+  const body = (
+    <>
       <div className="hd-node__head" style={{ whiteSpace: 'nowrap' }}>
         <NodeMark node={node} />
         <span>{node.title}</span>
       </div>
       <div className="hd-node__kind">{node.kindLabel}</div>
       <div className="hd-node__meta">{node.meta}</div>
+    </>
+  )
+  if (toggle) {
+    return (
+      <button
+        type="button"
+        className={`${className} hw-run-step-toggle`}
+        style={style}
+        aria-pressed={toggle.pressed}
+        aria-label={`${node.title}, ${statusName(node.status)}`}
+        onClick={() => toggle.onToggle(!toggle.pressed)}
+      >
+        {body}
+      </button>
+    )
+  }
+  return (
+    <div className={className} style={style} aria-hidden={hiddenFromAssistiveTech ? 'true' : undefined}>
+      {body}
     </div>
   )
 }

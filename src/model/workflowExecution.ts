@@ -212,6 +212,35 @@ export type WorkflowRunObservation = {
   readonly onDemand: readonly WorkflowRunOnDemand[]
   /** Parallel lanes and footer for this run. Null or empty lanes means unavailable. */
   readonly parallel: WorkflowRunParallel | null
+  /**
+   * Run pane blocks (Design `workflow-run/parallel-run-pane`). Absent means
+   * the run carries no overview: no run pane and no pane toggle.
+   */
+  readonly overview?: WorkflowRunOverview
+}
+
+/** Status of one run plan row. Uses the canonical run glyphs. */
+export type WorkflowRunPlanStepStatus = 'done' | 'running' | 'needs-you' | 'pending'
+
+/** One row of the orchestrator's run plan (orchestrator data). */
+export type WorkflowRunPlanStep = {
+  readonly id: string
+  readonly title: string
+  readonly status: WorkflowRunPlanStepStatus
+}
+
+/**
+ * The run pane of a root run with no caller approvals, in the Mac order:
+ * Original request, goal, run plan and Technical plan. Goal and assessment
+ * come from workflow status; the plans are orchestrator data; the request is
+ * the stored task request.
+ */
+export type WorkflowRunOverview = {
+  readonly request: string
+  readonly goal: string
+  readonly assessment: string
+  readonly plan: readonly WorkflowRunPlanStep[]
+  readonly technicalPlan: string
 }
 
 export type WorkflowRunLoad =

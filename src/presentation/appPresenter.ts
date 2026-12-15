@@ -58,6 +58,7 @@ import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { OpenMenu } from './screenState'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
+import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type {
   TaskChangesChrome,
   TaskCommandChrome,
@@ -100,6 +101,7 @@ export type AppPresenter = {
   selectWorkflowRunNode(id: WorkflowNodeId | null): void
   selectWorkflowRunOrchestrator(selected: boolean): void
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void
+  setWorkflowRunPane(change: WorkflowRunPaneChange): void
   openTask(taskId: TaskId, source?: 'link' | 'sidebar'): void
   setTaskChangesPaneOpen(open: boolean): void
   selectTaskChangedEntry(entry: TaskChangesEntryRef): void

@@ -869,6 +869,45 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Run pane (2026-12-15)
+
+- Implements the approved run pane states in `states-run-questions.js`
+  (`parallel-run-pane`, `parallel-run-pane-collapsed`, `graph-no-selection`,
+  each with its `-minimum` twin; decision `parallel-run-pane`, approved
+  2026-11-20) at HarflowDesign `461e10c`. Mock-only; no engine or contract
+  change.
+- Model: `WorkflowRunObservation.overview` (original request, goal and
+  assessment, run plan rows with done, running, needs-you or pending, and the
+  technical plan). The mock fixture is the drawings' fixture text.
+- The run pane is 288 wide with "Run" and "Overview" and no close: Original
+  request (collapsed, "Complete stored request"), the GOAL block shared with
+  the step pane (Revise goal disabled), RUN PLAN, and Technical plan
+  (collapsed), in the Mac order.
+- Parallel shows the run pane beside the lanes. The top bar's panel toggle
+  ("Hide right pane" / "Show right pane", `aria-expanded`) hides it and gives
+  the lanes the full width. At the minimum window the lanes keep their 360
+  floor and scroll beside the pane.
+- Graph: the run's selected path step is now a toggle (`aria-pressed`).
+  Pressing it deselects the step and shows the run pane; pressing again
+  brings back the step pane. Closing the orchestrator or an on-demand
+  inspector while deselected returns to the run pane. At the minimum window
+  the canvas keeps 400 and the pane narrows from 288 to no less than 220.
+- Deviations:
+  - The toggle is drawn only where the run pane is the right pane (Parallel,
+    and Graph with no step selected). Graph with a step, an on-demand node or
+    the orchestrator selected keeps its approved top bar without it.
+  - The run carries one plan. The default fixture lists the graph's four
+    steps; only the Parallel run pane scenarios use the lane plan the drawing
+    shows, so the default Parallel view lists the graph plan.
+  - The original request is plain text. Its loading and unavailable forms,
+    the child-run banner, Open owning orchestrator, child links and caller
+    approvals are not drawn, as the decision leaves them out.
+  - The selected path step's accessible name is "{title}, {status}" with
+    `aria-pressed`; other path nodes stay hidden from assistive technology,
+    as before.
+- Visual capture not taken (cloud workspace, no browser); checked with
+  presentation, session and app-level tests.
+
 ## Orchestrator attention cue (2026-12-15)
 
 - Implements HarflowDesign `e4e91f0` (owner approval of 2026-12-08 of the

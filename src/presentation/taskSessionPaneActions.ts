@@ -12,6 +12,7 @@ export type PaneActionsHost = {
   readonly panes: {
     stopChanges(): void
     stopEvents(): void
+    stopArtifacts(): void
     beginChanges(): void
     beginEvents(): void
     hasEventsObservation(): boolean
@@ -28,6 +29,7 @@ export function runSetChangesPaneOpen(
   if (!open) {
     host.panes.stopChanges()
     host.panes.stopEvents()
+    host.panes.stopArtifacts()
     host.publish(closedChangesPaneState(host.state))
     host.paneMemory.remember(host.state)
     return

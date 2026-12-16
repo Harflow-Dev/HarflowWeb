@@ -17,6 +17,7 @@ import type {
   LoadWorkflowRunUseCase,
   LoadStatisticsUseCase,
   LoadTaskChangesUseCase,
+  LoadTaskArtifactsUseCase,
   LoadTaskEventsUseCase,
   LoadTaskUseCase,
   LoadWorkflowsUseCase,
@@ -121,12 +122,14 @@ export type AppPresenter = {
   closeTaskDialog(): void
   seedTaskOverflowChrome(taskId: TaskId, chrome: TaskOverflowChrome): void
   seedTaskChangesChrome(taskId: TaskId, chrome: TaskChangesChrome): void
-  setTaskPaneTab(tab: 'changes' | 'events'): void
+  setTaskPaneTab(tab: 'changes' | 'events' | 'artifacts'): void
   revealTaskEventsFacts(
     group: import('./taskTopbarChips').EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ): void
   loadTaskEarlierEvents(): void
+  /** Artifacts tab: first page (also Retry / Reload) or the next page. */
+  readTaskArtifacts(mode: 'first' | 'more'): void
   /** Cancel a queued task message in the mock; returns false when refused. */
   cancelTaskQueuedMessage(messageId: string): boolean
   seedTaskMessagingChrome(taskId: TaskId, seed: TaskMessagingSeed): void
@@ -194,6 +197,8 @@ type Deps = {
   readonly loadTask: LoadTaskUseCase
   readonly loadTaskChanges: LoadTaskChangesUseCase
   readonly loadTaskEvents: LoadTaskEventsUseCase
+  /** Artifacts tab reads; absent answers unsupported. */
+  readonly loadTaskArtifacts?: LoadTaskArtifactsUseCase
   readonly respondTaskApproval: RespondTaskApprovalUseCase
   readonly refreshTaskApproval: RefreshTaskApprovalUseCase
   readonly answerWorkflowAttentionCheckpoint: AnswerWorkflowAttentionCheckpointUseCase

@@ -731,7 +731,8 @@ grant approvals, answer questions, or touch the task store.
     above the drawn reasons list; `capture_missing` wording is undesigned.
   - **Tabs.** The Changes pane tablist is a roving tablist over all three
     tabs (Left/Right wrap, Home/End; arrows move focus only) with a labelled
-    `tabpanel`. Artifacts stays `aria-disabled`. Events is enabled and
+    `tabpanel`. Artifacts is enabled since 2026-12-16 (still `aria-disabled` for a task
+    whose status was not read). Events is enabled and
     switches the panel (see M05 Events).
   - **Intended deviation: `changes-row-states` selection.** Web seeds
     `src/big_module.py` as the selected row (the design draws no selection but
@@ -745,9 +746,10 @@ grant approvals, answer questions, or touch the task store.
   - Out of scope top-bar facts: the "Can edit this repo" enforcement chip,
     notice and continuity chips (facts groups live in the Events tab; chips
     remain a later slice).
-  - Cancel-partial, continue-refused, and Artifacts *content* are not built
-    (continue-refused is held on fixtures, owner decision question 5;
-    Artifacts tab position is approved, content provisional).
+  - Cancel-partial, continue-refused and Artifacts content are built since
+    2026-12-16 (see "Task contract-closure states" below). The
+    status-unavailable Artifacts pane is still provisional, so Artifacts stays
+    unavailable for a task whose status was not read.
   - "Copy original request", "Open resource slots", Continue, Copy resume
     command, Refresh, Check for a new task, Open Events and Retry read are
     `aria-disabled` with explanation ids and mutate nothing. Overflow confirms,
@@ -868,6 +870,57 @@ grant approvals, answer questions, or touch the task store.
   undesigned state that needs a design (its note and dead action are the
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
+
+## Task contract-closure states (2026-12-16)
+
+Approved contract-closure routes (HarflowDesign `e2bfeba`,
+`v2/scripts/m05-proposal.js`; decision
+`v2/docs/decisions/m05-contract-closure-approval-2026-11-29.md`, approved by
+the owner 2026-11-29 "with qualifier change"; contracts `task-cancel-cascade.v1`,
+`task-artifacts.v1` and `task-continuation-stop.v1` from HarflowMCP 0.0.14).
+The approval names no platform, so it covers web. Mock-only; no engine or
+contract change.
+
+- Cancel partial: `TaskObservation.cancelResult` carries the cascade report
+  (not signalled, owner still settling, not recorded, SIGKILL survivors,
+  unconverged, cascade/history incomplete, unrecorded phase writes) and the
+  read-only observation. A cancelled task with anything outstanding draws the
+  "Cancelled, but sub-tasks are outstanding" banner: the
+  report list, then one row per observed task as "State · basis" and "This
+  task" or its title with "status reads <Status>" (the qualifier change),
+  then the coverage line (complete, incomplete with truncation and read time,
+  or unknown with no rows) and the scope sentence. Complete and unknown
+  coverage variants are separate scenarios.
+- Continue refused: a `continue-refused` command chrome draws "Continue was
+  refused", the engine's display text verbatim, and, when the status read
+  carries `continuationStop`, one marker line (stopped with or without the
+  cancelled task, unknown, not stopped, absent). With no marker field the
+  banner is the refusal alone (`task/continue-refused`).
+- Artifacts tab: enabled for a task whose status was read. One-shot page
+  reads through a new `EnginePort.readTaskArtifacts` and
+  `LoadTaskArtifactsUseCase`; the session reads the first page when the
+  pane shows Artifacts and keeps rows across Load more. Seven states: first
+  page with Load more and the all-loaded caption, next cursor refused (rows
+  kept, Reload artifacts reads from the first page), ownership preparing
+  (rows and cursor kept, Retry the same request), empty (count 0), loading,
+  unreadable manifest (Retry read, no count) and unsupported (no retry). A
+  pending task draws the shared not-started note without a read.
+
+Deviations:
+
+- The refusal's display text is a copy constant matching the mock fixture;
+  a real adapter must pass the engine's own message through. The refusal is
+  seeded as command chrome, not produced by pressing Continue.
+- New task, Open <task>, Refresh and Copy resume command are drawn but use
+  the mock's generic unavailable explanation; New task does not navigate to
+  the New task screen as the drawing's link does.
+- The Artifacts tab count appears only after a page was read; the drawing
+  shows it on every tab.
+- `task/continue-refused` itself sits under the 2026-11-07 task screen
+  approval, where the review notes had held it on fixtures (owner decision
+  question 5). It is built here as the base of the approved marker variants.
+- Not built: the status-unavailable Artifacts pane (provisional in the
+  design), so Artifacts stays unavailable while the status is unread.
 
 ## Needs you workflow questions (2026-12-16)
 

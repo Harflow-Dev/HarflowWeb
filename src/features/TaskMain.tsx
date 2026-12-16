@@ -37,12 +37,13 @@ type Props = {
   readonly onSelectChangedEntry: (entry: TaskChangesEntryRef) => void
   readonly onSelectChangesTurn: (taskId: TaskId) => void
   readonly onToggleChangesRepo: (root: string, expanded: boolean) => void
-  readonly onSelectPaneTab: (tab: 'changes' | 'events') => void
+  readonly onSelectPaneTab: (tab: 'changes' | 'events' | 'artifacts') => void
   readonly onRevealEventsFacts: (
     group: EventsFactsRevealId,
     options?: { readonly moveFocus?: boolean },
   ) => void
   readonly onLoadEarlierEvents: () => void
+  readonly onReadArtifacts?: (mode: 'first' | 'more') => void
   readonly onToggleOverflowMenu: () => void
   readonly onCloseOverflowMenu: () => void
   readonly onOpenDialog: (
@@ -75,6 +76,7 @@ export function TaskMain({
   onSelectPaneTab,
   onRevealEventsFacts,
   onLoadEarlierEvents,
+  onReadArtifacts = () => {},
   onToggleOverflowMenu,
   onCloseOverflowMenu,
   onOpenDialog,
@@ -187,6 +189,7 @@ export function TaskMain({
         onUnavailable={onUnavailable}
         onSelectTab={onSelectPaneTab}
         onLoadEarlier={onLoadEarlierEvents}
+        onReadArtifacts={onReadArtifacts}
       />
     ) : null
   // The pane is a sibling of the column; only the column is inert in overlay.

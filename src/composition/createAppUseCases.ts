@@ -14,6 +14,7 @@ import {
   createInspectTaskStoreUseCase,
   createLoadStatisticsUseCase,
   createLoadTaskChangesUseCase,
+  createLoadTaskArtifactsUseCase,
   createLoadTaskEventsUseCase,
   createLoadTaskUseCase,
   createLoadWorkflowEditorUseCase,
@@ -43,6 +44,7 @@ export function createAppUseCases(engine: EnginePort): AppSessionDeps {
     loadTask: createLoadTaskUseCase(engine),
     loadTaskChanges: createLoadTaskChangesUseCase(engine),
     loadTaskEvents: createLoadTaskEventsUseCase(engine),
+    loadTaskArtifacts: createLoadTaskArtifactsUseCase(engine),
     respondTaskApproval: createRespondTaskApprovalUseCase(engine),
     refreshTaskApproval: createRefreshTaskApprovalUseCase(engine),
     answerWorkflowAttentionCheckpoint:

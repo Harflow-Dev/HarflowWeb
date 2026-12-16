@@ -336,6 +336,9 @@ function createTestEngine(options?: {
         },
       }
     },
+    readTaskArtifacts() {
+      return idleObservation()
+    },
     observeTaskEventsOlder() {
       return idleObservation()
     },
@@ -1302,7 +1305,10 @@ describe('AppFeature navigation', () => {
       within(pane).getByRole('tab', { name: 'Artifacts' }),
     )
     expect(
-      screen.getByText(/Artifacts is unavailable in this exploratory slice/),
+      within(pane).getByRole('tab', { name: 'Artifacts' }),
+    ).toHaveAttribute('aria-selected', 'true')
+    expect(
+      within(pane).getByRole('status', { name: 'Loading artifacts' }),
     ).toBeInTheDocument()
     expect(starts).toHaveLength(0)
 
@@ -1468,9 +1474,9 @@ describe('AppFeature navigation', () => {
     await screen.findByRole('complementary', { name: 'Task details' })
     const artifacts = screen.getByRole('tab', { name: 'Artifacts' })
     const events = screen.getByRole('tab', { name: 'Events' })
-    const beforeTab = presenter.getState().task.paneTab
     await user.click(artifacts)
-    expect(presenter.getState().task.paneTab).toBe(beforeTab)
+    expect(presenter.getState().task.paneTab).toBe('artifacts')
+    expect(starts).toHaveLength(0)
     await user.click(events)
     events.focus()
     await user.keyboard('{Enter}')

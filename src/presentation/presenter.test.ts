@@ -201,6 +201,9 @@ function createTestEngine(options?: {
         },
       }
     },
+    readTaskArtifacts() {
+      return idleObservation()
+    },
     observeTaskEventsOlder() {
       return idleObservation()
     },

@@ -74,6 +74,9 @@ function createCapturingPort(
     observeTaskChanges() {
       return noopHandle('changes')
     },
+    readTaskArtifacts() {
+      return idleObservation()
+    },
     observeTaskEventsOlder() {
       return idleObservation()
     },
@@ -201,6 +204,9 @@ function createDeferredPort(): {
       },
       observeTaskChanges() {
         return noopHandle('changes')
+      },
+      readTaskArtifacts() {
+        return idleObservation()
       },
       observeTaskEventsOlder() {
         return idleObservation()

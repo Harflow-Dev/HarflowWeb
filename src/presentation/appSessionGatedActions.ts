@@ -17,7 +17,7 @@ export type RouteWorkGateDelegates = {
   policyInput(): GatePolicyInput
   submitSuper(): void
   setTaskChangesPaneOpenSuper(open: boolean): void
-  setTaskPaneTabSuper(tab: 'changes' | 'events'): void
+  setTaskPaneTabSuper(tab: 'changes' | 'events' | 'artifacts'): void
   selectTaskChangedEntrySuper(entry: TaskChangesEntryRef): void
   selectTaskChangesTurnSuper(taskId: TaskId): void
   respondTaskApprovalSuper(decision: ApprovalDecision): void
@@ -29,6 +29,7 @@ export type RouteWorkGateDelegates = {
     options?: { readonly moveFocus?: boolean },
   ): void
   loadTaskEarlierEventsSuper(): void
+  readTaskArtifactsSuper(mode: 'first' | 'more'): void
 }
 
 export function gatedSubmit(d: RouteWorkGateDelegates): void {
@@ -46,7 +47,7 @@ export function gatedSetTaskChangesPaneOpen(
 
 export function gatedSetTaskPaneTab(
   d: RouteWorkGateDelegates,
-  tab: 'changes' | 'events',
+  tab: 'changes' | 'events' | 'artifacts',
 ): void {
   unlessRouteWorkBlocked(d.policyInput(), () => d.setTaskPaneTabSuper(tab))
 }
@@ -110,4 +111,11 @@ export function gatedRevealTaskEventsFacts(
 
 export function gatedLoadTaskEarlierEvents(d: RouteWorkGateDelegates): void {
   unlessRouteWorkBlocked(d.policyInput(), () => d.loadTaskEarlierEventsSuper())
+}
+
+export function gatedReadTaskArtifacts(
+  d: RouteWorkGateDelegates,
+  mode: 'first' | 'more',
+): void {
+  unlessRouteWorkBlocked(d.policyInput(), () => d.readTaskArtifactsSuper(mode))
 }

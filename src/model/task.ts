@@ -6,6 +6,7 @@ import type {
 } from './taskApproval'
 import type { TaskMessage } from './taskMessaging'
 import type { TranscriptObservation } from './transcript'
+import type { TaskCancelResult, TaskContinuationStop } from './taskCancelResult'
 
 /** Inline run of plain or code-styled text — never HTML. */
 export type InlineRun =
@@ -204,6 +205,10 @@ export type TaskObservation = {
    * when last read. Presentation derives the labelled "won't be stopped" list.
    */
   readonly earlierTurnRunningTasks?: readonly EarlierTurnRunningTask[]
+  /** Cascade fields of the cancel result, when this task was cancelled. */
+  readonly cancelResult?: TaskCancelResult
+  /** Chain-stop marker on status; absent when the read carried none at all. */
+  readonly continuationStop?: TaskContinuationStop
   /** Enforcement reporting when the engine recorded it for this task. */
   readonly enforcement?: TaskEnforcement
   /** Status notices listed in Events facts; omitted means none. */

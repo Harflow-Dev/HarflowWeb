@@ -90,7 +90,7 @@ export abstract class AppSessionCollaborators extends AppSessionWorkflowCollabor
   seedTaskChangesChrome(taskId: TaskId, chrome: TaskChangesChrome): void {
     this.taskChrome.seedTaskChangesChrome(taskId, chrome)
   }
-  setTaskPaneTab(tab: 'changes' | 'events'): void {
+  setTaskPaneTab(tab: 'changes' | 'events' | 'artifacts'): void {
     this.taskChrome.setTaskPaneTab(tab)
   }
   revealTaskEventsFacts(
@@ -101,6 +101,9 @@ export abstract class AppSessionCollaborators extends AppSessionWorkflowCollabor
   }
   loadTaskEarlierEvents(): void {
     this.taskChrome.loadTaskEarlierEvents()
+  }
+  readTaskArtifacts(mode: 'first' | 'more'): void {
+    this.taskChrome.readTaskArtifacts(mode)
   }
   seedTaskMessagingChrome(taskId: TaskId, seed: TaskMessagingSeed): void {
     this.taskChrome.seedTaskMessagingChrome(taskId, seed)

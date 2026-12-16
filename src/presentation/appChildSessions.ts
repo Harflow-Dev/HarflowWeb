@@ -17,6 +17,7 @@ import type {
   LoadWorkflowRunUseCase,
   LoadStatisticsUseCase,
   LoadTaskChangesUseCase,
+  LoadTaskArtifactsUseCase,
   LoadTaskEventsUseCase,
   LoadTaskUseCase,
   LoadWorkflowsUseCase,
@@ -55,6 +56,8 @@ export type AppSessionDeps = {
   readonly loadTask: LoadTaskUseCase
   readonly loadTaskChanges: LoadTaskChangesUseCase
   readonly loadTaskEvents: LoadTaskEventsUseCase
+  /** Artifacts tab reads; absent answers unsupported. */
+  readonly loadTaskArtifacts?: LoadTaskArtifactsUseCase
   readonly loadHarnesses: LoadHarnessesUseCase
   readonly loadSettingsGeneral: LoadSettingsGeneralUseCase
   readonly loadTaskStore: LoadTaskStoreUseCase
@@ -115,6 +118,7 @@ export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
       taskApprovals,
       deps.respondTaskApproval,
       deps.refreshTaskApproval,
+      deps.loadTaskArtifacts,
     ),
     harnesses: new HarnessesSession(deps.loadHarnesses),
     settingsGeneral: new SettingsGeneralSession(deps.loadSettingsGeneral),

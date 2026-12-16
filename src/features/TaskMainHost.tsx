@@ -39,6 +39,7 @@ export function TaskMainHost({
         presenter.revealTaskEventsFacts(group, options)
       }
       onLoadEarlierEvents={() => presenter.loadTaskEarlierEvents()}
+      onReadArtifacts={(mode) => presenter.readTaskArtifacts(mode)}
       onToggleOverflowMenu={() =>
         presenter.setTaskOverflowMenuOpen(!state.overflowMenuOpen)
       }

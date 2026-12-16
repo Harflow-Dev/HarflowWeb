@@ -1,5 +1,6 @@
 import type {
   LoadMessagingCapabilityUseCase,
+  LoadTaskArtifactsUseCase,
   LoadTaskChangesUseCase,
   LoadTaskEventsUseCase,
   LoadTaskUseCase,
@@ -66,6 +67,8 @@ import { TaskApprovalCommands } from './taskApprovalCommands'
 import type { TaskApprovalRegistry } from './taskApprovalRegistry'
 import { MessagingCapabilityWatch } from './taskMessagingCapabilityWatch'
 import { TaskPaneObservers } from './taskSessionObservers'
+import type { ArtifactsReadMode } from './taskSessionArtifacts'
+import { UNSUPPORTED_TASK_ARTIFACTS } from './taskArtifactsState'
 import type { EventsFactsRevealId } from './taskTopbarChips'
 import type { ApprovalDecision } from '../model'
 import { adoptObservation } from './adoptObservation'
@@ -106,6 +109,7 @@ export class TaskSession {
     registry: TaskApprovalRegistry,
     respondApproval: RespondTaskApprovalUseCase,
     refreshApproval: RefreshTaskApprovalUseCase,
+    loadTaskArtifacts: LoadTaskArtifactsUseCase = UNSUPPORTED_TASK_ARTIFACTS,
   ) {
     this.loadTask = loadTask
     this.registry = registry
@@ -119,6 +123,7 @@ export class TaskSession {
       publish: (next) => this.publish(next),
       loadTaskChanges,
       loadTaskEvents,
+      loadTaskArtifacts,
     })
     this.approvals = new TaskApprovalCommands(
       {
@@ -230,6 +235,7 @@ export class TaskSession {
   setChangesPaneOpen(open: boolean): void {
     if (this.selectionHeld || this.suspended) return
     runSetChangesPaneOpen(this.buildPaneHost(), open)
+    this.panes.syncArtifacts()
   }
 
   /** Open Events and expand a facts group (top-bar chip). */
@@ -281,13 +287,20 @@ export class TaskSession {
     }
   }
 
-  setPaneTab(tab: 'changes' | 'events'): void {
+  setPaneTab(tab: 'changes' | 'events' | 'artifacts'): void {
     if (this.suspended) return
     if (!this.commit(nextPaneTabState(this.state, tab))) return
     this.paneMemory.remember(this.state)
     if (tab === 'events') this.panes.beginEvents()
     else this.panes.stopEvents()
     if (!this.panes.hasChangesObservation()) this.panes.beginChanges()
+    this.panes.syncArtifacts()
+  }
+
+  /** Artifacts tab: first read, Load more, or Retry/Reload (first). */
+  readArtifacts(mode: ArtifactsReadMode): void {
+    if (this.selectionHeld || this.suspended) return
+    this.panes.beginArtifacts(mode)
   }
 
   loadEarlierEvents(): void {
@@ -391,6 +404,7 @@ export class TaskSession {
     this.observation = null
     this.panes.stopChanges()
     this.panes.stopEvents()
+    this.panes.stopArtifacts()
     const remembered = this.paneMemory.get(taskId)
     this.paneRestored = remembered !== null
     this.publish({
@@ -426,5 +440,6 @@ export class TaskSession {
     const has = this.panes.hasEventsObservation()
     if (want && !has) this.panes.beginEvents()
     if (!want && has) this.panes.stopEvents()
+    this.panes.syncArtifacts()
   }
 }

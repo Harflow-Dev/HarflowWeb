@@ -7,11 +7,19 @@ export const TASK_PANE_ASIDE_ID = 'task-details-pane'
 export const TASK_PANE_PANEL_ID = 'task-pane-panel'
 export const TASK_PANE_CHANGES_TAB_ID = 'task-pane-tab-changes'
 export const TASK_PANE_EVENTS_TAB_ID = 'task-pane-tab-events'
+export const TASK_PANE_ARTIFACTS_TAB_ID = 'task-pane-tab-artifacts'
 
 type Props = {
   readonly changesCount: string | null
-  readonly activeTab?: 'changes' | 'events'
-  readonly onSelectTab: (tab: 'changes' | 'events') => void
+  /** Registered references once a page was read; null draws no count. */
+  readonly artifactsCount?: string | null
+  /**
+   * False keeps Artifacts unavailable: a task whose status was not read
+   * reaches the provisional status-unavailable pane, which is not built.
+   */
+  readonly artifactsEnabled?: boolean
+  readonly activeTab?: 'changes' | 'events' | 'artifacts'
+  readonly onSelectTab: (tab: 'changes' | 'events' | 'artifacts') => void
   readonly onClosePane: () => void
   readonly onUnavailable: (label: string) => void
 }
@@ -22,10 +30,12 @@ const ORDER: readonly TabKey[] = ['changes', 'artifacts', 'events']
 /**
  * Changes / Artifacts / Events tablist plus Close, matching design paneHtml.
  * Roving tabindex over every tab: Left/Right wrap and Home/End jump.
- * Artifacts stay unavailable.
+ * Artifacts stay unavailable while the task status is unread.
  */
 export function TaskPaneTabs({
   changesCount,
+  artifactsCount = null,
+  artifactsEnabled = false,
   activeTab = 'changes',
   onSelectTab,
   onClosePane,
@@ -50,7 +60,7 @@ export function TaskPaneTabs({
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     if (
       (event.key === 'Enter' || event.key === ' ') &&
-      (focused === 'changes' || focused === 'events')
+      (focused !== 'artifacts' || artifactsEnabled)
     ) {
       event.preventDefault()
       onSelectTab(focused)
@@ -108,16 +118,37 @@ export function TaskPaneTabs({
             </>
           ) : null}
         </button>
-        <button
-          {...tabProps('artifacts')}
-          aria-selected="false"
-          aria-disabled="true"
-          className="hd-tab is-disabled"
-          aria-describedby={TASK_ARTIFACTS_UNAVAILABLE_ID}
-          onClick={() => onUnavailable('Artifacts')}
-        >
-          Artifacts
-        </button>
+        {artifactsEnabled ? (
+          <button
+            {...tabProps('artifacts')}
+            id={TASK_PANE_ARTIFACTS_TAB_ID}
+            aria-selected={activeTab === 'artifacts' ? 'true' : 'false'}
+            aria-controls={TASK_PANE_PANEL_ID}
+            className={
+              activeTab === 'artifacts' ? 'hd-tab is-active' : 'hd-tab'
+            }
+            onClick={() => onSelectTab('artifacts')}
+          >
+            Artifacts
+            {artifactsCount !== null ? (
+              <>
+                {' '}
+                <span className="hd-tab__count">{artifactsCount}</span>
+              </>
+            ) : null}
+          </button>
+        ) : (
+          <button
+            {...tabProps('artifacts')}
+            aria-selected="false"
+            aria-disabled="true"
+            className="hd-tab is-disabled"
+            aria-describedby={TASK_ARTIFACTS_UNAVAILABLE_ID}
+            onClick={() => onUnavailable('Artifacts')}
+          >
+            Artifacts
+          </button>
+        )}
         <button
           {...tabProps('events')}
           id={TASK_PANE_EVENTS_TAB_ID}

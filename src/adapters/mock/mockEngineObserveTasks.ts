@@ -10,6 +10,8 @@ import {
   createOneShotObservation,
 } from './mockObservation'
 import { taskEventsOlderLoadFor } from './taskEventsFixtures'
+import { taskArtifactsReadFor } from './taskArtifactsFixtures'
+import { idleObservation } from './mockObservation'
 import {
   resolveStatisticsLoad,
   resolveTaskChangesLoad,
@@ -76,6 +78,20 @@ export function mockObserveTaskEventSurfaces(options: MockEngineObserveOptions) 
       return createOneShotObservation(onUpdate, () =>
         taskEventsOlderLoadFor(query),
       )
+    },
+  }
+}
+
+/** task-artifacts.v1 page reads (answer once; the loading fixture never answers). */
+export function mockObserveTaskArtifactsSurface() {
+  return {
+    readTaskArtifacts(
+      query: import('../../model').TaskArtifactsQuery,
+      onUpdate: (read: import('../../model').TaskArtifactsRead) => void,
+    ) {
+      const answer = taskArtifactsReadFor(query)
+      if (answer === null) return idleObservation()
+      return createOneShotObservation(onUpdate, () => answer)
     },
   }
 }

@@ -771,6 +771,48 @@ body,
   padding: 4px 6px;
 }
 
+/* Artifacts tab rows (HarflowDesign e2bfeba m05-proposal.css). */
+.hd-m05-artifact > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.hd-m05-artifact > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hd-m05-artifact .hd-file__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.hd-m05-artifact__body {
+  padding: 0 6px 8px 26px;
+}
+
+.hd-m05-artifact__body dl {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.hd-m05-artifact__body dt {
+  color: var(--text-secondary);
+}
+
+.hd-m05-artifact__body dd {
+  margin: 0 0 4px;
+}
+
 .hd-m05-skel {
   height: 14px;
   background: var(--surface-active);

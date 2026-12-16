@@ -5,7 +5,11 @@ export type TaskHoldSession = {
   readonly closed: boolean
   observationEpoch: number
   observation: ObservationHandle | null
-  readonly panes: { stopChanges(): void; stopEvents(): void }
+  readonly panes: {
+    stopChanges(): void
+    stopEvents(): void
+    stopArtifacts(): void
+  }
   readonly state: TaskScreenState
   publish(next: TaskScreenState): void
 }
@@ -24,6 +28,7 @@ export function applyHeldTaskSelection(
   session.observation = null
   session.panes.stopChanges()
   session.panes.stopEvents()
+  session.panes.stopArtifacts()
   session.publish({
     ...initialTaskState(),
     selectedTaskId: taskId,

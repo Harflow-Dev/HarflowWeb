@@ -10,6 +10,7 @@ export type TaskCommandChromeSeed =
   | 'continue-starting'
   | 'continue-started'
   | 'continue-unknown'
+  | 'continue-refused'
 
 /** Structural mirror of presentation `TaskChangesTurnMember` (turn lineage chrome). */
 export type TaskChangesTurnSeed = {
@@ -135,7 +136,7 @@ export type NewTaskScenarioSeed = {
    */
   readonly openPaneWhileLoading?: boolean
   /** Active pane tab after the pane opens (M05 Changes ↔ Events). */
-  readonly paneTab?: 'changes' | 'events'
+  readonly paneTab?: 'changes' | 'events' | 'artifacts'
   /** Expand an Events facts group (top-bar chip reveal). */
   readonly eventsFactsReveal?:
     | 'enforcement'

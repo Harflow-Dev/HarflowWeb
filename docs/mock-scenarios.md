@@ -245,6 +245,29 @@ twin in the 1000 × 620 frame:
 | `needs-you-workflow-question-answered` | `needs-you/workflow-question-answered` | Caller receipt with "Use staging" and the seeded saved draft; waiting 2 (drawing keeps 3) |
 | `needs-you-workflow-question-unavailable` | `needs-you/workflow-question-unavailable` | Last known question; seeded draft and controls disabled; Try again reads again |
 
+Task contract-closure scenarios (Design `e2bfeba`, approved 2026-11-29) live in
+`src/adapters/mock/scenarioCatalogTaskClosure.ts` and
+`src/adapters/mock/scenarioCatalogTaskArtifacts.ts`:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `task-cancelled-partial` | `task/cancelled-partial` | Full cascade report; coverage incomplete, truncated |
+| `task-cancelled-partial-complete` | `task/cancelled-partial-complete` | Phase writes only; coverage complete |
+| `task-cancelled-partial-unknown` | `task/cancelled-partial-unknown` | Coverage unknown; no observation rows |
+| `task-continue-refused` | `task/continue-refused` | Refusal alone (2026-11-07 approval) |
+| `task-continue-refused-marker-stopped` | `task/continue-refused-marker-stopped` | Chain stopped by a named task |
+| `task-continue-refused-marker-unattributed` | `task/continue-refused-marker-unattributed` | Chain stopped, no cancelled task |
+| `task-continue-refused-marker-unknown` | `task/continue-refused-marker-unknown` | Marker unknown |
+| `task-continue-refused-marker-not-stopped` | `task/continue-refused-marker-not-stopped` | Marker reads not stopped |
+| `task-continue-refused-marker-absent` | `task/continue-refused-marker-absent` | Marker absent from the status read |
+| `task-artifacts-populated` | `artifacts-populated` | Three rows; Load more reads two more |
+| `task-artifacts-page-error` | `artifacts-page-error` | Load more answers a stale cursor; Reload reads from the first page |
+| `task-artifacts-empty` | `artifacts-empty` | Count 0 |
+| `task-artifacts-loading` | `artifacts-loading` | The read never answers |
+| `task-artifacts-error` | `artifacts-error` | Unreadable manifest; Retry read answers the same |
+| `task-artifacts-preparing` | `artifacts-preparing` | Load more answers ownership preparing; rows and cursor kept |
+| `task-artifacts-unsupported` | `artifacts-unsupported` | No retry |
+
 Centered New task amendment, model picker, and repository picker states
 (`new-task-centered-*`, Design `be78fa4` / `9d64bfd` / `f8d7147` / `56b49cb`) live in
 `scenarioCatalogCenteredStates.ts`, `scenarioCatalogCenteredModel.ts`, and

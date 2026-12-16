@@ -97,6 +97,9 @@ function transcriptEngine(): EnginePort {
       queueMicrotask(() => onUpdate(taskChangesLoadFor(query)))
       return handle('changes')
     },
+    readTaskArtifacts() {
+      return idleObservation()
+    },
     observeTaskEventsOlder() {
       return idleObservation()
     },

@@ -52,6 +52,7 @@ export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
     observeTask: () => noopObservation('task'),
     observeTaskChanges: () => noopObservation('changes'),
     observeTaskEventsOlder: () => idleObservation(),
+    readTaskArtifacts: () => idleObservation(),
     observeRecentWorkOlder: () => idleObservation(),
     observeWorkRefresh: () => noopObservation('work-refresh'),
     observeTaskEvents: () => noopObservation('events'),

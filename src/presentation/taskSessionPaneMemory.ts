@@ -1,3 +1,4 @@
+import { IDLE_ARTIFACTS } from './taskArtifactsState'
 import type { LoadTaskChangesUseCase } from '../application'
 import type {
   MessagingCapabilityLoad,
@@ -28,7 +29,7 @@ export type ChangesPaneHost = {
 /** Pane choices kept per task for the session. */
 export type RememberedPane = {
   readonly open: boolean
-  readonly tab: 'changes' | 'events'
+  readonly tab: 'changes' | 'events' | 'artifacts'
   readonly decided: boolean
 }
 
@@ -82,6 +83,7 @@ export function loadingTaskScreenState(
     eventsList: null,
     eventsLoad: { kind: 'loading' },
     eventsEarlier: IDLE_EVENTS_EARLIER,
+    artifacts: IDLE_ARTIFACTS,
     messagingChrome: EMPTY_TASK_MESSAGING,
     approvalChrome: EMPTY_TASK_APPROVAL,
     messagingCapability,

@@ -24,7 +24,7 @@ export function appSessionTaskPane(children: AppChildSessions, emit: Emit) {
       children.task.seedTaskChangesChrome(taskId, chrome)
       emit()
     },
-    setTaskPaneTab(tab: 'changes' | 'events'): void {
+    setTaskPaneTab(tab: 'changes' | 'events' | 'artifacts'): void {
       children.task.setPaneTab(tab)
     },
     revealTaskEventsFacts(
@@ -35,6 +35,9 @@ export function appSessionTaskPane(children: AppChildSessions, emit: Emit) {
     },
     loadTaskEarlierEvents(): void {
       children.task.loadEarlierEvents()
+    },
+    readTaskArtifacts(mode: 'first' | 'more'): void {
+      children.task.readArtifacts(mode)
     },
   }
 }

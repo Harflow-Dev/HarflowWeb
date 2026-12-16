@@ -11,6 +11,7 @@ import {
 import { mockObservePendingSurfaces } from './mockEngineObservePending'
 import {
   mockObserveStatisticsSurface,
+  mockObserveTaskArtifactsSurface,
   mockObserveTaskEventSurfaces,
 } from './mockEngineObserveTasks'
 import {
@@ -36,6 +37,7 @@ export function buildMockEngineObservePort(options: MockEngineObserveOptions) {
     ...mockObserveAuxSurfaces(options),
     ...mockObserveStatisticsSurface(options),
     ...mockObserveTaskEventSurfaces(options),
+    ...mockObserveTaskArtifactsSurface(),
     ...mockObserveWorkflowListSurfaces(options),
     ...mockObserveWorkflowRunSurfaces(options),
     ...mockObservePendingSurfaces(options),

@@ -15,7 +15,7 @@ type LoadingProps = {
   readonly knownTitle?: string | null
   readonly paneOpen?: boolean
   readonly paneMode?: TaskPaneLayoutMode
-  readonly paneTab?: 'changes' | 'events'
+  readonly paneTab?: 'changes' | 'events' | 'artifacts'
   readonly onTogglePane?: (open: boolean) => void
 }
 

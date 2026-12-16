@@ -11,7 +11,7 @@ export type TaskHoldAccessors = {
   readonly setEpoch: (value: number) => void
   readonly getObservation: () => ObservationHandle | null
   readonly setObservation: (value: ObservationHandle | null) => void
-  readonly getPanes: () => { stopChanges(): void; stopEvents(): void }
+  readonly getPanes: () => TaskHoldSession['panes']
   readonly getState: () => TaskScreenState
   readonly publish: (next: TaskScreenState) => void
 }

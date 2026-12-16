@@ -1,3 +1,4 @@
+import { IDLE_ARTIFACTS } from './taskArtifactsState'
 import type { TaskChangesEntryRef, TaskId } from '../model'
 import { changesEntriesEqual } from './taskSessionChanges'
 import {
@@ -136,6 +137,7 @@ export function closedChangesPaneState(state: TaskScreenState): TaskScreenState 
     eventsList: null,
     eventsLoad: { kind: 'loading' },
     eventsEarlier: IDLE_EVENTS_EARLIER,
+    artifacts: IDLE_ARTIFACTS,
   }
 }
 
@@ -146,7 +148,7 @@ export function closedChangesPaneState(state: TaskScreenState): TaskScreenState 
  */
 export function openedChangesPaneState(
   state: TaskScreenState,
-  paneTab: 'changes' | 'events',
+  paneTab: 'changes' | 'events' | 'artifacts',
   decided: boolean,
 ): {
   readonly next: TaskScreenState
@@ -177,6 +179,7 @@ export function openedChangesPaneState(
       eventsList: null,
       eventsLoad: { kind: 'loading' },
       eventsEarlier: IDLE_EVENTS_EARLIER,
+      artifacts: IDLE_ARTIFACTS,
     },
   }
 }

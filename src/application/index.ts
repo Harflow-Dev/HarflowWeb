@@ -44,6 +44,10 @@ export {
   type LoadTaskEventsUseCase,
 } from './loadTaskEvents'
 export {
+  createLoadTaskArtifactsUseCase,
+  type LoadTaskArtifactsUseCase,
+} from './loadTaskArtifacts'
+export {
   createRetryRecentWorkOlderUseCase,
   type RetryRecentWorkOlderUseCase,
 } from './retryRecentWorkOlder'

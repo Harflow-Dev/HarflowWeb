@@ -1,4 +1,5 @@
 import type {
+  LoadTaskArtifactsUseCase,
   LoadTaskChangesUseCase,
   LoadTaskEventsUseCase,
 } from '../application'
@@ -8,6 +9,12 @@ import {
   beginPaneChangesObservation,
   type ChangesPaneHost,
 } from './taskSessionPane'
+import {
+  artifactsReadAllowed,
+  beginPaneArtifactsRead,
+  type ArtifactsPaneHost,
+  type ArtifactsReadMode,
+} from './taskSessionArtifacts'
 import {
   beginPaneEventsObservation,
   beginPaneOlderObservation,
@@ -21,15 +28,20 @@ export type PaneOwner = {
   publish(next: TaskScreenState): void
   readonly loadTaskChanges: LoadTaskChangesUseCase
   readonly loadTaskEvents: LoadTaskEventsUseCase
+  readonly loadTaskArtifacts: LoadTaskArtifactsUseCase
 }
 
 /** Changes and Events pane observation handles, epochs, and host bindings. */
-export class TaskPaneObservers implements ChangesPaneHost, EventsPaneHost {
+export class TaskPaneObservers
+  implements ChangesPaneHost, EventsPaneHost, ArtifactsPaneHost
+{
   private changesGen = 0
   private eventsGen = 0
   private changesObservation: ObservationHandle | null = null
   private eventsObservation: ObservationHandle | null = null
   private olderObservation: ObservationHandle | null = null
+  private artifactsGen = 0
+  private artifactsObservation: ObservationHandle | null = null
 
   private readonly owner: PaneOwner
 
@@ -43,6 +55,10 @@ export class TaskPaneObservers implements ChangesPaneHost, EventsPaneHost {
 
   get loadTaskEvents(): LoadTaskEventsUseCase {
     return this.owner.loadTaskEvents
+  }
+
+  get loadTaskArtifacts(): LoadTaskArtifactsUseCase {
+    return this.owner.loadTaskArtifacts
   }
 
   isDisposed(): boolean {
@@ -73,6 +89,39 @@ export class TaskPaneObservers implements ChangesPaneHost, EventsPaneHost {
   bumpEventsEpoch(): number {
     this.eventsGen += 1
     return this.eventsGen
+  }
+
+  artifactsEpoch(): number {
+    return this.artifactsGen
+  }
+
+  bumpArtifactsEpoch(): number {
+    this.artifactsGen += 1
+    return this.artifactsGen
+  }
+
+  setArtifactsObservation(handle: ObservationHandle | null): void {
+    this.artifactsObservation = handle
+  }
+
+  beginArtifacts(mode: ArtifactsReadMode): void {
+    this.artifactsObservation?.cancel()
+    this.artifactsObservation = null
+    beginPaneArtifactsRead(this, mode)
+  }
+
+  /** First read once the pane shows Artifacts for a readable task. */
+  syncArtifacts(): void {
+    const state = this.owner.getState()
+    if (artifactsReadAllowed(state) && state.artifacts.status === 'idle') {
+      this.beginArtifacts('first')
+    }
+  }
+
+  stopArtifacts(): void {
+    this.artifactsGen += 1
+    this.artifactsObservation?.cancel()
+    this.artifactsObservation = null
   }
 
   setChangesObservation(handle: ObservationHandle | null): void {
@@ -128,5 +177,6 @@ export class TaskPaneObservers implements ChangesPaneHost, EventsPaneHost {
   dispose(): void {
     this.stopChanges()
     this.stopEvents()
+    this.stopArtifacts()
   }
 }

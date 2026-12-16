@@ -3,6 +3,7 @@ import type { NeedsYouScenarioId } from './scenarioIdsNeedsYouApprovals'
 import type { RunMessagesScenarioId } from './scenarioIdsRunActions'
 import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
+import type { TaskClosureScenarioId } from './scenarioIdsTaskClosure'
 import type { TaskMessagesScenarioId } from './scenarioIdsTaskMessages'
 import type { TaskPaneTopbarScenarioId } from './scenarioIdsTaskPaneTopbar'
 
@@ -111,7 +112,6 @@ export type ScenarioId =
   | 'task-running'
   | 'task-running-stop'
   | 'task-stop-requested'
-  | 'task-cancelled'
   | 'task-timed-out'
   | 'task-settling'
   | 'task-unknown-failed'
@@ -122,8 +122,6 @@ export type ScenarioId =
   | 'task-status-unavailable'
   | 'task-pending'
   | 'task-taken-over'
-  | 'task-continue-starting'
-  | 'task-continue-started'
   | 'task-failed'
   | 'task-failed-continue'
   | 'task-done'
@@ -251,4 +249,5 @@ export type ScenarioId =
   | 'harness-runtime-update-failed'
   | 'harness-runtime-deep-link-held'
   | EngineStatesScenarioId
+  | TaskClosureScenarioId
   | SettingsRuntimeScenarioId

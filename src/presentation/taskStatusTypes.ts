@@ -5,6 +5,8 @@ export type TaskCommandChrome =
   | 'continue-started'
   /** Continue answered with no reliable report; a successor may exist. */
   | 'continue-unknown'
+  /** Continue was refused by the engine (start_failed, chain stopped). */
+  | 'continue-refused'
 
 export type TaskStatusBadgeTone =
   | 'running'
@@ -46,6 +48,8 @@ export type TaskStatusBannerActionKind =
   | 'openEvents'
   | 'checkNewTask'
   | 'starting'
+  | 'openTask'
+  | 'newTask'
 
 /** Button emphasis as drawn: secondary is bordered, ghost is bare. */
 export type TaskStatusActionVariant = 'secondary' | 'ghost' | 'danger'
@@ -58,8 +62,18 @@ export type TaskStatusBannerAction = {
   readonly disabled?: boolean
 }
 
+export type TaskStatusBannerListItem = {
+  readonly label: string
+  readonly value: string
+}
+
 export type TaskStatusBannerBody =
   | { readonly kind: 'text'; readonly value: string }
+  | {
+      readonly kind: 'list'
+      readonly intro: string
+      readonly items: readonly TaskStatusBannerListItem[]
+    }
   | {
       readonly kind: 'lastError'
       readonly intro: string

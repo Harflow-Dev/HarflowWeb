@@ -118,7 +118,7 @@ function runningObservation(
   }
 }
 
-function stoppedObservation(
+export function stoppedObservation(
   taskId: ReturnType<typeof asTaskId>,
   extra: Partial<TaskObservation>,
 ): TaskObservation {
@@ -166,7 +166,7 @@ function failedObservation(
   return failedTaskBase(taskId, { failure: FAILURE, ...extra })
 }
 
-function retryBudgetBase(
+export function retryBudgetBase(
   taskId: ReturnType<typeof asTaskId>,
   extra: Partial<TaskObservation>,
 ): TaskObservation {

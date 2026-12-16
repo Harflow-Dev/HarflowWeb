@@ -27,6 +27,8 @@ import { TASK_CHANGES_BY_ID } from './taskChangesTaskFixtures'
 import { TASK_EVENTS_BY_ID } from './taskEventsTaskFixtures'
 import { TASK_OVERFLOW_BY_ID } from './taskOverflowFixtures'
 import { TASK_STATUS_BY_ID } from './taskStatusFixtures'
+import { TASK_CLOSURE_BY_ID } from './taskClosureFixtures'
+import { TASK_ARTIFACTS_BY_ID } from './taskArtifactsFixtures'
 import { TASK_PANE_TOPBAR_BY_ID } from './taskPaneTopbarFixtures'
 import { TASK_APPROVAL_BY_ID } from './taskApprovalFixtures'
 import { TASK_MESSAGES_BY_ID } from './taskMessageFixtures'
@@ -170,6 +172,8 @@ const BY_ID: ReadonlyMap<string, TaskObservation> = new Map([
       [TRANSCRIPT_TASK_IDS[mount], transcriptTaskObservation(mount)] as const,
   ),
   ...TASK_STATUS_BY_ID,
+  ...TASK_CLOSURE_BY_ID,
+  ...TASK_ARTIFACTS_BY_ID,
   ...TASK_OVERFLOW_BY_ID,
   ...TASK_CHANGES_BY_ID,
   ...TASK_EVENTS_BY_ID,

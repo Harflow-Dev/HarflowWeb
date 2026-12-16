@@ -46,17 +46,9 @@ export function TaskFailureBanner({
         <Icon name="alert" />
         <div className="hd-banner__body">
           <div className="hd-banner__title">{banner.title}</div>
-          {banner.body.map((row, index) =>
-            row.kind === 'text' ? (
-              <div key={index}>{row.value}</div>
-            ) : (
-              <BannerLastError
-                key={index}
-                intro={row.intro}
-                error={row.error}
-              />
-            ),
-          )}
+          {banner.body.map((row, index) => (
+            <BannerBodyRow key={index} row={row} />
+          ))}
           <BannerActions
             banner={banner}
             onUnavailable={onUnavailable}
@@ -72,6 +64,36 @@ export function TaskFailureBanner({
       ) : null}
     </>
   )
+}
+
+function BannerBodyRow({
+  row,
+}: {
+  readonly row: TaskStatusBanner['body'][number]
+}) {
+  switch (row.kind) {
+    case 'text':
+      return <div>{row.value}</div>
+    case 'lastError':
+      return <BannerLastError intro={row.intro} error={row.error} />
+    case 'list':
+      return (
+        <>
+          <div>{row.intro}</div>
+          <ul className="hd-m05-list">
+            {row.items.map((item, index) => (
+              <li key={index}>
+                <strong>{item.label}:</strong> {item.value}
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    default: {
+      const unreachable: never = row
+      return unreachable
+    }
+  }
 }
 
 function BannerLastError({

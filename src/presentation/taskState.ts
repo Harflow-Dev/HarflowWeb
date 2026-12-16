@@ -11,6 +11,8 @@ import type {
   TaskLoad,
 } from '../model'
 import type { TaskCommandChrome } from './taskStatusTypes'
+import type { TaskArtifactsPaneState } from './taskArtifactsState'
+import { IDLE_ARTIFACTS } from './taskArtifactsState'
 import type { TaskApprovalChrome } from './taskApprovalChrome'
 import { EMPTY_TASK_APPROVAL } from './taskApprovalChrome'
 import type { TaskMessagingChrome } from './taskQueuedMessages'
@@ -83,7 +85,7 @@ export type TaskScreenState = {
   /** Stacked text-mode specimen, seeded chrome; null draws the normal pane. */
   readonly changesTextPanels: readonly TaskChangesTextPanel[] | null
   /** Active pane tab; kept while the pane is closed within the same task. */
-  readonly paneTab: 'changes' | 'events'
+  readonly paneTab: 'changes' | 'events' | 'artifacts'
   /**
    * True once the tab is decided for this task: the pane was opened with the
    * task status known, or a tab was chosen explicitly (seed, click, chip).
@@ -111,6 +113,8 @@ export type TaskScreenState = {
   readonly eventsLoad: TaskEventsLoad
   /** Older-page reads for the current Events observation. */
   readonly eventsEarlier: EventsEarlierState
+  /** Artifacts tab reads (one-shot pages) for the open task. */
+  readonly artifacts: TaskArtifactsPaneState
   /**
    * Queued-message Cancel chrome for the open task (removed ids, outcome,
    * focus). Cleared when the selected task identity resets.
@@ -185,6 +189,7 @@ export function initialTaskState(): TaskScreenState {
     eventsList: null,
     eventsLoad: { kind: 'loading' },
     eventsEarlier: IDLE_EVENTS_EARLIER,
+    artifacts: IDLE_ARTIFACTS,
     messagingChrome: EMPTY_TASK_MESSAGING,
     approvalChrome: EMPTY_TASK_APPROVAL,
     messagingCapability: { kind: 'loading' },

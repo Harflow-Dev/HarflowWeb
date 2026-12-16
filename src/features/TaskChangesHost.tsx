@@ -9,8 +9,9 @@ type Props = {
   readonly onToggleRepo: (root: string, expanded: boolean) => void
   readonly onClosePane: () => void
   readonly onUnavailable: (label: string) => void
-  readonly onSelectTab: (tab: 'changes' | 'events') => void
+  readonly onSelectTab: (tab: 'changes' | 'events' | 'artifacts') => void
   readonly onLoadEarlier: () => void
+  readonly onReadArtifacts: (mode: 'first' | 'more') => void
 }
 
 /** Bind task screen state to the Changes pane. Ready observation required. */
@@ -23,6 +24,7 @@ export function TaskChangesHost({
   onUnavailable,
   onSelectTab,
   onLoadEarlier,
+  onReadArtifacts,
 }: Props) {
   if (state.load.kind !== 'ready') return null
   return (
@@ -48,6 +50,8 @@ export function TaskChangesHost({
       eventsFactsRevealFocus={state.eventsFactsRevealFocus}
       onSelectTab={onSelectTab}
       onLoadEarlier={onLoadEarlier}
+      artifacts={state.artifacts}
+      onReadArtifacts={onReadArtifacts}
     />
   )
 }

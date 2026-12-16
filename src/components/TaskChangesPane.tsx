@@ -15,9 +15,16 @@ import {
 } from '../presentation/taskState'
 import { changesTabCount } from '../presentation/taskChangesCounts'
 import { changesLifecycleFor } from '../presentation/taskChangesLifecycle'
+import { eventsLifecycleFor } from '../presentation/taskEventsLifecycle'
+import {
+  IDLE_ARTIFACTS,
+  type TaskArtifactsPaneState,
+} from '../presentation/taskArtifactsState'
+import { TaskArtifactsBody } from './TaskArtifactsBody'
 import { TaskChangesBody } from './TaskChangesBody'
 import { TaskEventsM05Body } from './TaskEventsM05Body'
 import {
+  TASK_PANE_ARTIFACTS_TAB_ID,
   TASK_PANE_ASIDE_ID,
   TASK_PANE_CHANGES_TAB_ID,
   TASK_PANE_EVENTS_TAB_ID,
@@ -38,7 +45,7 @@ export type TaskChangesPaneProps = {
   readonly onToggleRepo: (repositoryRoot: string, expanded: boolean) => void
   readonly onClosePane: () => void
   readonly onUnavailable: (label: string) => void
-  readonly paneTab?: 'changes' | 'events'
+  readonly paneTab?: 'changes' | 'events' | 'artifacts'
   readonly eventsLoad?: TaskEventsLoad
   readonly eventsList?: TaskEventsObservation | null
   readonly eventsEarlier?: EventsEarlierState
@@ -50,8 +57,10 @@ export type TaskChangesPaneProps = {
     | null
   readonly eventsFactsRevealSeq?: number
   readonly eventsFactsRevealFocus?: boolean
-  readonly onSelectTab: (tab: 'changes' | 'events') => void
+  readonly onSelectTab: (tab: 'changes' | 'events' | 'artifacts') => void
   readonly onLoadEarlier: () => void
+  readonly artifacts?: TaskArtifactsPaneState
+  readonly onReadArtifacts?: (mode: 'first' | 'more') => void
 }
 
 /**
@@ -81,6 +90,8 @@ export function TaskChangesPane({
   eventsFactsRevealFocus = true,
   onSelectTab,
   onLoadEarlier,
+  artifacts = IDLE_ARTIFACTS,
+  onReadArtifacts = () => {},
 }: TaskChangesPaneProps) {
   const observation = load.kind === 'ready' ? load.observation : list
   const lifecycle = changesLifecycleFor(
@@ -88,7 +99,12 @@ export function TaskChangesPane({
     observation?.capture ?? null,
   )
   const count = lifecycle === 'capture' ? changesTabCount(observation) : null
-  const eventsOpen = paneTab === 'events'
+  const life = eventsLifecycleFor(taskObservation, { kind: 'loading' })
+  const artifactsEnabled = life !== 'unavailable'
+  // A remembered Artifacts tab on an unread task falls back to Changes.
+  const tab = paneTab === 'artifacts' && !artifactsEnabled ? 'changes' : paneTab
+  const eventsOpen = tab === 'events'
+  const artifactsOpen = tab === 'artifacts'
   return (
     <aside
       id={TASK_PANE_ASIDE_ID}
@@ -97,7 +113,13 @@ export function TaskChangesPane({
     >
       <TaskPaneTabs
         changesCount={count}
-        activeTab={paneTab}
+        artifactsCount={
+          artifacts.count === null || life === 'notStarted'
+            ? null
+            : String(artifacts.count)
+        }
+        artifactsEnabled={artifactsEnabled}
+        activeTab={tab}
         onSelectTab={onSelectTab}
         onClosePane={onClosePane}
         onUnavailable={onUnavailable}
@@ -107,10 +129,20 @@ export function TaskChangesPane({
         role="tabpanel"
         id={TASK_PANE_PANEL_ID}
         aria-labelledby={
-          eventsOpen ? TASK_PANE_EVENTS_TAB_ID : TASK_PANE_CHANGES_TAB_ID
+          eventsOpen
+            ? TASK_PANE_EVENTS_TAB_ID
+            : artifactsOpen
+              ? TASK_PANE_ARTIFACTS_TAB_ID
+              : TASK_PANE_CHANGES_TAB_ID
         }
       >
-        {eventsOpen ? (
+        {artifactsOpen ? (
+          <TaskArtifactsBody
+            state={artifacts}
+            notStarted={life === 'notStarted'}
+            onRead={onReadArtifacts}
+          />
+        ) : eventsOpen ? (
           <TaskEventsM05Body
             taskObservation={taskObservation}
             load={eventsLoad}

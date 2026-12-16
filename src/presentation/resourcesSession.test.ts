@@ -62,6 +62,9 @@ function createCapturingPort(initial: ResourcesLoad = populatedResourcesLoad()):
     observeTaskChanges() {
       return noopHandle('changes')
     },
+    readTaskArtifacts() {
+      return idleObservation()
+    },
     observeTaskEventsOlder() {
       return idleObservation()
     },

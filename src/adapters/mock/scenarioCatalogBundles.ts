@@ -29,6 +29,8 @@ import { TASK_MESSAGES_SCENARIOS } from './scenarioCatalogTaskMessages'
 import { TASK_OVERFLOW_SCENARIOS } from './scenarioCatalogTaskOverflow'
 import { TASK_PANE_TOPBAR_SCENARIOS } from './scenarioCatalogTaskPaneTopbar'
 import { TASK_STATUS_SCENARIOS } from './scenarioCatalogTaskStatuses'
+import { TASK_CLOSURE_SCENARIOS } from './scenarioCatalogTaskClosure'
+import { TASK_ARTIFACTS_SCENARIOS } from './scenarioCatalogTaskArtifacts'
 import { TRANSCRIPT_SCENARIOS } from './scenarioCatalogTranscript'
 
 /** Spread bundles kept out of scenarioCatalog.ts so it stays under the line budget. */
@@ -46,6 +48,8 @@ export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
   ...PARALLEL_QUEUED_SCENARIOS,
   ...PENDING_LAUNCH_SCENARIOS,
   ...TASK_STATUS_SCENARIOS,
+  ...TASK_CLOSURE_SCENARIOS,
+  ...TASK_ARTIFACTS_SCENARIOS,
   ...TASK_OVERFLOW_SCENARIOS,
   ...TASK_CHANGES_SCENARIOS,
   ...TASK_EVENTS_SCENARIOS.filter((s) => s.id !== 'task-events-loading'),

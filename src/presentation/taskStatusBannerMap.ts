@@ -1,4 +1,9 @@
 import type { TaskFailureExplanation, TaskObservation } from '../model'
+import {
+  cancelPartialBanner,
+  cancelResultOutstanding,
+  continueRefusedBanner,
+} from './taskCancelBannerMap'
 import { runningSupervision } from './taskObservation'
 import {
   TASK_BANNER_CAPTION,
@@ -72,6 +77,21 @@ function supervisionBanner(observation: TaskObservation): TaskStatusBanner | nul
   return null
 }
 
+function cancelledBanner(observation: TaskObservation): TaskStatusBanner {
+  const result = observation.cancelResult
+  if (result && cancelResultOutstanding(result)) {
+    return cancelPartialBanner(observation, result)
+  }
+  return {
+    tone: 'warning',
+    title: TASK_BANNER_COPY.cancelledTitle,
+    body: [{ kind: 'text', value: TASK_BANNER_COPY.cancelledBody }],
+    actions: [
+      { kind: 'continue', label: TASK_CONTINUE_LABEL, variant: 'secondary' },
+    ],
+  }
+}
+
 function terminalStatusBanner(
   observation: TaskObservation,
 ): TaskStatusBanner | null {
@@ -113,16 +133,7 @@ function terminalStatusBanner(
     }
   }
 
-  if (status === 'cancelled') {
-    return {
-      tone: 'warning',
-      title: TASK_BANNER_COPY.cancelledTitle,
-      body: [{ kind: 'text', value: TASK_BANNER_COPY.cancelledBody }],
-      actions: [
-        { kind: 'continue', label: TASK_CONTINUE_LABEL, variant: 'secondary' },
-      ],
-    }
-  }
+  if (status === 'cancelled') return cancelledBanner(observation)
 
   return null
 }
@@ -134,6 +145,8 @@ export function bannerFor(
   if (observation.statusRead.kind === 'unread') return null
 
   if (chrome === 'continue-unknown') return launchUnknownBanner()
+
+  if (chrome === 'continue-refused') return continueRefusedBanner(observation)
 
   if (chrome === 'continue-starting' && observation.failure) {
     return {

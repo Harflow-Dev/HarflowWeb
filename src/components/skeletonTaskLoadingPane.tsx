@@ -37,7 +37,7 @@ export function LoadingTaskPane({
   tab,
   onClose,
 }: {
-  readonly tab: 'changes' | 'events'
+  readonly tab: 'changes' | 'events' | 'artifacts'
   readonly onClose: () => void
 }): ReactNode {
   return (

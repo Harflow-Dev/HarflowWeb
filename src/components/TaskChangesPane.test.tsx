@@ -180,7 +180,7 @@ describe('TaskChangesPane', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('marks Artifacts unavailable and lets Events switch the tab', async () => {
+  it('selects Artifacts for a read task and lets Events switch the tab', async () => {
     const user = userEvent.setup()
     const onClosePane = vi.fn()
     const onUnavailable = vi.fn()
@@ -204,13 +204,10 @@ describe('TaskChangesPane', () => {
       />,
     )
     const artifacts = screen.getByRole('tab', { name: 'Artifacts' })
-    expect(artifacts).toHaveAttribute('aria-disabled', 'true')
-    expect(artifacts).toHaveAttribute(
-      'aria-describedby',
-      TASK_ARTIFACTS_UNAVAILABLE_ID,
-    )
+    expect(artifacts).not.toHaveAttribute('aria-disabled')
     await user.click(artifacts)
-    expect(onUnavailable).toHaveBeenCalledWith('Artifacts')
+    expect(onSelectTab).toHaveBeenCalledWith('artifacts')
+    expect(onUnavailable).not.toHaveBeenCalled()
     const events = screen.getByRole('tab', { name: 'Events' })
     expect(events).not.toHaveAttribute('aria-disabled')
     expect(events).toHaveAttribute('aria-selected', 'false')
@@ -332,7 +329,7 @@ describe('TaskChangesPane tablist', () => {
     expect(events).toHaveFocus()
   })
 
-  it('activating Events by key selects the tab; Artifacts stay unavailable', async () => {
+  it('activating Events or Artifacts by key selects the tab', async () => {
     const user = userEvent.setup()
     const { changes, artifacts, events, onUnavailable, onSelectTab } =
       renderTabs()
@@ -343,9 +340,43 @@ describe('TaskChangesPane tablist', () => {
     expect(onSelectTab).toHaveBeenCalledTimes(2)
     artifacts.focus()
     await user.keyboard(' ')
-    expect(onUnavailable).toHaveBeenLastCalledWith('Artifacts')
+    expect(onSelectTab).toHaveBeenLastCalledWith('artifacts')
+    expect(onUnavailable).not.toHaveBeenCalled()
     expect(changes).toHaveAttribute('aria-selected', 'true')
     expect(events).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('keeps Artifacts unavailable while the task status is unread', async () => {
+    const user = userEvent.setup()
+    const unread = {
+      ...doneTask,
+      statusRead: { kind: 'unread' },
+    } as unknown as TaskChangesPaneProps['taskObservation']
+    const onUnavailable = vi.fn()
+    const onSelectTab = vi.fn()
+    render(
+      <TaskChangesPane
+        {...paneProps({
+          taskObservation: unread,
+          onUnavailable,
+          onSelectTab,
+          paneTab: 'artifacts',
+        })}
+      />,
+    )
+    const artifacts = screen.getByRole('tab', { name: 'Artifacts' })
+    expect(artifacts).toHaveAttribute('aria-disabled', 'true')
+    expect(artifacts).toHaveAttribute(
+      'aria-describedby',
+      TASK_ARTIFACTS_UNAVAILABLE_ID,
+    )
+    expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await user.click(artifacts)
+    expect(onUnavailable).toHaveBeenCalledWith('Artifacts')
+    expect(onSelectTab).not.toHaveBeenCalled()
   })
 
   it('marks Events selected and labels the panel when paneTab is events', () => {

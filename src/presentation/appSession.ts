@@ -49,6 +49,7 @@ import { dispatchRuntimeGateAction } from './appSessionSidebarRetry'
 import {
   gatedCancelTaskQueuedMessage,
   gatedLoadTaskEarlierEvents,
+  gatedReadTaskArtifacts,
   gatedRefreshTaskApproval,
   gatedRespondTaskApproval,
   gatedRevealTaskEventsFacts,
@@ -288,7 +289,7 @@ export class AppSession extends AppSessionCollaborators {
     gatedSetTaskChangesPaneOpen(this.routeWorkDelegates(), open)
   }
 
-  override setTaskPaneTab(tab: 'changes' | 'events'): void {
+  override setTaskPaneTab(tab: 'changes' | 'events' | 'artifacts'): void {
     gatedSetTaskPaneTab(this.routeWorkDelegates(), tab)
   }
 
@@ -331,6 +332,10 @@ export class AppSession extends AppSessionCollaborators {
     gatedLoadTaskEarlierEvents(this.routeWorkDelegates())
   }
 
+  override readTaskArtifacts(mode: 'first' | 'more'): void {
+    gatedReadTaskArtifacts(this.routeWorkDelegates(), mode)
+  }
+
   private routeWorkDelegates(): RouteWorkGateDelegates {
     return {
       policyInput: () => shellPolicyInput(this.shell),
@@ -352,6 +357,7 @@ export class AppSession extends AppSessionCollaborators {
       revealTaskEventsFactsSuper: (group, options) =>
         super.revealTaskEventsFacts(group, options),
       loadTaskEarlierEventsSuper: () => super.loadTaskEarlierEvents(),
+      readTaskArtifactsSuper: (mode) => super.readTaskArtifacts(mode),
     }
   }
 

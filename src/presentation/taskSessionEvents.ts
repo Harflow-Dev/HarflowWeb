@@ -26,7 +26,7 @@ export type EventsPaneHost = {
 
 export function paneTabState(
   state: TaskScreenState,
-  tab: 'changes' | 'events',
+  tab: 'changes' | 'events' | 'artifacts',
 ): TaskScreenState | null {
   // Choosing the tab already shown still settles the first-open default.
   if (tab === state.paneTab) {

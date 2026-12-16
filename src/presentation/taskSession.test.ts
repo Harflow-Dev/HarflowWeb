@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { createOneShotObservation } from '../adapters/mock/mockObservation'
+import {
+  createOneShotObservation,
+  idleObservation,
+} from '../adapters/mock/mockObservation'
 import { stubCapabilityPorts } from '../adapters/mock/stubCapabilityPorts'
 import {
   createLoadTaskChangesUseCase,
@@ -137,6 +140,9 @@ function createCapturingPort(
           if (latestChanges?.callback === onUpdate) latestChanges = null
         },
       }
+    },
+    readTaskArtifacts() {
+      return idleObservation()
     },
     observeTaskEventsOlder(query, onUpdate) {
       return createOneShotObservation(onUpdate, () =>
@@ -284,6 +290,9 @@ function createDeferredPort(): {
             if (activeChanges.get(key) === onUpdate) activeChanges.delete(key)
           },
         }
+      },
+      readTaskArtifacts() {
+        return idleObservation()
       },
       observeTaskEventsOlder(_query, onUpdate) {
         lastOlderCallback = onUpdate

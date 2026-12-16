@@ -31,6 +31,8 @@ import type {
   TaskEventsOlderLoad,
   TaskEventsOlderQuery,
   TaskEventsQuery,
+  TaskArtifactsQuery,
+  TaskArtifactsRead,
   TaskId,
   TaskLoad,
   TaskStoreLoad,
@@ -155,6 +157,16 @@ export type EnginePort = {
   observeTaskEvents(
     query: TaskEventsQuery,
     onUpdate: (load: TaskEventsLoad) => void,
+  ): ObservationHandle
+
+  /**
+   * Read one page of artifact references for an explicit task id
+   * (task-artifacts.v1). Answers once. Unmapped ids never yield another
+   * task's references.
+   */
+  readTaskArtifacts(
+    query: TaskArtifactsQuery,
+    onUpdate: (read: TaskArtifactsRead) => void,
   ): ObservationHandle
 
   /**

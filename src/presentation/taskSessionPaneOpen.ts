@@ -21,7 +21,7 @@ import {
  * on Events while the run is live. During load the tab stays provisional and
  * is resolved by `afterTaskLoad` once the status is known.
  */
-export function paneTabForOpen(state: TaskScreenState): 'changes' | 'events' {
+export function paneTabForOpen(state: TaskScreenState): 'changes' | 'events' | 'artifacts' {
   if (state.paneOpenedOnce) return state.paneTab
   if (state.load.kind !== 'ready') return state.paneTab
   return firstOpenPaneTab(state.load.observation)
@@ -35,7 +35,7 @@ export function paneTabForOpen(state: TaskScreenState): 'changes' | 'events' {
 export function loadingPaneTab(
   state: TaskScreenState,
   runningInListing: boolean,
-): 'changes' | 'events' {
+): 'changes' | 'events' | 'artifacts' {
   if (state.paneOpenedOnce) return state.paneTab
   return runningInListing ? 'events' : 'changes'
 }
@@ -123,7 +123,7 @@ export function revealEventsFactsState(
 
 export function nextPaneTabState(
   state: TaskScreenState,
-  tab: 'changes' | 'events',
+  tab: 'changes' | 'events' | 'artifacts',
 ): TaskScreenState | null {
   return paneTabState(state, tab)
 }

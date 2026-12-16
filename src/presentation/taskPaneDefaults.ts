@@ -32,7 +32,7 @@ export function defaultPaneOpen(observation: TaskObservation): boolean {
 /** First open while the run is still live lands on Events (Changes empty until settle). */
 export function firstOpenPaneTab(
   observation: TaskObservation,
-): 'changes' | 'events' {
+): 'changes' | 'events' | 'artifacts' {
   const status = taskEngineStatus(observation)
   if (status === 'running' || status === 'pending') return 'events'
   return 'changes'

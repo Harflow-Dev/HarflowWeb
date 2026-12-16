@@ -42,6 +42,7 @@ function bindTaskPane(session: AppSession): Pick<
   | 'setTaskPaneTab'
   | 'revealTaskEventsFacts'
   | 'loadTaskEarlierEvents'
+  | 'readTaskArtifacts'
   | 'seedTaskChangesChrome'
 > {
   return {
@@ -54,6 +55,7 @@ function bindTaskPane(session: AppSession): Pick<
     revealTaskEventsFacts: (group, options) =>
       session.revealTaskEventsFacts(group, options),
     loadTaskEarlierEvents: () => session.loadTaskEarlierEvents(),
+    readTaskArtifacts: (mode) => session.readTaskArtifacts(mode),
     seedTaskChangesChrome: (id, chrome) =>
       session.seedTaskChangesChrome(id, chrome),
   }

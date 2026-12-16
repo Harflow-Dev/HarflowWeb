@@ -22,6 +22,7 @@ import { runtimeGateScreenView } from '../presentation/runtimeGateView'
 import { storeGateChrome } from '../presentation/storeGateView'
 import { AppFeatureMain } from './AppFeatureMain'
 import { appFeatureDialogOpen } from './appFeatureDialogs'
+import { HarnessDialogHost } from './HarnessDialogHost'
 import { refreshNoteModel } from './appFeatureRefreshNote'
 import { mainLoadingLabel } from './mainLoadingLabel'
 import { useEphemeralNote, usePresenter, usePresenterLifetime } from './usePresenter'
@@ -230,6 +231,7 @@ export function AppFeature({
               onClose={() => presenter.closeTaskDialog()}
             />
           ) : null}
+          <HarnessDialogHost state={state} presenter={presenter} gate={gateShowing} />
         </div>
         <StatusRegion
           submission={newTask.submission}

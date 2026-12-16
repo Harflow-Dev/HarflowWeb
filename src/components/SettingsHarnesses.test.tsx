@@ -181,6 +181,8 @@ describe('SettingsHarnesses', () => {
           kind: 'ready',
           observation: {
             server: { kind: 'unknown' },
+            setupRefusal: null,
+            qualification: null,
             harnesses: [
               {
                 id: 'missing',
@@ -191,6 +193,7 @@ describe('SettingsHarnesses', () => {
                 qualification: { kind: 'unknown' },
                 approvals: null,
                 actions: ['mcp-approvals'],
+                note: null,
               },
             ],
           },

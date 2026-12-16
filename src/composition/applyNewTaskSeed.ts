@@ -50,6 +50,17 @@ function applySeedBody(
   if (seed.settingsExpandedHarnessId !== undefined) {
     presenter.setExpandedHarness(seed.settingsExpandedHarnessId)
   }
+  const harnessesChrome = seed.settingsHarnessesChrome
+  if (harnessesChrome !== undefined) {
+    whenLoaded(
+      presenter,
+      (state) => ({
+        open: state.route === 'settings' && state.settingsSection === 'harnesses',
+        kind: state.harnesses.load.kind,
+      }),
+      () => presenter.applyHarnessesChrome(harnessesChrome),
+    )
+  }
   applyTaskOpenSeed(presenter, seed, whenLoaded)
   applyWorkflowSeeds(presenter, seed)
   applyParallelGroupSeed(presenter, seed, whenLoaded)

@@ -1,3 +1,5 @@
+import type { SettingsHarnessStatesScenarioId } from './scenarioIdsSettingsHarnessStates'
+
 /** Scenario ids for Design be5c743 Settings → General runtime/store rows. */
 export type SettingsRuntimeScenarioId =
   | 'settings-runtime-checking'
@@ -16,3 +18,5 @@ export type SettingsRuntimeScenarioId =
   | 'settings-harnesses-over-runtime-gate'
   | 'settings-over-runtime-gate-rail'
   | 'harness-runtime-install-required-rail'
+  /** Settings harness and notification states (Design e2bfeba). */
+  | SettingsHarnessStatesScenarioId

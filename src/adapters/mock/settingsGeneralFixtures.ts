@@ -1,4 +1,5 @@
 import type {
+  NotificationPermissionFact,
   SettingsGeneralLoad,
   SettingsGeneralObservation,
 } from '../../model'
@@ -25,6 +26,7 @@ const PACKAGE_FAILURE = SETTINGS_PACKAGE_FAILURE
 export function populatedSettingsGeneralObservation(): SettingsGeneralObservation {
   return {
     runtime: { kind: 'ready', version: '0.9.3' },
+    notifications: null,
   }
 }
 
@@ -43,9 +45,22 @@ export function unavailableSettingsGeneralLoad(): SettingsGeneralLoad {
 }
 
 function readyLoad(
-  observation: SettingsGeneralObservation,
+  observation: Omit<SettingsGeneralObservation, 'notifications'>,
 ): SettingsGeneralLoad {
-  return { kind: 'ready', observation }
+  return { kind: 'ready', observation: { ...observation, notifications: null } }
+}
+
+/**
+ * settings/notifications-* (Design menu-bar-and-notifications.md, approved
+ * 2026-11-23): the approved General page with one permission row.
+ */
+export function settingsNotificationsLoad(
+  notifications: NotificationPermissionFact,
+): SettingsGeneralLoad {
+  return {
+    kind: 'ready',
+    observation: { ...populatedSettingsGeneralObservation(), notifications },
+  }
 }
 
 export function settingsRuntimeCheckingLoad(): SettingsGeneralLoad {

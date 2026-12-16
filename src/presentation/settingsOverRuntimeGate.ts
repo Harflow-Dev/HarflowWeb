@@ -128,7 +128,7 @@ export function settingsOverRuntimeGateView(
       ? { action: view.action, disabled: view.actionDisabled }
       : null
   return {
-    general: { kind: 'ready', observation: { runtime } },
+    general: { kind: 'ready', observation: { runtime, notifications: null } },
     taskStore: { kind: 'ready', fact: { kind: 'unknown' } },
     runtimeAction,
     storeWaiting: runtime.kind === 'ready',

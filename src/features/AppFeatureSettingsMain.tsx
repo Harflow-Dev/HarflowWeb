@@ -51,6 +51,11 @@ export function AppFeatureSettingsMain({
       onInspectTaskStore={() => presenter.inspectTaskStore()}
       harnesses={state.harnesses.load}
       expandedHarnessId={state.harnesses.expandedId}
+      harnessChrome={{
+        actionFailure: state.harnesses.actionFailure,
+        approvalDraft: state.harnesses.approvalDraft,
+        approvalRefusal: state.harnesses.approvalRefusal,
+      }}
       onExpandHarness={(id) => presenter.setExpandedHarness(id)}
       overRuntimeGate={
         overRuntimeGate === null

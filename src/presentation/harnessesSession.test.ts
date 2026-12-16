@@ -204,4 +204,51 @@ describe('HarnessesSession', () => {
     capture()!(unavailableHarnessesLoad())
     expect(session.getState().expandedId).toBe('no-such-harness')
   })
+
+  it('drops chrome for a harness the ready observation no longer lists', () => {
+    const { port, capture } = createCapturingPort()
+    const session = new HarnessesSession(createLoadHarnessesUseCase(port))
+    session.start()
+    const refusal = { message: 'refused', code: 'allowlist_error' }
+    session.setExpandedId('claude-code')
+    session.applyChrome({
+      dialog: { kind: 'remove-harness', harnessId: 'gone', harnessLabel: 'Gone' },
+      approvalDraft: 'github/*',
+      approvalRefusal: { harnessId: 'claude-code', refusal },
+      actionFailure: { harnessId: 'gone', refusal },
+    })
+    capture()!(populatedHarnessesLoad())
+    const state = session.getState()
+    expect(state.dialog).toBeNull()
+    expect(state.actionFailure).toBeNull()
+    expect(state.approvalDraft).toBe('github/*')
+    expect(state.approvalRefusal?.harnessId).toBe('claude-code')
+  })
+
+  it('clears the typed value and refusal when the panel changes, and closes a dialog', () => {
+    const { port, capture } = createCapturingPort()
+    const session = new HarnessesSession(createLoadHarnessesUseCase(port))
+    session.start()
+    capture()!(populatedHarnessesLoad())
+    session.setExpandedId('claude-code')
+    session.applyChrome({
+      approvalDraft: 'github/*',
+      approvalRefusal: {
+        harnessId: 'claude-code',
+        refusal: { message: 'refused', code: 'human_only' },
+      },
+      dialog: {
+        kind: 'remove-approval',
+        harnessId: 'claude-code',
+        harnessLabel: 'Claude Code',
+        entry: 'linear/get_issue',
+      },
+    })
+    session.closeDialog()
+    expect(session.getState().dialog).toBeNull()
+    expect(session.getState().approvalDraft).toBe('github/*')
+    session.setExpandedId(null)
+    expect(session.getState().approvalDraft).toBeNull()
+    expect(session.getState().approvalRefusal).toBeNull()
+  })
 })

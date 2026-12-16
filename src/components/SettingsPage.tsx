@@ -1,3 +1,4 @@
+import type { HarnessRowChrome } from './SettingsHarnessRow'
 import type {
   Appearance,
   HarnessesLoad,
@@ -25,6 +26,8 @@ type Props = {
   readonly onInspectTaskStore: () => void
   readonly harnesses: HarnessesLoad
   readonly expandedHarnessId: string | null
+  /** Session chrome on Harnesses: a failed action, typed value, refusal. */
+  readonly harnessChrome?: HarnessRowChrome
   readonly onExpandHarness: (id: string | null) => void
   /**
    * Settings is open over a runtime gate (Design `461e10c`): the runtime row
@@ -54,6 +57,7 @@ export function SettingsPage({
   onInspectTaskStore,
   harnesses,
   expandedHarnessId,
+  harnessChrome,
   onExpandHarness,
   overRuntimeGate = null,
 }: Props) {
@@ -82,6 +86,7 @@ export function SettingsPage({
           <SettingsHarnesses
             load={harnesses}
             expandedId={expandedHarnessId}
+            {...(harnessChrome !== undefined ? { chrome: harnessChrome } : {})}
             onExpand={onExpandHarness}
             onOpenRuntimeSetup={overRuntimeGate?.onOpenSetup ?? null}
           />

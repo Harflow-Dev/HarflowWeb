@@ -2,6 +2,7 @@ import type { LoadHarnessesUseCase } from '../application'
 import type { HarnessesLoad, ObservationHandle } from '../model'
 import {
   initialHarnessesState,
+  type HarnessesChromeSeed,
   type HarnessesScreenState,
 } from './harnessesState'
 import { adoptObservation } from './adoptObservation'
@@ -62,12 +63,84 @@ export class HarnessesSession {
   /** Expand one harness's MCP approvals, or collapse with null. */
   setExpandedId(id: string | null): void {
     if (this.disposed || id === this.state.expandedId) return
-    this.publish({ ...this.state, expandedId: id })
+    // The typed value and a refused change belong to the panel that closes.
+    this.publish({
+      ...this.state,
+      expandedId: id,
+      approvalDraft: null,
+      approvalRefusal: null,
+    })
+  }
+
+  /** Close the open confirmation (Cancel or Escape). */
+  closeDialog(): void {
+    if (this.disposed || this.state.dialog === null) return
+    this.publish({ ...this.state, dialog: null })
+  }
+
+  /**
+   * Preview chrome: a typed approval value, a refused change, a failed row
+   * action or an open confirmation. Fields left out keep their value.
+   */
+  applyChrome(seed: HarnessesChromeSeed): void {
+    if (this.disposed) return
+    this.publish({
+      ...this.state,
+      dialog: seed.dialog === undefined ? this.state.dialog : seed.dialog,
+      approvalDraft:
+        seed.approvalDraft === undefined
+          ? this.state.approvalDraft
+          : seed.approvalDraft,
+      approvalRefusal:
+        seed.approvalRefusal === undefined
+          ? this.state.approvalRefusal
+          : seed.approvalRefusal,
+      actionFailure:
+        seed.actionFailure === undefined
+          ? this.state.actionFailure
+          : seed.actionFailure,
+    })
   }
 
   private applyLoad(load: HarnessesLoad, gen: number): void {
     if (this.disposed || gen !== this.observationEpoch) return
-    this.publish({ load, expandedId: this.reconcileExpanded(load) })
+    const expandedId = this.reconcileExpanded(load)
+    this.publish({
+      ...this.reconcileChrome(load, expandedId),
+      load,
+      expandedId,
+    })
+  }
+
+  /**
+   * Chrome tied to a harness the ready observation no longer lists is
+   * dropped, so a refusal or dialog never lands on another row.
+   */
+  private reconcileChrome(
+    load: HarnessesLoad,
+    expandedId: string | null,
+  ): HarnessesScreenState {
+    const state = this.state
+    if (load.kind !== 'ready') return state
+    const listed = (id: string) =>
+      load.observation.harnesses.some((row) => row.id === id)
+    return {
+      ...state,
+      dialog:
+        state.dialog !== null && listed(state.dialog.harnessId)
+          ? state.dialog
+          : null,
+      approvalDraft: expandedId === null ? null : state.approvalDraft,
+      approvalRefusal:
+        state.approvalRefusal !== null &&
+        state.approvalRefusal.harnessId === expandedId
+          ? state.approvalRefusal
+          : null,
+      actionFailure:
+        state.actionFailure !== null && listed(state.actionFailure.harnessId)
+          ? state.actionFailure
+          : null,
+    }
   }
 
   /** A ready observation that does not list the expanded harness collapses it. */

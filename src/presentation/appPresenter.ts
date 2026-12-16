@@ -51,6 +51,7 @@ import type {
 import { AppSession, type AppListener } from './appSession'
 import { bindAppPresenter } from './appPresenterBindings'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
+import type { HarnessesChromeSeed } from './harnessesState'
 import type { ParallelGroupQueuedOutcome } from './parallelGroupState'
 import type { NeedsYouApprovalSeed } from './needsYouSession'
 import type { TaskApprovalSeed } from './taskSessionApproval'
@@ -154,6 +155,10 @@ export type AppPresenter = {
   runRuntimeGateAction(action: RuntimeGateAction | 'recheck'): void
   selectSettingsSection(section: SettingsSection): void
   setExpandedHarness(id: string | null): void
+  /** Close the confirmation over Settings → Harnesses. */
+  closeHarnessDialog(): void
+  /** Preview chrome over Settings → Harnesses (dialog, draft, refusals). */
+  applyHarnessesChrome(seed: HarnessesChromeSeed): void
   openSettingsOverGate(section?: SettingsSection): void
   closeSettingsOverGate(): void
   inspectTaskStore(): void

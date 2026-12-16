@@ -1,8 +1,45 @@
 import type {
+  EngineRefusalFact,
   TaskChangesEntryRef,
   TaskChangesTextObservation,
   TaskId,
 } from '../../model'
+
+/**
+ * Settings → Harnesses session chrome a preview scenario seeds after the
+ * harnesses observation is ready: a confirmation, a typed approval value, a
+ * refused approval change, or a failed registration action on one row.
+ */
+export type HarnessesChromeScenarioSeed = {
+  readonly dialog?:
+    | {
+        readonly kind: 'remove-harness'
+        readonly harnessId: string
+        readonly harnessLabel: string
+      }
+    | {
+        readonly kind: 'add-approval'
+        readonly harnessId: string
+        readonly harnessLabel: string
+        readonly value: string
+        readonly wildcards: boolean
+      }
+    | {
+        readonly kind: 'remove-approval'
+        readonly harnessId: string
+        readonly harnessLabel: string
+        readonly entry: string
+      }
+  readonly approvalDraft?: string
+  readonly approvalRefusal?: {
+    readonly harnessId: string
+    readonly refusal: EngineRefusalFact
+  }
+  readonly actionFailure?: {
+    readonly harnessId: string
+    readonly refusal: EngineRefusalFact
+  }
+}
 
 /** Command lifecycle chrome a preview scenario seeds on its open task. */
 export type TaskCommandChromeSeed =
@@ -214,6 +251,8 @@ export type NewTaskScenarioSeed = {
   readonly applyUnderRuntimeGate?: boolean
   /** Harness id whose MCP approvals start expanded (Settings Harnesses). */
   readonly settingsExpandedHarnessId?: string
+  /** Harnesses session chrome, applied once the observation is ready. */
+  readonly settingsHarnessesChrome?: HarnessesChromeScenarioSeed
   /** Open the work-refresh connection tip on first paint (preview only). */
   readonly connectionTipOpen?: boolean
 }

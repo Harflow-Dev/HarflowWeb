@@ -60,6 +60,8 @@ export function bindComposerRepository(session: AppSession): Pick<
   | 'runRuntimeGateAction'
   | 'selectSettingsSection'
   | 'setExpandedHarness'
+  | 'closeHarnessDialog'
+  | 'applyHarnessesChrome'
   | 'openSettingsOverGate'
   | 'closeSettingsOverGate'
   | 'inspectTaskStore'
@@ -81,6 +83,8 @@ export function bindComposerRepository(session: AppSession): Pick<
     runRuntimeGateAction: (action) => session.runRuntimeGateAction(action),
     selectSettingsSection: (section) => session.selectSettingsSection(section),
     setExpandedHarness: (id) => session.setExpandedHarness(id),
+    closeHarnessDialog: () => session.closeHarnessDialog(),
+    applyHarnessesChrome: (seed) => session.applyHarnessesChrome(seed),
     openSettingsOverGate: (section) => session.openSettingsOverGate(section),
     closeSettingsOverGate: () => session.closeSettingsOverGate(),
     inspectTaskStore: () => session.inspectTaskStore(),

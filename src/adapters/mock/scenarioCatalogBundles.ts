@@ -12,6 +12,7 @@ import { PARALLEL_QUEUED_SCENARIOS } from './scenarioCatalogParallelQueued'
 import { PENDING_LAUNCH_SCENARIOS } from './scenarioCatalogPendingLaunches'
 import { RUNTIME_GATE_SCENARIOS } from './scenarioCatalogRuntimeGate'
 import { SETTINGS_RUNTIME_SCENARIOS } from './scenarioCatalogSettingsRuntime'
+import { SETTINGS_HARNESS_STATES_SCENARIOS } from './scenarioCatalogSettingsHarnessStates'
 import { SIDEBAR_HISTORY_SCENARIOS } from './scenarioCatalogSidebarHistory'
 import { DESIGN_APPROVED_SCENARIOS } from './scenarioCatalogDesignApproved'
 import { ORCHESTRATOR_ATTENTION_SCENARIOS } from './scenarioCatalogOrchestratorAttention'
@@ -68,4 +69,5 @@ export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
   ...RUNTIME_GATE_SCENARIOS,
   ...ENGINE_STATES_SCENARIOS,
   ...SETTINGS_RUNTIME_SCENARIOS,
+  ...SETTINGS_HARNESS_STATES_SCENARIOS,
 ]

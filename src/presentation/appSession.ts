@@ -18,6 +18,7 @@ import {
   startRuntimeGateSession,
 } from './appChildSessionStart'
 import type { AppRoute, AppScreenState, SettingsSection } from './appState'
+import type { HarnessesChromeSeed } from './harnessesState'
 import {
   markAppSessionStarted,
   markAppSessionStopped,
@@ -273,6 +274,15 @@ export class AppSession extends AppSessionCollaborators {
   setExpandedHarness(id: string | null): void {
     if (shellSettingsBlocked(this.shell)) return
     this.shell.children.harnesses.setExpandedId(id)
+  }
+
+  closeHarnessDialog(): void {
+    this.shell.children.harnesses.closeDialog()
+  }
+
+  applyHarnessesChrome(seed: HarnessesChromeSeed): void {
+    if (shellSettingsBlocked(this.shell)) return
+    this.shell.children.harnesses.applyChrome(seed)
   }
 
   override submit(): void {

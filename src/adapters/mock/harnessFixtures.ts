@@ -13,6 +13,7 @@ const CLAUDE_APPROVALS = {
   configPath: '~/.claude/settings.json',
   detail:
     'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
+  wildcards: true,
 }
 
 /**
@@ -21,7 +22,7 @@ const CLAUDE_APPROVALS = {
  * The server path is fixture copy, not a lookup on this computer.
  * Antigravity registration stays unknown: absence is not "not registered".
  */
-function claudeCodeHarness(): SettingsHarnessFact {
+export function claudeCodeHarness(): SettingsHarnessFact {
   return fact({
     id: 'claude-code',
     label: 'Claude Code',
@@ -34,7 +35,7 @@ function claudeCodeHarness(): SettingsHarnessFact {
   })
 }
 
-function codexHarness(): SettingsHarnessFact {
+export function codexHarness(): SettingsHarnessFact {
   return fact({
     id: 'codex',
     label: 'Codex',
@@ -47,7 +48,7 @@ function codexHarness(): SettingsHarnessFact {
   })
 }
 
-function readyInstalledHarnesses(): readonly SettingsHarnessFact[] {
+export function readyInstalledHarnesses(): readonly SettingsHarnessFact[] {
   return [
     fact({
       id: 'opencode',
@@ -75,7 +76,7 @@ function readyInstalledHarnesses(): readonly SettingsHarnessFact[] {
   ]
 }
 
-function antigravityHarness(): SettingsHarnessFact {
+export function antigravityHarness(): SettingsHarnessFact {
   return fact({
     id: 'antigravity',
     label: 'Antigravity',
@@ -100,6 +101,8 @@ export function populatedHarnessesObservation(): HarnessesObservation {
       ...readyInstalledHarnesses(),
       antigravityHarness(),
     ],
+    setupRefusal: null,
+    qualification: null,
   }
 }
 
@@ -134,10 +137,13 @@ export function divergentHarnessesObservation(): HarnessesObservation {
           entries: ['fixture/only-this-harness'],
           configPath: null,
           detail: null,
+          wildcards: true,
         },
         actions: ['mcp-approvals'],
       }),
     ],
+    setupRefusal: null,
+    qualification: null,
   }
 }
 
@@ -152,6 +158,12 @@ export function unavailableHarnessesLoad(): HarnessesLoad {
   }
 }
 
-function fact(row: SettingsHarnessFact): SettingsHarnessFact {
-  return row
+/** Builds a row; the setup row's notes default to none. */
+export function fact(
+  row: Omit<SettingsHarnessFact, 'note'> & { readonly note?: string | null },
+): SettingsHarnessFact {
+  return { ...row, note: row.note ?? null }
 }
+
+export const SPECIMEN_SERVER_LABEL = SPECIMEN_SERVER
+export const CLAUDE_APPROVALS_SPECIMEN = CLAUDE_APPROVALS

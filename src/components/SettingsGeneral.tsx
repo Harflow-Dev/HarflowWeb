@@ -1,5 +1,6 @@
 import type {
   Appearance,
+  NotificationPermissionFact,
   RuntimeFact,
   SettingsGeneralLoad,
   TaskStoreLoad,
@@ -11,6 +12,7 @@ import {
 import type { SettingsRuntimeRowGateAction } from './SettingsRuntimeRow'
 import { SkelBlock, SkelStatus } from './skeletonPrimitives'
 import { ThemeToggle } from './ThemeToggle'
+import { NOTIFICATION_PERMISSION_COPY } from './settingsNotificationCopy'
 
 type Props = {
   readonly load: SettingsGeneralLoad
@@ -51,7 +53,10 @@ export function SettingsGeneral({
     <>
       {loading ? <SkelStatus>Loading settings…</SkelStatus> : null}
       <AppearanceSection appearance={appearance} onAppearance={onAppearance} />
-      <BehaviourSection loading={loading} />
+      <BehaviourSection
+        loading={loading}
+        notifications={observation?.notifications ?? null}
+      />
       {load.kind === 'unavailable' ? (
         <p
           className="caption hd-faint"
@@ -131,7 +136,17 @@ const BEHAVIOUR_EXPLANATION_ID = 'settings-behaviour-specimen'
 const BEHAVIOUR_EXPLANATION =
   'Mock specimen values. These are not saved preferences or active notification settings.'
 
-function BehaviourSection({ loading }: { readonly loading: boolean }) {
+const NOTIFICATION_ACTION_ID = 'settings-notifications-action-unavailable'
+const NOTIFICATION_ACTION_EXPLANATION =
+  'Unavailable. Harflow web does not open System Settings.'
+
+function BehaviourSection({
+  loading,
+  notifications,
+}: {
+  readonly loading: boolean
+  readonly notifications: NotificationPermissionFact | null
+}) {
   return (
     <section
       aria-label="Behaviour"
@@ -171,7 +186,47 @@ function BehaviourSection({ loading }: { readonly loading: boolean }) {
           </div>
         </div>
       ))}
+      {!loading && notifications !== null ? (
+        <NotificationPermissionRow fact={notifications} />
+      ) : null}
     </section>
+  )
+}
+
+function NotificationPermissionRow({
+  fact,
+}: {
+  readonly fact: NotificationPermissionFact
+}) {
+  return (
+    <div>
+      <FormRule />
+      <div className="hd-form-row" style={{ minHeight: 40 }}>
+        <div className="hd-form-row__label">
+          Notifications
+          <span className="hd-form-row__hint">
+            {NOTIFICATION_PERMISSION_COPY[fact.kind]}
+          </span>
+        </div>
+        {fact.kind === 'denied' ? (
+          <>
+            <span id={NOTIFICATION_ACTION_ID} className="hd-sr">
+              {NOTIFICATION_ACTION_EXPLANATION}
+            </span>
+            <button
+              type="button"
+              className="hd-btn hd-btn--secondary"
+              disabled
+              aria-disabled="true"
+              aria-describedby={NOTIFICATION_ACTION_ID}
+              style={{ opacity: 0.45, cursor: 'default' }}
+            >
+              Open System Settings
+            </button>
+          </>
+        ) : null}
+      </div>
+    </div>
   )
 }
 

@@ -42,8 +42,21 @@ export type RuntimeFact =
     }
   | { readonly kind: 'failed'; readonly message: string }
 
+/**
+ * Notification permission row of the Behaviour group (HarflowDesign
+ * menu-bar-and-notifications.md, settings/notifications-*). `unavailable`
+ * is a runtime without `interaction-events.v1`: no notifications are sent.
+ */
+export type NotificationPermissionFact =
+  | { readonly kind: 'not-requested' }
+  | { readonly kind: 'denied' }
+  | { readonly kind: 'allowed' }
+  | { readonly kind: 'unavailable' }
+
 export type SettingsGeneralObservation = {
   readonly runtime: RuntimeFact
+  /** Null draws no permission row (the approved settings/general page). */
+  readonly notifications: NotificationPermissionFact | null
 }
 
 export type SettingsGeneralLoad =

@@ -1,19 +1,46 @@
-import type { HarnessUnavailableAction, SettingsHarnessFact } from '../model'
+import type {
+  EngineRefusalFact,
+  HarnessUnavailableAction,
+  SettingsHarnessFact,
+} from '../model'
 import { harnessInstallLabel, harnessRegistrationLabel } from '../model'
+import type {
+  HarnessActionFailure,
+  HarnessApprovalRefusal,
+} from '../presentation/harnessesState'
+import { CodeSpans } from './CodeSpans'
 import { Icon, type IconName } from './Icon'
 import { McpApprovalsPanel, McpApprovalsToggle } from './SettingsMcpApprovals'
+import { SettingsRefusalCode } from './SettingsRefusalCode'
+
+/** Session chrome Settings → Harnesses passes to each row. */
+export type HarnessRowChrome = {
+  readonly actionFailure: HarnessActionFailure | null
+  readonly approvalDraft: string | null
+  readonly approvalRefusal: HarnessApprovalRefusal | null
+}
 
 export function HarnessListItem({
   row,
   expanded,
   unavailableId,
   onToggle,
+  chrome,
 }: {
   readonly row: SettingsHarnessFact
   readonly expanded: boolean
   readonly unavailableId: string
   readonly onToggle: () => void
+  readonly chrome: HarnessRowChrome
 }) {
+  const failure =
+    chrome.actionFailure?.harnessId === row.id
+      ? chrome.actionFailure.refusal
+      : null
+  const refusal =
+    chrome.approvalRefusal?.harnessId === row.id
+      ? chrome.approvalRefusal.refusal
+      : null
   return (
     <li>
       <HarnessRule />
@@ -22,9 +49,15 @@ export function HarnessListItem({
         expanded={expanded}
         unavailableId={unavailableId}
         onToggle={onToggle}
+        failure={failure}
       />
       {expanded && row.actions.includes('mcp-approvals') ? (
-        <McpApprovalsPanel row={row} unavailableId={unavailableId} />
+        <McpApprovalsPanel
+          row={row}
+          unavailableId={unavailableId}
+          draft={chrome.approvalDraft}
+          refusal={refusal}
+        />
       ) : null}
     </li>
   )
@@ -35,12 +68,18 @@ function HarnessRow({
   expanded,
   unavailableId,
   onToggle,
+  failure,
 }: {
   readonly row: SettingsHarnessFact
   readonly expanded: boolean
   readonly unavailableId: string
   readonly onToggle: () => void
+  /** Failed registration action on this row (design harnesses-registration-failed). */
+  readonly failure: EngineRefusalFact | null
 }) {
+  // A failed action puts Retry on the row in place of its actions (owner answer 2).
+  const actions: readonly HarnessUnavailableAction[] =
+    failure !== null ? ['retry'] : row.actions
   return (
     <div className="hd-form-row" style={{ minHeight: 44 }}>
       <span className="hd-list-row__icon" style={{ flex: 'none' }}>
@@ -51,6 +90,19 @@ function HarnessRow({
         <span className="hd-form-row__hint">
           {harnessRegistrationLabel(row.registration)}
           {row.hint ? `. ${row.hint}` : ''}
+          {failure !== null ? (
+            <>
+              <span className="hd-hs-error" role="alert">
+                {failure.message}
+              </span>
+              <SettingsRefusalCode code={failure.code} />
+            </>
+          ) : null}
+          {row.note !== null ? (
+            <span className="hd-hs-note">
+              <CodeSpans text={row.note} />
+            </span>
+          ) : null}
         </span>
       </div>
       <InstallBadge row={row} />
@@ -63,7 +115,7 @@ function HarnessRow({
           flex: 'none',
         }}
       >
-        {row.actions.map((action) =>
+        {actions.map((action) =>
           action === 'mcp-approvals' ? (
             <McpApprovalsToggle
               key={action}
@@ -155,6 +207,8 @@ function actionVisible(action: HarnessUnavailableAction): string {
       return 'Remove'
     case 'update':
       return 'Update'
+    case 'retry':
+      return 'Retry'
   }
 }
 
@@ -166,6 +220,8 @@ function actionName(action: HarnessUnavailableAction, harness: string): string {
       return `Remove ${harness}`
     case 'update':
       return `Update ${harness}`
+    case 'retry':
+      return `Retry ${harness}`
   }
 }
 

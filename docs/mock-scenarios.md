@@ -245,6 +245,35 @@ twin in the 1000 × 620 frame:
 | `needs-you-workflow-question-answered` | `needs-you/workflow-question-answered` | Caller receipt with "Use staging" and the seeded saved draft; waiting 2 (drawing keeps 3) |
 | `needs-you-workflow-question-unavailable` | `needs-you/workflow-question-unavailable` | Last known question; seeded draft and controls disabled; Try again reads again |
 
+Settings harness, qualification, MCP approval and notification scenarios
+(Design `e2bfeba`, approved 2026-11-23) live in
+`src/adapters/mock/scenarioCatalogSettingsHarnessStates.ts`:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `settings-harnesses-registration-failed` | `settings/harnesses-registration-failed` | Codex row: error, `setup_error`, note, Retry |
+| `settings-harnesses-empty` | `settings/harnesses-empty` | No rows; qualification lines stay |
+| `settings-harnesses-setup-refused` | `settings/harnesses-setup-refused` | Refusal, `incompatible_runtime`, Retry; no rows or server line |
+| `settings-harnesses-remove-confirm` | `settings/harnesses-remove-confirm` | Modal; Cancel closes, Remove unavailable |
+| `settings-qualification-mixed` | `settings/qualification-mixed` | Ready, failed with features, qualifying with note |
+| `settings-qualification-not-checked` | `settings/qualification-not-checked` | Three cards with Check harness |
+| `settings-qualification-cancelled` | `settings/qualification-cancelled` | Cancelled, binary changed, failed at runtime |
+| `settings-qualification-unsupported` | `settings/qualification-unsupported` | Three cards, no action |
+| `settings-qualification-discovery-failed` | `settings/qualification-discovery-failed` | One discovery card, no plain lines |
+| `settings-mcp-approvals-empty` | `settings/mcp-approvals-empty` | "No global approvals yet." |
+| `settings-mcp-approvals-add-confirm` | `settings/mcp-approvals-add-confirm` | Typed `github/*` and the modal |
+| `settings-mcp-approvals-remove-confirm` | `settings/mcp-approvals-remove-confirm` | Modal for `linear/get_issue` |
+| `settings-mcp-approvals-write-refused` | `settings/mcp-approvals-write-refused` | Refusal with `allowlist_error` |
+| `settings-mcp-approvals-vibe` | `settings/mcp-approvals-vibe` | Exact names only; Vibe hint and placeholder |
+| `settings-mcp-approvals-unsupported` | `settings/mcp-approvals-unsupported` | Cursor row; read-only panel |
+| `settings-mcp-approvals-read-failed` | `settings/mcp-approvals-read-failed` | Failed read line; no path or detail |
+| `settings-mcp-approvals-capability-missing` | `settings/mcp-approvals-capability-missing` | One sentence; mock only until `mcp-allowlist.v1` |
+| `settings-mcp-approvals-human-only` | `settings/mcp-approvals-human-only` | Refusal with `human_only` |
+| `settings-notifications-not-requested` | `settings/notifications-not-requested` | Permission row in Behaviour |
+| `settings-notifications-denied` | `settings/notifications-denied` | Open System Settings unavailable |
+| `settings-notifications-allowed` | `settings/notifications-allowed` |  |
+| `settings-notifications-unavailable` | `settings/notifications-unavailable` | Runtime cannot send notifications |
+
 Task contract-closure scenarios (Design `e2bfeba`, approved 2026-11-29) live in
 `src/adapters/mock/scenarioCatalogTaskClosure.ts` and
 `src/adapters/mock/scenarioCatalogTaskArtifacts.ts`:

@@ -22,7 +22,22 @@ export type HarnessQualificationFact =
   | { readonly kind: 'plain'; readonly label: string }
   | { readonly kind: 'unknown' }
 
-export type HarnessUnavailableAction = 'mcp-approvals' | 'remove' | 'update'
+export type HarnessUnavailableAction =
+  | 'mcp-approvals'
+  | 'remove'
+  | 'update'
+  /** Retry of a failed registration action, on the row it acted on. */
+  | 'retry'
+
+/**
+ * An engine refusal: the message is the main text and the code goes on a
+ * "Code" detail line (engine and runtime owner answer 6, HarflowDesign
+ * harness-settings.md "Refusals").
+ */
+export type EngineRefusalFact = {
+  readonly message: string
+  readonly code: string
+}
 
 /**
  * Tool approvals recorded for one harness.
@@ -36,7 +51,22 @@ export type HarnessApprovalsFact =
       readonly entries: readonly string[]
       readonly configPath: string | null
       readonly detail: string | null
+      /**
+       * False for a harness that takes exact tool names only (Vibe): a typed
+       * `*` keeps Add approval disabled and the help text says why.
+       */
+      readonly wildcards: boolean
     }
+  /** Engine `supported: false`: the reason is shown, every control disabled. */
+  | {
+      readonly kind: 'unsupported'
+      readonly configPath: string | null
+      readonly reason: string
+    }
+  /** The read gave no answer. Backticks mark the failed command. */
+  | { readonly kind: 'read-failed'; readonly message: string }
+  /** The runtime advertises no global MCP approvals feature. */
+  | { readonly kind: 'capability-missing' }
   | { readonly kind: 'unknown' }
 
 export type SettingsHarnessFact = {
@@ -48,7 +78,59 @@ export type SettingsHarnessFact = {
   readonly qualification: HarnessQualificationFact
   readonly approvals: HarnessApprovalsFact | null
   readonly actions: readonly HarnessUnavailableAction[]
+  /**
+   * The setup row's own notes (for example "Registered via `codex mcp add`.").
+   * Backticks mark a command. Null when the row carries none.
+   */
+  readonly note: string | null
 }
+
+/** State of one native qualification card (HarflowMac qualification model). */
+export type QualificationCardState =
+  | 'not-checked'
+  | 'qualifying'
+  | 'ready'
+  | 'failed'
+  | 'failed-at-runtime'
+  | 'cancelled'
+  | 'binary-changed'
+  | 'unsupported-runtime'
+
+export type QualificationCardAction =
+  | 'check-harness'
+  | 'cancel-check'
+  | 'check-again'
+  | 'retry-qualification'
+
+/** One feature row: "<Ready|Failed|Unavailable> · <source>" and its reason. */
+export type QualificationFeatureFact = {
+  readonly id: string
+  readonly result: string
+  readonly reason: string | null
+}
+
+/**
+ * One entry of the qualification section. A card is a harness with native
+ * qualification (or the discovery card); a line is a harness without it, or
+ * the approved page's plain row. Backticks in a message mark a command.
+ */
+export type HarnessQualificationEntry =
+  | {
+      readonly kind: 'card'
+      readonly id: string
+      readonly identity: string
+      readonly state: QualificationCardState
+      readonly message: string
+      readonly features: readonly QualificationFeatureFact[]
+      readonly action: QualificationCardAction | null
+      readonly note: string | null
+    }
+  | {
+      readonly kind: 'line'
+      readonly id: string
+      readonly identity: string
+      readonly fact: HarnessQualificationFact
+    }
 
 /** Where the fixture says the MCP server binary is registered. */
 export type McpServerFact =
@@ -59,6 +141,16 @@ export type McpServerFact =
 export type HarnessesObservation = {
   readonly server: McpServerFact
   readonly harnesses: readonly SettingsHarnessFact[]
+  /**
+   * The setup tool refused this runtime (for example `incompatible_runtime`).
+   * The page shows the refusal without rows or the server line.
+   */
+  readonly setupRefusal: EngineRefusalFact | null
+  /**
+   * Qualification section entries. Null draws one line per harness row from
+   * its own qualification fact (the approved settings/harnesses page).
+   */
+  readonly qualification: readonly HarnessQualificationEntry[] | null
 }
 
 export type HarnessesLoad =
@@ -102,5 +194,41 @@ export function harnessQualificationLabel(
       return qualification.label
     case 'unknown':
       return 'Unknown'
+  }
+}
+
+export function qualificationCardTitle(state: QualificationCardState): string {
+  switch (state) {
+    case 'not-checked':
+      return 'Not checked'
+    case 'qualifying':
+      return 'Qualifying'
+    case 'ready':
+      return 'Ready'
+    case 'failed':
+      return 'Failed'
+    case 'failed-at-runtime':
+      return 'Failed at runtime'
+    case 'cancelled':
+      return 'Cancelled'
+    case 'binary-changed':
+      return 'Binary changed'
+    case 'unsupported-runtime':
+      return 'Unsupported runtime'
+  }
+}
+
+export function qualificationActionLabel(
+  action: QualificationCardAction,
+): string {
+  switch (action) {
+    case 'check-harness':
+      return 'Check harness'
+    case 'cancel-check':
+      return 'Cancel check'
+    case 'check-again':
+      return 'Check again'
+    case 'retry-qualification':
+      return 'Retry qualification'
   }
 }

@@ -38,6 +38,7 @@ describe('harness fixtures', () => {
       configPath: '~/.claude/settings.json',
       detail:
         'Global rules apply to future sessions. Harness deny rules and project overrides still apply.',
+      wildcards: true,
     })
     expect(rows.find((row) => row.id === 'codex')?.qualification).toEqual({
       kind: 'ready',
@@ -71,6 +72,7 @@ describe('harness fixtures', () => {
       entries: ['fixture/only-this-harness'],
       configPath: null,
       detail: null,
+      wildcards: true,
     })
   })
 })

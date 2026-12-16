@@ -1,13 +1,19 @@
 import type { FormEvent } from 'react'
-import type { SettingsHarnessFact } from '../model'
+import type { EngineRefusalFact, SettingsHarnessFact } from '../model'
+import { CodeSpans } from './CodeSpans'
 import { Icon } from './Icon'
+import { SettingsRefusalCode } from './SettingsRefusalCode'
+import {
+  HINT_COPY,
+  LIST_COPY,
+  MCP_APPROVALS_EMPTY,
+  MCP_APPROVALS_HINT_EXACT,
+  PLACEHOLDER,
+  PLACEHOLDER_EXACT,
+  panelView,
+} from './settingsMcpApprovalsView'
 
 const MISSING_COPY = 'MCP approvals for this harness are unavailable.'
-const LIST_COPY = 'Global tool approvals apply across projects and future tasks.'
-const EMPTY_COPY = 'No tool approvals are recorded for this harness.'
-const HINT_COPY = 'Use server/* to approve every tool on one server.'
-const PLACEHOLDER = 'server/tool or server/*'
-
 function mcpApprovalsPanelId(harnessId: string): string {
   return `mcp-approvals-${harnessId}`
 }
@@ -44,25 +50,82 @@ export function McpApprovalsToggle({
 type PanelProps = {
   readonly row: SettingsHarnessFact
   readonly unavailableId: string
+  /** Value typed in the field (session chrome). */
+  readonly draft?: string | null
+  /** A refused change of these approvals (session chrome). */
+  readonly refusal?: EngineRefusalFact | null
 }
 
 /**
- * Inline settings/mcp-approvals list for the harness that owns the facts.
- * Missing or unknown facts stay an unavailable note.
+ * Inline settings/mcp-approvals panel for the harness that owns the facts.
+ * Missing or unknown facts stay an unavailable note. Every control that
+ * would change approvals stays unavailable.
  */
-export function McpApprovalsPanel({ row, unavailableId }: PanelProps) {
+export function McpApprovalsPanel({
+  row,
+  unavailableId,
+  draft = null,
+  refusal = null,
+}: PanelProps) {
   const approvals = row.approvals
   if (approvals === null || approvals.kind === 'unknown') {
     return <MissingApprovals row={row} />
   }
+  const view = panelView(approvals)
+  const inputId = `mcp-new-${row.id}`
+  const hintId = `mcp-hint-${row.id}`
   return (
-    <ListedApprovals
-      row={row}
-      entries={approvals.entries}
-      configPath={approvals.configPath}
-      detail={approvals.detail}
-      unavailableId={unavailableId}
-    />
+    <div id={mcpApprovalsPanelId(row.id)} role="region" aria-label={regionName(row)} style={panelStyle}>
+      <p className="caption hd-faint" style={{ margin: 0 }}>
+        {LIST_COPY}
+      </p>
+      {view.configPath !== null ? (
+        <p
+          className="caption hd-faint"
+          style={{ margin: 0, fontFamily: 'var(--font-mono)', userSelect: 'text' }}
+        >
+          {view.configPath}
+        </p>
+      ) : null}
+      {view.detail !== null ? (
+        <p className="caption hd-faint" style={{ margin: 0 }}>
+          {view.detail}
+        </p>
+      ) : null}
+      {view.failure !== null ? (
+        <p className="hd-hs-error" role="alert">
+          <CodeSpans text={view.failure} />
+        </p>
+      ) : null}
+      {refusal !== null ? (
+        <>
+          <p className="hd-hs-error" role="alert">
+            {refusal.message}
+          </p>
+          <SettingsRefusalCode code={refusal.code} />
+        </>
+      ) : null}
+      {view.sentence !== null ? (
+        <p className="hd-hs-sentence" role="status">
+          {view.sentence}
+        </p>
+      ) : null}
+      {view.empty ? (
+        <p className="hd-hs-empty" role="status">
+          {MCP_APPROVALS_EMPTY}
+        </p>
+      ) : null}
+      {view.entries.map((entry) => (
+        <ApprovalRow key={entry} entry={entry} unavailableId={unavailableId} />
+      ))}
+      <ApprovalForm
+        inputId={inputId}
+        hintId={hintId}
+        unavailableId={unavailableId}
+        draft={view.fieldOff ? null : draft}
+        wildcards={view.wildcards}
+      />
+    </div>
   )
 }
 
@@ -76,65 +139,18 @@ function MissingApprovals({ row }: { readonly row: SettingsHarnessFact }) {
   )
 }
 
-function ListedApprovals({
-  row,
-  entries,
-  configPath,
-  detail,
-  unavailableId,
-}: {
-  readonly row: SettingsHarnessFact
-  readonly entries: readonly string[]
-  readonly configPath: string | null
-  readonly detail: string | null
-  readonly unavailableId: string
-}) {
-  const inputId = `mcp-new-${row.id}`
-  const hintId = `mcp-hint-${row.id}`
-  return (
-    <div id={mcpApprovalsPanelId(row.id)} role="region" aria-label={regionName(row)} style={panelStyle}>
-      <p className="caption hd-faint" style={{ margin: 0 }}>
-        {LIST_COPY}
-      </p>
-      {configPath !== null ? (
-        <p
-          className="caption hd-faint"
-          style={{ margin: 0, fontFamily: 'var(--font-mono)', userSelect: 'text' }}
-        >
-          {configPath}
-        </p>
-      ) : null}
-      {detail !== null ? (
-        <p className="caption hd-faint" style={{ margin: 0 }}>
-          {detail}
-        </p>
-      ) : null}
-      {entries.length === 0 ? (
-        <p className="caption hd-faint" role="status" style={{ margin: 0 }}>
-          {EMPTY_COPY}
-        </p>
-      ) : (
-        entries.map((entry) => (
-          <ApprovalRow key={entry} entry={entry} unavailableId={unavailableId} />
-        ))
-      )}
-      <ApprovalForm
-        inputId={inputId}
-        hintId={hintId}
-        unavailableId={unavailableId}
-      />
-    </div>
-  )
-}
-
 function ApprovalForm({
   inputId,
   hintId,
   unavailableId,
+  draft,
+  wildcards,
 }: {
   readonly inputId: string
   readonly hintId: string
   readonly unavailableId: string
+  readonly draft: string | null
+  readonly wildcards: boolean
 }) {
   return (
     <form
@@ -154,14 +170,15 @@ function ApprovalForm({
           id={inputId}
           className="hd-input"
           type="text"
-          placeholder={PLACEHOLDER}
+          placeholder={wildcards ? PLACEHOLDER : PLACEHOLDER_EXACT}
+          value={draft ?? ''}
           disabled
           readOnly
           aria-disabled="true"
           aria-describedby={`${hintId} ${unavailableId}`}
         />
         <span id={hintId} className="hd-field__hint">
-          {HINT_COPY}
+          {wildcards ? HINT_COPY : MCP_APPROVALS_HINT_EXACT}
         </span>
       </div>
       <button

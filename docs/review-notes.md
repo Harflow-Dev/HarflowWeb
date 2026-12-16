@@ -871,6 +871,57 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Settings harness, qualification, MCP and notification states (2026-12-16)
+
+Approved Settings routes (HarflowDesign `e2bfeba`:
+`v2/docs/decisions/harness-settings.md`, 19 routes, and
+`v2/docs/decisions/menu-bar-and-notifications.md`, the four
+`settings/notifications-*` rows; both approved by the owner 2026-11-23). The
+approvals name no platform, so they cover web. Mock-only; no engine or
+contract change. Drawings: `v2/scripts/states-harness-settings.js`,
+`v2/scripts/states-menu-bar-notifications.js`; CSS from
+`v2/styles/harness-settings.css`.
+
+- Engine answers are observation facts: `setupRefusal` (message and code),
+  an empty harness list, a row `note`, qualification entries (cards with
+  state, message, feature rows, action and note, or plain lines), the
+  approvals kinds `listed` (now with `wildcards`), `unsupported`,
+  `read-failed` and `capability-missing`, and the General
+  `notifications` permission fact.
+- Command outcomes are session chrome seeded by the preview: a failed row
+  action (error, code, note, Retry in place of the row's actions), the typed
+  approval value, a refused approval change (`allowlist_error`,
+  `human_only`) and the three confirmations (remove harness, add approval,
+  remove approval). Chrome tied to a harness the ready observation no longer
+  lists is dropped; the typed value and refusal belong to the open panel.
+- Confirmations are app-level modals like the task Stop dialog: sidebar and
+  main inert, focus on Cancel, Escape closes, the confirm button stays
+  unavailable.
+- Refusals put the message in the main line and the code on a "Code" detail
+  line (owner answer 6 of the engine and runtime states).
+- Every harness, qualification, approval and notification action stays
+  unavailable on web, described by the existing explanation.
+
+Deviations:
+
+- Wording that names macOS ("this Mac", "macOS asks…", "System Settings",
+  "Open System Settings") is kept verbatim from the approved drawings. Web
+  has no macOS permission of its own; the row reports the fact the engine
+  would read.
+- `settings/harnesses-runtime-not-ready` is the existing
+  `settings-harnesses-over-runtime-gate` scenario: on web a non-ready
+  runtime always raises the gate.
+- `settings/mcp-approvals-capability-missing` depends on `mcp-allowlist.v1`,
+  a future contract item; it is a mock-only fact until the engine
+  advertises it.
+- The empty and setup-refused scenarios carry the specimen qualification
+  lines as entries (they are read with `harflow-ctl backends`, not the setup
+  tool), so their identity column is the cards' 190px, not the page's 180px.
+- The notification switches were already disabled on web, so the
+  "denied" and "unavailable" rows change no switch state.
+- Install and update confirmations (same shape, other wording) are not
+  drawn in the design and not built.
+
 ## Task contract-closure states (2026-12-16)
 
 Approved contract-closure routes (HarflowDesign `e2bfeba`,

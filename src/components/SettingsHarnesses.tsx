@@ -1,7 +1,12 @@
-import type { HarnessesLoad, McpServerFact } from '../model'
+import type {
+  HarnessesLoad,
+  HarnessesObservation,
+  McpServerFact,
+} from '../model'
 import { Icon, type IconName } from './Icon'
-import { HarnessListItem } from './SettingsHarnessRow'
+import { HarnessListItem, type HarnessRowChrome } from './SettingsHarnessRow'
 import { QualificationSection } from './SettingsHarnessQualification'
+import { HarnessesEmpty, SetupRefused } from './SettingsHarnessesNotes'
 import {
   SettingsHarnessesLoading,
   SettingsMcpApprovalsLoading,
@@ -21,6 +26,14 @@ type Props = {
    * not ready page, whose Open setup returns to the gate. Nothing is read.
    */
   readonly onOpenRuntimeSetup?: (() => void) | null
+  /** Session chrome: a failed row action, a typed approval, a refused change. */
+  readonly chrome?: HarnessRowChrome
+}
+
+const NO_CHROME: HarnessRowChrome = {
+  actionFailure: null,
+  approvalDraft: null,
+  approvalRefusal: null,
 }
 
 /** Approved settings/harnesses composition. Mutations stay disabled. */
@@ -29,6 +42,7 @@ export function SettingsHarnesses({
   expandedId,
   onExpand,
   onOpenRuntimeSetup = null,
+  chrome = NO_CHROME,
 }: Props) {
   if (onOpenRuntimeSetup !== null) {
     return <HarnessesRuntimeNotReady onOpenSetup={onOpenRuntimeSetup} />
@@ -43,29 +57,63 @@ export function SettingsHarnesses({
   if (load.kind === 'unavailable') {
     return <p role="status">{load.message}</p>
   }
-  const { server, harnesses } = load.observation
+  const observation = load.observation
+  const refusal = observation.setupRefusal
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <p id={UNAVAILABLE_ID} className="hd-sr">
         {HARNESS_ACTION_EXPLANATION}
       </p>
-      <ServerRow server={server} unavailableId={UNAVAILABLE_ID} />
-      <ul
-        aria-label="Harness registration"
-        style={{ listStyle: 'none', margin: 0, padding: 0 }}
-      >
-        {harnesses.map((row) => (
-          <HarnessListItem
-            key={row.id}
-            row={row}
-            expanded={expandedId === row.id}
-            unavailableId={UNAVAILABLE_ID}
-            onToggle={() => onExpand(expandedId === row.id ? null : row.id)}
-          />
-        ))}
-      </ul>
-      <QualificationSection harnesses={harnesses} />
+      <ServerRow
+        server={refusal === null ? observation.server : null}
+        unavailableId={UNAVAILABLE_ID}
+      />
+      {refusal !== null ? (
+        <SetupRefused refusal={refusal} unavailableId={UNAVAILABLE_ID} />
+      ) : (
+        <HarnessList
+          observation={observation}
+          expandedId={expandedId}
+          onExpand={onExpand}
+          chrome={chrome}
+        />
+      )}
+      <QualificationSection
+        observation={observation}
+        unavailableId={UNAVAILABLE_ID}
+      />
     </div>
+  )
+}
+
+function HarnessList({
+  observation,
+  expandedId,
+  onExpand,
+  chrome,
+}: {
+  readonly observation: HarnessesObservation
+  readonly expandedId: string | null
+  readonly onExpand: (id: string | null) => void
+  readonly chrome: HarnessRowChrome
+}) {
+  if (observation.harnesses.length === 0) return <HarnessesEmpty />
+  return (
+    <ul
+      aria-label="Harness registration"
+      style={{ listStyle: 'none', margin: 0, padding: 0 }}
+    >
+      {observation.harnesses.map((row) => (
+        <HarnessListItem
+          key={row.id}
+          row={row}
+          expanded={expandedId === row.id}
+          unavailableId={UNAVAILABLE_ID}
+          onToggle={() => onExpand(expandedId === row.id ? null : row.id)}
+          chrome={chrome}
+        />
+      ))}
+    </ul>
   )
 }
 
@@ -123,13 +171,20 @@ function ServerRow({
   server,
   unavailableId,
 }: {
-  readonly server: McpServerFact
+  /** Null when setup was refused: the heading stays, the server line goes. */
+  readonly server: McpServerFact | null
   readonly unavailableId: string
 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ServerCopy server={server} />
+        {server === null ? (
+          <div className="body" style={{ margin: 0 }}>
+            Where Harflow is registered as an MCP server
+          </div>
+        ) : (
+          <ServerCopy server={server} />
+        )}
       </div>
       <UnavailableIconButton
         label="Refresh"

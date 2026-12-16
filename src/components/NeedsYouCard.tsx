@@ -1,13 +1,14 @@
 import type {
   ApprovalDecision,
   NeedsYouItem,
-  NeedsYouQuestion,
+  NeedsYouTaskQuestion,
   TaskId,
   WorkflowRunId,
 } from '../model'
 import {
   isNeedsYouTaskApproval,
   isNeedsYouWorkflowApproval,
+  isNeedsYouWorkflowQuestion,
   needsYouContextText,
 } from '../model'
 import type { NeedsYouChrome } from '../presentation/needsYouChrome'
@@ -19,7 +20,9 @@ import {
   needsYouCheckpointCardView,
 } from '../presentation/needsYouCheckpointCardView'
 import { checkpointEntryFor } from '../presentation/needsYouChrome'
+import { needsYouQuestionCardView } from '../presentation/needsYouQuestionCardView'
 import { Icon } from './Icon'
+import { WorkflowQuestionNeedsYouCard } from './NeedsYouQuestionCard'
 import {
   CheckpointNeedsYouCard,
   TaskApprovalNeedsYouCard,
@@ -33,6 +36,8 @@ export type NeedsYouCardActions = {
     decision: ApprovalDecision,
   ) => void
   readonly onRefreshCheckpoint: (itemId: string) => void
+  readonly onQuestionDraft: (itemId: string, text: string) => void
+  readonly onQuestionReread: (itemId: string) => void
   readonly onOpenTask: (taskId: TaskId) => void
   readonly onOpenRun: (runId: WorkflowRunId) => void
 }
@@ -52,6 +57,16 @@ export function NeedsYouCard({
   readonly unavailableId: string
   readonly actions: NeedsYouCardActions
 }) {
+  if (isNeedsYouWorkflowQuestion(item)) {
+    return (
+      <WorkflowQuestionNeedsYouCard
+        itemId={item.id}
+        view={needsYouQuestionCardView(item, chrome)}
+        unavailableId={unavailableId}
+        actions={actions}
+      />
+    )
+  }
   if (item.kind === 'question') {
     return (
       <QuestionCard
@@ -102,7 +117,7 @@ function QuestionCard({
   unavailableId,
   onOpenTask,
 }: {
-  readonly item: NeedsYouQuestion
+  readonly item: NeedsYouTaskQuestion
   readonly unavailableId: string
   readonly onOpenTask: (taskId: TaskId) => void
 }) {

@@ -233,6 +233,18 @@ Needs you approval scenarios (`needs-you/approval-*`, Design `56b49cb`) live in
 | `needs-you-answered-elsewhere` | `needs-you/answered-elsewhere` | Seeded `already_answered` with `answered_by: caller`; waiting 2 (drawing keeps 3) |
 | `needs-you-checkpoint-stale` | `needs-you/checkpoint-stale` | Seeded `attention_checkpoint_stale` on the publish card; Refresh returns a new token; waiting 3 |
 
+Needs you workflow question scenarios (`needs-you/workflow-question*`, Design
+`461e10c`, approved 2026-11-17) live in
+`src/adapters/mock/scenarioCatalogNeedsYouQuestions.ts`; each has a `-minimum`
+twin in the 1000 × 620 frame:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `needs-you-workflow-question` | `needs-you/workflow-question` | Free-text answer; draft is local; Send answer unavailable; waiting 3 |
+| `needs-you-workflow-question-offered` | `needs-you/workflow-question-offered` | Usage-limit question; only `retry` and `switch`, both unavailable |
+| `needs-you-workflow-question-answered` | `needs-you/workflow-question-answered` | Caller receipt with "Use staging" and the seeded saved draft; waiting 2 (drawing keeps 3) |
+| `needs-you-workflow-question-unavailable` | `needs-you/workflow-question-unavailable` | Last known question; seeded draft and controls disabled; Try again reads again |
+
 Centered New task amendment, model picker, and repository picker states
 (`new-task-centered-*`, Design `be78fa4` / `9d64bfd` / `f8d7147` / `56b49cb`) live in
 `scenarioCatalogCenteredStates.ts`, `scenarioCatalogCenteredModel.ts`, and

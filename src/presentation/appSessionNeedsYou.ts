@@ -43,6 +43,23 @@ export function answerNeedsYouCheckpoint(
   ctx.children.needsYou.answerCheckpoint(itemId, decision)
 }
 
+/** Local draft only; no engine call, so no gate check. */
+export function setNeedsYouQuestionDraft(
+  ctx: AppNavContext,
+  itemId: string,
+  text: string,
+): void {
+  ctx.children.needsYou.setQuestionDraft(itemId, text)
+}
+
+export function rereadNeedsYouQuestion(
+  ctx: AppNavContext,
+  itemId: string,
+): void {
+  if (gateBlocks(ctx)) return
+  ctx.children.needsYou.rereadQuestion(itemId)
+}
+
 export function refreshNeedsYouCheckpoint(
   ctx: AppNavContext,
   itemId: string,

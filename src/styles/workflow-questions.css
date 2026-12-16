@@ -1,0 +1,79 @@
+/*
+ * Workflow question card (HarflowDesign 461e10c, v2/styles/workflow-questions.css,
+ * approved 2026-11-17). Scoped to the card; the design's .hf-question-app page
+ * rules are the existing Needs you page layout here. Tokens only.
+ */
+
+.hf-question .hf-question__text {
+  margin: 0 0 var(--space-3);
+  line-height: 1.5;
+}
+
+.hf-question fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.hf-question label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hf-question__answer {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.hf-question__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hf-question__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.hf-question__receipt p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hf-question__receipt h2 {
+  font-size: 15px;
+  margin: var(--space-3) 0;
+}
+
+.hf-question__receipt h3 {
+  font-size: 13px;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.hf-question [disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Long sources wrap instead of truncating; the head wraps in narrow frames. */
+.hf-question .hd-approval__src {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hf-question .hd-approval__head {
+  flex-wrap: wrap;
+}

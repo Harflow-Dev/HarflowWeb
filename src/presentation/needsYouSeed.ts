@@ -4,12 +4,18 @@ import {
   type NeedsYouSeedRefusal,
 } from './needsYouChrome'
 import { refusalEntry } from './taskApprovalChrome'
+import {
+  withQuestionDrafts,
+  type NeedsYouSeedQuestionDraft,
+} from './needsYouQuestionChrome'
 import type { NeedsYouScreenState } from './needsYouState'
 import type { TaskApprovalRegistry } from './taskApprovalRegistry'
 
 export type NeedsYouApprovalSeed = {
   readonly refusals?: readonly NeedsYouSeedRefusal[]
   readonly checkpointStale?: NeedsYouSeedCheckpointStale
+  /** Unsent local drafts for workflow questions (preview seed). */
+  readonly questionDrafts?: readonly NeedsYouSeedQuestionDraft[]
 }
 
 /** Apply preview-seeded refusal / checkpoint_stale chrome onto Needs you state. */
@@ -65,6 +71,9 @@ export function applyNeedsYouApprovalSeed(
         },
       ],
     }
+  }
+  if (seed.questionDrafts !== undefined) {
+    chrome = withQuestionDrafts(chrome, seed.questionDrafts)
   }
   return { ...state, chrome }
 }

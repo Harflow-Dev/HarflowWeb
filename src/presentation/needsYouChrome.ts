@@ -27,6 +27,13 @@ export type NeedsYouChrome = {
    * the task registry and the checkpoint registry; never stored.
    */
   readonly submittingItemIds: readonly string[]
+  /**
+   * Unsent local answer drafts for workflow questions, by item id. Never sent
+   * in this slice; kept across leave so an answered receipt can show them.
+   */
+  readonly questionDrafts: Readonly<Record<string, string>>
+  /** Item ids whose unavailable source was read again on Try again. */
+  readonly questionRereads: readonly string[]
 }
 
 export const EMPTY_NEEDS_YOU_CHROME: NeedsYouChrome = {
@@ -35,6 +42,8 @@ export const EMPTY_NEEDS_YOU_CHROME: NeedsYouChrome = {
   focusResultSeq: 0,
   focusItemId: null,
   submittingItemIds: [],
+  questionDrafts: {},
+  questionRereads: [],
 }
 
 export function checkpointEntryFor(
@@ -110,7 +119,8 @@ export function withTaskApprovalChrome(
 /**
  * What survives leaving Needs you: non_actionable and answered task entries,
  * and checkpoint non_actionable / answered / refused (already_answered).
- * Drops settle-in-place focus, typed refusals, and checkpoint_stale.
+ * Drops settle-in-place focus, typed refusals, checkpoint_stale and
+ * question re-read results. Keeps unsent question drafts.
  */
 export function leaveNeedsYouChrome(chrome: NeedsYouChrome): NeedsYouChrome {
   return {
@@ -124,6 +134,8 @@ export function leaveNeedsYouChrome(chrome: NeedsYouChrome): NeedsYouChrome {
     focusResultSeq: 0,
     focusItemId: null,
     submittingItemIds: [],
+    questionDrafts: chrome.questionDrafts,
+    questionRereads: [],
   }
 }
 

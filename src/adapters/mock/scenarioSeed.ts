@@ -111,6 +111,11 @@ export type NewTaskScenarioSeed = {
       readonly answeredAt: number
     }
   }[]
+  /** Unsent local drafts for Needs you workflow questions, by item id. */
+  readonly needsYouQuestionDrafts?: readonly {
+    readonly itemId: string
+    readonly text: string
+  }[]
   /** Needs you workflow checkpoint opens already stale. */
   readonly needsYouCheckpointStale?: {
     readonly runId: string

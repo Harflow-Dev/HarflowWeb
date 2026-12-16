@@ -19,6 +19,11 @@ import {
   leaveNeedsYouChrome,
 } from './needsYouChrome'
 import { applyNeedsYouLoad } from './needsYouCommandApply'
+import {
+  pruneQuestionRereads,
+  withQuestionDraft,
+  withQuestionReread,
+} from './needsYouQuestionChrome'
 import { NeedsYouCommands } from './needsYouCommands'
 import {
   applyNeedsYouApprovalSeed,
@@ -176,6 +181,27 @@ export class NeedsYouSession {
     this.publish(applyNeedsYouApprovalSeed(this.state, seed, this.registry))
   }
 
+  /** Local unsent draft for a workflow question. Never sent in this slice. */
+  setQuestionDraft(itemId: string, text: string): void {
+    if (this.watch.isDisposed) return
+    this.publish({
+      ...this.state,
+      chrome: withQuestionDraft(this.state.chrome, itemId, text),
+    })
+  }
+
+  /**
+   * Try again on an unavailable question: a read of the live observation,
+   * never a send. The result stays only while the item is still unavailable.
+   */
+  rereadQuestion(itemId: string): void {
+    if (this.watch.isDisposed) return
+    this.publish({
+      ...this.state,
+      chrome: withQuestionReread(this.state.chrome, itemId),
+    })
+  }
+
   respondTaskApproval(itemId: string, decision: ApprovalDecision): void {
     this.commands.respondTaskApproval(itemId, decision)
   }
@@ -219,7 +245,11 @@ export class NeedsYouSession {
 
   private applyLoad(load: NeedsYouLoad, gen: number): void {
     if (!this.watch.accepts(gen)) return
-    this.publish(applyNeedsYouLoad(this.state, load, this.isSubmitting))
+    const next = applyNeedsYouLoad(this.state, load, this.isSubmitting)
+    this.publish({
+      ...next,
+      chrome: pruneQuestionRereads(next.chrome, next.displayItems),
+    })
   }
 
   private publish(next: NeedsYouScreenState): void {

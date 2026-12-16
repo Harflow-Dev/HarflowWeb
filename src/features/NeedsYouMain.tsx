@@ -13,6 +13,8 @@ type Props = {
     decision: ApprovalDecision,
   ) => void
   readonly onRefreshCheckpoint: (itemId: string) => void
+  readonly onQuestionDraft: (itemId: string, text: string) => void
+  readonly onQuestionReread: (itemId: string) => void
 }
 
 /** Needs you main pane with live task approvals and workflow checkpoints. */
@@ -24,6 +26,8 @@ export function NeedsYouMain({
   onRefreshTask,
   onRespondCheckpoint,
   onRefreshCheckpoint,
+  onQuestionDraft,
+  onQuestionReread,
 }: Props) {
   return (
     <>
@@ -40,6 +44,8 @@ export function NeedsYouMain({
           onRefreshTask={onRefreshTask}
           onRespondCheckpoint={onRespondCheckpoint}
           onRefreshCheckpoint={onRefreshCheckpoint}
+          onQuestionDraft={onQuestionDraft}
+          onQuestionReread={onQuestionReread}
         />
       </div>
     </>

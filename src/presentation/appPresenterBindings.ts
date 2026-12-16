@@ -103,6 +103,8 @@ function bindNeedsYou(session: AppSession): Pick<
   | 'refreshNeedsYouTaskApproval'
   | 'answerNeedsYouCheckpoint'
   | 'refreshNeedsYouCheckpoint'
+  | 'setNeedsYouQuestionDraft'
+  | 'rereadNeedsYouQuestion'
 > {
   const ctx = () => session.presenterNav()
   return {
@@ -116,6 +118,10 @@ function bindNeedsYou(session: AppSession): Pick<
       needsYouNav.answerNeedsYouCheckpoint(ctx(), itemId, decision),
     refreshNeedsYouCheckpoint: (itemId) =>
       needsYouNav.refreshNeedsYouCheckpoint(ctx(), itemId),
+    setNeedsYouQuestionDraft: (itemId, text) =>
+      needsYouNav.setNeedsYouQuestionDraft(ctx(), itemId, text),
+    rereadNeedsYouQuestion: (itemId) =>
+      needsYouNav.rereadNeedsYouQuestion(ctx(), itemId),
   }
 }
 

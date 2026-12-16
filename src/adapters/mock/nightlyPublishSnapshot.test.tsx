@@ -49,6 +49,8 @@ describe('Nightly publish snapshot', () => {
         onRefreshTask={() => {}}
         onRespondCheckpoint={() => {}}
         onRefreshCheckpoint={() => {}}
+        onQuestionDraft={() => {}}
+        onQuestionReread={() => {}}
       />,
     )
     expect(screen.getByText(snapshot.publishAction)).toBeInTheDocument()

@@ -7,7 +7,7 @@ type LoadProbe = {
 }
 
 /**
- * Seeds Needs you approval / checkpoint chrome once the inbox observation
+ * Seeds Needs you approval / checkpoint / question-draft chrome once the inbox observation
  * is ready and the route is Needs you.
  */
 export function applyNeedsYouApprovalSeed(
@@ -21,7 +21,14 @@ export function applyNeedsYouApprovalSeed(
 ): void {
   const refusals = seed.needsYouApprovalRefusals
   const checkpointStale = seed.needsYouCheckpointStale
-  if (refusals === undefined && checkpointStale === undefined) return
+  const questionDrafts = seed.needsYouQuestionDrafts
+  if (
+    refusals === undefined &&
+    checkpointStale === undefined &&
+    questionDrafts === undefined
+  ) {
+    return
+  }
   whenLoaded(
     presenter,
     (state) => ({
@@ -47,6 +54,7 @@ export function applyNeedsYouApprovalSeed(
         ...(checkpointStale !== undefined
           ? { checkpointStale }
           : {}),
+        ...(questionDrafts !== undefined ? { questionDrafts } : {}),
       }),
   )
 }

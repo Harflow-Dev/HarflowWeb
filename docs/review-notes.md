@@ -869,6 +869,54 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Needs you workflow questions (2026-12-16)
+
+Approved workflow question cards (HarflowDesign `461e10c`,
+`v2/scripts/states-workflow-questions.js` and `v2/styles/workflow-questions.css`,
+approved 2026-11-17 at `9093e75`; decision
+`v2/docs/decisions/workflow-questions.md`): `needs-you/workflow-question`,
+`workflow-question-offered`, `workflow-question-answered`,
+`workflow-question-unavailable` and their `-minimum` twins. As drawn, the
+workflow question replaces only the task question card of `needs-you/waiting`;
+the command and publish approvals are unchanged. Mock-only; no engine or
+contract change.
+
+- Model: `NeedsYouQuestion` is now a task question (unchanged) or a
+  `NeedsYouWorkflowQuestion` with a workflow context, an answer form
+  (free text, or the offered answers of a usage-limit decision) and a
+  standing: open, unavailable (withdrawn last known, still waiting) or
+  answered (winning receipt: role, time, optional answer excerpt). An
+  answered question no longer counts as waiting.
+- Card: source line "Workflow: … · step …" without a waiting age, the shared
+  answering sentence, then a multiline Your answer with Send answer, or the
+  offered answers only. Answered shows the receipt and the unsent local draft
+  and no answer controls. Unavailable disables the fieldset (draft kept) and
+  shows Try again. Open run opens the Nightly run.
+- The draft is session presentation state (`NeedsYouChrome.questionDrafts`),
+  kept when leaving Needs you so an answered receipt can show it; scenarios
+  seed it for the answered and unavailable states.
+- Try again re-reads the live Needs you observation; "Still unavailable. Your
+  draft is kept." shows only while that observation still reports the item
+  unavailable. No send, no recovery of an unknown send.
+
+Deviations:
+
+- Send answer and the offered answers stay disabled, described by the page's
+  "Unavailable. Question replies are not available in this slice."; the
+  drawing enables Send answer once the draft has non-whitespace and makes the
+  buttons no-op demonstrations. Nothing is sent to the engine.
+- The receipt time uses the app's approval format ("Nov 16, 2026, 9:30 AM",
+  UTC) instead of the drawing's "16 Nov 2026, 09:30".
+- The header count is derived: the answered state reads "2 waiting"; the
+  drawing keeps the waiting screen's "3 waiting" as sample context.
+- The minimum twins use the existing 1000 × 620 preview frame; the card's
+  header wraps there via the card's own rule, not the design's
+  `.hf-question-app--minimum` page class.
+- The decision record notes that the owner's approval was given for the
+  native Mac cards; this web port follows the same approved drawings.
+- Still open (as in the design record): generic question stale refusals and
+  transport-unknown outcomes are undesigned.
+
 ## Node messages and Revise goal (2026-12-16)
 
 Approved node message and goal states (HarflowDesign `461e10c`,

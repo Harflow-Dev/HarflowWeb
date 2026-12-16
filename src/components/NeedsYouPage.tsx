@@ -27,6 +27,8 @@ type Props = {
     decision: ApprovalDecision,
   ) => void
   readonly onRefreshCheckpoint: (itemId: string) => void
+  readonly onQuestionDraft: (itemId: string, text: string) => void
+  readonly onQuestionReread: (itemId: string) => void
 }
 
 /** Approved needs-you/waiting, empty, and main-pane loading composition. */
@@ -38,6 +40,8 @@ export function NeedsYouPage({
   onRefreshTask,
   onRespondCheckpoint,
   onRefreshCheckpoint,
+  onQuestionDraft,
+  onQuestionReread,
 }: Props) {
   const { load } = state
   if (load.kind === 'loading') {
@@ -49,6 +53,8 @@ export function NeedsYouPage({
     onRefreshTask,
     onRespondCheckpoint,
     onRefreshCheckpoint,
+    onQuestionDraft,
+    onQuestionReread,
     onOpenTask,
     onOpenRun,
   }

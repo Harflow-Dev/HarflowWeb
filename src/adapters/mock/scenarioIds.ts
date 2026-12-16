@@ -1,5 +1,5 @@
 import type { EngineStatesScenarioId } from './scenarioIdsEngineStates'
-import type { NeedsYouApprovalsScenarioId } from './scenarioIdsNeedsYouApprovals'
+import type { NeedsYouScenarioId } from './scenarioIdsNeedsYouApprovals'
 import type { RunMessagesScenarioId } from './scenarioIdsRunActions'
 import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
@@ -133,7 +133,7 @@ export type ScenarioId =
   | 'task-stop-dialog'
   | 'task-stop-dialog-earlier-turns'
   | 'task-takeover-dialog'
-  | NeedsYouApprovalsScenarioId
+  | NeedsYouScenarioId
   | 'needs-you-empty'
   | 'needs-you-loading'
   | 'new-task-loading'

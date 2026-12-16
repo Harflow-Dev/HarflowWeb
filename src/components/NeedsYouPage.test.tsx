@@ -43,6 +43,8 @@ function NeedsYouPageFromLoad({
       onRefreshTask={() => {}}
       onRespondCheckpoint={() => {}}
       onRefreshCheckpoint={() => {}}
+      onQuestionDraft={() => {}}
+      onQuestionReread={() => {}}
     />
   )
 }

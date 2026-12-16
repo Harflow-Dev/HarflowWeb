@@ -229,6 +229,12 @@ function AppFeatureRouteMain({
         onRefreshCheckpoint={(itemId) =>
           presenter.refreshNeedsYouCheckpoint(itemId)
         }
+        onQuestionDraft={(itemId, text) =>
+          presenter.setNeedsYouQuestionDraft(itemId, text)
+        }
+        onQuestionReread={(itemId) =>
+          presenter.rereadNeedsYouQuestion(itemId)
+        }
       />
     )
   }

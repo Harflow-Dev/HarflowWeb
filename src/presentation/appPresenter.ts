@@ -138,6 +138,10 @@ export type AppPresenter = {
   refreshNeedsYouTaskApproval(itemId: string): void
   answerNeedsYouCheckpoint(itemId: string, decision: ApprovalDecision): void
   refreshNeedsYouCheckpoint(itemId: string): void
+  /** Unsent workflow question draft (display only). */
+  setNeedsYouQuestionDraft(itemId: string, text: string): void
+  /** Try again on an unavailable workflow question: a read, never a send. */
+  rereadNeedsYouQuestion(itemId: string): void
   selectStatisticsRange(range: StatisticsRangeId): void
   /** Explicit Resources Retry (unavailable / stale). */
   retryResources(): void

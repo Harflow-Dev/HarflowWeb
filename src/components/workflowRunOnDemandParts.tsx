@@ -1,4 +1,5 @@
 import type { InlineRun, WorkflowRunOnDemand, WorkflowRunOnDemandCall } from '../model'
+import { QUEUED_MESSAGE_COPY } from '../presentation'
 import type { RunComposerLock } from '../presentation/workflowRunMessageLocks'
 import { Icon } from './Icon'
 import {
@@ -6,10 +7,19 @@ import {
   RUN_TOOL_UNAVAILABLE_ID,
 } from './workflowRunUnavailable'
 
+/** Design wording (`workflow-run/node-message-unavailable`). */
+export const NOT_CALLED_YET = 'Not called yet.'
+
 export function CallList({ detail }: { readonly detail: WorkflowRunOnDemand }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
       <span className="hd-inspector__label">CALLS</span>
+      {detail.calls.length === 0 ? (
+        // Design node-message-unavailable: the never-called node lists no calls.
+        <span className="caption hd-faint" style={{ padding: '8px var(--space-2)' }}>
+          {NOT_CALLED_YET}
+        </span>
+      ) : null}
       {detail.calls.map((row) => (
         <div
           key={row.id}
@@ -170,17 +180,27 @@ function InlineRuns({ runs }: { readonly runs: readonly InlineRun[] }) {
 }
 
 /**
- * Blank composer: no Send now (Design blank-task composer). A cancelled run
- * locks it with the reason (Design `cancelled-node-locked`).
+ * The on-demand node composer (Design blank-task composer). Open, it is the
+ * mock-unavailable composer, with Send now beside Send while a message is
+ * queued (`node-message-queued`). A cancelled run or a never-called node
+ * locks it with the reason as its placeholder (`cancelled-node-locked`,
+ * `node-message-unavailable`); a runtime without messages empties and
+ * disables it (`messages-unsupported`).
  */
 export function NodeComposer({
   title,
   lock = { kind: 'open' },
+  sendNow = false,
 }: {
   readonly title: string
   readonly lock?: RunComposerLock
+  readonly sendNow?: boolean
 }) {
   const reason = lock.kind === 'locked' ? lock.reason : null
+  // A locked or unsupported composer says nothing about the mock: the lock
+  // (or, unsupported, nothing at all) is the reason.
+  const describedBy = lock.kind === 'open' ? RUN_CALL_UNAVAILABLE_ID : undefined
+  const placeholder = reason ?? (lock.kind === 'unsupported' ? '' : 'Message this node')
   return (
     <div
       style={{
@@ -209,19 +229,31 @@ export function NodeComposer({
           id="workflow-run-node-message"
           className="hd-composer__input"
           rows={1}
-          placeholder={reason ?? 'Message this node'}
+          placeholder={placeholder}
           disabled
           aria-disabled="true"
-          aria-describedby={reason !== null ? undefined : RUN_CALL_UNAVAILABLE_ID}
+          aria-describedby={describedBy}
           style={{ minHeight: reason !== null ? 40 : 24 }}
         />
+        {sendNow ? (
+          <button
+            type="button"
+            className="hd-btn hd-btn--ghost hd-btn--sm"
+            disabled
+            aria-disabled="true"
+            aria-describedby={describedBy}
+            title={QUEUED_MESSAGE_COPY.sendNowTitle}
+          >
+            {QUEUED_MESSAGE_COPY.sendNowLabel}
+          </button>
+        ) : null}
         <button
           type="submit"
           className="hd-composer__send"
           aria-label={`Send to ${title}`}
           disabled
           aria-disabled="true"
-          aria-describedby={reason !== null ? undefined : RUN_CALL_UNAVAILABLE_ID}
+          aria-describedby={describedBy}
           style={{ width: 28, height: 28 }}
         >
           <Icon name="arrow-up" />

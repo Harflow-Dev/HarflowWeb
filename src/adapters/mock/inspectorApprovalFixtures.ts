@@ -86,7 +86,7 @@ function needsYouSecurityReviewer(
         ? { ...row, label: 'Call 2 · Needs you · 01:12' }
         : row,
     ),
-    call: { ...base.call, result: '' },
+    call: base.call === null ? null : { ...base.call, result: '' },
     inspectorApprovals: approvals,
     queuedReply: {
       id: QUEUED_REPLY_ID,

@@ -321,6 +321,22 @@ in `runMessageLockFixtures.ts`. Each has a `-minimum` twin at 1000×620.
 | `workflow-run-cancelled-orchestrator-locked` | `workflow-run/cancelled-orchestrator-locked` | Phase cancelled; orchestrator pane "The run was cancelled."; composer locked |
 | `workflow-run-lanes-unsupported` | `workflow-run/lanes-unsupported` | `messagingCapability: false`; lane composers empty and disabled |
 
+Node message and goal scenarios (`scenarioCatalogRunActions.ts`, Design
+`461e10c`, group "Messages and goal") open the Nightly run in Graph with the
+overlays in `runActionFixtures.ts`. The design draws no minimum twins.
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-run-node-message-queued` | `workflow-run/node-message-queued` | Security reviewer open; queued message with Cancel; Send now before Send |
+| `workflow-run-node-message-refused` | `workflow-run/node-message-refused` | Same with the Send now refusal under the queued message |
+| `workflow-run-node-message-unavailable` | `workflow-run/node-message-unavailable` | Docs checker open, never called: "Not called yet."; composer locked |
+| `workflow-run-messages-unsupported` | `workflow-run/messages-unsupported` | `messagingCapability: false`; node composer empty and disabled |
+| `workflow-run-revise-goal` | `workflow-run/revise-goal` | Seed `workflowRunGoalForm` (draft = goal); form with Cancel and disabled Save goal |
+| `workflow-run-goal-revised` | `workflow-run/goal-revised` | Goal · revision 3 with Revision history |
+| `workflow-run-revise-goal-unavailable` | `workflow-run/revise-goal-unavailable` | Revise goal… disabled with "Waiting for workers to finish." |
+| `workflow-run-revise-goal-answered-elsewhere` | `workflow-run/revise-goal-answered-elsewhere` | Settled card with the caller's excerpt and the saved draft |
+| `workflow-run-revise-goal-failed` | `workflow-run/revise-goal-failed` | Seed `workflowRunGoalForm` with the refusal; draft kept |
+
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.
 M05 G-ADAPTIVE pane layout and top-bar content scenarios live in

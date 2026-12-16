@@ -4,6 +4,7 @@ import type {
   WorkflowRunId,
   WorkflowRunLoad,
 } from '../model'
+import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 
 export type WorkflowExecutionScreenState = {
@@ -27,6 +28,11 @@ export type WorkflowExecutionScreenState = {
    * locks the lanes in the unsupported form (Design lanes-unsupported).
    */
   readonly messagingCapability: MessagingCapabilityLoad
+  /**
+   * Presentation choice. The open revise goal form, or null (Design
+   * `workflow-run/revise-goal`). Only while the run allows a revision.
+   */
+  readonly goalForm: WorkflowRunGoalForm | null
 }
 
 /** A change to the run pane choices. Omitted fields keep their value. */
@@ -46,5 +52,6 @@ export function initialWorkflowExecutionState(): WorkflowExecutionScreenState {
     noStepSelected: false,
     runPaneHidden: false,
     messagingCapability: { kind: 'loading' },
+    goalForm: null,
   }
 }

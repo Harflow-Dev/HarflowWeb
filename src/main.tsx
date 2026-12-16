@@ -6,6 +6,7 @@ import './styles/hd-bundle.css'
 import './styles/skeleton.css'
 import './styles/approval-states.css'
 import './styles/gap-capacity.css'
+import './styles/gap-goal.css'
 import './styles/engine-runtime.css'
 import './styles/app.css'
 

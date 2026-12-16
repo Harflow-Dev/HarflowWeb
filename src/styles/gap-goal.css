@@ -1,0 +1,98 @@
+/*
+ * Run goal states (HarflowDesign 461e10c, v2/styles/gap-run-capacity.css,
+ * group "Messages and goal"). Tokens only.
+ */
+
+.hd-gap-field {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.hd-gap-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.hd-gap-run-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+
+.hd-gap-run-note--danger {
+  color: var(--danger);
+}
+
+.hd-gap-run-note--danger strong {
+  font-weight: 600;
+}
+
+.hd-gap-revise {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+
+.hd-gap-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.hd-gap-link[disabled] {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.hd-gap-history {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.hd-gap-history summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.hd-gap-history ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hd-gap-history li span {
+  display: block;
+  color: var(--text-tertiary);
+}
+
+.hd-gap-result {
+  padding-top: var(--space-3);
+  gap: var(--space-1);
+}
+
+.hd-gap-result__label {
+  margin-top: var(--space-2);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+}

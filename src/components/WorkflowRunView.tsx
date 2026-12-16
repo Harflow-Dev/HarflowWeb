@@ -8,6 +8,10 @@ import type { WorkflowRunPaneChange } from '../presentation/workflowExecutionSta
 import { workflowRunOrchestratorPaneView } from '../presentation/workflowRunOrchestratorPane'
 import { workflowRunPaneLayout } from '../presentation/workflowRunPane'
 import {
+  workflowRunGoalView,
+  type WorkflowRunGoalForm,
+} from '../presentation/workflowRunGoal'
+import {
   laneComposerLock,
   nodeComposerLock,
   workflowRunShowsOrchestratorFooter,
@@ -43,6 +47,9 @@ type Props = {
   readonly onRunPane?: (change: WorkflowRunPaneChange) => void
   /** The engine's messaging capability. Unsupported locks the lanes (Design lanes-unsupported). */
   readonly messagingCapability?: MessagingCapabilityLoad
+  /** The open revise-goal form (Design workflow-run/revise-goal), if any. */
+  readonly goalForm?: WorkflowRunGoalForm | null
+  readonly onGoalForm?: (form: WorkflowRunGoalForm | null) => void
 }
 
 const UNOBSERVED_MESSAGING: MessagingCapabilityLoad = { kind: 'loading' }
@@ -62,6 +69,8 @@ export function WorkflowRunView({
   runPaneHidden = false,
   onRunPane,
   messagingCapability = UNOBSERVED_MESSAGING,
+  goalForm = null,
+  onGoalForm,
 }: Props) {
   const reviewerButton = useRef<HTMLButtonElement>(null)
   const orchestratorButton = useRef<HTMLButtonElement>(null)
@@ -95,8 +104,19 @@ export function WorkflowRunView({
     onSelectOrchestrator?.(false)
     orchestratorButton.current?.focus()
   }
+  const goalHandler = onGoalForm ? { onGoalForm } : {}
   const runPane =
-    layout.slot === 'run' && run.overview ? <WorkflowRunPane overview={run.overview} /> : null
+    layout.slot === 'run' && run.overview ? (
+      <WorkflowRunPane
+        overview={run.overview}
+        goal={workflowRunGoalView(
+          { text: run.overview.goal, assessment: run.overview.assessment },
+          run.goalRevision,
+          goalForm,
+        )}
+        {...goalHandler}
+      />
+    ) : null
   const paneToggle =
     layout.toggle && onRunPane
       ? { open: layout.toggle.open, onToggle: (open: boolean) => onRunPane({ hidden: !open }) }
@@ -155,12 +175,20 @@ export function WorkflowRunView({
               <WorkflowRunOnDemandPane
                 detail={display.onDemand}
                 onClose={closeInspector}
-                composerLock={nodeComposerLock(run)}
+                composerLock={nodeComposerLock(run, display.onDemand, messagingCapability)}
               />
             ) : layout.slot === 'run' ? (
               runPane
             ) : layout.slot === 'step' ? (
-              <WorkflowRunDetail detail={run.detail} />
+              <WorkflowRunDetail
+                detail={run.detail}
+                goal={workflowRunGoalView(
+                  { text: run.detail.goal, assessment: run.detail.assessment },
+                  run.goalRevision,
+                  goalForm,
+                )}
+                {...goalHandler}
+              />
             ) : null}
           </div>
         </>

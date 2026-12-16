@@ -24,6 +24,15 @@ export function Standalone({
   readonly onSelectOrchestrator?: (selected: boolean) => void
 }) {
   const nodes = run.nodes.filter((node) => node.placement === 'standalone')
+  const selectableIds = nodes
+    .filter((node) => workflowRunOnDemandFor(run, node.id) !== null)
+    .map((node) => node.id)
+  // Closing a node pane returns focus to that node: the ref goes to the
+  // selected selectable node, else to the first one.
+  const focusTarget =
+    selectedNodeId !== null && selectableIds.includes(selectedNodeId)
+      ? selectedNodeId
+      : (selectableIds[0] ?? null)
   return (
     <div className="hd-standalone hw-run-standalone" style={{ flex: 'none' }}>
       <span className="hd-standalone__label">
@@ -38,14 +47,14 @@ export function Standalone({
           {...(onSelectOrchestrator ? { onSelect: onSelectOrchestrator } : {})}
         />
         {nodes.map((node) => {
-          const selectable = workflowRunOnDemandFor(run, node.id) !== null
+          const selectable = selectableIds.includes(node.id)
           return (
             <StandaloneNode
               key={node.id}
               node={node}
               selectable={selectable}
               selected={node.id === selectedNodeId}
-              buttonRef={selectable ? reviewerButton : null}
+              buttonRef={node.id === focusTarget ? reviewerButton : null}
               {...(onSelectNode ? { onSelectNode } : {})}
             />
           )

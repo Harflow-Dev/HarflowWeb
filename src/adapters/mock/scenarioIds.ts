@@ -1,6 +1,6 @@
 import type { EngineStatesScenarioId } from './scenarioIdsEngineStates'
 import type { NeedsYouApprovalsScenarioId } from './scenarioIdsNeedsYouApprovals'
-import type { RunMessageLockScenarioId } from './scenarioIdsRunMessageLocks'
+import type { RunMessagesScenarioId } from './scenarioIdsRunActions'
 import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
 import type { TaskMessagesScenarioId } from './scenarioIdsTaskMessages'
@@ -90,7 +90,7 @@ export type ScenarioId =
   | 'workflow-run-inspector-approvals'
   | 'workflow-run-inspector-approvals-expanded'
   | 'workflow-run-inspector-approvals-settled'
-  | RunMessageLockScenarioId
+  | RunMessagesScenarioId
   | TaskPaneTopbarScenarioId
   | TaskMessagesScenarioId
   | TaskApprovalsScenarioId

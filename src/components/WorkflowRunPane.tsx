@@ -2,12 +2,20 @@ import type { ReactNode } from 'react'
 import type { WorkflowRunOverview, WorkflowRunPlanStep } from '../model'
 import { workflowRunPlanStatusName } from '../presentation/workflowRunPane'
 import { Icon } from './Icon'
+import {
+  workflowRunGoalView,
+  type WorkflowRunGoalForm,
+  type WorkflowRunGoalView,
+} from '../presentation/workflowRunGoal'
 import { WorkflowRunGoal } from './WorkflowRunGoal'
 
 export const WORKFLOW_RUN_PANE_ID = 'workflow-run-pane'
 
 type Props = {
   readonly overview: WorkflowRunOverview
+  /** The run's goal states; defaults to the plain block of `overview`. */
+  readonly goal?: WorkflowRunGoalView
+  readonly onGoalForm?: (form: WorkflowRunGoalForm | null) => void
 }
 
 /**
@@ -16,7 +24,7 @@ type Props = {
  * run with no caller approvals in the Mac order. No close button; the top bar
  * toggle hides it.
  */
-export function WorkflowRunPane({ overview }: Props) {
+export function WorkflowRunPane({ overview, goal, onGoalForm }: Props) {
   return (
     <aside id={WORKFLOW_RUN_PANE_ID} className="hd-pane hw-run-pane" style={{ width: 288 }} aria-label="Run">
       <div className="hd-pane__head">
@@ -37,7 +45,18 @@ export function WorkflowRunPane({ overview }: Props) {
           <p className="caption hd-faint">Complete stored request</p>
           <p className="hd-rq-quote">{overview.request}</p>
         </Disclosure>
-        <WorkflowRunGoal goal={overview.goal} assessment={overview.assessment} />
+        <WorkflowRunGoal
+          view={
+            goal ??
+            workflowRunGoalView(
+              { text: overview.goal, assessment: overview.assessment },
+              undefined,
+              null,
+            )
+          }
+          idPrefix="run-goal"
+          {...(onGoalForm ? { onForm: onGoalForm } : {})}
+        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <span className="hd-inspector__label" id="workflow-run-plan-label">
             RUN PLAN

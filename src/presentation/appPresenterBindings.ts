@@ -137,6 +137,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
   | 'selectWorkflowRunOrchestrator'
   | 'setWorkflowRunViewMode'
   | 'setWorkflowRunPane'
+  | 'setWorkflowExecutionGoalForm'
 > {
   return {
     setWorkflowRunTask: (task) => session.setWorkflowRunTask(task),
@@ -162,6 +163,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
       session.selectWorkflowRunOrchestrator(selected),
     setWorkflowRunViewMode: (mode) => session.setWorkflowRunViewMode(mode),
     setWorkflowRunPane: (change) => session.setWorkflowRunPane(change),
+    setWorkflowExecutionGoalForm: (form) => session.setWorkflowExecutionGoalForm(form),
   }
 }
 

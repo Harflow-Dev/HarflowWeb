@@ -4,7 +4,9 @@ import type { MessagingCapabilityLoad, WorkflowRunObservation, WorkflowRunPhase 
 import {
   laneComposerLock,
   messagingUnsupported,
+  NODE_MESSAGE_COPY,
   nodeComposerLock,
+  nodeOffersSendNow,
   RUN_LOCK_COPY,
   workflowRunShowsOrchestratorFooter,
 } from './workflowRunMessageLocks'
@@ -67,6 +69,37 @@ describe('run message locks (Design 461e10c, run-message-locks)', () => {
     })
     expect(nodeComposerLock(nightlyAuditRun())).toEqual({ kind: 'open' })
     expect(nodeComposerLock(withPhase('cancelling'))).toEqual({ kind: 'open' })
+  })
+
+  it('locks a node that was never called, after a cancelled run and an unsupported runtime', () => {
+    const run = nightlyAuditRun()
+    const reviewer = run.onDemand[0]!
+    const neverCalled = { ...reviewer, calls: [], call: null }
+    expect(NODE_MESSAGE_COPY.notStarted).toBe(
+      'This node has no issued task or child workflow to message yet.',
+    )
+    expect(nodeComposerLock(run, neverCalled, SUPPORTED)).toEqual({
+      kind: 'locked',
+      reason: NODE_MESSAGE_COPY.notStarted,
+    })
+    expect(nodeComposerLock(run, reviewer, SUPPORTED)).toEqual({ kind: 'open' })
+    expect(nodeComposerLock(run, reviewer, UNSUPPORTED)).toEqual({ kind: 'unsupported' })
+    expect(nodeComposerLock(run, neverCalled, UNSUPPORTED)).toEqual({ kind: 'unsupported' })
+    expect(nodeComposerLock(withPhase('cancelled'), neverCalled, UNSUPPORTED)).toEqual({
+      kind: 'locked',
+      reason: RUN_LOCK_COPY.cancelled,
+    })
+  })
+
+  it('offers Send now only for a queued node message behind an open composer', () => {
+    const reviewer = nightlyAuditRun().onDemand[0]!
+    const queued = { ...reviewer, queuedMessages: [{ id: 'q', text: 'Queued' }] }
+    expect(nodeOffersSendNow(queued, { kind: 'open' })).toBe(true)
+    expect(nodeOffersSendNow(reviewer, { kind: 'open' })).toBe(false)
+    expect(nodeOffersSendNow(queued, { kind: 'unsupported' })).toBe(false)
+    expect(nodeOffersSendNow(queued, { kind: 'locked', reason: RUN_LOCK_COPY.cancelled })).toBe(
+      false,
+    )
   })
 
   it('drops the orchestrator footer while cancelling and once settled', () => {

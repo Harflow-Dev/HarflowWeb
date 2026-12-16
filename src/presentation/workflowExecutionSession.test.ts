@@ -174,17 +174,18 @@ describe('WorkflowExecutionSession', () => {
       kind: 'ready',
       run: {
         ...run,
-        onDemand: run.onDemand.map((item) => ({
-          ...item,
-          call: { ...item.call, result: 'Done · restored · 01:12' },
-        })),
+        onDemand: run.onDemand.map((item) =>
+          item.call === null
+            ? item
+            : { ...item, call: { ...item.call, result: 'Done · restored · 01:12' } },
+        ),
       },
     })
     expect(session.getState().selectedNodeId).toBeNull()
     const restored = session.getState().load
     expect(restored.kind).toBe('ready')
     if (restored.kind === 'ready') {
-      expect(restored.run.onDemand[0]?.call.result).toBe('Done · restored · 01:12')
+      expect(restored.run.onDemand[0]?.call?.result).toBe('Done · restored · 01:12')
     }
   })
 
@@ -200,18 +201,19 @@ describe('WorkflowExecutionSession', () => {
       kind: 'ready',
       run: {
         ...run,
-        onDemand: run.onDemand.map((item) => ({
-          ...item,
-          call: { ...item.call, result: 'Done · refreshed · 01:40' },
-        })),
+        onDemand: run.onDemand.map((item) =>
+          item.call === null
+            ? item
+            : { ...item, call: { ...item.call, result: 'Done · refreshed · 01:40' } },
+        ),
       },
     })
     expect(session.getState().selectedNodeId).toBe(SECURITY_REVIEWER_NODE_ID)
     const updated = session.getState().load
     expect(updated.kind).toBe('ready')
     if (updated.kind === 'ready') {
-      expect(updated.run.onDemand[0]?.call.result).toBe('Done · refreshed · 01:40')
-      expect(updated.run.onDemand[0]?.call.result).not.toBe('Done · no advisories · 01:12')
+      expect(updated.run.onDemand[0]?.call?.result).toBe('Done · refreshed · 01:40')
+      expect(updated.run.onDemand[0]?.call?.result).not.toBe('Done · no advisories · 01:12')
     }
   })
 

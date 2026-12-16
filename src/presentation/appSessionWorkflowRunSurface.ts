@@ -7,6 +7,7 @@ import type {
 import type { AppChildSessions } from './appChildSessions'
 import { closePendingLaunches } from './appNavigation'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
+import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 
 type Emit = () => void
@@ -54,6 +55,9 @@ export function appSessionWorkflowRunSurface(
     },
     setWorkflowRunPane(change: WorkflowRunPaneChange): void {
       children.workflowExecution.setRunPane(change)
+    },
+    setWorkflowExecutionGoalForm(form: WorkflowRunGoalForm | null): void {
+      children.workflowExecution.setGoalForm(form)
     },
   }
 }

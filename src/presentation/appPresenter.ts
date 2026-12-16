@@ -59,6 +59,7 @@ import type { OpenMenu } from './screenState'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
+import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type {
   TaskChangesChrome,
   TaskCommandChrome,
@@ -102,6 +103,8 @@ export type AppPresenter = {
   selectWorkflowRunOrchestrator(selected: boolean): void
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void
   setWorkflowRunPane(change: WorkflowRunPaneChange): void
+  /** Open, edit or close a running workflow's revise goal form (presentation only). */
+  setWorkflowExecutionGoalForm(form: WorkflowRunGoalForm | null): void
   openTask(taskId: TaskId, source?: 'link' | 'sidebar'): void
   setTaskChangesPaneOpen(open: boolean): void
   selectTaskChangedEntry(entry: TaskChangesEntryRef): void

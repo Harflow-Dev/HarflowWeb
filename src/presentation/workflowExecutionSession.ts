@@ -8,6 +8,7 @@ import type {
   WorkflowRunLoad,
 } from '../model'
 import { SuspendableObservation } from './suspendableObservation'
+import { workflowRunGoalFormAllowed, type WorkflowRunGoalForm } from './workflowRunGoal'
 import { MessagingCapabilityWatch } from './taskMessagingCapabilityWatch'
 import {
   effectiveWorkflowRunViewMode,
@@ -168,6 +169,19 @@ export class WorkflowExecutionSession {
     if (next !== current) this.publish(next)
   }
 
+  /**
+   * Open, edit or close the revise goal form (Design `workflow-run/revise-goal`).
+   * Presentation only: nothing is sent. Ignored unless the run allows a revision.
+   */
+  setGoalForm(form: WorkflowRunGoalForm | null): void {
+    const current = this.state
+    if (current.runId === null || current.load.kind !== 'ready') return
+    if (current.load.run.runId !== current.runId) return
+    if (form !== null && !workflowRunGoalFormAllowed(current.load.run.goalRevision)) return
+    if (form === null && current.goalForm === null) return
+    this.publish({ ...current, goalForm: form })
+  }
+
   /** Presentation-only Graph / Parallel choice. Does not mutate the observation. */
   setViewMode(mode: WorkflowRunViewMode): void {
     const current = this.state
@@ -208,6 +222,10 @@ export class WorkflowExecutionSession {
       noStepSelected: this.state.noStepSelected && hasOverview(load),
       runPaneHidden: this.state.runPaneHidden && hasOverview(load),
       messagingCapability: this.state.messagingCapability,
+      goalForm:
+        load.kind === 'ready' && workflowRunGoalFormAllowed(load.run.goalRevision)
+          ? this.state.goalForm
+          : null,
     })
   }
 

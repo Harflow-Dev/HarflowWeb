@@ -269,7 +269,7 @@ describe('WorkflowRunView', () => {
   it('shows new inspector text from a same-run update', () => {
     const run = nightlyAuditRun()
     const demand = run.onDemand[0]
-    if (!demand) throw new Error('missing inspector')
+    if (!demand?.call) throw new Error('missing inspector')
     const initial: WorkflowRunLoad = { kind: 'ready', run }
     const updated: WorkflowRunLoad = {
       kind: 'ready',
@@ -394,7 +394,7 @@ describe('WorkflowRunView', () => {
   it('hides call content that is not the highlighted call', () => {
     const run = nightlyAuditRun()
     const demand = run.onDemand[0]
-    if (!demand) throw new Error('missing inspector')
+    if (!demand?.call) throw new Error('missing inspector')
     const load: WorkflowRunLoad = {
       kind: 'ready',
       run: {

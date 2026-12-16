@@ -170,7 +170,7 @@ export const DESIGN_APPROVED_SCENARIOS: readonly ScenarioDefinition[] = [
   base({
     id: 'workflow-run-composer-edge-graph',
     label: 'Workflow run · composer edge Graph',
-    description: `Approved workflow-run/composer-edge-graph (Design ${DESIGN}). Selected on-demand worker composer edge.`,
+    description: `Approved workflow-run/composer-edge-graph (Design ${DESIGN}). Selected on-demand worker composer edge; it keeps the queued message and Send now of workflow-run/node-message-queued.`,
     context: readyContext(),
     tasks,
     startOutcome: accepted,

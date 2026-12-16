@@ -9,19 +9,15 @@ import type {
   RepositoryId,
   TaskChangesEntryRef,
   TaskId,
-  WorkflowId,
-  WorkflowNodeId,
-  WorkflowOverrideId,
 } from '../model'
 import { appSessionTaskChrome } from './appSessionTaskChrome'
 import { appSessionSurfaces } from './appSessionSurfaces'
 import { appSessionNewTaskSurface } from './appSessionNewTaskSurface'
+import { AppSessionWorkflowCollaborators } from './appSessionWorkflowCollaborators'
 import type { ParallelGroupChrome } from './appSessionParallel'
 import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { PresenterSession } from './presenterSession'
 import type { OpenMenu } from './screenState'
-import type { WorkflowRunViewMode } from './workflowRunParallel'
-import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { TaskApprovalSeed } from './taskSessionApproval'
 import type { TaskMessagingSeed } from './taskSessionMessaging'
 import type {
@@ -42,7 +38,7 @@ export type AppSessionNewTaskSurface = ReturnType<typeof appSessionNewTaskSurfac
  * collaborator objects. Held as a base so AppSession stays under the file
  * size target.
  */
-export abstract class AppSessionCollaborators {
+export abstract class AppSessionCollaborators extends AppSessionWorkflowCollaborators {
   protected readonly taskChrome: AppSessionTaskChrome
   protected readonly surfaces: AppSessionSurfaces
   protected readonly newTaskSurface: AppSessionNewTaskSurface
@@ -52,6 +48,7 @@ export abstract class AppSessionCollaborators {
     surfaces: AppSessionSurfaces,
     newTaskSurface: AppSessionNewTaskSurface,
   ) {
+    super()
     this.taskChrome = taskChrome
     this.surfaces = surfaces
     this.newTaskSurface = newTaskSurface
@@ -148,49 +145,6 @@ export abstract class AppSessionCollaborators {
   applyParallelGroupChrome(chrome: ParallelGroupChrome): void {
     this.surfaces.applyParallelGroupChrome(chrome)
   }
-  openWorkflowRun(id: WorkflowId): void {
-    this.surfaces.openWorkflowRun(id)
-  }
-  closeWorkflowRun(): void {
-    this.surfaces.closeWorkflowRun()
-  }
-  setWorkflowRunTask(task: string): void {
-    this.surfaces.setWorkflowRunTask(task)
-  }
-  setWorkflowRunGoal(goal: string): void {
-    this.surfaces.setWorkflowRunGoal(goal)
-  }
-  setWorkflowRunGoalOpen(open: boolean): void {
-    this.surfaces.setWorkflowRunGoalOpen(open)
-  }
-  selectWorkflowRunRepository(id: RepositoryId): void {
-    this.surfaces.selectWorkflowRunRepository(id)
-  }
-  selectWorkflowRunOverride(id: WorkflowOverrideId): void {
-    this.surfaces.selectWorkflowRunOverride(id)
-  }
-  openWorkflowEditor(id: WorkflowId): void {
-    this.surfaces.openWorkflowEditor(id)
-  }
-  closeWorkflowEditor(): void {
-    this.surfaces.closeWorkflowEditor()
-  }
-  selectWorkflowNode(id: WorkflowNodeId): void {
-    this.surfaces.selectWorkflowNode(id)
-  }
-  selectWorkflowRunNode(id: WorkflowNodeId | null): void {
-    this.surfaces.selectWorkflowRunNode(id)
-  }
-  selectWorkflowRunOrchestrator(selected: boolean): void {
-    this.surfaces.selectWorkflowRunOrchestrator(selected)
-  }
-  setWorkflowRunViewMode(mode: WorkflowRunViewMode): void {
-    this.surfaces.setWorkflowRunViewMode(mode)
-  }
-  setWorkflowRunPane(change: WorkflowRunPaneChange): void {
-    this.surfaces.setWorkflowRunPane(change)
-  }
-
   setAppearance(appearance: Appearance): void {
     this.newTaskSurface.setAppearance(appearance)
   }

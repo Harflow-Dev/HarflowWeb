@@ -5,6 +5,7 @@ import type {
   WorkflowOrchestratorConversation,
   WorkflowRunPhase,
 } from './workflowOrchestratorConversation'
+import type { WorkflowRunGoalRevision } from './workflowRunGoal'
 
 /**
  * A running workflow observation.
@@ -114,11 +115,33 @@ export type WorkflowRunOnDemand = {
   readonly caption: string
   readonly introduction: string
   readonly calls: readonly WorkflowRunCallRow[]
-  readonly call: WorkflowRunOnDemandCall
+  /**
+   * The highlighted call body. Null when the node was never called: it has
+   * no issued task or child workflow to message yet
+   * (Design `workflow-run/node-message-unavailable`).
+   */
+  readonly call: WorkflowRunOnDemandCall | null
   /** Expandable approval requests in this node's inspector scroll. */
   readonly inspectorApprovals?: readonly WorkflowInspectorApproval[]
   /** Queued outgoing reply at the bottom of the same scroll. */
   readonly queuedReply?: WorkflowRunQueuedReply
+  /**
+   * Messages queued to the node's issued task and not yet delivered
+   * (messaging.v1 `queued`; Design `workflow-run/node-message-queued`).
+   * Absent means none. A queued message offers Send now beside Send.
+   */
+  readonly queuedMessages?: readonly WorkflowRunNodeQueuedMessage[]
+}
+
+/** A message queued to an on-demand node. It can still be cancelled. */
+export type WorkflowRunNodeQueuedMessage = {
+  readonly id: string
+  readonly text: string
+  /**
+   * The engine refused Send now for this message (`interrupt_unsupported`).
+   * The message stays queued (Design `workflow-run/node-message-refused`).
+   */
+  readonly interruptUnsupported?: boolean
 }
 
 /** Lane status for the read-only Parallel run view. */
@@ -218,6 +241,11 @@ export type WorkflowRunObservation = {
   readonly boardHeight: number
   readonly nodes: readonly WorkflowRunNode[]
   readonly orchestrator: WorkflowRunOrchestrator
+  /**
+   * The goal's revision facts (Design `workflow-run/revise-goal` and the goal
+   * states). Absent means the run reports none: Revise goal stays unavailable.
+   */
+  readonly goalRevision?: WorkflowRunGoalRevision
   /** Absent for the default run that waits for the person. */
   readonly phase?: WorkflowRunPhase
   /** Engine reason of the Resume monitor control while it is unavailable. */

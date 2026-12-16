@@ -174,6 +174,14 @@ export type NewTaskScenarioSeed = {
   readonly workflowRunNoStepSelected?: boolean
   /** Turn the run pane toggle off (parallel-run-pane-collapsed). */
   readonly workflowRunPaneHidden?: boolean
+  /**
+   * Open the revise-goal form with this draft and, when set, the engine
+   * message of a refused save (Design workflow-run/revise-goal-failed).
+   */
+  readonly workflowRunGoalForm?: {
+    readonly draft: string
+    readonly failure: string | null
+  }
   readonly openParallelGroupId?: string
   /** Parallel group chrome after the group observation is ready. */
   readonly parallelGroupShowPrompt?: boolean

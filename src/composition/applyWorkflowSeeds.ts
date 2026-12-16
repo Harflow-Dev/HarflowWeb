@@ -40,38 +40,26 @@ function applyWorkflowExecutionSeed(
   if (seed.workflowRunView === 'parallel') {
     presenter.setWorkflowRunViewMode('parallel')
   }
+  const whenRunLoaded = (apply: () => void) =>
+    whenLoaded(
+      presenter,
+      (state) => ({
+        open: state.workflowExecution.runId === runId,
+        kind: state.workflowExecution.load.kind,
+      }),
+      apply,
+    )
   const pane = {
     ...(seed.workflowRunNoStepSelected === true ? { stepSelected: false } : {}),
     ...(seed.workflowRunPaneHidden === true ? { hidden: true } : {}),
   }
-  if (Object.keys(pane).length > 0) {
-    whenLoaded(
-      presenter,
-      (state) => ({
-        open: state.workflowExecution.runId === runId,
-        kind: state.workflowExecution.load.kind,
-      }),
-      () => presenter.setWorkflowRunPane(pane),
-    )
-  }
+  if (Object.keys(pane).length > 0) whenRunLoaded(() => presenter.setWorkflowRunPane(pane))
   if (seed.openWorkflowExecutionOrchestrator === true) {
-    whenLoaded(
-      presenter,
-      (state) => ({
-        open: state.workflowExecution.runId === runId,
-        kind: state.workflowExecution.load.kind,
-      }),
-      () => presenter.selectWorkflowRunOrchestrator(true),
-    )
+    whenRunLoaded(() => presenter.selectWorkflowRunOrchestrator(true))
   }
+  const goalForm = seed.workflowRunGoalForm
+  if (goalForm !== undefined) whenRunLoaded(() => presenter.setWorkflowExecutionGoalForm(goalForm))
   if (seed.openWorkflowExecutionNodeId === undefined) return
   const nodeId = asWorkflowNodeId(seed.openWorkflowExecutionNodeId)
-  whenLoaded(
-    presenter,
-    (state) => ({
-      open: state.workflowExecution.runId === runId,
-      kind: state.workflowExecution.load.kind,
-    }),
-    () => presenter.selectWorkflowRunNode(nodeId),
-  )
+  whenRunLoaded(() => presenter.selectWorkflowRunNode(nodeId))
 }

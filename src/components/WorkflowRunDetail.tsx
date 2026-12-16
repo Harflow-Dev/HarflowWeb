@@ -1,15 +1,23 @@
 import type { WorkflowRunDetail as Detail, WorkflowRunTool } from '../model'
 import { Icon } from './Icon'
 import { InspectorApprovalCards } from './InspectorApprovalCards'
+import {
+  workflowRunGoalView,
+  type WorkflowRunGoalForm,
+  type WorkflowRunGoalView,
+} from '../presentation/workflowRunGoal'
 import { WorkflowRunGoal } from './WorkflowRunGoal'
 import { RUN_UNAVAILABLE_ID } from './workflowRunUnavailable'
 
 type Props = {
   readonly detail: Detail
+  /** The run's goal states; defaults to the plain block of `detail`. */
+  readonly goal?: WorkflowRunGoalView
+  readonly onGoalForm?: (form: WorkflowRunGoalForm | null) => void
 }
 
 /** Selected Open pull request pane. Approve, reject, and goal edits stay disabled. */
-export function WorkflowRunDetail({ detail }: Props) {
+export function WorkflowRunDetail({ detail, goal, onGoalForm }: Props) {
   const expandable = detail.inspectorApprovals
   const trailing =
     expandable && expandable.length > 0 ? (
@@ -37,7 +45,14 @@ export function WorkflowRunDetail({ detail }: Props) {
           gap: 'var(--space-4)',
         }}
       >
-        <WorkflowRunGoal goal={detail.goal} assessment={detail.assessment} />
+        <WorkflowRunGoal
+          view={
+            goal ??
+            workflowRunGoalView({ text: detail.goal, assessment: detail.assessment }, undefined, null)
+          }
+          idPrefix="step-goal"
+          {...(onGoalForm ? { onForm: onGoalForm } : {})}
+        />
         <div className="caption hd-faint">{detail.agent}</div>
         <div className="hd-msg-agent">
           <p>{detail.message}</p>

@@ -869,6 +869,56 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Node messages and Revise goal (2026-12-16)
+
+Approved node message and goal states (HarflowDesign `461e10c`,
+`v2/scripts/states-run-actions.js`, group "Messages and goal", approved
+2026-11-15; decision record "Workflow and capacity states"):
+`node-message-queued`, `node-message-refused`, `node-message-unavailable`,
+`messages-unsupported`, `revise-goal`, `goal-revised`,
+`revise-goal-unavailable`, `revise-goal-answered-elsewhere`,
+`revise-goal-failed`. The design draws them at full size only, so there are no
+minimum twins. Mock-only; no engine or contract change.
+
+- Model: `WorkflowRunOnDemand.queuedMessages` (messages queued to the node's
+  issued task, with the engine's interrupt refusal), `call: null` for a node
+  that was never called, and `WorkflowRunObservation.goalRevision` (current
+  revision, earlier texts newest first, the `revise_goal` control with the
+  engine's refusal reason, and the caller's answer when it answered first).
+- Node pane: a queued message sits below the call, captioned Queued with
+  Cancel, and the composer shows Send now before Send. A refused Send now keeps
+  the message queued with the drawn refusal. A node with no call shows
+  "Not called yet." and a locked composer ("This node has no issued task or
+  child workflow to message yet."). A runtime without `messaging.v1` gives the
+  unsupported form (no placeholder or hint, Send disabled). Lock order: run
+  cancelled, then runtime unsupported, then node never called.
+- Goal block (step pane and run pane): Revise goal… opens the form when the run
+  allows a revision (draft prefilled with the goal, focus moves to it); Cancel
+  closes it and returns focus to Revise goal…. A refused control shows the
+  link disabled with the engine's reason under it. A revised goal reads
+  "Goal · revision N" with a collapsed Revision history. When the caller
+  answered first, the block becomes the settled card with the caller's excerpt
+  and the saved draft. The form state is session presentation state and is
+  dropped when the run stops allowing a revision.
+- Send, Send now, Cancel and Save goal stay disabled: nothing reaches the
+  engine. The failed save is a seeded form state, the outcome of the revise
+  command in the drawing.
+- `workflow-run/composer-edge-graph` now keeps the queued node message and
+  Send now, since the design derives it from `node-message-queued`.
+
+Deviations:
+
+- The goal block reads "GOAL" unless the run reports earlier revisions; the
+  drawing labels the open form "Goal · revision 2" and the revised block
+  "Goal · revision 3", which the web follows, but labels the plain and
+  refused blocks "GOAL".
+- The enabled Revise goal… is a button styled `.hd-gap-link`; the drawing uses
+  a link to the form state.
+- The step pane and run pane share one form state; the drawings show the goal
+  states only in the step pane.
+- The inspector approvals queued reply still has no Send now, as its own
+  drawing shows.
+
 ## Run message locks (2026-12-15)
 
 Approved run message locks (HarflowDesign `461e10c`,
@@ -901,8 +951,8 @@ Deviations:
   the form of the drawn cancelled lead; no completed orchestrator drawing.
 - The Parallel lock scenarios start with the run pane hidden to match the
   drawings; its toggle still shows the pane.
-- The node pane's unsupported form (`workflow-run/messages-unsupported`) is
-  left for node messages and Revise goal (next backlog slice).
+- The node pane's unsupported form (`workflow-run/messages-unsupported`) was
+  left for node messages and Revise goal; it landed on 2026-12-16.
 - The graph canvas and orchestrator card are not redrawn for a settled run, as
   in the drawings.
 

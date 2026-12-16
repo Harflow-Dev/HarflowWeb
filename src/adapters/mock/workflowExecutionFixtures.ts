@@ -11,6 +11,7 @@ import {
 } from '../../model'
 import { inspectorApprovalRunForScenario } from './inspectorApprovalFixtures'
 import { runMessageLockRunForScenario } from './runMessageLockFixtures'
+import { runActionRunForScenario, withNodeQueuedMessage } from './runActionFixtures'
 import {
   nightlyOrchestratorConversation,
   orchestratorConversationRunForScenario,
@@ -184,8 +185,8 @@ export function workflowExecutionLoadForScenario(
   if (laneOverview) return { kind: 'ready', run: { ...load.run, overview: laneOverview } }
   if (scenarioId === 'workflow-run-composer-edge-graph') {
     const onDemand = load.run.onDemand.map((node) => {
-      if (node.nodeId !== SECURITY_REVIEWER_NODE_ID) return node
       const call = node.call
+      if (node.nodeId !== SECURITY_REVIEWER_NODE_ID || call === null) return node
       return {
         ...node,
         call: {
@@ -198,9 +199,11 @@ export function workflowExecutionLoadForScenario(
         },
       }
     })
-    return { kind: 'ready', run: { ...load.run, onDemand } }
+    // Derived from node-message-queued: it keeps the queued message and Send now.
+    return { kind: 'ready', run: withNodeQueuedMessage({ ...load.run, onDemand }) }
   }
   const overlay =
+    runActionRunForScenario(load.run, scenarioId) ??
     runMessageLockRunForScenario(load.run, scenarioId) ??
     orchestratorConversationRunForScenario(load.run, scenarioId) ??
     inspectorApprovalRunForScenario(load.run, scenarioId)

@@ -4,8 +4,8 @@ import type { WorkflowRunOnDemand, WorkflowRunOnDemandCall } from '../model'
 export function highlightedCall(
   detail: WorkflowRunOnDemand,
 ): WorkflowRunOnDemandCall | null {
-  const row = detail.calls.find(
-    (item) => item.id === detail.call.id && item.highlighted,
-  )
-  return row ? detail.call : null
+  const call = detail.call
+  if (call === null) return null
+  const row = detail.calls.find((item) => item.id === call.id && item.highlighted)
+  return row ? call : null
 }

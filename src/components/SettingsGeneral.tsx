@@ -138,7 +138,7 @@ const BEHAVIOUR_EXPLANATION =
 
 const NOTIFICATION_ACTION_ID = 'settings-notifications-action-unavailable'
 const NOTIFICATION_ACTION_EXPLANATION =
-  'Unavailable. Harflow web does not open System Settings.'
+  'Unavailable. Harflow web does not open your system settings.'
 
 function BehaviourSection({
   loading,
@@ -221,7 +221,7 @@ function NotificationPermissionRow({
               aria-describedby={NOTIFICATION_ACTION_ID}
               style={{ opacity: 0.45, cursor: 'default' }}
             >
-              Open System Settings
+              Open system settings
             </button>
           </>
         ) : null}

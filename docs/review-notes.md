@@ -876,7 +876,9 @@ grant approvals, answer questions, or touch the task store.
 Approved Settings routes (HarflowDesign `e2bfeba`:
 `v2/docs/decisions/harness-settings.md`, 19 routes, and
 `v2/docs/decisions/menu-bar-and-notifications.md`, the four
-`settings/notifications-*` rows; both approved by the owner 2026-11-23). The
+`settings/notifications-*` states of one row; both approved by the owner
+2026-11-23): 23 routes, 22 new scenarios plus
+`settings/harnesses-runtime-not-ready`, already on web. The
 approvals name no platform, so they cover web. Mock-only; no engine or
 contract change. Drawings: `v2/scripts/states-harness-settings.js`,
 `v2/scripts/states-menu-bar-notifications.js`; CSS from
@@ -904,9 +906,12 @@ contract change. Drawings: `v2/scripts/states-harness-settings.js`,
 
 Deviations:
 
-- Wording that names macOS ("this Mac", "macOS asks…", "System Settings",
-  "Open System Settings") is kept verbatim from the approved drawings. Web
-  has no macOS permission of its own; the row reports the fact the engine
+- Wording reworded for web at the owner's request (2026-12-16): the
+  drawings name macOS, so "No harnesses found on this Mac." reads "No
+  harnesses found on the computer running Harflow.", "macOS asks…" reads
+  "Your system asks…", "in System Settings" reads "in your system settings"
+  and the button "Open System Settings" reads "Open system settings". The
+  rest of the copy is verbatim. The row reports the fact the engine
   would read.
 - `settings/harnesses-runtime-not-ready` is the existing
   `settings-harnesses-over-runtime-gate` scenario: on web a non-ready

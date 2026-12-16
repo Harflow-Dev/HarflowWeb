@@ -233,9 +233,9 @@ export const SETTINGS_HARNESS_STATES_SCENARIOS: readonly ScenarioDefinition[] = 
   ),
   notificationsScenario(
     'settings-notifications-denied',
-    'Notifications · Off in System Settings',
+    'Notifications · Off in system settings',
     { kind: 'denied' },
-    'settings/notifications-denied. Open System Settings stays unavailable.',
+    'settings/notifications-denied. Open system settings stays unavailable.',
   ),
   notificationsScenario(
     'settings-notifications-allowed',

@@ -46,7 +46,7 @@ describe('Settings harness registration states', () => {
   it('empty keeps qualification and says no harness was found', async () => {
     await openScenario('settings-harnesses-empty')
     expect(
-      await screen.findByText('No harnesses found on this Mac.'),
+      await screen.findByText('No harnesses found on the computer running Harflow.'),
     ).toBeTruthy()
     expect(screen.getByText('Install a supported harness, then refresh.')).toBeTruthy()
     expect((await qualification()).textContent).toContain('Claude Code')
@@ -186,7 +186,7 @@ describe('Settings MCP approval states', () => {
 
 describe('Settings notification permission row', () => {
   it.each([
-    ['settings-notifications-not-requested', 'macOS asks the first time Harflow sends a notification.'],
+    ['settings-notifications-not-requested', 'Your system asks the first time Harflow sends a notification.'],
     ['settings-notifications-allowed', 'Notifications are allowed for Harflow.'],
     [
       'settings-notifications-unavailable',
@@ -196,14 +196,14 @@ describe('Settings notification permission row', () => {
     await openScenario(id)
     const behaviour = await screen.findByRole('region', { name: 'Behaviour' })
     await waitFor(() => expect(behaviour.textContent).toContain(hint))
-    expect(within(behaviour).queryByRole('button', { name: 'Open System Settings' })).toBeNull()
+    expect(within(behaviour).queryByRole('button', { name: 'Open system settings' })).toBeNull()
   })
 
-  it('denied offers an unavailable Open System Settings', async () => {
+  it('denied offers an unavailable Open system settings', async () => {
     await openScenario('settings-notifications-denied')
     const behaviour = await screen.findByRole('region', { name: 'Behaviour' })
     const open = await within(behaviour).findByRole('button', {
-      name: 'Open System Settings',
+      name: 'Open system settings',
     })
     expect(open).toBeDisabled()
     expect(behaviour.textContent).toContain(

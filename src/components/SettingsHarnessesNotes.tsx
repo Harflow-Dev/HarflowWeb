@@ -1,8 +1,11 @@
 import type { EngineRefusalFact } from '../model'
 import { SettingsRefusalCode } from './SettingsRefusalCode'
 
-/** Design wording for settings/harnesses-empty (HarflowDesign e2bfeba). */
-export const HARNESSES_EMPTY = 'No harnesses found on this Mac.'
+/**
+ * Design wording for settings/harnesses-empty (HarflowDesign e2bfeba), with
+ * "on this Mac" reworded for web at the owner's request (2026-12-16).
+ */
+export const HARNESSES_EMPTY = 'No harnesses found on the computer running Harflow.'
 export const HARNESSES_EMPTY_HINT = 'Install a supported harness, then refresh.'
 
 /** Design settings/harnesses-empty: the list gives way to a note. */

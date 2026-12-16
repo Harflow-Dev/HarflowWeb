@@ -270,7 +270,7 @@ Settings harness, qualification, MCP approval and notification scenarios
 | `settings-mcp-approvals-capability-missing` | `settings/mcp-approvals-capability-missing` | One sentence; mock only until `mcp-allowlist.v1` |
 | `settings-mcp-approvals-human-only` | `settings/mcp-approvals-human-only` | Refusal with `human_only` |
 | `settings-notifications-not-requested` | `settings/notifications-not-requested` | Permission row in Behaviour |
-| `settings-notifications-denied` | `settings/notifications-denied` | Open System Settings unavailable |
+| `settings-notifications-denied` | `settings/notifications-denied` | Open system settings unavailable |
 | `settings-notifications-allowed` | `settings/notifications-allowed` |  |
 | `settings-notifications-unavailable` | `settings/notifications-unavailable` | Runtime cannot send notifications |
 

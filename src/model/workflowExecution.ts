@@ -167,6 +167,22 @@ export type WorkflowRunLane = {
   readonly statusMeta: string
   readonly composerName: string
   readonly blocks: readonly WorkflowRunLaneBlock[]
+  /** Row that ends a settled lane ("Done · 02:51"). Absent while the lane works. */
+  readonly end?: WorkflowRunLaneEnd
+  /** Messages queued to this lane and not yet delivered. Absent means none. */
+  readonly queuedMessages?: readonly WorkflowRunLaneQueuedMessage[]
+}
+
+/** The row that ends a settled Parallel lane: the status word and the clock. */
+export type WorkflowRunLaneEnd = {
+  readonly kind: 'done' | 'cancelled'
+  readonly clock: string
+}
+
+/** A message queued to a lane. Queued messages can still be cancelled. */
+export type WorkflowRunLaneQueuedMessage = {
+  readonly id: string
+  readonly text: string
 }
 
 /**

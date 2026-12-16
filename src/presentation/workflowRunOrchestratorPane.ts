@@ -1,3 +1,4 @@
+import { RUN_LOCK_COPY } from './workflowRunMessageLocks'
 import type {
   WorkflowOrchestratorConversation,
   WorkflowOrchestratorEpisode,
@@ -13,7 +14,7 @@ import type {
  */
 
 export type OrchestratorPaneLead = {
-  readonly glyph: 'running' | 'attention' | 'paused'
+  readonly glyph: 'running' | 'attention' | 'paused' | 'done' | 'cancelled'
   readonly text: string
   /** Caption under the lead (the dismissed run's Resume reason). */
   readonly caption: string | null
@@ -184,7 +185,27 @@ export function workflowRunOrchestratorPaneView(run: WorkflowRunObservation): Or
     return {
       lead: { glyph: 'running', text: 'Cancelling the run…', caption: null },
       items: earlier,
-      composer: locked('Messages are off — this run is cancelling'),
+      composer: locked(RUN_LOCK_COPY.cancelling),
+      queueHost: false,
+    }
+  }
+  // Design cancelled-orchestrator-locked: the engine refuses steering on a
+  // terminal run, and the run status takes the place of the decision line.
+  if (run.phase === 'cancelled') {
+    return {
+      lead: { glyph: 'cancelled', text: 'The run was cancelled.', caption: null },
+      items: earlier,
+      composer: locked(RUN_LOCK_COPY.cancelled),
+      queueHost: false,
+    }
+  }
+  // Approved lock with the drawn copy; the lead line is Web wording in the
+  // form of the cancelled one (no completed orchestrator drawing).
+  if (run.phase === 'completed') {
+    return {
+      lead: { glyph: 'done', text: 'The run is complete.', caption: null },
+      items: earlier,
+      composer: locked(RUN_LOCK_COPY.complete),
       queueHost: false,
     }
   }

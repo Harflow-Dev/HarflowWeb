@@ -1,4 +1,9 @@
-import type { WorkflowNodeId, WorkflowRunId, WorkflowRunLoad } from '../model'
+import type {
+  MessagingCapabilityLoad,
+  WorkflowNodeId,
+  WorkflowRunId,
+  WorkflowRunLoad,
+} from '../model'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 
 export type WorkflowExecutionScreenState = {
@@ -17,6 +22,11 @@ export type WorkflowExecutionScreenState = {
   readonly noStepSelected: boolean
   /** Presentation choice. The run pane toggle is off ("Show right pane"). */
   readonly runPaneHidden: boolean
+  /**
+   * The engine's messaging capability (engine-wide, not per run). Unsupported
+   * locks the lanes in the unsupported form (Design lanes-unsupported).
+   */
+  readonly messagingCapability: MessagingCapabilityLoad
 }
 
 /** A change to the run pane choices. Omitted fields keep their value. */
@@ -35,5 +45,6 @@ export function initialWorkflowExecutionState(): WorkflowExecutionScreenState {
     viewMode: 'graph',
     noStepSelected: false,
     runPaneHidden: false,
+    messagingCapability: { kind: 'loading' },
   }
 }

@@ -1,4 +1,5 @@
 import type { InlineRun, WorkflowRunOnDemand, WorkflowRunOnDemandCall } from '../model'
+import type { RunComposerLock } from '../presentation/workflowRunMessageLocks'
 import { Icon } from './Icon'
 import {
   RUN_CALL_UNAVAILABLE_ID,
@@ -168,8 +169,18 @@ function InlineRuns({ runs }: { readonly runs: readonly InlineRun[] }) {
   )
 }
 
-/** Blank composer: no Send now (Design blank-task composer). */
-export function NodeComposer({ title }: { readonly title: string }) {
+/**
+ * Blank composer: no Send now (Design blank-task composer). A cancelled run
+ * locks it with the reason (Design `cancelled-node-locked`).
+ */
+export function NodeComposer({
+  title,
+  lock = { kind: 'open' },
+}: {
+  readonly title: string
+  readonly lock?: RunComposerLock
+}) {
+  const reason = lock.kind === 'locked' ? lock.reason : null
   return (
     <div
       style={{
@@ -190,6 +201,7 @@ export function NodeComposer({ title }: { readonly title: string }) {
           event.preventDefault()
         }}
       >
+        {reason !== null ? <Icon name="lock" size="sm" /> : null}
         <label className="hd-sr" htmlFor="workflow-run-node-message">
           Message this node
         </label>
@@ -197,11 +209,11 @@ export function NodeComposer({ title }: { readonly title: string }) {
           id="workflow-run-node-message"
           className="hd-composer__input"
           rows={1}
-          placeholder="Message this node"
+          placeholder={reason ?? 'Message this node'}
           disabled
           aria-disabled="true"
-          aria-describedby={RUN_CALL_UNAVAILABLE_ID}
-          style={{ minHeight: 24 }}
+          aria-describedby={reason !== null ? undefined : RUN_CALL_UNAVAILABLE_ID}
+          style={{ minHeight: reason !== null ? 40 : 24 }}
         />
         <button
           type="submit"
@@ -209,7 +221,7 @@ export function NodeComposer({ title }: { readonly title: string }) {
           aria-label={`Send to ${title}`}
           disabled
           aria-disabled="true"
-          aria-describedby={RUN_CALL_UNAVAILABLE_ID}
+          aria-describedby={reason !== null ? undefined : RUN_CALL_UNAVAILABLE_ID}
           style={{ width: 28, height: 28 }}
         >
           <Icon name="arrow-up" />

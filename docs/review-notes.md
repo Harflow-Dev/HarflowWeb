@@ -869,6 +869,43 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Run message locks (2026-12-15)
+
+Approved run message locks (HarflowDesign `461e10c`,
+`v2/scripts/states-run-questions.js`, decision
+`v2/docs/decisions/run-message-locks.md`, approved 2026-11-20): Parallel
+`lanes-completed`, `lanes-cancelling`, `lanes-unsupported`, Graph
+`cancelled-node-locked`, `cancelled-orchestrator-locked`, each with its
+1000×620 twin.
+
+- A completed run shows the Done badge, a cancelled run the stop glyph and
+  "Cancelled"; neither has Pause or Cancel run. Cancelling, completed and
+  cancelled runs drop the orchestrator footer under the lanes.
+- Lane composers lock with the drawn copy on completed, cancelling and
+  cancelled runs; the on-demand node composer locks on a cancelled run; the
+  orchestrator pane locks on cancelling, cancelled and completed runs. A failed
+  run stays open, as the decision says. A locked composer carries its reason as
+  the placeholder and no mock-unavailable description.
+- The unsupported form (no placeholder, no hint, Send disabled) comes from the
+  existing engine messaging capability (`messaging.v1`), observed by the run
+  session; no new run field or contract. While the capability loads, lanes keep
+  their usual mock composer.
+- Lanes get an end row ("Done · 02:51") and queued messages as observation
+  facts; the queued bubble's Cancel stays unavailable in the mock.
+
+Deviations:
+
+- The sidebar row is not moved to Recent work for a completed run, as with the
+  paused states; the sidebar stays the shared populated fixture.
+- The completed orchestrator pane lead "The run is complete." is Web wording in
+  the form of the drawn cancelled lead; no completed orchestrator drawing.
+- The Parallel lock scenarios start with the run pane hidden to match the
+  drawings; its toggle still shows the pane.
+- The node pane's unsupported form (`workflow-run/messages-unsupported`) is
+  left for node messages and Revise goal (next backlog slice).
+- The graph canvas and orchestrator card are not redrawn for a settled run, as
+  in the drawings.
+
 ## Run pane (2026-12-15)
 
 - Implements the approved run pane states in `states-run-questions.js`

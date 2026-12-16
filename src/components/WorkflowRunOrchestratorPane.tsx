@@ -83,7 +83,14 @@ export function WorkflowRunOrchestratorPane({ view, onClose, onOpenNeedsYou }: P
   )
 }
 
-function Glyph({ kind }: { readonly kind: 'running' | 'attention' | 'paused' | 'done' }) {
+function Glyph({ kind }: { readonly kind: OrchestratorPaneLead['glyph'] }) {
+  if (kind === 'cancelled') {
+    return (
+      <span className="hd-glyph hd-glyph--cancelled" aria-label="Cancelled">
+        <Icon name="stop" size="sm" />
+      </span>
+    )
+  }
   if (kind === 'running') {
     return <span className="hd-glyph hd-glyph--running is-animated" aria-label="Running" />
   }

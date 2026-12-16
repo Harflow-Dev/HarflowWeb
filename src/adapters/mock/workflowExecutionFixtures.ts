@@ -10,6 +10,7 @@ import {
   type WorkflowRunOnDemandCall,
 } from '../../model'
 import { inspectorApprovalRunForScenario } from './inspectorApprovalFixtures'
+import { runMessageLockRunForScenario } from './runMessageLockFixtures'
 import {
   nightlyOrchestratorConversation,
   orchestratorConversationRunForScenario,
@@ -199,15 +200,11 @@ export function workflowExecutionLoadForScenario(
     })
     return { kind: 'ready', run: { ...load.run, onDemand } }
   }
-  const steering = orchestratorConversationRunForScenario(load.run, scenarioId)
-  if (steering !== null) {
-    return { kind: 'ready', run: steering }
-  }
-  const inspector = inspectorApprovalRunForScenario(load.run, scenarioId)
-  if (inspector !== null) {
-    return { kind: 'ready', run: inspector }
-  }
-  return load
+  const overlay =
+    runMessageLockRunForScenario(load.run, scenarioId) ??
+    orchestratorConversationRunForScenario(load.run, scenarioId) ??
+    inspectorApprovalRunForScenario(load.run, scenarioId)
+  return overlay === null ? load : { kind: 'ready', run: overlay }
 }
 
 function securityReviewerOnDemand(): WorkflowRunOnDemand {

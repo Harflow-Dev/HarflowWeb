@@ -16,6 +16,7 @@ import { SIDEBAR_HISTORY_SCENARIOS } from './scenarioCatalogSidebarHistory'
 import { DESIGN_APPROVED_SCENARIOS } from './scenarioCatalogDesignApproved'
 import { ORCHESTRATOR_ATTENTION_SCENARIOS } from './scenarioCatalogOrchestratorAttention'
 import { RUN_PANE_SCENARIOS } from './scenarioCatalogRunPane'
+import { RUN_MESSAGE_LOCK_SCENARIOS } from './scenarioCatalogRunMessageLocks'
 import { ORCHESTRATOR_CONVERSATION_SCENARIOS } from './scenarioCatalogOrchestratorConversation'
 import { INSPECTOR_APPROVAL_SCENARIOS } from './scenarioCatalogInspectorApprovals'
 import { NEEDS_YOU_APPROVAL_SCENARIOS } from './scenarioCatalogNeedsYouApprovals'
@@ -52,6 +53,7 @@ export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
   ...NEEDS_YOU_APPROVAL_SCENARIOS,
   ...DESIGN_APPROVED_SCENARIOS,
   ...RUN_PANE_SCENARIOS,
+  ...RUN_MESSAGE_LOCK_SCENARIOS,
   ...ORCHESTRATOR_ATTENTION_SCENARIOS,
   ...ORCHESTRATOR_CONVERSATION_SCENARIOS,
   ...INSPECTOR_APPROVAL_SCENARIOS,

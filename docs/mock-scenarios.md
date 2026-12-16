@@ -309,6 +309,18 @@ disabled.
 | `workflow-run-graph-no-selection` | `workflow-run/graph-no-selection` | Seed `workflowRunNoStepSelected`; run pane in place of the step pane |
 | `workflow-run-graph-no-selection-minimum` | `workflow-run/graph-no-selection-minimum` | Same at 1000×620; pane narrows to no less than 220 |
 
+Run message lock scenarios (`scenarioCatalogRunMessageLocks.ts`, Design
+`461e10c`, decision `run-message-locks`) open the Nightly run with the overlays
+in `runMessageLockFixtures.ts`. Each has a `-minimum` twin at 1000×620.
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-run-lanes-completed` | `workflow-run/lanes-completed` | Phase completed; npm and PR lanes end Done; lanes locked "this run is complete"; run pane hidden |
+| `workflow-run-lanes-cancelling` | `workflow-run/lanes-cancelling` | Phase cancelling; queued message on the npm lane; lanes locked "this run is cancelling" |
+| `workflow-run-cancelled-node-locked` | `workflow-run/cancelled-node-locked` | Phase cancelled; Graph with Security reviewer open; node composer locked |
+| `workflow-run-cancelled-orchestrator-locked` | `workflow-run/cancelled-orchestrator-locked` | Phase cancelled; orchestrator pane "The run was cancelled."; composer locked |
+| `workflow-run-lanes-unsupported` | `workflow-run/lanes-unsupported` | `messagingCapability: false`; lane composers empty and disabled |
+
 Sidebar Recent work history scenarios (`sidebar-history-*`, Design `70d94ef`) live in
 `src/adapters/mock/scenarioCatalogSidebarHistory.ts`.
 M05 G-ADAPTIVE pane layout and top-bar content scenarios live in

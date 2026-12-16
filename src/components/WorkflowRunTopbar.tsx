@@ -1,5 +1,5 @@
 import type { WorkflowRunObservation } from '../model'
-import { workflowRunTopbarView } from '../presentation/workflowRunTopbar'
+import { workflowRunTopbarView, type WorkflowRunTopbarView } from '../presentation/workflowRunTopbar'
 import type { WorkflowRunViewMode } from '../presentation'
 import { Icon } from './Icon'
 import { TopbarConnection } from './TopbarConnection'
@@ -61,7 +61,23 @@ export function WorkflowRunTopbar({
   )
 }
 
-function Badge({ badge, label }: { readonly badge: 'attention' | 'cancelling' | 'paused'; readonly label: string }) {
+function Badge({ badge, label }: { readonly badge: WorkflowRunTopbarView['badge']; readonly label: string }) {
+  if (badge === 'done') {
+    return (
+      <span className="hd-badge hd-badge--done">
+        <Icon name="check" />
+        {label}
+      </span>
+    )
+  }
+  if (badge === 'cancelled') {
+    return (
+      <span className="hd-badge">
+        <Icon name="stop" />
+        {label}
+      </span>
+    )
+  }
   if (badge === 'cancelling') {
     return (
       <span className="hd-badge hd-badge--running">

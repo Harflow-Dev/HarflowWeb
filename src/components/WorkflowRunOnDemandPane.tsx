@@ -4,6 +4,7 @@ import type {
   WorkflowRunOnDemandCall,
 } from '../model'
 import { partitionQueuedMessages, queuedMessageView } from '../presentation'
+import type { RunComposerLock } from '../presentation/workflowRunMessageLocks'
 import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { Icon } from './Icon'
 import { InspectorApprovalCards } from './InspectorApprovalCards'
@@ -19,10 +20,12 @@ import { highlightedCall } from './workflowRunOnDemandSelect'
 type Props = {
   readonly detail: WorkflowRunOnDemand
   readonly onClose: () => void
+  /** The node composer's lock for this run (Design run-message-locks). */
+  readonly composerLock?: RunComposerLock
 }
 
 /** Read-only on-demand call inspector. Open task and the composer stay disabled. */
-export function WorkflowRunOnDemandPane({ detail, onClose }: Props) {
+export function WorkflowRunOnDemandPane({ detail, onClose, composerLock = { kind: 'open' } }: Props) {
   const call = highlightedCall(detail)
   const approvals = detail.inspectorApprovals ?? []
   const withInlineApprovals = approvals.length > 0
@@ -75,7 +78,7 @@ export function WorkflowRunOnDemandPane({ detail, onClose }: Props) {
           {queued ? <InspectorQueuedReply id={queued.id} text={queued.text} /> : null}
         </div>
       </ComposerEdgeViewport>
-      <NodeComposer title={detail.title} />
+      <NodeComposer title={detail.title} lock={composerLock} />
     </aside>
   )
 }

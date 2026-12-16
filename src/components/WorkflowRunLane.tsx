@@ -1,7 +1,12 @@
 import type { InlineRun } from '../model'
 import type { WorkflowRunLane, WorkflowRunLaneBlock } from '../presentation'
+import { partitionQueuedMessages, queuedMessageView } from '../presentation'
+import type { RunComposerLock } from '../presentation/workflowRunMessageLocks'
 import { ComposerEdgeViewport } from './ComposerEdgeViewport'
 import { Icon, type IconName } from './Icon'
+import { LaneEndRow } from './ParallelGroupLaneParts'
+import { QueuedMessageBubbles } from './QueuedMessageBubbles'
+import { WorkflowRunLaneComposer } from './WorkflowRunLaneComposer'
 import {
   RUN_LANE_UNAVAILABLE_ID,
   RUN_TOOL_UNAVAILABLE_ID,
@@ -17,9 +22,14 @@ type Props = {
   readonly toolExplanation?: string
   /** When false, the working glyph stays still. Defaults to animated. */
   readonly animateWorking?: boolean
+  /** The composer's lock for this run (Design run-message-locks). Defaults to open. */
+  readonly composerLock?: RunComposerLock
 }
 
-/** One read-only Parallel lane. Composers and lane actions stay disabled. */
+/**
+ * One read-only Parallel lane. Composers and lane actions stay disabled; a
+ * settled or cancelling run locks the composer with the reason.
+ */
 export function WorkflowRunLane({
   lane,
   laneUnavailableId = RUN_LANE_UNAVAILABLE_ID,
@@ -27,9 +37,9 @@ export function WorkflowRunLane({
   toolUnavailableId = RUN_TOOL_UNAVAILABLE_ID,
   toolExplanation = WORKFLOW_RUN_TOOL_EXPLANATION,
   animateWorking = true,
+  composerLock = { kind: 'open' },
 }: Props) {
-  const messageLabel = `Message ${lane.composerName}`
-  const sendLabel = `Send to ${lane.composerName}`
+  const queued = laneQueueTail(lane)
   return (
     <section className="hd-lane" aria-label={lane.title}>
       <div className="hd-lane__head">
@@ -63,48 +73,30 @@ export function WorkflowRunLane({
             animateWorking={animateWorking}
           />
         ))}
+        {queued ? <QueuedMessageBubbles tail={queued} /> : null}
+        {lane.end ? <LaneEndRow end={{ ...lane.end, extra: null }} /> : null}
       </ComposerEdgeViewport>
       {lane.status === 'pending' ? null : (
-        <div className="hd-lane__foot">
-          <form
-            className="hd-composer"
-            aria-label={messageLabel}
-            style={{
-              padding: 'var(--space-2) var(--space-2) var(--space-2) var(--space-3)',
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <label className="hd-sr" htmlFor={`msg-${lane.id}`}>
-              {messageLabel}
-            </label>
-            <textarea
-              id={`msg-${lane.id}`}
-              className="hd-composer__input"
-              rows={1}
-              placeholder={messageLabel}
-              style={{ minHeight: 24 }}
-              disabled
-              aria-disabled="true"
-              aria-describedby={laneUnavailableId}
-            />
-            <button
-              type="submit"
-              className="hd-composer__send"
-              aria-label={sendLabel}
-              disabled
-              aria-disabled="true"
-              aria-describedby={laneUnavailableId}
-              style={{ width: 28, height: 28 }}
-            >
-              <Icon name="arrow-up" />
-            </button>
-          </form>
-        </div>
+        <WorkflowRunLaneComposer
+          laneId={lane.id}
+          composerName={lane.composerName}
+          lock={composerLock}
+          unavailableId={laneUnavailableId}
+        />
       )}
     </section>
   )
+}
+
+/** Queued messages below the lane's activity; Cancel stays unavailable in the mock. */
+function laneQueueTail(lane: WorkflowRunLane) {
+  const list = lane.queuedMessages ?? []
+  if (list.length === 0) return null
+  const messages = list.map((message) =>
+    queuedMessageView({ id: message.id, text: message.text, kind: 'queued' }),
+  )
+  const parts = partitionQueuedMessages(messages)
+  return { messages, settled: parts.settled, pinned: parts.pinned, outcome: null }
 }
 
 function LaneGlyph({ status }: { readonly status: WorkflowRunLane['status'] }) {

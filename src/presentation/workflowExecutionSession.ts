@@ -1,10 +1,14 @@
-import type { LoadWorkflowExecutionUseCase } from '../application'
+import type {
+  LoadMessagingCapabilityUseCase,
+  LoadWorkflowExecutionUseCase,
+} from '../application'
 import type {
   WorkflowNodeId,
   WorkflowRunId,
   WorkflowRunLoad,
 } from '../model'
 import { SuspendableObservation } from './suspendableObservation'
+import { MessagingCapabilityWatch } from './taskMessagingCapabilityWatch'
 import {
   effectiveWorkflowRunViewMode,
   workflowRunHasParallel,
@@ -27,9 +31,22 @@ export class WorkflowExecutionSession {
   private readonly watch = new SuspendableObservation()
   private readonly listeners = new Set<WorkflowExecutionListener>()
   private readonly loadRun: LoadWorkflowExecutionUseCase
+  private readonly capability: MessagingCapabilityWatch | null
 
-  constructor(loadRun: LoadWorkflowExecutionUseCase) {
+  /**
+   * Without a capability source the capability stays loading, which never
+   * locks a composer.
+   */
+  constructor(
+    loadRun: LoadWorkflowExecutionUseCase,
+    loadMessagingCapability: LoadMessagingCapabilityUseCase | null = null,
+  ) {
     this.loadRun = loadRun
+    this.capability = loadMessagingCapability
+      ? new MessagingCapabilityWatch(loadMessagingCapability, (load) =>
+          this.publish({ ...this.state, messagingCapability: load }),
+        )
+      : null
   }
 
   subscribe(listener: WorkflowExecutionListener): () => void {
@@ -46,6 +63,7 @@ export class WorkflowExecutionSession {
 
   start(): void {
     this.watch.reopen()
+    this.capability?.start()
     const id = this.state.runId
     if (id === null) return
     this.begin(id)
@@ -54,6 +72,7 @@ export class WorkflowExecutionSession {
   /** Gate leave: cancel run reads; keep run identity for resume. */
   suspend(): void {
     if (!this.watch.suspend()) return
+    this.capability?.stop()
     if (this.state.runId !== null) {
       this.publish({ ...this.state, load: { kind: 'loading' } })
     }
@@ -73,30 +92,37 @@ export class WorkflowExecutionSession {
       return
     }
     this.watch.resume()
+    this.capability?.start()
     const id = this.state.runId
     if (id === null) return
     this.begin(id)
   }
 
   dispose(): void {
+    this.capability?.stop()
     this.watch.dispose()
   }
 
   open(id: WorkflowRunId): void {
     // Record selection while suspended; resume() opens the read.
     if (this.watch.isSuspended) {
-      this.publish({ ...initialWorkflowExecutionState(), runId: id })
+      this.publish({ ...this.fresh(), runId: id })
       return
     }
     const gen = this.watch.begin()
-    this.publish({ ...initialWorkflowExecutionState(), runId: id })
+    this.publish({ ...this.fresh(), runId: id })
     if (!this.watch.accepts(gen)) return
     this.watchRun(id, gen)
   }
 
   close(): void {
     this.watch.begin()
-    this.publish(initialWorkflowExecutionState())
+    this.publish(this.fresh())
+  }
+
+  /** The initial run state, keeping the engine-wide messaging capability. */
+  private fresh(): WorkflowExecutionScreenState {
+    return { ...initialWorkflowExecutionState(), messagingCapability: this.state.messagingCapability }
   }
 
   /** Remember a node choice. Does not write the observation's selected node. */
@@ -181,6 +207,7 @@ export class WorkflowExecutionSession {
       viewMode: effectiveWorkflowRunViewMode(this.state.viewMode, load),
       noStepSelected: this.state.noStepSelected && hasOverview(load),
       runPaneHidden: this.state.runPaneHidden && hasOverview(load),
+      messagingCapability: this.state.messagingCapability,
     })
   }
 

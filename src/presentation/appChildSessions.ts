@@ -128,7 +128,10 @@ export function createAppChildSessions(deps: AppSessionDeps): AppChildSessions {
       deps.refreshWorkflowAttentionCheckpoint,
     ),
     workflowEditor: new WorkflowEditorSession(deps.loadWorkflowEditor),
-    workflowExecution: new WorkflowExecutionSession(deps.loadWorkflowExecution),
+    workflowExecution: new WorkflowExecutionSession(
+      deps.loadWorkflowExecution,
+      deps.loadMessagingCapability,
+    ),
     parallelGroup: new ParallelGroupSession(deps.loadParallelGroup),
     pendingLaunches: new PendingLaunchesSession(
       deps.loadPendingLaunchCapability,

@@ -44,6 +44,7 @@ export function WorkflowRunMain({
       noStepSelected={state.noStepSelected}
       runPaneHidden={state.runPaneHidden}
       onRunPane={onRunPane}
+      messagingCapability={state.messagingCapability}
     />
   )
 }

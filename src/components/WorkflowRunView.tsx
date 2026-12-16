@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { WorkflowNodeId, WorkflowRunLoad } from '../model'
+import type { MessagingCapabilityLoad, WorkflowNodeId, WorkflowRunLoad } from '../model'
 import {
   resolveWorkflowRunSelection,
   type WorkflowRunViewMode,
@@ -7,6 +7,11 @@ import {
 import type { WorkflowRunPaneChange } from '../presentation/workflowExecutionState'
 import { workflowRunOrchestratorPaneView } from '../presentation/workflowRunOrchestratorPane'
 import { workflowRunPaneLayout } from '../presentation/workflowRunPane'
+import {
+  laneComposerLock,
+  nodeComposerLock,
+  workflowRunShowsOrchestratorFooter,
+} from '../presentation/workflowRunMessageLocks'
 import {
   WorkflowRunLoadingPage,
   WorkflowRunParallelLoadingPage,
@@ -36,7 +41,11 @@ type Props = {
   /** The run pane toggle is off. */
   readonly runPaneHidden?: boolean
   readonly onRunPane?: (change: WorkflowRunPaneChange) => void
+  /** The engine's messaging capability. Unsupported locks the lanes (Design lanes-unsupported). */
+  readonly messagingCapability?: MessagingCapabilityLoad
 }
+
+const UNOBSERVED_MESSAGING: MessagingCapabilityLoad = { kind: 'loading' }
 
 /** Approved workflow-run graph or Parallel lanes. Mutations stay disabled. */
 export function WorkflowRunView({
@@ -52,6 +61,7 @@ export function WorkflowRunView({
   noStepSelected = false,
   runPaneHidden = false,
   onRunPane,
+  messagingCapability = UNOBSERVED_MESSAGING,
 }: Props) {
   const reviewerButton = useRef<HTMLButtonElement>(null)
   const orchestratorButton = useRef<HTMLButtonElement>(null)
@@ -112,7 +122,12 @@ export function WorkflowRunView({
         {...(onViewMode ? { onViewMode } : {})}
       />
       {parallelShown && run.parallel ? (
-        <WorkflowRunParallelView parallel={run.parallel} pane={runPane} />
+        <WorkflowRunParallelView
+          parallel={run.parallel}
+          pane={runPane}
+          composerLock={laneComposerLock(run, messagingCapability)}
+          showFooter={workflowRunShowsOrchestratorFooter(run)}
+        />
       ) : (
         <>
           <Standalone
@@ -137,7 +152,11 @@ export function WorkflowRunView({
                 {...(onOpenNeedsYou ? { onOpenNeedsYou } : {})}
               />
             ) : display.onDemand ? (
-              <WorkflowRunOnDemandPane detail={display.onDemand} onClose={closeInspector} />
+              <WorkflowRunOnDemandPane
+                detail={display.onDemand}
+                onClose={closeInspector}
+                composerLock={nodeComposerLock(run)}
+              />
             ) : layout.slot === 'run' ? (
               runPane
             ) : layout.slot === 'step' ? (

@@ -53,5 +53,7 @@ export type WorkflowOrchestratorConversation = {
 /**
  * Run lifecycle beyond the default needs-you run. `paused` is a parked run
  * (for example after a dismissed conversation); `cancelling` refuses steering.
+ * `completed` and `cancelled` are settled runs (engine statuses), whose
+ * composers lock (Design run-message-locks, approved 2026-11-20).
  */
-export type WorkflowRunPhase = 'cancelling' | 'paused'
+export type WorkflowRunPhase = 'cancelling' | 'paused' | 'completed' | 'cancelled'

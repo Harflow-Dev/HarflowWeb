@@ -3,6 +3,7 @@ import type {
   TaskChangesEntryRef,
   TaskChangesTextObservation,
   TaskId,
+  WorkflowBuilderSession,
 } from '../../model'
 
 /**
@@ -210,8 +211,10 @@ export type NewTaskScenarioSeed = {
   readonly openWorkflowEditorNodeId?: string
   /**
    * Unsaved draft applied after the editor is ready, in this order: field
-   * edits, name, name focus, a seeded save failure (an earlier attempt's
-   * outcome; web has no save operation), the missing workflows menu, a dialog.
+   * edits, name, name focus, seeded save and delete failures (earlier
+   * attempts' outcomes; web has no save or delete operation), the Edit with
+   * agent request text, a seeded builder run (web has no builder operation),
+   * the missing workflows menu, the More actions menu, a dialog.
    */
   readonly workflowEditorDraft?: {
     readonly edits?: readonly {
@@ -222,8 +225,12 @@ export type NewTaskScenarioSeed = {
     readonly name?: string
     readonly focusName?: boolean
     readonly saveFailure?: string
+    readonly deleteFailure?: string
+    readonly agentRequest?: string
+    readonly builder?: WorkflowBuilderSession
     readonly missingMenuOpen?: boolean
-    readonly dialog?: 'discard' | 'replace-missing'
+    readonly moreMenuOpen?: boolean
+    readonly dialog?: 'discard' | 'replace-missing' | 'delete' | 'agent-request'
   }
   readonly openWorkflowExecutionId?: string
   /** Select a graph / on-demand node after the run observation is ready. */

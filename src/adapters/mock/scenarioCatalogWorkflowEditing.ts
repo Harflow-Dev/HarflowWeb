@@ -7,8 +7,10 @@
  */
 import { accepted, base, readyContext } from './scenarioBase'
 import type { NewTaskScenarioSeed } from './scenarioSeed'
+import type { WorkflowBuilderSession } from '../../model'
 import type { ScenarioDefinition } from './scenarios'
 import type { WorkflowEditingScenarioId } from './scenarioIdsWorkflowEditing'
+import { WORKFLOW_BUILDER_REQUEST, workflowBuilderSession } from './workflowBuilderFixtures'
 
 type Draft = NonNullable<NewTaskScenarioSeed['workflowEditorDraft']>
 
@@ -19,6 +21,7 @@ const DIRTY: Draft = {
 const LONG_NAME =
   'Release checklist for desktop applications and their independently versioned engines'
 export const WORKFLOW_SAVE_FAILED_MESSAGE = 'The workflow catalog is busy. Try again in a moment.'
+export const WORKFLOW_DELETE_FAILED_MESSAGE = 'The workflow catalog is busy. Try again in a moment.'
 
 function editing(
   id: WorkflowEditingScenarioId,
@@ -26,6 +29,7 @@ function editing(
   description: string,
   draft: Draft | null,
   minimum = false,
+  nodeId?: string,
 ): ScenarioDefinition {
   return base({
     id,
@@ -38,6 +42,7 @@ function editing(
       ...(minimum ? { frame: 'minimum' as const } : {}),
       openRoute: 'workflows',
       openWorkflowEditorId: 'wf-release-checklist',
+      ...(nodeId ? { openWorkflowEditorNodeId: nodeId } : {}),
       ...(draft ? { workflowEditorDraft: draft } : {}),
     },
   })
@@ -82,4 +87,36 @@ export const WORKFLOW_EDITING_SCENARIOS: readonly ScenarioDefinition[] = [
   editing('workflow-editor-load-failed', 'load failed', 'Design workflow-editor/load-failed. The workflow file could not be read; Retry reads again.', null),
   editing('workflow-editor-discard-confirm', 'discard confirmation', 'Design workflow-editor/discard-confirm. Discard returns the draft to its last saved revision.', { ...DIRTY, dialog: 'discard' }),
   ...nameEntryScenarios(),
+  ...agentScenarios(),
+  ...moreActionsScenarios(),
 ]
+
+/** Part 2: Edit with agent. The builder run is seeded; web has no builder operation. */
+function agentScenarios(): ScenarioDefinition[] {
+  const run = (
+    id: WorkflowEditingScenarioId,
+    label: string,
+    description: string,
+    builder: WorkflowBuilderSession,
+  ) => editing(id, label, description, { builder })
+  return [
+    run('workflow-editor-edit-with-agent', 'edit with agent', 'Design workflow-editor/edit-with-agent. The proposal on the canvas with the builder activity; Apply is unavailable on web.', workflowBuilderSession('proposal')),
+    editing('workflow-editor-agent-request', 'edit with agent request', 'Design workflow-editor/agent-request. The request sheet, filled in; Propose changes is unavailable on web.', { ...DIRTY, agentRequest: WORKFLOW_BUILDER_REQUEST, dialog: 'agent-request' }),
+    run('workflow-editor-agent-starting', 'builder starting', 'Design workflow-editor/agent-starting. The builder has produced nothing yet; the composer is locked.', workflowBuilderSession('starting')),
+    run('workflow-editor-agent-working', 'builder working', 'Design workflow-editor/agent-working. Pause and Cancel run show; the transcript fills in.', workflowBuilderSession('working')),
+    run('workflow-editor-agent-failed', 'builder failed', 'Design workflow-editor/agent-failed. The builder stopped with an error; Apply is gone.', workflowBuilderSession('failed')),
+    run('workflow-editor-agent-cancelled', 'builder cancelled', 'Design workflow-editor/agent-cancelled. The builder run was cancelled; the composer is locked.', workflowBuilderSession('cancelled')),
+    run('workflow-editor-agent-canvas-changed', 'canvas changed', 'Design workflow-editor/agent-canvas-changed. The canvas changed after the request; Apply is off.', workflowBuilderSession('proposal', true)),
+  ]
+}
+
+/** Part 2: More actions and Delete. The delete failure is seeded; web has no delete operation. */
+function moreActionsScenarios(): ScenarioDefinition[] {
+  return [
+    editing('workflow-editor-more-actions', 'more actions', 'Design workflow-editor/more-actions. The More actions menu of a saved workflow.', { ...DIRTY, moreMenuOpen: true }),
+    editing('workflow-editor-more-actions-unsaved', 'more actions, never saved', 'Design workflow-editor/more-actions-unsaved. Delete… is unavailable for a workflow that was never saved.', { moreMenuOpen: true }),
+    editing('workflow-editor-delete-confirm', 'delete confirmation', 'Design workflow-editor/delete-confirm. The confirmation warns that the draft’s edits are lost; Delete is unavailable on web.', { ...DIRTY, dialog: 'delete' }),
+    editing('workflow-editor-delete-confirm-saved', 'delete confirmation, saved', 'Design workflow-editor/delete-confirm-saved. No unsaved changes, so that line is absent.', { dialog: 'delete' }, false, 'release-orchestrator'),
+    editing('workflow-editor-delete-failed', 'delete failed', 'Design workflow-editor/delete-failed. A refused delete (seeded outcome); the workflow stays open.', { ...DIRTY, deleteFailure: WORKFLOW_DELETE_FAILED_MESSAGE }),
+  ]
+}

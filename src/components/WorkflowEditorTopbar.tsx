@@ -4,6 +4,7 @@ import { Icon } from './Icon'
 import { TopbarConnection } from './TopbarConnection'
 import { TopbarMeta } from './TopbarMeta'
 import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
+import { WorkflowEditorMoreMenu, type WorkflowEditorMoreMenuProps } from './WorkflowEditorMoreMenu'
 
 export type WorkflowEditorTopbarProps = {
   /** Null while the definition could not be loaded (load failed). */
@@ -17,10 +18,14 @@ export type WorkflowEditorTopbarProps = {
   readonly onClose: () => void
   readonly onName: (value: string) => void
   readonly onDiscard: (() => void) | null
+  /** Opens the Edit with agent request sheet; null while nothing is loaded. */
+  readonly onAgent: (() => void) | null
+  /** More actions menu; null while nothing is loaded. */
+  readonly more: WorkflowEditorMoreMenuProps | null
 }
 
 export function WorkflowEditorTopbar(props: WorkflowEditorTopbarProps) {
-  const { definition, dirty, saveLabel, onClose, onDiscard } = props
+  const { definition, dirty, saveLabel, onClose, onDiscard, onAgent, more } = props
   const loaded = definition !== null
   return (
     <div className="hd-topbar">
@@ -31,8 +36,19 @@ export function WorkflowEditorTopbar(props: WorkflowEditorTopbarProps) {
       <Title {...props} />
       {definition ? <TopbarMeta>{metaText(definition, dirty)}</TopbarMeta> : null}
       <span className="hd-topbar__spacer" />
-      <Locked label="Edit with agent" className="hd-btn hd-btn--ghost hd-btn--sm" icon="sparkle" />
-      <Locked label="More actions" className="hd-btn hd-btn--icon hd-btn--sm" icon="more" iconOnly />
+      {loaded && onAgent ? (
+        <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-haspopup="dialog" onClick={onAgent}>
+          <Icon name="sparkle" size="sm" />
+          Edit with agent
+        </button>
+      ) : (
+        <Locked label="Edit with agent" className="hd-btn hd-btn--ghost hd-btn--sm" icon="sparkle" />
+      )}
+      {loaded && more ? (
+        <WorkflowEditorMoreMenu {...more} />
+      ) : (
+        <Locked label="More actions" className="hd-btn hd-btn--icon hd-btn--sm" icon="more" iconOnly />
+      )}
       {loaded && onDiscard ? (
         <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-haspopup="dialog" onClick={onDiscard}>
           Discard

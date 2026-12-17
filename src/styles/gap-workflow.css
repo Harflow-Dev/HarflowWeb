@@ -37,3 +37,10 @@
 /* Workflow name before first save (approved 2026-11-17). The title slot keeps native input scrolling. */
 .hd-input.hd-workflow-name{flex:0 1 260px;width:260px;min-width:96px;max-width:260px;font:inherit;font-weight:600;color:var(--text);text-overflow:clip}
 .hd-input.hd-workflow-name::placeholder{color:var(--text-tertiary);font-weight:600}
+/* Edit with agent (approved 2026-11-15; screens-workflow-editor.js edit-with-agent). */
+.hw-proposal-added{position:absolute;top:-11px;left:10px;height:18px;padding:0 6px;font-size:11px}
+.hw-proposal-notes{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;white-space:nowrap;pointer-events:none}
+.hw-builder-composer{padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);flex-direction:row;align-items:center}
+.hw-builder-composer .hd-composer__input{min-height:24px}
+.hw-builder-composer .hd-composer__send{width:28px;height:28px}
+.hw-builder-pane{width:460px}

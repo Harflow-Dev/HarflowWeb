@@ -1,8 +1,8 @@
 import { WorkflowEditorDialog } from '../components'
-import type { AppPresenter, AppScreenState } from '../presentation'
+import { workflowDraftDirty, type AppPresenter, type AppScreenState } from '../presentation'
 import { workflowEditorDialogView } from './appFeatureDialogs'
 
-/** Discard and Replace all confirmations over the workflow editor; never under a gate. */
+/** Discard, Replace all, Delete and Edit with agent sheets over the workflow editor; never under a gate. */
 export function WorkflowEditorDialogHost({
   state,
   presenter,
@@ -18,8 +18,11 @@ export function WorkflowEditorDialogHost({
     <WorkflowEditorDialog
       dialog={view.dialog}
       definition={view.definition}
+      dirty={workflowDraftDirty(view.definition, view.draft)}
+      agentRequest={view.draft.agentRequest}
       onCancel={() => presenter.editWorkflow({ kind: 'dialog', dialog: null })}
       onDiscard={() => presenter.editWorkflow({ kind: 'discard' })}
+      onAgentRequest={(value) => presenter.editWorkflow({ kind: 'agent-request', value })}
     />
   )
 }

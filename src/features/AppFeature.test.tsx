@@ -2380,7 +2380,7 @@ describe('AppFeature navigation', () => {
 
     const save = screen.getByRole('button', { name: 'Save' })
     expect(save).toBeDisabled()
-    expect(save).toHaveAccessibleDescription(/does not change choices, add or connect nodes, save, delete, or run/)
+    expect(save).toHaveAccessibleDescription(/does not change choices, add or connect nodes, save, delete, generate, or run/)
     await user.click(save)
     await user.click(screen.getByRole('button', { name: /^Run$/ }))
     await user.click(screen.getByRole('button', { name: 'Edit with agent' }))

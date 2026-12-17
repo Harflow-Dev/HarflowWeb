@@ -302,6 +302,27 @@ Release checklist; validator answers and saved-version facts are mock facts:
 | `workflow-editor-name-entry-long` | `workflow-editor/name-entry-long` | New unsaved workflow; Save off |
 | `workflow-editor-name-entry-long-minimum` | `workflow-editor/name-entry-long-minimum` | Same at 1000×620 |
 
+Workflow editing part 2, More actions, delete and Edit with agent (Design
+`e2bfeba`, gap states approved 2026-11-15; `workflow-editor/edit-with-agent`
+approved in the screen registry), live in the same catalog. Builder runs and
+the delete failure are seeded outcomes; nothing on web deletes a workflow or
+starts the builder:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-editor-edit-with-agent` | `workflow-editor/edit-with-agent` | Proposal on the canvas; Apply proposal unavailable |
+| `workflow-editor-agent-request` | `workflow-editor/agent-request` | Request sheet filled in; Propose changes unavailable |
+| `workflow-editor-agent-starting` | `workflow-editor/agent-starting` | Composer locked; current workflow on the canvas |
+| `workflow-editor-agent-working` | `workflow-editor/agent-working` | Pause and Cancel run unavailable |
+| `workflow-editor-agent-failed` | `workflow-editor/agent-failed` | Seeded failure reason; no Apply |
+| `workflow-editor-agent-cancelled` | `workflow-editor/agent-cancelled` | Composer locked; no Apply |
+| `workflow-editor-agent-canvas-changed` | `workflow-editor/agent-canvas-changed` | Warning that the canvas changed after the request |
+| `workflow-editor-more-actions` | `workflow-editor/more-actions` | Generate with agent unavailable; Delete… opens the confirmation |
+| `workflow-editor-more-actions-unsaved` | `workflow-editor/more-actions-unsaved` | Never-saved workflow; Delete… unavailable |
+| `workflow-editor-delete-confirm` | `workflow-editor/delete-confirm` | Unsaved changes line; Delete unavailable |
+| `workflow-editor-delete-confirm-saved` | `workflow-editor/delete-confirm-saved` | No unsaved changes line |
+| `workflow-editor-delete-failed` | `workflow-editor/delete-failed` | Seeded refused delete; the workflow stays open |
+
 Task contract-closure scenarios (Design `e2bfeba`, approved 2026-11-29) live in
 `src/adapters/mock/scenarioCatalogTaskClosure.ts` and
 `src/adapters/mock/scenarioCatalogTaskArtifacts.ts`:

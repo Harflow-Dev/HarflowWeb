@@ -42,7 +42,7 @@ export function workflowEditorLoadForScenario(
   if (state.startsWith('missing-child')) {
     return { kind: 'ready', definition: withMissingChildren(load.definition) }
   }
-  if (state.startsWith('name-')) {
+  if (state.startsWith('name-') || state === 'more-actions-unsaved') {
     return { kind: 'ready', definition: { ...load.definition, title: '', neverSaved: true } }
   }
   return load

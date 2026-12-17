@@ -11,6 +11,8 @@ import {
   workflowEditorLoadForScenario,
 } from './workflowEditingFixtures'
 import { EDITOR_NIGHTLY_ID, EDITOR_RELEASE_ID, workflowEditorLoadFor } from './workflowEditorFixtures'
+import { releaseProposal, workflowBuilderSession } from './workflowBuilderFixtures'
+import { workflowScene } from '../../presentation'
 
 const EDITS = { [workflowDraftKey(asWorkflowNodeId('release-orchestrator'), 'release-orchestrator-turns')]: '40' }
 const request = { workflowId: EDITOR_RELEASE_ID, draft: { name: null, edits: EDITS } }
@@ -73,5 +75,28 @@ describe('workflow editing fixtures', () => {
     expect(await answer('workflow-editor-node-selected')).toEqual({ kind: 'valid' })
     expect(await answer('workflow-editor-checking')).toBe('pending')
     expect(await answer('workflow-editor-node-selected', 'New name')).toBe('pending')
+  })
+})
+
+describe('workflow builder fixtures', () => {
+  it('proposes Security review after Review with every connection routed', () => {
+    const proposal = releaseProposal()
+    const added = proposal.definition.nodes.find((entry) => entry.id === proposal.addedNodeIds[0])
+    expect(added?.title).toBe('Security review')
+    const scene = workflowScene(proposal.definition)
+    for (const id of [...proposal.addedEdgeIds, ...proposal.removedEdgeIds]) {
+      expect(scene.routes.find((route) => route.id === id)).toHaveProperty('d')
+    }
+  })
+
+  it('has a proposal only in the proposal phase', () => {
+    expect(workflowBuilderSession('proposal').proposal).not.toBeNull()
+    expect(workflowBuilderSession('failed').proposal).toBeNull()
+    expect(workflowBuilderSession('proposal', true).canvasChanged).toBe(true)
+  })
+
+  it('loads a never-saved workflow for More actions of an unsaved workflow', () => {
+    const load = workflowEditorLoadForScenario(EDITOR_RELEASE_ID, 'workflow-editor-more-actions-unsaved')
+    expect(load.kind === 'ready' && load.definition.neverSaved).toBe(true)
   })
 })

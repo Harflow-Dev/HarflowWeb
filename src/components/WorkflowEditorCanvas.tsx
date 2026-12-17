@@ -1,6 +1,13 @@
-import type { WorkflowEditorDefinition, WorkflowEditorNode, WorkflowNodeId } from '../model'
+import type { CSSProperties, ReactNode } from 'react'
+import type {
+  WorkflowBuilderProposal,
+  WorkflowEditorDefinition,
+  WorkflowEditorNode,
+  WorkflowNodeId,
+} from '../model'
 import { workflowScene } from '../presentation'
 import { Icon, type IconName } from './Icon'
+import { WorkflowProposalNotes } from './WorkflowProposalNotes'
 
 const HELP_ID = 'workflow-editor-unavailable'
 const SCALE = 0.65
@@ -9,18 +16,29 @@ type Props = {
   readonly definition: WorkflowEditorDefinition
   readonly selectedId: WorkflowNodeId | null
   readonly onSelect: (id: WorkflowNodeId) => void
+  /** Region name; "Proposed workflow" for an Edit with agent proposal. */
+  readonly label?: string
+  /** False draws nodes as plain cards with no selection and no Add node tray. */
+  readonly interactive?: boolean
+  /** Edit with agent proposal marks: added nodes and connections, removed connections. */
+  readonly proposal?: WorkflowBuilderProposal | null
 }
 
 /** Read-only canvas. The 65% specimen scale stays fixed; overflow scrolls instead of clipping. */
-export function WorkflowEditorCanvas({ definition, selectedId, onSelect }: Props) {
+export function WorkflowEditorCanvas(props: Props) {
+  const { definition, selectedId, onSelect, label = 'Workflow canvas', interactive = true, proposal = null } = props
   const scene = workflowScene(definition)
-  const markerId = `workflow-edge-${definition.workflowId}`
+  const markerId = `workflow-edge-${definition.workflowId}${proposal ? '-proposal' : ''}`
+  const added = new Set(proposal?.addedEdgeIds ?? [])
+  const removed = new Set(proposal?.removedEdgeIds ?? [])
+  const plain = scene.routes.filter((route) => !added.has(route.id))
+  const active = scene.routes.filter((route) => added.has(route.id))
   return (
     <div className="hd-canvas">
       <div
         className="hd-canvas__port hd-thin-scroll"
         role="region"
-        aria-label="Workflow canvas"
+        aria-label={label}
         tabIndex={0}
         data-content-width={scene.width}
         data-content-height={scene.height}
@@ -34,58 +52,93 @@ export function WorkflowEditorCanvas({ definition, selectedId, onSelect }: Props
               transformOrigin: '0 0',
             }}
           >
-            <svg
-              className="hd-edge"
-              style={{ left: 0, top: 0 }}
-              width={scene.width}
-              height={scene.height}
-              viewBox={`0 0 ${scene.width} ${scene.height}`}
-              aria-hidden="true"
-            >
-              <defs>
-                <marker
-                  id={markerId}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="10"
-                  markerHeight="10"
-                  markerUnits="userSpaceOnUse"
-                  orient="auto"
-                >
-                  <path className="hd-edge__chevron" d="M2 1 L9 5 L2 9" />
-                </marker>
-              </defs>
-              {scene.routes.map((route) =>
-                'd' in route ? (
-                  <path
-                    key={route.id}
-                    d={route.d}
-                    markerEnd={`url(#${markerId})`}
-                    data-loop={route.loop ? 'true' : 'false'}
-                    style={route.loop ? { strokeDasharray: '6 4' } : undefined}
-                  />
-                ) : null,
-              )}
-            </svg>
+            <Edges routes={plain} width={scene.width} height={scene.height} markerId={markerId} removed={removed} />
+            {active.length > 0 ? (
+              <Edges routes={active} width={scene.width} height={scene.height} markerId={`${markerId}-added`} active />
+            ) : null}
             {definition.nodes
               .filter((node) => node.placement === 'path')
               .map((node) => (
                 <PathNode
                   key={node.id}
                   node={node}
-                  selected={node.id === selectedId}
+                  selected={interactive && node.id === selectedId}
+                  interactive={interactive}
+                  added={proposal?.addedNodeIds.includes(node.id) ?? false}
                   onSelect={onSelect}
                 />
               ))}
+            {proposal ? <WorkflowProposalNotes definition={definition} proposal={proposal} /> : null}
           </div>
         </div>
       </div>
       <Unavailable routes={scene.routes} />
-      <NodeTray />
+      {interactive ? <NodeTray /> : null}
       <Zoom />
     </div>
   )
+}
+
+type Route = ReturnType<typeof workflowScene>['routes'][number]
+
+function Edges({
+  routes,
+  width,
+  height,
+  markerId,
+  removed = new Set<string>(),
+  active = false,
+}: {
+  readonly routes: readonly Route[]
+  readonly width: number
+  readonly height: number
+  readonly markerId: string
+  readonly removed?: ReadonlySet<string>
+  readonly active?: boolean
+}) {
+  return (
+    <svg
+      className={active ? 'hd-edge hd-edge--active' : 'hd-edge'}
+      style={{ left: 0, top: 0 }}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      aria-hidden="true"
+    >
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="10"
+          markerHeight="10"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path className="hd-edge__chevron" d="M2 1 L9 5 L2 9" />
+        </marker>
+      </defs>
+      {routes.map((route) =>
+        'd' in route ? (
+          <path
+            key={route.id}
+            d={route.d}
+            markerEnd={`url(#${markerId})`}
+            data-loop={route.loop ? 'true' : 'false'}
+            data-change={active ? 'added' : removed.has(route.id) ? 'removed' : undefined}
+            style={edgeStyle(route.loop, removed.has(route.id), active)}
+          />
+        ) : null,
+      )}
+    </svg>
+  )
+}
+
+function edgeStyle(loop: boolean, removed: boolean, active: boolean): CSSProperties | undefined {
+  if (active) return { strokeDasharray: 'none' }
+  if (removed) return { strokeDasharray: '4 4', opacity: 0.7 }
+  return loop ? { strokeDasharray: '6 4' } : undefined
 }
 
 function Unavailable({ routes }: { readonly routes: ReturnType<typeof workflowScene>['routes'] }) {
@@ -107,30 +160,52 @@ function Unavailable({ routes }: { readonly routes: ReturnType<typeof workflowSc
 function PathNode({
   node,
   selected,
+  interactive,
+  added,
   onSelect,
 }: {
   readonly node: WorkflowEditorNode
   readonly selected: boolean
+  readonly interactive: boolean
+  readonly added: boolean
   readonly onSelect: (id: WorkflowNodeId) => void
 }) {
   if (!node.frame) return null
   const visual =
     node.visual === 'terminal' ? ' hd-node--terminal' : node.visual === 'boundary' ? ' hd-node--boundary' : ''
+  const className = `hd-node${visual}${selected ? ' is-selected' : ''}${node.warning ? ' hd-gap-node--warning' : ''}`
+  const style = {
+    left: node.frame.x,
+    top: node.frame.y,
+    minWidth: 0,
+    width: node.frame.width,
+    height: node.frame.height,
+  }
+  const body = <NodeBody node={node} added={added} />
+  if (!interactive) {
+    return (
+      <div className={className} style={style} data-change={added ? 'added' : undefined}>
+        {body}
+      </div>
+    )
+  }
   return (
     <button
       type="button"
-      className={`hd-node${visual}${selected ? ' is-selected' : ''}${node.warning ? ' hd-gap-node--warning' : ''}`}
-      style={{
-        left: node.frame.x,
-        top: node.frame.y,
-        minWidth: 0,
-        width: node.frame.width,
-        height: node.frame.height,
-      }}
+      className={className}
+      style={style}
       aria-pressed={selected}
       aria-label={node.locked ? `${node.title}, locked` : node.warning ? `${node.title}, ${node.warning}` : node.title}
       onClick={() => onSelect(node.id)}
     >
+      {body}
+    </button>
+  )
+}
+
+function NodeBody({ node, added }: { readonly node: WorkflowEditorNode; readonly added: boolean }): ReactNode {
+  return (
+    <>
       {node.visual !== 'terminal' ? <div className="hd-node__kind">{node.kindLabel}</div> : null}
       <div className="hd-node__head" style={{ whiteSpace: 'nowrap' }}>
         {node.icon ? <Icon name={node.icon} size="sm" /> : null}
@@ -148,7 +223,13 @@ function PathNode({
         </div>
       ) : null}
       <Ports node={node} />
-    </button>
+      {added ? (
+        <span className="hd-badge hd-badge--running hw-proposal-added">
+          <Icon name="plus" size="sm" />
+          Added
+        </span>
+      ) : null}
+    </>
   )
 }
 

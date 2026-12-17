@@ -79,6 +79,7 @@ export {
   type WorkflowEditorDialog,
   type WorkflowEditorDraftState,
 } from './workflowEditorDraft'
+export { workflowDeleteAvailable } from './workflowEditorMenu'
 export {
   workflowEditorCounts,
   workflowEditorStatus,

@@ -15,7 +15,11 @@ export function workflowEditorDraftCommands(
   if (draft.name !== undefined) commands.push({ kind: 'name', value: draft.name })
   if (draft.focusName === true) commands.push({ kind: 'focus-name' })
   if (draft.saveFailure !== undefined) commands.push({ kind: 'save-failed', message: draft.saveFailure })
+  if (draft.deleteFailure !== undefined) commands.push({ kind: 'delete-failed', message: draft.deleteFailure })
+  if (draft.agentRequest !== undefined) commands.push({ kind: 'agent-request', value: draft.agentRequest })
+  if (draft.builder !== undefined) commands.push({ kind: 'builder-shown', session: draft.builder })
   if (draft.missingMenuOpen === true) commands.push({ kind: 'missing-menu', open: true })
+  if (draft.moreMenuOpen === true) commands.push({ kind: 'more-menu', open: true })
   if (draft.dialog !== undefined) commands.push({ kind: 'dialog', dialog: draft.dialog })
   return commands
 }

@@ -20,6 +20,7 @@ import {
   EDITOR_RELEASE_ID,
   workflowEditorLoadFor,
 } from '../adapters/mock/workflowEditorFixtures'
+import { workflowBuilderSession } from '../adapters/mock/workflowBuilderFixtures'
 import { WorkflowEditorSession } from './workflowEditorSession'
 
 function port(options?: { readonly auto?: boolean }): {
@@ -275,5 +276,42 @@ describe('WorkflowEditorSession draft', () => {
     expect(session.getState().load.kind).toBe('failed')
     session.edit({ kind: 'retry' })
     expect(session.getState().load.kind).toBe('loading')
+  })
+})
+
+describe('WorkflowEditorSession More actions and Edit with agent', () => {
+  it('opens More actions, closes it with a dialog and keeps a seeded delete failure', () => {
+    const { session, draft } = openRelease()
+    session.edit({ kind: 'more-menu', open: true })
+    expect(draft()?.moreMenuOpen).toBe(true)
+    session.edit({ kind: 'dialog', dialog: 'delete' })
+    expect(draft()?.dialog).toBe('delete')
+    expect(draft()?.moreMenuOpen).toBe(false)
+    session.edit({ kind: 'dialog', dialog: null })
+    session.edit({ kind: 'delete-failed', message: 'busy' })
+    expect(draft()?.deleteFailure).toBe('busy')
+  })
+
+  it('offers no delete for a never-saved workflow', () => {
+    const { session, send, draft } = openRelease()
+    const ready = workflowEditorLoadFor(EDITOR_RELEASE_ID)
+    if (ready.kind !== 'ready') throw new Error('release fixture')
+    send({ kind: 'ready', definition: { ...ready.definition, title: '', neverSaved: true } })
+    session.edit({ kind: 'dialog', dialog: 'delete' })
+    session.edit({ kind: 'delete-failed', message: 'busy' })
+    expect(draft()).toBeUndefined()
+  })
+
+  it('keeps the request text, shows a seeded builder run and returns to the canvas', () => {
+    const { session, pending, draft } = openRelease()
+    session.edit({ kind: 'dialog', dialog: 'agent-request' })
+    session.edit({ kind: 'agent-request', value: 'Add a review' })
+    expect(draft()?.agentRequest).toBe('Add a review')
+    session.edit({ kind: 'builder-shown', session: workflowBuilderSession('working') })
+    expect(draft()?.builder?.phase).toBe('working')
+    expect(draft()?.dialog).toBeNull()
+    session.edit({ kind: 'builder-return' })
+    expect(draft()?.builder).toBeNull()
+    expect(pending).toHaveLength(0)
   })
 })

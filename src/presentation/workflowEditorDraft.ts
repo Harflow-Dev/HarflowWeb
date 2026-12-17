@@ -1,6 +1,7 @@
 import type {
   WorkflowDraft,
   WorkflowDraftEdits,
+  WorkflowBuilderSession,
   WorkflowDraftValue,
   WorkflowEditorDefinition,
   WorkflowEditorField,
@@ -15,7 +16,7 @@ export type WorkflowEditorCheck =
   | { readonly kind: 'checking' }
   | { readonly kind: 'answered'; readonly validation: WorkflowValidation }
 
-export type WorkflowEditorDialog = 'discard' | 'replace-missing'
+export type WorkflowEditorDialog = 'discard' | 'replace-missing' | 'delete' | 'agent-request'
 
 /** Unsaved draft and its chrome for one workflow. Lives only in this session. */
 export type WorkflowEditorDraftState = {
@@ -25,8 +26,15 @@ export type WorkflowEditorDraftState = {
   readonly check: WorkflowEditorCheck
   readonly dialog: WorkflowEditorDialog | null
   readonly missingMenuOpen: boolean
+  readonly moreMenuOpen: boolean
   /** Engine message of a refused save (seeded outcome; web has no save operation). */
   readonly saveFailure: string | null
+  /** Engine message of a refused delete (seeded outcome; web has no delete operation). */
+  readonly deleteFailure: string | null
+  /** Text of the Edit with agent request sheet. */
+  readonly agentRequest: string
+  /** Edit with agent run shown over the editor (seeded; web has no builder operation). */
+  readonly builder: WorkflowBuilderSession | null
   /** Incremented to ask the view to focus the name field. */
   readonly nameFocusRequest: number
 }
@@ -37,7 +45,11 @@ export const EMPTY_WORKFLOW_DRAFT: WorkflowEditorDraftState = {
   check: { kind: 'idle' },
   dialog: null,
   missingMenuOpen: false,
+  moreMenuOpen: false,
   saveFailure: null,
+  deleteFailure: null,
+  agentRequest: '',
+  builder: null,
   nameFocusRequest: 0,
 }
 
@@ -57,6 +69,14 @@ export type WorkflowEditorCommand =
   | { readonly kind: 'focus-name' }
   /** Seeded outcome of an earlier save attempt; nothing here saves. */
   | { readonly kind: 'save-failed'; readonly message: string }
+  | { readonly kind: 'more-menu'; readonly open: boolean }
+  /** Seeded outcome of an earlier delete attempt; nothing here deletes. */
+  | { readonly kind: 'delete-failed'; readonly message: string }
+  | { readonly kind: 'agent-request'; readonly value: string }
+  /** Seeded builder run; nothing here starts the builder. */
+  | { readonly kind: 'builder-shown'; readonly session: WorkflowBuilderSession }
+  /** Leave Edit with agent and return to the canvas. */
+  | { readonly kind: 'builder-return' }
 
 export function workflowDraftDirty(
   definition: WorkflowEditorDefinition,

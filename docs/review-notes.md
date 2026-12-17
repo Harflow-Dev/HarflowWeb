@@ -871,6 +871,49 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Workflow editing part 2: More actions, delete and Edit with agent (2026-12-17)
+
+Approved editor states (HarflowDesign `e2bfeba`,
+`v2/scripts/states-workflow-gaps.js` groups "Edit with agent" and "More
+actions", approved 2026-11-15) plus the approved base screen
+`workflow-editor/edit-with-agent` (`v2/scripts/screens-workflow-editor.js`),
+which was not yet on web: 12 scenarios. The approvals name no platform, so
+they cover web. Part 3 (New workflow menu and Generate, 9 states) is not
+built.
+
+- More actions in the editor top bar opens a menu with Generate with agent…
+  (unavailable) and Delete…. Delete… is unavailable for a workflow that was
+  never saved. Escape or a click outside closes the menu.
+- Delete… opens the approved confirmation, "Delete workflow ‘…’?", with the
+  "Unsaved changes will be lost." line only when the draft has edits.
+  Delete stays unavailable. A refused delete shows its banner under the top
+  bar and the workflow stays open.
+- Edit with agent opens the request sheet. The request text is kept in the
+  draft; Propose changes stays unavailable.
+- The builder view replaces the editor: top bar with the phase badge, a
+  non-interactive standalone strip, the canvas and the Workflow builder pane
+  (transcript, status rows, composer). Return to canvas goes back to the
+  editor with the draft as it was.
+- In the proposal phase the canvas is labelled "Proposed workflow": the added
+  node carries an "Added" badge, added connections are drawn solid and the
+  removed one dashed, with the notes under the added node.
+
+Deviations:
+
+- Propose changes, Apply proposal, Pause, Cancel run, the builder's Send and
+  Generate with agent… stay unavailable: HarflowEngine has no workflow
+  builder or proposal apply operation. Delete stays unavailable: there is no
+  workflow delete operation. Builder runs and the delete failure are seeded
+  mock outcomes.
+- Builder tool rows do not expand.
+- The proposal notes are stacked under the added node; the drawing places
+  "Removed: Review to End" separately, beside the removed connection.
+- The removed connection is routed around the new node by the canvas
+  router, not drawn straight as in the specimen.
+- The standalone strip in the builder view does not select nodes.
+- The builder composer's Send is always unavailable; typed text stays in the
+  field.
+
 ## Workflow editing part 1: validate and save (2026-12-17)
 
 Approved editor states (HarflowDesign `e2bfeba`,

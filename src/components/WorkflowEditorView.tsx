@@ -1,12 +1,12 @@
 import type {
   WorkflowEditorDefinition,
-  WorkflowEditorNode,
   WorkflowNodeId,
   WorkflowSavedVersion,
 } from '../model'
 import { findWorkflowEditorNode } from '../model'
 import {
   displayDefinition,
+  workflowDeleteAvailable,
   workflowDraftDirty,
   workflowEditorCounts,
   workflowEditorStatus,
@@ -18,10 +18,12 @@ import { WorkflowEditorCanvas } from './WorkflowEditorCanvas'
 import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
 import { WorkflowEditorInspector } from './WorkflowEditorInspector'
 import { WorkflowEditorStatusRow } from './WorkflowEditorStatusRow'
+import { WorkflowEditorStandalone as Standalone } from './WorkflowEditorStandalone'
 import { WorkflowEditorTopbar } from './WorkflowEditorTopbar'
+import { WorkflowBuilderView } from './WorkflowBuilderView'
 
-export const WORKFLOW_EDITOR_EXPLANATION =
-  'Unavailable. Harflow web keeps edits in an unsaved draft. It does not change choices, add or connect nodes, save, delete, or run workflows.'
+export { WORKFLOW_EDITOR_EXPLANATION } from './workflowEditorExplanation'
+import { WORKFLOW_EDITOR_EXPLANATION } from './workflowEditorExplanation'
 
 type Props = {
   readonly definition: WorkflowEditorDefinition
@@ -42,6 +44,15 @@ export function WorkflowEditorView(props: Props) {
   const status = workflowEditorStatus(loaded, draft, savedVersion)
   const pathCount = definition.nodes.filter((node) => node.placement === 'path').length
   const demandCount = definition.nodes.filter((node) => node.visual === 'ondemand').length
+  if (draft.builder) {
+    return (
+      <WorkflowBuilderView
+        definition={definition}
+        session={draft.builder}
+        onReturn={() => onCommand({ kind: 'builder-return' })}
+      />
+    )
+  }
   return (
     <>
       <WorkflowEditorTopbar
@@ -54,8 +65,16 @@ export function WorkflowEditorView(props: Props) {
         onClose={onClose}
         onName={(value) => onCommand({ kind: 'name', value })}
         onDiscard={dirty && loaded.neverSaved !== true ? () => onCommand({ kind: 'dialog', dialog: 'discard' }) : null}
+        onAgent={() => onCommand({ kind: 'dialog', dialog: 'agent-request' })}
+        more={{
+          open: draft.moreMenuOpen,
+          deleteAvailable: workflowDeleteAvailable(loaded),
+          onMenu: (open) => onCommand({ kind: 'more-menu', open }),
+          onDelete: () => onCommand({ kind: 'dialog', dialog: 'delete' }),
+        }}
       />
-      {draft.saveFailure ? <SaveFailure message={draft.saveFailure} /> : null}
+      {draft.saveFailure ? <Failure title="Couldn’t save the workflow." message={draft.saveFailure} /> : null}
+      {draft.deleteFailure ? <Failure title="Couldn’t delete the workflow." message={draft.deleteFailure} /> : null}
       <Standalone definition={definition} selectedId={selectedId} onSelect={onSelect} />
       <div className="hd-split">
         <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
@@ -84,13 +103,13 @@ export function WorkflowEditorView(props: Props) {
   )
 }
 
-function SaveFailure({ message }: { readonly message: string }) {
+function Failure({ title, message }: { readonly title: string; readonly message: string }) {
   return (
     <div className="hd-gap-strip">
       <div className="hd-banner" role="alert">
         <Icon name="alert" size="sm" />
         <div className="hd-banner__body">
-          <div className="hd-banner__title">Couldn’t save the workflow.</div>
+          <div className="hd-banner__title">{title}</div>
           {message}
         </div>
       </div>
@@ -122,6 +141,8 @@ export function WorkflowEditorLoadFailed({
         onClose={onClose}
         onName={() => {}}
         onDiscard={null}
+        onAgent={null}
+        more={null}
       />
       <div className="hd-empty" style={{ flex: 1, justifyContent: 'center' }}>
         <div className="hd-empty__icon">
@@ -137,76 +158,5 @@ export function WorkflowEditorLoadFailed({
         {WORKFLOW_EDITOR_EXPLANATION}
       </p>
     </>
-  )
-}
-
-function Standalone({
-  definition,
-  selectedId,
-  onSelect,
-}: {
-  readonly definition: WorkflowEditorDefinition
-  readonly selectedId: WorkflowNodeId | null
-  readonly onSelect: (id: WorkflowNodeId) => void
-}) {
-  const nodes = definition.nodes.filter((node) => node.placement === 'standalone')
-  return (
-    <div className="hd-standalone">
-      <span className="hd-standalone__label">
-        <strong>Standalone</strong>
-        Outside the workflow path
-      </span>
-      <div className="hd-standalone__nodes">
-        {nodes.map((node) => (
-          <StandaloneNode key={node.id} node={node} selected={node.id === selectedId} onSelect={onSelect} />
-        ))}
-      </div>
-      <button
-        type="button"
-        className="hd-btn hd-btn--icon hd-btn--sm"
-        aria-label="Add on-demand node"
-        disabled
-        aria-disabled="true"
-        aria-describedby={WORKFLOW_EDITOR_HELP_ID}
-      >
-        <Icon name="plus" size="sm" />
-      </button>
-    </div>
-  )
-}
-
-function StandaloneNode({
-  node,
-  selected,
-  onSelect,
-}: {
-  readonly node: WorkflowEditorNode
-  readonly selected: boolean
-  readonly onSelect: (id: WorkflowNodeId) => void
-}) {
-  const tone = node.visual === 'orchestrator' ? ' hd-node--orchestrator' : ' hd-node--ondemand'
-  return (
-    <button
-      type="button"
-      className={`hd-node${tone}${selected ? ' is-selected' : ''}`}
-      style={{ position: 'relative' }}
-      aria-pressed={selected}
-      aria-label={node.locked ? `${node.title}, locked` : `${node.title}, on demand node`}
-      onClick={() => onSelect(node.id)}
-    >
-      <div className="hd-node__kind">
-        {node.icon ? <Icon name={node.icon} size="sm" /> : null}
-        {node.kindLabel}
-      </div>
-      <div className="hd-node__head">
-        <span>{node.title}</span>
-      </div>
-      {node.meta ? (
-        <div className="hd-node__meta">
-          <Icon name="harness" size="sm" />
-          {node.meta}
-        </div>
-      ) : null}
-    </button>
   )
 }

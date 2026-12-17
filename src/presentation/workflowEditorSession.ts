@@ -16,6 +16,7 @@ import {
   type WorkflowEditorCommand,
   type WorkflowEditorDraftState,
 } from './workflowEditorDraft'
+import { dialogAllowed } from './workflowEditorMenu'
 import {
   initialWorkflowEditorState,
   type WorkflowEditorScreenState,
@@ -129,8 +130,8 @@ export class WorkflowEditorSession {
       case 'name':
         return definition.neverSaved === true ? { ...draft, name: command.value } : draft
       case 'dialog':
-        if (command.dialog === 'discard' && definition.neverSaved === true) return draft
-        return { ...draft, dialog: command.dialog, missingMenuOpen: false }
+        if (command.dialog !== null && !dialogAllowed(definition, command.dialog)) return draft
+        return { ...draft, dialog: command.dialog, missingMenuOpen: false, moreMenuOpen: false }
       case 'discard':
         if (definition.neverSaved === true) return draft
         return { ...EMPTY_WORKFLOW_DRAFT, nameFocusRequest: draft.nameFocusRequest }
@@ -140,6 +141,16 @@ export class WorkflowEditorSession {
         return { ...draft, nameFocusRequest: draft.nameFocusRequest + 1 }
       case 'save-failed':
         return { ...draft, saveFailure: command.message }
+      case 'more-menu':
+        return { ...draft, moreMenuOpen: command.open, missingMenuOpen: false }
+      case 'delete-failed':
+        return definition.neverSaved === true ? draft : { ...draft, deleteFailure: command.message }
+      case 'agent-request':
+        return { ...draft, agentRequest: command.value }
+      case 'builder-shown':
+        return { ...draft, builder: command.session, dialog: null, moreMenuOpen: false, missingMenuOpen: false }
+      case 'builder-return':
+        return draft.builder === null ? draft : { ...draft, builder: null }
     }
   }
 

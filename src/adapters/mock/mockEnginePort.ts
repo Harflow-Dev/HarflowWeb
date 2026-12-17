@@ -17,6 +17,7 @@ import type {
   WorkflowRunId,
 } from '../../model'
 import { buildMockEngineObservePort } from './mockEngineObserve'
+import { mockValidateWorkflowDraft } from './workflowEditingFixtures'
 import type { MockListenerSets } from './mockEngineCore'
 import { mockPerformRuntimeGateAction } from './mockRuntimeGateAction'
 import type { MockRuntimeGateStore } from './mockRuntimeGateStore'
@@ -83,6 +84,9 @@ export function buildMockEnginePort(options: {
     },
     refreshWorkflowAttentionCheckpoint(workflowRunId) {
       return onRefreshCheckpoint(workflowRunId)
+    },
+    validateWorkflowDraft(request) {
+      return mockValidateWorkflowDraft(options.getScenario().id, request)
     },
   }
 }

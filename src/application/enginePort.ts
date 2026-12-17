@@ -40,6 +40,8 @@ import type {
   WorkflowCheckpointAnswerOutcome,
   WorkflowCheckpointRefreshResult,
   WorkflowEditorLoad,
+  ValidateWorkflowDraftRequest,
+  WorkflowValidation,
   WorkflowId,
   WorkflowRunContextLoad,
   WorkflowRunId,
@@ -329,4 +331,13 @@ export type EnginePort = {
   refreshWorkflowAttentionCheckpoint(
     workflowRunId: WorkflowRunId,
   ): Promise<WorkflowCheckpointRefreshResult>
+
+  /**
+   * Validate one unsaved workflow draft. Answers only; nothing is saved.
+   * Mock-only — Harflow web has no engine validate, save, delete or
+   * generate operation for workflows today.
+   */
+  validateWorkflowDraft(
+    request: ValidateWorkflowDraftRequest,
+  ): Promise<WorkflowValidation>
 }

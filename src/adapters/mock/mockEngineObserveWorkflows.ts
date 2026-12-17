@@ -10,7 +10,7 @@ import {
   deferredParallelGroupLoading,
   parallelGroupLoadFor,
 } from './parallelGroupFixtures'
-import { workflowEditorLoadFor } from './workflowEditorFixtures'
+import { workflowEditorLoadForScenario } from './workflowEditingFixtures'
 import { workflowExecutionLoadForScenario } from './workflowExecutionFixtures'
 import { workflowRunLoadFor } from './workflowRunFixtures'
 import type { MockEngineObserveOptions } from './mockEngineObserve'
@@ -42,7 +42,7 @@ export function mockObserveWorkflowListSurfaces(options: MockEngineObserveOption
           if (scenario.workflowEditors === 'defer') {
             return { kind: 'loading' }
           }
-          return workflowEditorLoadFor(id)
+          return workflowEditorLoadForScenario(id, scenario.id)
         },
       )
     },

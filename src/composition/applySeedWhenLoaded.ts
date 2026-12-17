@@ -2,7 +2,7 @@ import type { AppPresenter, AppScreenState } from '../presentation'
 
 type LoadProbe = {
   readonly open: boolean
-  readonly kind: 'loading' | 'unavailable' | 'ready'
+  readonly kind: 'loading' | 'unavailable' | 'failed' | 'ready'
 }
 
 /** Runs `apply` once the probed surface leaves loading (ready only). */

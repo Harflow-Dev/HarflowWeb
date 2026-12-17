@@ -5,6 +5,20 @@ import {
   type AppScreenState,
 } from '../presentation'
 import type { HarnessesDialog } from '../presentation/harnessesState'
+import type { WorkflowEditorDefinition } from '../model'
+import type { WorkflowEditorDialog } from '../presentation'
+
+/** Editor confirmation over Workflows, with the loaded definition, or null. */
+export function workflowEditorDialogView(
+  state: AppScreenState,
+): { readonly dialog: WorkflowEditorDialog; readonly definition: WorkflowEditorDefinition } | null {
+  if (state.route !== 'workflows') return null
+  const editor = state.workflowEditor
+  const id = editor.workflowId
+  if (id === null || editor.load.kind !== 'ready') return null
+  const dialog = editor.drafts[id]?.dialog ?? null
+  return dialog === null ? null : { dialog, definition: editor.load.definition }
+}
 
 /** Harness confirmation over Settings → Harnesses, or null. */
 export function harnessDialogView(state: AppScreenState): HarnessesDialog | null {
@@ -32,5 +46,6 @@ export function appFeatureDialogOpen(
     return true
   }
   if (harnessDialogView(state) !== null) return true
+  if (workflowEditorDialogView(state) !== null) return true
   return false
 }

@@ -188,6 +188,7 @@ function AppFeatureRouteMain({
         onEdit={(id) => presenter.openWorkflowEditor(id)}
         onCloseEditor={() => presenter.closeWorkflowEditor()}
         onSelectNode={(id) => presenter.selectWorkflowNode(id)}
+        onEditorCommand={(command) => presenter.editWorkflow(command)}
       />
     )
   }

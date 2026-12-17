@@ -8,8 +8,12 @@ import {
   asWorkflowId,
   asWorkflowNodeId,
   findWorkflowEditorNode,
+  WORKFLOW_VALIDATOR_NO_ANSWER,
+  workflowDraftKey,
+  type ValidateWorkflowDraftRequest,
   type WorkflowEditorLoad,
   type WorkflowId,
+  type WorkflowValidation,
 } from '../model'
 import {
   EDITOR_NIGHTLY_ID,
@@ -151,5 +155,125 @@ describe('WorkflowEditorSession', () => {
     expect(
       shown.definition.edges.some((edge) => edge.from === orchestrator || edge.to === orchestrator),
     ).toBe(false)
+  })
+})
+
+type Pending = {
+  readonly request: ValidateWorkflowDraftRequest
+  readonly resolve: (validation: WorkflowValidation) => void
+  readonly reject: (error: unknown) => void
+}
+
+function validatingPort(): { engine: EnginePort; pending: Pending[]; send: (load: WorkflowEditorLoad) => void } {
+  const pending: Pending[] = []
+  let send: (load: WorkflowEditorLoad) => void = () => {}
+  const engine = {
+    observeWorkflowEditor(id: WorkflowId, onUpdate: (load: WorkflowEditorLoad) => void) {
+      send = onUpdate
+      return { id: asObservationId(`editor-${id}`), cancel() {} }
+    },
+    validateWorkflowDraft(request: ValidateWorkflowDraftRequest) {
+      return new Promise<WorkflowValidation>((resolve, reject) => {
+        pending.push({ request, resolve, reject })
+      })
+    },
+  } as unknown as EnginePort
+  return { engine, pending, send: (load) => send(load) }
+}
+
+const ORCHESTRATOR = asWorkflowNodeId('release-orchestrator')
+const TURNS = 'release-orchestrator-turns'
+
+function openRelease() {
+  const port = validatingPort()
+  const session = sessionFor(port.engine)
+  session.open(EDITOR_RELEASE_ID)
+  port.send(workflowEditorLoadFor(EDITOR_RELEASE_ID))
+  const draft = () => session.getState().drafts[EDITOR_RELEASE_ID]
+  return { ...port, session, draft }
+}
+
+async function settle(): Promise<void> {
+  await Promise.resolve()
+  await Promise.resolve()
+}
+
+describe('WorkflowEditorSession draft', () => {
+  it('keeps an edit, asks the validator and shows only the newest answer', async () => {
+    const { session, pending, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    expect(draft()?.edits).toEqual({ [workflowDraftKey(ORCHESTRATOR, TURNS)]: '40' })
+    expect(draft()?.check).toEqual({ kind: 'checking' })
+    expect(pending[0]?.request).toEqual({
+      workflowId: EDITOR_RELEASE_ID,
+      draft: { name: null, edits: { [workflowDraftKey(ORCHESTRATOR, TURNS)]: '40' } },
+    })
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '41' })
+    pending[0]?.resolve({ kind: 'invalid', message: 'old' })
+    await settle()
+    expect(draft()?.check).toEqual({ kind: 'checking' })
+    pending[1]?.resolve({ kind: 'valid' })
+    await settle()
+    expect(draft()?.check).toEqual({ kind: 'answered', validation: { kind: 'valid' } })
+  })
+
+  it('reports a validator that throws as unavailable', async () => {
+    const { session, pending, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    pending[0]?.reject(new Error('down'))
+    await settle()
+    await settle()
+    expect(draft()?.check).toEqual({
+      kind: 'answered',
+      validation: { kind: 'unavailable', message: WORKFLOW_VALIDATOR_NO_ANSWER },
+    })
+  })
+
+  it('ignores choices and wrong value kinds, and returns to clean without asking', () => {
+    const { session, pending, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: 'release-orchestrator-harness', value: 'Codex' })
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: true })
+    expect(draft()).toBeUndefined()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '' })
+    expect(draft()?.edits).toEqual({})
+    expect(draft()?.check).toEqual({ kind: 'idle' })
+    expect(pending).toHaveLength(1)
+  })
+
+  it('discards to the saved revision and opens and closes dialogs', () => {
+    const { session, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    session.edit({ kind: 'missing-menu', open: true })
+    session.edit({ kind: 'dialog', dialog: 'discard' })
+    expect(draft()?.dialog).toBe('discard')
+    expect(draft()?.missingMenuOpen).toBe(false)
+    session.edit({ kind: 'discard' })
+    expect(draft()?.edits).toEqual({})
+    expect(draft()?.dialog).toBeNull()
+  })
+
+  it('takes a name only for a never-saved workflow, and asks nothing while it is blank', () => {
+    const { session, pending, send, draft } = openRelease()
+    session.edit({ kind: 'name', value: 'Renamed' })
+    expect(draft()).toBeUndefined()
+    const ready = workflowEditorLoadFor(EDITOR_RELEASE_ID)
+    if (ready.kind !== 'ready') throw new Error('release fixture')
+    send({ kind: 'ready', definition: { ...ready.definition, title: '', neverSaved: true } })
+    session.edit({ kind: 'name', value: '  ' })
+    expect(draft()?.check).toEqual({ kind: 'idle' })
+    expect(pending).toHaveLength(0)
+    session.edit({ kind: 'name', value: 'Ship it' })
+    expect(pending[0]?.request.draft.name).toBe('Ship it')
+    session.edit({ kind: 'dialog', dialog: 'discard' })
+    expect(draft()?.dialog).toBeNull()
+  })
+
+  it('retries a failed load', () => {
+    const { session, send } = openRelease()
+    send({ kind: 'failed', title: 'Release checklist', message: 'unreadable' })
+    expect(session.getState().load.kind).toBe('failed')
+    session.edit({ kind: 'retry' })
+    expect(session.getState().load.kind).toBe('loading')
   })
 })

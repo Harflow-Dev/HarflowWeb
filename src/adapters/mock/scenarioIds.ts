@@ -4,6 +4,7 @@ import type { RunMessagesScenarioId } from './scenarioIdsRunActions'
 import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
 import type { TaskClosureScenarioId } from './scenarioIdsTaskClosure'
+import type { WorkflowEditingScenarioId } from './scenarioIdsWorkflowEditing'
 import type { TaskMessagesScenarioId } from './scenarioIdsTaskMessages'
 import type { TaskPaneTopbarScenarioId } from './scenarioIdsTaskPaneTopbar'
 
@@ -250,4 +251,5 @@ export type ScenarioId =
   | 'harness-runtime-deep-link-held'
   | EngineStatesScenarioId
   | TaskClosureScenarioId
+  | WorkflowEditingScenarioId
   | SettingsRuntimeScenarioId

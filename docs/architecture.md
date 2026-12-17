@@ -89,6 +89,14 @@ cohesive sibling modules that re-export through the original public entry.
   graph for that definition. An unmapped id is unavailable and is never filled
   with another definition. Node selection is presentation state and is kept
   only while that node remains in the current definition.
+  A ready load may carry `savedVersion` (current, changed, unreadable) and a
+  load can fail with a title and message (Retry reads again).
+- `validateWorkflowDraft(request) → Promise<WorkflowValidation>` — mock-only.
+  Checks an unsaved draft (field edits keyed by node and field, plus the name
+  of a never-saved workflow): valid, invalid, unavailable or missing child
+  workflows. A throw reads as "validator did not respond". The draft lives in
+  `WorkflowEditorSession`; only the answer for the newest draft is kept.
+  There is no save, delete or generate operation.
 - `observeWorkflowExecution(runId, onUpdate) → ObservationHandle` — read-only
   running graph for that run id. A workflow definition id is not a run id.
   An unmapped or mismatched payload is unavailable and is never filled from

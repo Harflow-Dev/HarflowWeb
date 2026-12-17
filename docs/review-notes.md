@@ -871,6 +871,50 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Workflow editing part 1: validate and save (2026-12-17)
+
+Approved editor states (HarflowDesign `e2bfeba`,
+`v2/scripts/states-workflow-gaps.js` "Validation and saving", approved
+2026-11-15, and `v2/docs/decisions/workflow-first-save-name.md`, approved
+2026-11-17): 12 editor states and 8 name-entry states (4 plus minimum). The
+approvals name no platform, so they cover web. Workflow editing is split into
+three branches; this is part 1. Part 2 (More actions, delete, Edit with agent,
+11 states) and part 3 (New workflow menu and Generate, 9 states) are not
+built. Renaming a saved workflow is not approved and not built.
+
+- The editor keeps an unsaved draft per workflow in
+  `WorkflowEditorSession`: text fields, switches and steppers on every node
+  but Start and End. An edit back to the loaded value drops it. Node titles
+  on the canvas follow an edited, nonblank Node name.
+- Each draft change asks `EnginePort.validateWorkflowDraft`, a new mock-only
+  method; only the newest draft's answer is kept. A never-saved workflow with
+  a blank name asks nothing and shows "Enter a workflow name."
+- The status row shows Checking, the validator's problem, missing child
+  workflows (with the Review missing workflows menu) or "Ready to save". A
+  saved-version conflict takes the row over.
+- Discard opens the approved confirmation and returns the draft to the saved
+  revision. Replace all matching nodes opens its confirmation; Replace all
+  stays unavailable.
+- Load failure shows the message and Retry, which reads again.
+
+Deviations:
+
+- Save, Run, Save copy and reload, Replace all, choice fields (harness,
+  model, effort, role, child workflow), Delete node, add and connect nodes
+  stay unavailable: HarflowEngine has no workflow validate, save, delete or
+  generate operation. The validator itself is a mock.
+- save-failed is a seeded outcome: the failure banner shows, but nothing on
+  web saves, so Save stays off.
+- name-required is drawn with the approved name field from 2026-11-17, not
+  the older drawing without it.
+- The status row counts path nodes other than Start and End and on-demand
+  nodes: Release checklist reads "6 nodes · 2 on demand"; the specimen says
+  "1 on demand". A clean draft keeps the earlier "N path nodes · M on
+  demand" line.
+- The Replace all list numbers nodes by path order (Security sweep, nodes 3
+  and 4), not the drawing's numbers.
+- Edit with agent and More actions stay unavailable until parts 2 and 3.
+
 ## Settings harness, qualification, MCP and notification states (2026-12-16)
 
 Approved Settings routes (HarflowDesign `e2bfeba`:

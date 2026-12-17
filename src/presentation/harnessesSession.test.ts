@@ -39,6 +39,9 @@ function createCapturingPort(): {
     observeResources() {
       return noopHandle('res')
     },
+    async validateWorkflowDraft() {
+      return { kind: 'valid' as const }
+    },
     observeParallelGroup() {
       return noopHandle('parallel-group')
     },

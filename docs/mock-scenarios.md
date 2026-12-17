@@ -274,6 +274,34 @@ Settings harness, qualification, MCP approval and notification scenarios
 | `settings-notifications-allowed` | `settings/notifications-allowed` |  |
 | `settings-notifications-unavailable` | `settings/notifications-unavailable` | Runtime cannot send notifications |
 
+Workflow editing part 1, validate and save (Design `e2bfeba`, approved
+2026-11-15 and 2026-11-17), live in
+`src/adapters/mock/scenarioCatalogWorkflowEditing.ts`. Every scenario opens
+Release checklist; validator answers and saved-version facts are mock facts:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflow-editor-checking` | `workflow-editor/checking` | Turn limit edited; the validator never answers; Save and Run off |
+| `workflow-editor-invalid` | `workflow-editor/invalid` | Validator problem in the status row; Save off |
+| `workflow-editor-validate-unavailable` | `workflow-editor/validate-unavailable` | No validator answer |
+| `workflow-editor-name-required` | `workflow-editor/name-required` | Drawn with the approved name field (2026-11-17) |
+| `workflow-editor-missing-child` | `workflow-editor/missing-child` | Two Run workflow nodes point to an unavailable workflow |
+| `workflow-editor-missing-child-paths` | `workflow-editor/missing-child-paths` | Review missing workflows menu open |
+| `workflow-editor-missing-child-replace` | `workflow-editor/missing-child-replace` | Replace all confirmation; Replace all unavailable |
+| `workflow-editor-conflict` | `workflow-editor/conflict` | Saved workflow changed; Save copy and reload unavailable |
+| `workflow-editor-conflict-unreadable` | `workflow-editor/conflict-unreadable` | Saved workflow could not be read |
+| `workflow-editor-save-failed` | `workflow-editor/save-failed` | Seeded refused save; the draft stays |
+| `workflow-editor-load-failed` | `workflow-editor/load-failed` | Retry reads again (the mock fails again) |
+| `workflow-editor-discard-confirm` | `workflow-editor/discard-confirm` | Discard returns to Revision 7 |
+| `workflow-editor-name-entry-empty` | `workflow-editor/name-entry-empty` | New unsaved workflow; Save off |
+| `workflow-editor-name-entry-empty-minimum` | `workflow-editor/name-entry-empty-minimum` | Same at 1000×620 |
+| `workflow-editor-name-entry-focused` | `workflow-editor/name-entry-focused` | New unsaved workflow; Save off |
+| `workflow-editor-name-entry-focused-minimum` | `workflow-editor/name-entry-focused-minimum` | Same at 1000×620 |
+| `workflow-editor-name-entry-named` | `workflow-editor/name-entry-named` | New unsaved workflow; Save off |
+| `workflow-editor-name-entry-named-minimum` | `workflow-editor/name-entry-named-minimum` | Same at 1000×620 |
+| `workflow-editor-name-entry-long` | `workflow-editor/name-entry-long` | New unsaved workflow; Save off |
+| `workflow-editor-name-entry-long-minimum` | `workflow-editor/name-entry-long-minimum` | Same at 1000×620 |
+
 Task contract-closure scenarios (Design `e2bfeba`, approved 2026-11-29) live in
 `src/adapters/mock/scenarioCatalogTaskClosure.ts` and
 `src/adapters/mock/scenarioCatalogTaskArtifacts.ts`:

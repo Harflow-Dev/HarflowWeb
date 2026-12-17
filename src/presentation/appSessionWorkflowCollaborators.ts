@@ -1,5 +1,6 @@
 import type { RepositoryId, WorkflowId, WorkflowNodeId, WorkflowOverrideId } from '../model'
 import type { AppSessionSurfaces } from './appSessionCollaborators'
+import type { WorkflowEditorCommand } from './workflowEditorDraft'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
@@ -41,6 +42,9 @@ export abstract class AppSessionWorkflowCollaborators {
   }
   selectWorkflowNode(id: WorkflowNodeId): void {
     this.surfaces.selectWorkflowNode(id)
+  }
+  editWorkflow(command: WorkflowEditorCommand): void {
+    this.surfaces.editWorkflow(command)
   }
   selectWorkflowRunNode(id: WorkflowNodeId | null): void {
     this.surfaces.selectWorkflowRunNode(id)

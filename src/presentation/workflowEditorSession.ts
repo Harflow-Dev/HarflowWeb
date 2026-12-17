@@ -5,7 +5,17 @@ import type {
   WorkflowId,
   WorkflowNodeId,
 } from '../model'
-import { workflowEditorHasNode } from '../model'
+import { workflowEditorHasNode, type WorkflowEditorDefinition } from '../model'
+import {
+  applyFieldEdit,
+  EMPTY_WORKFLOW_DRAFT,
+  findWorkflowField,
+  workflowDraftRequest,
+  workflowFieldEditable,
+  workflowNameMissing,
+  type WorkflowEditorCommand,
+  type WorkflowEditorDraftState,
+} from './workflowEditorDraft'
 import {
   initialWorkflowEditorState,
   type WorkflowEditorScreenState,
@@ -15,12 +25,14 @@ import { adoptObservation } from './adoptObservation'
 export type WorkflowEditorListener = (state: WorkflowEditorScreenState) => void
 
 /**
- * Read-only editor preview.
- * Callbacks apply only for the open definition id and observation generation.
+ * Workflow editor: observes one definition and keeps an unsaved draft.
+ * Callbacks apply only for the open definition id and observation generation;
+ * validator answers only for the draft generation that asked.
  */
 export class WorkflowEditorSession {
   private state = initialWorkflowEditorState()
   private epoch = 0
+  private checkGen = 0
   private disposed = false
   private observation: ObservationHandle | null = null
   private readonly listeners = new Set<WorkflowEditorListener>()
@@ -81,6 +93,80 @@ export class WorkflowEditorSession {
       ...this.state,
       selections: { ...this.state.selections, [id]: nodeId },
     })
+  }
+
+  /** Apply one editor command to the open, loaded definition. */
+  edit(command: WorkflowEditorCommand): void {
+    const id = this.state.workflowId
+    if (!id) return
+    if (command.kind === 'retry') {
+      if (this.state.load.kind === 'failed') this.begin(id)
+      return
+    }
+    const load = this.state.load
+    if (load.kind !== 'ready' || load.definition.workflowId !== id) return
+    const definition = load.definition
+    const draft = this.state.drafts[id] ?? EMPTY_WORKFLOW_DRAFT
+    const next = this.reduce(definition, draft, command)
+    if (next === draft) return
+    const changed = next.edits !== draft.edits || next.name !== draft.name
+    this.putDraft(id, changed ? this.recheck(id, definition, next) : next)
+  }
+
+  private reduce(
+    definition: WorkflowEditorDefinition,
+    draft: WorkflowEditorDraftState,
+    command: Exclude<WorkflowEditorCommand, { kind: 'retry' }>,
+  ): WorkflowEditorDraftState {
+    switch (command.kind) {
+      case 'field': {
+        const found = findWorkflowField(definition, command.nodeId, command.fieldId)
+        if (!found || !workflowFieldEditable(found.node, found.field)) return draft
+        const kind = typeof command.value === 'boolean' ? 'switch' : 'value'
+        if ((found.field.kind === 'switch') !== (kind === 'switch')) return draft
+        return { ...draft, edits: applyFieldEdit(draft.edits, command.nodeId, found.field, command.value) }
+      }
+      case 'name':
+        return definition.neverSaved === true ? { ...draft, name: command.value } : draft
+      case 'dialog':
+        if (command.dialog === 'discard' && definition.neverSaved === true) return draft
+        return { ...draft, dialog: command.dialog, missingMenuOpen: false }
+      case 'discard':
+        if (definition.neverSaved === true) return draft
+        return { ...EMPTY_WORKFLOW_DRAFT, nameFocusRequest: draft.nameFocusRequest }
+      case 'missing-menu':
+        return { ...draft, missingMenuOpen: command.open }
+      case 'focus-name':
+        return { ...draft, nameFocusRequest: draft.nameFocusRequest + 1 }
+      case 'save-failed':
+        return { ...draft, saveFailure: command.message }
+    }
+  }
+
+  /** Ask the validator about the new draft; a blank new name or no edits asks nothing. */
+  private recheck(
+    id: WorkflowId,
+    definition: WorkflowEditorDefinition,
+    draft: WorkflowEditorDraftState,
+  ): WorkflowEditorDraftState {
+    this.checkGen += 1
+    const gen = this.checkGen
+    const empty = Object.keys(draft.edits).length === 0 && definition.neverSaved !== true
+    if (empty || workflowNameMissing(definition, draft)) {
+      return { ...draft, check: { kind: 'idle' }, missingMenuOpen: false }
+    }
+    void this.loadEditor
+      .validate({ workflowId: id, draft: workflowDraftRequest(definition, draft) })
+      .then((validation) => {
+        if (this.disposed || gen !== this.checkGen || this.state.workflowId !== id) return
+        const current = this.state.drafts[id] ?? EMPTY_WORKFLOW_DRAFT
+        this.putDraft(id, { ...current, check: { kind: 'answered', validation } })
+      })
+    return { ...draft, check: { kind: 'checking' }, missingMenuOpen: false }
+  }
+
+  private putDraft(id: WorkflowId, draft: WorkflowEditorDraftState): void {
+    this.publish({ ...this.state, drafts: { ...this.state.drafts, [id]: draft } })
   }
 
   private begin(id: WorkflowId): void {

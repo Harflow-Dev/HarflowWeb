@@ -130,6 +130,9 @@ function createTestEngine(options?: {
         },
       }
     },
+    async validateWorkflowDraft() {
+      return { kind: 'valid' as const }
+    },
     observeParallelGroup(_groupId, onUpdate) {
       queueMicrotask(() =>
         onUpdate({

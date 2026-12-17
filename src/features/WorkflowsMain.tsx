@@ -1,6 +1,7 @@
 import {
   Icon,
   TopbarConnection,
+  WorkflowEditorLoadFailed,
   WorkflowEditorView,
   WorkflowRunForm,
   WorkflowsPage,
@@ -15,7 +16,12 @@ import type {
   WorkflowNodeId,
   WorkflowOverrideId,
 } from '../model'
-import type { WorkflowEditorScreenState, WorkflowsScreenState } from '../presentation'
+import {
+  EMPTY_WORKFLOW_DRAFT,
+  type WorkflowEditorCommand,
+  type WorkflowEditorScreenState,
+  type WorkflowsScreenState,
+} from '../presentation'
 
 type Props = {
   readonly state: WorkflowsScreenState
@@ -31,6 +37,7 @@ type Props = {
   readonly onEdit: (id: WorkflowId) => void
   readonly onCloseEditor: () => void
   readonly onSelectNode: (id: WorkflowNodeId) => void
+  readonly onEditorCommand: (command: WorkflowEditorCommand) => void
 }
 
 /** Workflow list, or the run form for one selected definition. */
@@ -48,6 +55,7 @@ export function WorkflowsMain({
   onEdit,
   onCloseEditor,
   onSelectNode,
+  onEditorCommand,
 }: Props) {
   if (editor.workflowId !== null) {
     return (
@@ -55,6 +63,7 @@ export function WorkflowsMain({
         editor={editor}
         onClose={onCloseEditor}
         onSelect={onSelectNode}
+        onCommand={onEditorCommand}
       />
     )
   }
@@ -114,7 +123,7 @@ function WorkflowBody({
   onOverride,
   onUnavailable,
   onEdit,
-}: Omit<Props, 'onCloseRun' | 'editor' | 'onCloseEditor' | 'onSelectNode'>) {
+}: Omit<Props, 'onCloseRun' | 'editor' | 'onCloseEditor' | 'onSelectNode' | 'onEditorCommand'>) {
   if (state.runWorkflowId === null) {
     return state.load.kind === 'ready' ? (
       <WorkflowsPage
@@ -158,13 +167,25 @@ function EditorBody({
   editor,
   onClose,
   onSelect,
+  onCommand,
 }: {
   readonly editor: WorkflowEditorScreenState
   readonly onClose: () => void
   readonly onSelect: (id: WorkflowNodeId) => void
+  readonly onCommand: (command: WorkflowEditorCommand) => void
 }) {
   if (editor.load.kind === 'loading') {
     return <WorkflowEditorLoadingPage onClose={onClose} />
+  }
+  if (editor.load.kind === 'failed') {
+    return (
+      <WorkflowEditorLoadFailed
+        title={editor.load.title}
+        message={editor.load.message}
+        onClose={onClose}
+        onRetry={() => onCommand({ kind: 'retry' })}
+      />
+    )
   }
   if (editor.load.kind !== 'ready') {
     return (
@@ -183,13 +204,16 @@ function EditorBody({
       </>
     )
   }
-  const selected = editor.selections[editor.load.definition.workflowId] ?? null
+  const id = editor.load.definition.workflowId
   return (
     <WorkflowEditorView
       definition={editor.load.definition}
-      selectedId={selected}
+      savedVersion={editor.load.savedVersion}
+      draft={editor.drafts[id] ?? EMPTY_WORKFLOW_DRAFT}
+      selectedId={editor.selections[id] ?? null}
       onClose={onClose}
       onSelect={onSelect}
+      onCommand={onCommand}
     />
   )
 }

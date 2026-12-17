@@ -6,6 +6,7 @@ import {
 } from '../model'
 import type { AppPresenter } from '../presentation'
 import { whenLoaded } from './applySeedWhenLoaded'
+import { applyWorkflowEditorDraftSeed } from './applyWorkflowEditorDraftSeed'
 
 /** Workflow editor / execution preview seeds for New task scenarios. */
 export function applyWorkflowSeeds(
@@ -13,17 +14,23 @@ export function applyWorkflowSeeds(
   seed: NewTaskScenarioSeed,
 ): void {
   if (seed.openWorkflowEditorId !== undefined) {
-    presenter.openWorkflowEditor(asWorkflowId(seed.openWorkflowEditorId))
-    if (seed.openWorkflowEditorNodeId !== undefined) {
-      const nodeId = asWorkflowNodeId(seed.openWorkflowEditorNodeId)
-      const workflowId = asWorkflowId(seed.openWorkflowEditorId)
+    const workflowId = asWorkflowId(seed.openWorkflowEditorId)
+    presenter.openWorkflowEditor(workflowId)
+    const nodeId =
+      seed.openWorkflowEditorNodeId !== undefined
+        ? asWorkflowNodeId(seed.openWorkflowEditorNodeId)
+        : null
+    if (nodeId !== null || seed.workflowEditorDraft !== undefined) {
       whenLoaded(
         presenter,
         (state) => ({
           open: state.workflowEditor.workflowId === workflowId,
           kind: state.workflowEditor.load.kind,
         }),
-        () => presenter.selectWorkflowNode(nodeId),
+        () => {
+          if (nodeId !== null) presenter.selectWorkflowNode(nodeId)
+          applyWorkflowEditorDraftSeed(presenter, seed.workflowEditorDraft)
+        },
       )
     }
   }

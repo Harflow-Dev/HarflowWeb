@@ -266,6 +266,7 @@
 | Needs you approval states | Design `56b49cb` `needs-you/approval-stale`, `approval-expired`, `answered-elsewhere`, `checkpoint-stale` | Reuses task approval stack; workflow checkpoints use `attention_checkpoint_id`; menu-bar approval states skipped (no menu-bar surface) |
 | Needs you workflow questions | Design `needs-you/workflow-question`, `-offered`, `-answered`, `-unavailable` and `-minimum` twins (`v2/scripts/states-workflow-questions.js`, approved 2026-11-17 at `9093e75`; at `461e10c`) | **Mock-only presentation** — workflow question replaces the task question card of the waiting inbox; answer form, offered answers and standing (open, unavailable, answered receipt) are fixture facts; the draft is session presentation state; Send answer and offered answers disabled; Try again re-reads the live observation; Open run opens the Nightly run |
 | Settings harness, qualification, MCP and notification states | Design `settings/harnesses-*` (registration failed, empty, setup refused, remove confirm), `settings/qualification-*` (5), `settings/mcp-approvals-*` (9) and `settings/notifications-*` (4) at `e2bfeba` (`v2/docs/decisions/harness-settings.md`, `menu-bar-and-notifications.md`; approved 2026-11-23) | **Mock-only presentation** — engine answers are fixture facts, command outcomes and confirmations are seeded session chrome; every action stays unavailable; capability-missing awaits `mcp-allowlist.v1` |
+| Workflow editing: validate and save | Design `workflow-editor/*` validation and saving states (12) and `workflow-editor/name-entry-*` (8) at `e2bfeba` (`v2/scripts/states-workflow-gaps.js`, approved 2026-11-15; `v2/docs/decisions/workflow-first-save-name.md`, approved 2026-11-17) | **Mock-only presentation** — the draft is session state; `validateWorkflowDraft` and saved-version facts are mock; Save, Run, Replace all and choice fields stay unavailable; no engine save operation |
 | Task contract-closure states | Design `task/cancelled-partial` (+ `-complete`, `-unknown`), `task/continue-refused` and its five `-marker-*` variants, and the seven `artifacts-*` routes (`v2/scripts/m05-proposal.js` at `e2bfeba`; approved 2026-11-29 with qualifier change, `v2/docs/decisions/m05-contract-closure-approval-2026-11-29.md`) | **Mock-only presentation** against `task-cancel-cascade.v1`, `task-artifacts.v1` and `task-continuation-stop.v1` (HarflowMCP 0.0.14): cancel report and observation, refusal text and chain-stop marker, and artifact pages are fixture facts; banner actions use the generic unavailable explanation; the status-unavailable Artifacts pane is not built |
 | Needs you empty | Design `needs-you/empty` | **Mock-only presentation** — complete coverage and zero items only; unknown is not this state |
 | Needs you loading | Design `needs-you/loading` at HarflowDesign `9d19fd7` (`v2/scripts/screens-loading-more.js`, skeleton spec `needs-you`) | **Mock-only main-pane** — title real; waiting badge and three request cards are shimmer placeholders (measured 1280×800 geometry from that pin); sidebar Running/Recent stay independently known; full Design `SB` sidebar-data skeleton remains a separate prerequisite. The 1000 × 620 companion is `needs-you/loading-minimum` below |
@@ -443,16 +444,19 @@
 
 ### Workflow editor semantic gaps (explicit)
 
-- There is no definition mutation or workflow execution. Save, Discard, Delete
-  node, Run, Edit with agent, More actions, zoom, add-node, and inspector
-  fields stay disabled.
+- There is no definition mutation or workflow execution. Text fields,
+  switches and steppers edit an unsaved draft that lives in the page session;
+  Discard drops it. Save, Delete node, Run, Edit with agent, More actions,
+  zoom, add-node, and choice fields stay disabled. Draft validation is a
+  mock-only port method (`validateWorkflowDraft`).
 - Only Release checklist and Nightly dependency audit have editor fixtures.
   Another id, including one with a similar title, is unavailable and does not
   borrow a graph.
 - The Release checklist specimen footer says “6 nodes · 1 on demand · Ready to
   save” and the top meta says “Unsaved changes · Revision 7”. This preview
-  shows the counted path and on-demand nodes and “Revision 7” only. It does
-  not claim unsaved changes or readiness to save.
+  shows the counted path and on-demand nodes and “Revision 7” until the draft
+  has an edit; then the meta reads “Unsaved changes · Revision 7” and the
+  status row follows the mock validator.
 - Zoom controls stay at the specimen 65%. The canvas scrolls, at the approved
   6px tertiary scrollbar, so the fixed scale does not clip End. More actions
   does not open a delete confirmation. Release checklist has no loop-back.

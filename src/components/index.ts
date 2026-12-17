@@ -52,3 +52,5 @@ export {
   PARALLEL_GROUP_TOOL_EXPLANATION,
 } from './parallelGroupUnavailable'
 export { WorkflowsPage } from './WorkflowsPage'
+export { WorkflowEditorDialog } from './WorkflowEditorDialog'
+export { WorkflowEditorLoadFailed } from './WorkflowEditorView'

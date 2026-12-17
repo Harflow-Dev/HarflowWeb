@@ -1,56 +1,139 @@
-import type { WorkflowEditorDefinition, WorkflowEditorNode, WorkflowNodeId } from '../model'
+import type {
+  WorkflowEditorDefinition,
+  WorkflowEditorNode,
+  WorkflowNodeId,
+  WorkflowSavedVersion,
+} from '../model'
 import { findWorkflowEditorNode } from '../model'
+import {
+  displayDefinition,
+  workflowDraftDirty,
+  workflowEditorCounts,
+  workflowEditorStatus,
+  type WorkflowEditorCommand,
+  type WorkflowEditorDraftState,
+} from '../presentation'
 import { Icon } from './Icon'
-import { TopbarConnection } from './TopbarConnection'
-import { TopbarMeta } from './TopbarMeta'
 import { WorkflowEditorCanvas } from './WorkflowEditorCanvas'
+import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
 import { WorkflowEditorInspector } from './WorkflowEditorInspector'
+import { WorkflowEditorStatusRow } from './WorkflowEditorStatusRow'
+import { WorkflowEditorTopbar } from './WorkflowEditorTopbar'
 
 export const WORKFLOW_EDITOR_EXPLANATION =
-  'Unavailable. This preview does not edit, save, delete, connect, or run the workflow.'
-
-const HELP_ID = 'workflow-editor-unavailable'
+  'Unavailable. Harflow web keeps edits in an unsaved draft. It does not change choices, add or connect nodes, save, delete, or run workflows.'
 
 type Props = {
   readonly definition: WorkflowEditorDefinition
+  readonly savedVersion?: WorkflowSavedVersion | undefined
+  readonly draft: WorkflowEditorDraftState
   readonly selectedId: WorkflowNodeId | null
   readonly onClose: () => void
   readonly onSelect: (id: WorkflowNodeId) => void
+  readonly onCommand: (command: WorkflowEditorCommand) => void
 }
 
-export function WorkflowEditorView({ definition, selectedId, onClose, onSelect }: Props) {
+export function WorkflowEditorView(props: Props) {
+  const { definition: loaded, savedVersion, draft, selectedId, onClose, onSelect, onCommand } = props
+  const definition = displayDefinition(loaded, draft.edits)
   const selected = selectedId ? findWorkflowEditorNode(definition, selectedId) : null
   const missing = selectedId !== null && selected === null
+  const dirty = workflowDraftDirty(loaded, draft)
+  const status = workflowEditorStatus(loaded, draft, savedVersion)
   const pathCount = definition.nodes.filter((node) => node.placement === 'path').length
   const demandCount = definition.nodes.filter((node) => node.visual === 'ondemand').length
   return (
     <>
-      <div className="hd-topbar">
-        <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" onClick={onClose}>
-          <Icon name="arrow-left" size="sm" />
-          Workflows
-        </button>
-        <span className="hd-topbar__title">{definition.title}</span>
-        <TopbarMeta>{definition.revisionLabel}</TopbarMeta>
-        <span className="hd-topbar__spacer" />
-        <LockedButton label="Edit with agent" icon="sparkle" />
-        <LockedButton label="More actions" iconOnly />
-        <LockedButton label="Discard" />
-        <LockedButton label="Save" tone="secondary" />
-        <LockedButton label="Run" icon="play" />
-        <TopbarConnection />
-      </div>
+      <WorkflowEditorTopbar
+        definition={definition}
+        title={definition.title}
+        dirty={dirty}
+        name={draft.name}
+        nameFocusRequest={draft.nameFocusRequest}
+        saveLabel={status.kind === 'problem' ? 'Save, fix the problem first' : null}
+        onClose={onClose}
+        onName={(value) => onCommand({ kind: 'name', value })}
+        onDiscard={dirty && loaded.neverSaved !== true ? () => onCommand({ kind: 'dialog', dialog: 'discard' }) : null}
+      />
+      {draft.saveFailure ? <SaveFailure message={draft.saveFailure} /> : null}
       <Standalone definition={definition} selectedId={selectedId} onSelect={onSelect} />
       <div className="hd-split">
         <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           <WorkflowEditorCanvas definition={definition} selectedId={selectedId} onSelect={onSelect} />
-          <div className="caption hd-faint" role="status" style={{ flex: 'none', padding: '6px var(--space-4)', borderTop: '1px solid var(--border)' }}>
-            {pathCount} path nodes · {demandCount} on demand
-          </div>
+          <WorkflowEditorStatusRow
+            status={status}
+            counts={workflowEditorCounts(definition)}
+            cleanText={`${pathCount} path nodes · ${demandCount} on demand`}
+            menuOpen={draft.missingMenuOpen}
+            onMenu={(open) => onCommand({ kind: 'missing-menu', open })}
+            onReference={onSelect}
+          />
         </div>
-        <WorkflowEditorInspector node={selected} missing={missing} />
+        <WorkflowEditorInspector
+          node={selected}
+          missing={missing}
+          edits={draft.edits}
+          onField={(fieldId, value) => selected && onCommand({ kind: 'field', nodeId: selected.id, fieldId, value })}
+          onReplaceAll={() => onCommand({ kind: 'dialog', dialog: 'replace-missing' })}
+        />
       </div>
-      <p id={HELP_ID} className="hd-sr">
+      <p id={WORKFLOW_EDITOR_HELP_ID} className="hd-sr">
+        {WORKFLOW_EDITOR_EXPLANATION}
+      </p>
+    </>
+  )
+}
+
+function SaveFailure({ message }: { readonly message: string }) {
+  return (
+    <div className="hd-gap-strip">
+      <div className="hd-banner" role="alert">
+        <Icon name="alert" size="sm" />
+        <div className="hd-banner__body">
+          <div className="hd-banner__title">Couldn’t save the workflow.</div>
+          {message}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Load failed: the editor frame with every action off, and Retry. */
+export function WorkflowEditorLoadFailed({
+  title,
+  message,
+  onClose,
+  onRetry,
+}: {
+  readonly title: string
+  readonly message: string
+  readonly onClose: () => void
+  readonly onRetry: () => void
+}) {
+  return (
+    <>
+      <WorkflowEditorTopbar
+        definition={null}
+        title={title}
+        dirty={false}
+        name=""
+        nameFocusRequest={0}
+        saveLabel={null}
+        onClose={onClose}
+        onName={() => {}}
+        onDiscard={null}
+      />
+      <div className="hd-empty" style={{ flex: 1, justifyContent: 'center' }}>
+        <div className="hd-empty__icon">
+          <Icon name="alert" />
+        </div>
+        <div className="hd-empty__title">Workflow could not be loaded</div>
+        <div className="hd-empty__text">{message}</div>
+        <button type="button" className="hd-btn hd-btn--secondary" onClick={onRetry}>
+          Retry
+        </button>
+      </div>
+      <p id={WORKFLOW_EDITOR_HELP_ID} className="hd-sr">
         {WORKFLOW_EDITOR_EXPLANATION}
       </p>
     </>
@@ -75,12 +158,7 @@ function Standalone({
       </span>
       <div className="hd-standalone__nodes">
         {nodes.map((node) => (
-          <StandaloneNode
-            key={node.id}
-            node={node}
-            selected={node.id === selectedId}
-            onSelect={onSelect}
-          />
+          <StandaloneNode key={node.id} node={node} selected={node.id === selectedId} onSelect={onSelect} />
         ))}
       </div>
       <button
@@ -89,7 +167,7 @@ function Standalone({
         aria-label="Add on-demand node"
         disabled
         aria-disabled="true"
-        aria-describedby={HELP_ID}
+        aria-describedby={WORKFLOW_EDITOR_HELP_ID}
       >
         <Icon name="plus" size="sm" />
       </button>
@@ -129,39 +207,6 @@ function StandaloneNode({
           {node.meta}
         </div>
       ) : null}
-    </button>
-  )
-}
-
-function LockedButton({
-  label,
-  icon,
-  iconOnly = false,
-  tone,
-}: {
-  readonly label: string
-  readonly icon?: 'sparkle' | 'play'
-  readonly iconOnly?: boolean
-  readonly tone?: 'secondary'
-}) {
-  const toneClass = iconOnly
-    ? 'hd-btn hd-btn--icon hd-btn--sm'
-    : icon === 'play'
-      ? 'hd-btn hd-btn--primary hd-btn--sm'
-      : tone === 'secondary'
-        ? 'hd-btn hd-btn--secondary hd-btn--sm'
-        : 'hd-btn hd-btn--ghost hd-btn--sm'
-  return (
-    <button
-      type="button"
-      className={toneClass}
-      aria-label={iconOnly ? label : undefined}
-      disabled
-      aria-disabled="true"
-      aria-describedby={HELP_ID}
-    >
-      {icon ? <Icon name={icon} size="sm" /> : null}
-      {iconOnly ? null : label}
     </button>
   )
 }

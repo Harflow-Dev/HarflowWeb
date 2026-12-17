@@ -67,6 +67,9 @@ function transcriptEngine(): EnginePort {
       )
       return handle('wfx')
     },
+    async validateWorkflowDraft() {
+      return { kind: 'valid' as const }
+    },
     observeParallelGroup(_id, onUpdate) {
       queueMicrotask(() =>
         onUpdate({ kind: 'unavailable', message: 'unused' }),

@@ -59,6 +59,7 @@ import type { TaskMessagingSeed } from './taskSessionMessaging'
 import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { OpenMenu } from './screenState'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
+import type { WorkflowEditorCommand } from './workflowEditorDraft'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { WorkflowRunGoalForm } from './workflowRunGoal'
@@ -101,6 +102,8 @@ export type AppPresenter = {
   openWorkflowEditor(id: WorkflowId): void
   closeWorkflowEditor(): void
   selectWorkflowNode(id: WorkflowNodeId): void
+  /** Edit the open workflow's unsaved draft, its dialogs and menus. Nothing is saved. */
+  editWorkflow(command: WorkflowEditorCommand): void
   selectWorkflowRunNode(id: WorkflowNodeId | null): void
   selectWorkflowRunOrchestrator(selected: boolean): void
   setWorkflowRunViewMode(mode: WorkflowRunViewMode): void

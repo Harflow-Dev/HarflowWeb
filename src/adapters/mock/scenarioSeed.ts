@@ -208,6 +208,23 @@ export type NewTaskScenarioSeed = {
   readonly openWorkflowEditorId?: string
   /** Select a node after the editor observation is ready (e.g. orchestrator). */
   readonly openWorkflowEditorNodeId?: string
+  /**
+   * Unsaved draft applied after the editor is ready, in this order: field
+   * edits, name, name focus, a seeded save failure (an earlier attempt's
+   * outcome; web has no save operation), the missing workflows menu, a dialog.
+   */
+  readonly workflowEditorDraft?: {
+    readonly edits?: readonly {
+      readonly nodeId: string
+      readonly fieldId: string
+      readonly value: string | boolean
+    }[]
+    readonly name?: string
+    readonly focusName?: boolean
+    readonly saveFailure?: string
+    readonly missingMenuOpen?: boolean
+    readonly dialog?: 'discard' | 'replace-missing'
+  }
   readonly openWorkflowExecutionId?: string
   /** Select a graph / on-demand node after the run observation is ready. */
   readonly openWorkflowExecutionNodeId?: string

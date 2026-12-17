@@ -1,0 +1,39 @@
+/* Workflow editor states (HarflowDesign e2bfeba v2/styles/gap-workflow.css; states-workflow-gaps.js approved 2026-11-15). Tokens only. */
+.hd-node.hd-gap-node--warning{border-color:var(--warning)}
+.hd-gap-node--warning .hd-node__meta{color:var(--warning)}
+.hd-gap-node--warning .hd-node__meta .hd-i{color:var(--warning)}
+.hd-gap-warn{display:inline-flex;align-items:center;gap:6px;color:var(--warning)}
+.hd-gap-warn .hd-i{color:var(--warning)}
+.hd-gap-strip{flex:none;padding:var(--space-3) var(--space-4) 0}
+.hd-gap-banner-row{flex:none;align-items:center;border-radius:0;border-top:1px solid var(--border)}
+.hd-gap-banner-row > .hd-i{margin-top:0}
+.hd-gap-banner-row .caption{margin-top:2px}
+.hd-gap-menu-anchor{position:relative;display:inline-flex}
+.hd-gap-menu-anchor > .hd-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:5}
+.hd-gap-menu-anchor--up > .hd-menu{top:auto;bottom:calc(100% + 6px);right:auto;left:0}
+.hd-gap-menu-anchor .hd-menu__item[aria-disabled="true"]{opacity:.45;cursor:default;pointer-events:none}
+.hd-gap-menu-anchor .hd-menu__item{text-decoration:none}
+.hd-gap-status{display:flex;align-items:center;gap:var(--space-2);font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary)}
+.hd-gap-status--done{color:var(--success)}
+.hd-gap-status--failed{color:var(--danger)}
+.hd-gap-reason{margin:0;font-size:13px;line-height:20px;color:var(--warning)}
+.hd-gap-canvas-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-5);text-align:center;font-size:13px;line-height:20px;color:var(--text-secondary)}
+.hd-gap-note{margin:0;font-size:13px;line-height:20px;color:var(--text-secondary)}
+.hd-gap-note--danger{color:var(--danger)}
+.hd-gap-lines{margin:0;padding-left:var(--space-4);display:flex;flex-direction:column;gap:2px}
+.hd-gap-popover{width:400px;max-width:none;max-height:344px;padding:var(--space-3);gap:var(--space-2);overflow:hidden}
+.hd-gap-popover__body{display:flex;flex-direction:column;gap:var(--space-2);min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:calc(var(--space-2) * -1);padding-right:var(--space-2)}
+.hd-gap-switch-row{align-items:center}
+.hd-gap-popover .hd-menu__label{padding:0}
+.hd-gap-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.hd-gap-disclosure{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:0;color:var(--text);cursor:pointer;font:inherit;font-size:13px;line-height:18px;font-weight:500}
+.hd-gap-fallbacks{display:flex;flex-direction:column;gap:var(--space-2)}
+.hd-gap-fallback{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2);border:1px solid var(--border);border-radius:var(--radius-md)}
+.hd-gap-fallback__head{display:flex;align-items:center;gap:var(--space-1)}
+.hd-gap-fallback__title{font-size:13px;line-height:18px;font-weight:600;color:var(--text)}
+.hd-gap-flip .hd-i{transform:rotate(180deg)}
+.hd-gap-add-row{display:flex}
+.hd-gap-hint{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+/* Workflow name before first save (approved 2026-11-17). The title slot keeps native input scrolling. */
+.hd-input.hd-workflow-name{flex:0 1 260px;width:260px;min-width:96px;max-width:260px;font:inherit;font-weight:600;color:var(--text);text-overflow:clip}
+.hd-input.hd-workflow-name::placeholder{color:var(--text-tertiary);font-weight:600}

@@ -168,6 +168,9 @@ function createTestEngine(options?: {
         },
       }
     },
+    async validateWorkflowDraft() {
+      return { kind: 'valid' as const }
+    },
     observeParallelGroup(groupId, onUpdate) {
       parallelGroupListeners.set(groupId, onUpdate)
       queueMicrotask(() => onUpdate(parallelGroupLoadFor(groupId)))

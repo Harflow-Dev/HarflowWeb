@@ -75,6 +75,9 @@ export function stubEnginePort(overrides: Partial<EnginePort>): EnginePort {
     async refreshWorkflowAttentionCheckpoint() {
       return { kind: 'failed' as const }
     },
+    async validateWorkflowDraft() {
+      return { kind: 'valid' as const }
+    },
     ...overrides,
   }
 }

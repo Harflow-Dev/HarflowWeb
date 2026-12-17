@@ -8,6 +8,7 @@ import {
   workflowEditorLoadFor,
 } from '../adapters/mock/workflowEditorFixtures'
 import type { WorkflowEditorDefinition, WorkflowId, WorkflowNodeId } from '../model'
+import { EMPTY_WORKFLOW_DRAFT } from '../presentation'
 import { WorkflowEditorView } from './WorkflowEditorView'
 
 const RELEASE_INSTRUCTIONS =
@@ -35,6 +36,8 @@ function EditorHarness({ definition }: { readonly definition: WorkflowEditorDefi
       selectedId={selected}
       onClose={() => undefined}
       onSelect={setSelected}
+      draft={EMPTY_WORKFLOW_DRAFT}
+      onCommand={() => undefined}
     />
   )
 }
@@ -64,7 +67,7 @@ describe('Orchestrator inspector', () => {
     expect(within(inspector).getByRole('button', { name: 'Effort' })).toHaveTextContent('High')
     const turn = within(inspector).getByRole('textbox', { name: 'Turn limit' })
     expect(turn).toHaveValue('')
-    expect(turn).toHaveAttribute('readonly')
+    expect(turn).not.toHaveAttribute('readonly')
     expect(fieldShell(turn).className).toBe('hd-form-row')
     expect(fieldShell(turn).querySelector('label')?.className).toBe('hd-form-row__label')
     const instructions = within(inspector).getByRole('textbox', { name: 'Orchestrator instructions' })
@@ -79,10 +82,10 @@ describe('Orchestrator inspector', () => {
     expect(within(inspector).getByText('100')).toBeInTheDocument()
     expect(within(inspector).getByText('Select a node or connection to edit its instructions and conditions.')).toBeInTheDocument()
     expect(within(inspector).queryByRole('button', { name: 'Delete node' })).toBeNull()
-    for (const control of within(inspector).getAllByRole('button')) {
-      expect(control).toBeDisabled()
+    for (const name of ['Harness', 'Model', 'Effort']) {
+      expect(within(inspector).getByRole('button', { name })).toBeDisabled()
     }
-    expect(within(inspector).getByRole('switch', { name: 'Caller approvals' })).toBeDisabled()
+    expect(within(inspector).getByRole('switch', { name: 'Caller approvals' })).toBeEnabled()
     expect(canvas.querySelectorAll('path[data-loop]')).toHaveLength(8)
 
     await user.click(within(canvas).getByRole('button', { name: /^Review$/ }))

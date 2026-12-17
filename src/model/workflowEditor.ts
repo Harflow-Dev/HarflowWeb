@@ -1,6 +1,7 @@
+import type { WorkflowSavedVersion } from './workflowDraft'
 import type { WorkflowId, WorkflowNodeId } from './ids'
 
-/** Read-only editor preview. Fields are fixture facts, not editable settings. */
+/** Editor field as loaded. Edits live in a separate draft; see workflowDraft. */
 export type WorkflowEditorField =
   | {
       readonly kind: 'text'
@@ -27,6 +28,16 @@ export type WorkflowEditorField =
     }
   | { readonly kind: 'stepper'; readonly id: string; readonly label: string; readonly value: string }
   | { readonly kind: 'note'; readonly id: string; readonly text: string }
+  | {
+      /** Run workflow node's child workflow. `unavailableKey` names a missing workflow. */
+      readonly kind: 'child-workflow'
+      readonly id: string
+      readonly label: string
+      readonly value: string
+      readonly unavailableKey: string | null
+      /** Workflow the replace-all confirmation offers, when the engine names one. */
+      readonly replacement: string | null
+    }
 
 export type WorkflowEditorSection = {
   readonly id: string
@@ -63,6 +74,8 @@ export type WorkflowEditorNode = {
   readonly preface: string | null
   readonly closing: string | null
   readonly sections: readonly WorkflowEditorSection[]
+  /** Warning meta (e.g. "Unavailable workflow"). Omitted means no warning. */
+  readonly warning?: string
 }
 
 export type WorkflowEditorEdge = {
@@ -82,12 +95,20 @@ export type WorkflowEditorDefinition = {
   readonly defaultSelectedId: WorkflowNodeId | null
   readonly nodes: readonly WorkflowEditorNode[]
   readonly edges: readonly WorkflowEditorEdge[]
+  /** A new workflow with no saved revision: its name is entered before first save. */
+  readonly neverSaved?: boolean
 }
 
 export type WorkflowEditorLoad =
   | { readonly kind: 'loading' }
   | { readonly kind: 'unavailable'; readonly message: string }
-  | { readonly kind: 'ready'; readonly definition: WorkflowEditorDefinition }
+  | {
+      readonly kind: 'ready'
+      readonly definition: WorkflowEditorDefinition
+      /** Omitted means current. */
+      readonly savedVersion?: WorkflowSavedVersion
+    }
+  | { readonly kind: 'failed'; readonly title: string; readonly message: string }
 
 export const WORKFLOW_EDITOR_UNAVAILABLE = 'This workflow is unavailable.'
 export const WORKFLOW_NODE_UNAVAILABLE = 'This node is unavailable.'

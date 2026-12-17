@@ -119,7 +119,7 @@ function PathNode({
   return (
     <button
       type="button"
-      className={`hd-node${visual}${selected ? ' is-selected' : ''}`}
+      className={`hd-node${visual}${selected ? ' is-selected' : ''}${node.warning ? ' hd-gap-node--warning' : ''}`}
       style={{
         left: node.frame.x,
         top: node.frame.y,
@@ -128,7 +128,7 @@ function PathNode({
         height: node.frame.height,
       }}
       aria-pressed={selected}
-      aria-label={node.locked ? `${node.title}, locked` : node.title}
+      aria-label={node.locked ? `${node.title}, locked` : node.warning ? `${node.title}, ${node.warning}` : node.title}
       onClick={() => onSelect(node.id)}
     >
       {node.visual !== 'terminal' ? <div className="hd-node__kind">{node.kindLabel}</div> : null}
@@ -136,7 +136,12 @@ function PathNode({
         {node.icon ? <Icon name={node.icon} size="sm" /> : null}
         <span>{node.title}</span>
       </div>
-      {node.meta ? (
+      {node.warning ? (
+        <div className="hd-node__meta" style={{ whiteSpace: 'nowrap' }}>
+          <Icon name="alert" size="sm" />
+          {node.warning}
+        </div>
+      ) : node.meta ? (
         <div className="hd-node__meta" style={{ whiteSpace: 'nowrap' }}>
           <Icon name="harness" size="sm" />
           {node.meta}

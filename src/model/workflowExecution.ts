@@ -288,7 +288,15 @@ export type WorkflowRunOverview = {
 }
 
 export type WorkflowRunLoad =
-  | { readonly kind: 'loading' }
+  | {
+      readonly kind: 'loading'
+      /**
+       * The workflow's name while the run loads, when it is already known
+       * (Design `workflow-run/loading-known-title`, owner 2026-12-17).
+       * Omitted or null: not read yet, so the title shimmers.
+       */
+      readonly title?: string | null
+    }
   | { readonly kind: 'unavailable'; readonly message: string }
   | { readonly kind: 'ready'; readonly run: WorkflowRunObservation }
 

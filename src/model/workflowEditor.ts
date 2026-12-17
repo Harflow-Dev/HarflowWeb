@@ -100,7 +100,15 @@ export type WorkflowEditorDefinition = {
 }
 
 export type WorkflowEditorLoad =
-  | { readonly kind: 'loading' }
+  | {
+      readonly kind: 'loading'
+      /**
+       * The workflow's name while the definition loads, when it is already
+       * known (Design `workflow-editor/loading-known-title`, owner 2026-12-17).
+       * Omitted or null: not read yet, so the title shimmers.
+       */
+      readonly title?: string | null
+    }
   | { readonly kind: 'unavailable'; readonly message: string }
   | {
       readonly kind: 'ready'

@@ -20,9 +20,12 @@ populated fixture and shows a single “Mock engine” badge.
 | Task loading | Approved `task/loading` (Design `9d19fd7`) mirroring `task/running-stop`. Deferred task opened before the work listing is read: the title shimmers with the sidebar; opens mapped Slot release row |
 | Task loading · title known | Approved `task/loading-known-title` (Design `9709483`, owner 2026-12-17). The listing is read: the top bar shows the title and the loaded sidebar selects the row; status, meta, transcript and Stop are placeholders |
 | Workflows loading | Approved `workflows/loading` skeleton (Design `9d19fd7`). Deferred workflows list; opens Workflows |
-| Workflow editor loading | Approved `workflow-editor/loading` (Design `9d19fd7`). Deferred editor for Release checklist |
-| Workflow run loading | Approved `workflow-run/loading` (Design `9d19fd7`) mirroring on-demand. Deferred Nightly execution |
+| Workflow editor loading | Approved `workflow-editor/loading` (Design `9d19fd7`). Deferred editor for Release checklist, opened before the Workflows list is read: the name shimmers |
+| Workflow editor loading · name known | Approved `workflow-editor/loading-known-title` (Design `6af0eaa`, owner 2026-12-17). Opened from its Workflows row: the top bar shows Release checklist; meta, graph, standalone nodes and inspector are placeholders |
+| Workflow run loading | Approved `workflow-run/loading` (Design `9d19fd7`) mirroring on-demand. Deferred Nightly execution; the name is unread, so it shimmers |
+| Workflow run loading · name known | Approved `workflow-run/loading-known-title` (Design `6af0eaa`, owner 2026-12-17). The deferred run publishes its workflow name: the top bar shows Nightly dependency audit; the node pane title stays a placeholder |
 | Workflow run loading · Parallel | Approved `workflow-run/loading-parallel` (Design `9d19fd7`). Same deferred run with Parallel preference |
+| Workflow run loading · Parallel · name known | Approved `workflow-run/loading-parallel-known-title` (Design `6af0eaa`, owner 2026-12-17). As above on Parallel; badge, meta and lanes are placeholders |
 | Parallel group loading · title known | Approved `parallel-group/loading-known-title` (Design `9709483`, owner 2026-12-17; replaces the retired `parallel-group/loading`). Deferred Review preload bridge group; the group name shows in the top bar |
 | Parallel group loading · two lanes · title known | Approved `parallel-group/loading-two-known-title` (Design `9709483`, owner 2026-12-17; replaces the retired `parallel-group/loading-two`). Deferred group with unknown member count (`memberCount: null`); the group name and two skeleton frames |
 | Parallel group · lanes titled | Approved `parallel-group/lanes-titled` (Design `2153ab1`). Task titles; Harness · model captions |
@@ -121,7 +124,9 @@ populated fixture and shows a single “Mock engine” badge.
 | Needs you loading · minimum | Design `needs-you/loading-minimum` — deferred Needs you at 1000×620 |
 | Parallel group loading · title known · minimum | Design `parallel-group/loading-known-title-minimum` (owner 2026-12-17; replaces the retired `parallel-group/loading-minimum`) — deferred group; the group name shows; no focusable meta |
 | Workflow run loading Parallel · minimum | Design `workflow-run/loading-parallel-minimum` — deferred Parallel at 1000×620 |
-| Workflow editor loading · minimum | Design `workflow-editor/loading-minimum` — deferred editor at 1000×620 |
+| Workflow editor loading · minimum | Design `workflow-editor/loading-minimum` — deferred editor at 1000×620, opened before the Workflows list is read |
+| Workflow editor loading · name known · minimum | Design `workflow-editor/loading-known-title-minimum` (`6af0eaa`, owner 2026-12-17) — Release checklist in the top bar at 1000×620 |
+| Workflow run loading Parallel · name known · minimum | Design `workflow-run/loading-parallel-known-title-minimum` (`6af0eaa`, owner 2026-12-17) — Nightly dependency audit in the top bar; Parallel skeleton at 1000×620 |
 | Workflows list | Approved `workflows/list` definition rows |
 | Workflows empty | Approved `workflows/empty` specimen |
 | Resources slots | Approved `resources/slots` harness cards + waiting list |

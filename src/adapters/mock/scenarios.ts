@@ -51,6 +51,14 @@ export type TaskEventsScenario =
 
 export type DeferredSurface = 'default' | 'defer'
 
+/**
+ * A deferred workflow editor or run. `defer-known-title` also publishes the
+ * workflow's name while it loads (Design `workflow-editor/loading-known-title`
+ * and `workflow-run/loading-known-title`, owner 2026-12-17); the engine does
+ * not send it yet.
+ */
+export type WorkflowDeferredSurface = DeferredSurface | 'defer-known-title'
+
 export type PendingLaunchStatusScenario =
   | 'default'
   | 'defer'
@@ -72,8 +80,8 @@ export type ScenarioDefinition = {
   /** Task store compatibility; defaults to compatible ready. */
   readonly taskStore: TaskStoreLoad
   readonly needsYou: NeedsYouLoad | 'defer'
-  readonly workflowEditors: DeferredSurface
-  readonly workflowExecutions: DeferredSurface
+  readonly workflowEditors: WorkflowDeferredSurface
+  readonly workflowExecutions: WorkflowDeferredSurface
   readonly parallelGroups: DeferredSurface
   /** Engine `messaging.v1` capability; defaults to available. */
   readonly messagingCapability: boolean | 'defer'

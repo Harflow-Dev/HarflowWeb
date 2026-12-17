@@ -12,6 +12,7 @@ import { compatibleTaskStoreLoad } from './taskStoreFixtures'
 import { runtimeGateReadyLoad } from './runtimeGateFixtures'
 import type {
   DeferredSurface,
+  WorkflowDeferredSurface,
   ScenarioDefinition,
   StatisticsScenario,
   TaskChangesScenario,
@@ -52,8 +53,8 @@ const needsYou = waitingNeedsYouLoad()
 const settingsGeneral = populatedSettingsGeneralLoad()
 const taskStore = compatibleTaskStoreLoad()
 const runtimeGate = runtimeGateReadyLoad()
-const workflowEditors: DeferredSurface = 'default'
-const workflowExecutions: DeferredSurface = 'default'
+const workflowEditors: WorkflowDeferredSurface = 'default'
+const workflowExecutions: WorkflowDeferredSurface = 'default'
 const parallelGroups: DeferredSurface = 'default'
 const messagingCapability = true
 const pendingLaunchCapability = false

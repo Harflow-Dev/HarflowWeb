@@ -122,7 +122,23 @@ export const MINIMUM_LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'workflow-editor-loading-minimum',
     label: 'Workflow editor loading · minimum',
     description:
-      'Approved workflow-editor/loading-minimum (Design 246cc97). Editor skeleton; inspector 288; no meta.',
+      'Approved workflow-editor/loading-minimum (Design 246cc97). Editor skeleton; inspector 288; no meta. Opened before the Workflows list is read, so the name shimmers.',
+    context: readyContext(),
+    workflows: 'defer',
+    workflowEditors: 'defer',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: {
+      frame: 'minimum',
+      openRoute: 'workflows',
+      openWorkflowEditorId: 'wf-release-checklist',
+    },
+  }),
+  base({
+    id: 'workflow-editor-loading-known-title-minimum',
+    label: 'Workflow editor loading · name known · minimum',
+    description:
+      'Approved workflow-editor/loading-known-title-minimum (Design 6af0eaa, owner 2026-12-17). Release checklist in the top bar; editor skeleton; inspector 288; no meta.',
     context: readyContext(),
     workflowEditors: 'defer',
     startOutcome: accepted,
@@ -131,6 +147,22 @@ export const MINIMUM_LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
       frame: 'minimum',
       openRoute: 'workflows',
       openWorkflowEditorId: 'wf-release-checklist',
+    },
+  }),
+  base({
+    id: 'workflow-run-loading-parallel-known-title-minimum',
+    label: 'Workflow run loading Parallel · name known · minimum',
+    description:
+      'Approved workflow-run/loading-parallel-known-title-minimum (Design 6af0eaa, owner 2026-12-17). Nightly dependency audit in the top bar; Parallel skeleton at 1000×620; no meta.',
+    context: readyContext(),
+    workflowExecutions: 'defer-known-title',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: {
+      frame: 'minimum',
+      openRoute: 'workflows',
+      openWorkflowExecutionId: 'run-nightly-dependency-audit',
+      workflowRunView: 'parallel',
     },
   }),
 ]

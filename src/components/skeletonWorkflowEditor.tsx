@@ -4,7 +4,13 @@ import { GraphSkeleton, StandaloneNodesSkeleton } from './skeletonLanes'
 import { SkelBlock, SkelLine, SkelStatus } from './skeletonPrimitives'
 import { TopbarConnection } from './TopbarConnection'
 
-function EditorTopbarSkeleton({ onClose }: { readonly onClose: () => void }) {
+function EditorTopbarSkeleton({
+  onClose,
+  title,
+}: {
+  readonly onClose: () => void
+  readonly title: string | null
+}) {
   return (
     <div className="hd-topbar">
       <button
@@ -15,9 +21,13 @@ function EditorTopbarSkeleton({ onClose }: { readonly onClose: () => void }) {
         <Icon name="arrow-left" size="sm" />
         Workflows
       </button>
-      <span className="hw-editor-title-skel">
-        <SkelLine width={150} height={14} />
-      </span>
+      {title !== null ? (
+        <span className="hd-topbar__title">{title}</span>
+      ) : (
+        <span className="hw-editor-title-skel">
+          <SkelLine width={150} height={14} />
+        </span>
+      )}
       <span className="hw-topbar-meta-skel">
         <SkelLine width={150} height={10} />
       </span>
@@ -96,11 +106,18 @@ function EditorInspectorSkeleton() {
   )
 }
 
-/** Workflow editor first-load — Design `workflow-editor/loading`. */
+/**
+ * Workflow editor first-load — Design `workflow-editor/loading`, or
+ * `workflow-editor/loading-known-title` (owner 2026-12-17) once the workflow's
+ * name is known: the name is real text in the top bar and everything else
+ * stays a placeholder. The title shimmers only while the name is unread.
+ */
 export function WorkflowEditorLoadingPage({
   onClose,
+  title = null,
 }: {
   readonly onClose: () => void
+  readonly title?: string | null
 }): ReactNode {
   return (
     <div
@@ -116,7 +133,7 @@ export function WorkflowEditorLoadingPage({
       }}
     >
       <SkelStatus>Loading workflow editor…</SkelStatus>
-      <EditorTopbarSkeleton onClose={onClose} />
+      <EditorTopbarSkeleton onClose={onClose} title={title} />
       <div className="hd-standalone">
         <span className="hd-standalone__label">
           <strong>Standalone</strong>

@@ -10,6 +10,11 @@ import {
   deferredParallelGroupLoading,
   parallelGroupLoadFor,
 } from './parallelGroupFixtures'
+import {
+  deferredWorkflowEditorLoading,
+  deferredWorkflowRunLoading,
+  workflowSurfaceDeferred,
+} from './workflowDeferredLoading'
 import { workflowEditorLoadForScenario } from './workflowEditingFixtures'
 import { workflowExecutionLoadForScenario } from './workflowExecutionFixtures'
 import { workflowRunLoadFor } from './workflowRunFixtures'
@@ -39,8 +44,8 @@ export function mockObserveWorkflowListSurfaces(options: MockEngineObserveOption
         onUpdate,
         (id): WorkflowEditorLoad => {
           const scenario = getScenario()
-          if (scenario.workflowEditors === 'defer') {
-            return { kind: 'loading' }
+          if (workflowSurfaceDeferred(scenario.workflowEditors)) {
+            return deferredWorkflowEditorLoading(id, scenario.id, scenario.workflowEditors)
           }
           return workflowEditorLoadForScenario(id, scenario.id)
         },
@@ -62,8 +67,8 @@ export function mockObserveWorkflowRunSurfaces(options: MockEngineObserveOptions
         onUpdate,
         (id): WorkflowRunLoad => {
           const scenario = getScenario()
-          if (scenario.workflowExecutions === 'defer') {
-            return { kind: 'loading' }
+          if (workflowSurfaceDeferred(scenario.workflowExecutions)) {
+            return deferredWorkflowRunLoading(id, scenario.id, scenario.workflowExecutions)
           }
           return workflowExecutionLoadForScenario(id, scenario.id)
         },

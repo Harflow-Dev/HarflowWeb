@@ -80,6 +80,23 @@ describe('WorkflowEditorSession', () => {
     }
   })
 
+  it('keeps the workflow name already read while the editor reads again, and not another workflow\'s', async () => {
+    const { engine } = port()
+    const session = sessionFor(engine)
+    session.open(EDITOR_RELEASE_ID)
+    expect(session.getState().load).toEqual({ kind: 'loading' })
+    await Promise.resolve()
+    expect(session.getState().load.kind).toBe('ready')
+    session.start()
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      title: 'Release checklist',
+    })
+    await Promise.resolve()
+    session.open(EDITOR_NIGHTLY_ID)
+    expect(session.getState().load).toEqual({ kind: 'loading' })
+  })
+
   it('rejects a disposed callback and an unmapped id', async () => {
     const { engine, saved } = port()
     const session = sessionFor(engine)

@@ -108,7 +108,8 @@ describe('mid-load navigation', () => {
 
   it('workflow editor: Back leaves the loading editor and a late result does not reopen it', async () => {
     const user = userEvent.setup()
-    const app = await mount('workflow-editor-loading')
+    // The Workflows list is read, as when the editor opens from its row.
+    const app = await mount('workflow-editor-loading-known-title')
     await act(async () => app.presenter.navigate('workflows'))
     await act(async () => app.presenter.openWorkflowEditor(RELEASE_WORKFLOW_ID))
     expect(
@@ -289,6 +290,26 @@ const BUSY: Readonly<Record<string, Expected>> = {
     role: 'group',
     name: 'Loading Workflow editor',
   },
+  'workflow-editor-loading-known-title': {
+    role: 'group',
+    name: 'Loading Workflow editor',
+  },
+  'workflow-editor-loading-known-title-minimum': {
+    role: 'group',
+    name: 'Loading Workflow editor',
+  },
+  'workflow-run-loading-known-title': {
+    role: 'group',
+    name: 'Loading Workflow run',
+  },
+  'workflow-run-loading-parallel-known-title': {
+    role: 'group',
+    name: 'Loading Workflow run',
+  },
+  'workflow-run-loading-parallel-known-title-minimum': {
+    role: 'group',
+    name: 'Loading Workflow run',
+  },
   'task-changes-loading': { role: 'group', name: 'Reading stored changes' },
   'task-events-loading': { role: 'group', name: 'Loading Events' },
 }
@@ -322,6 +343,8 @@ describe('loading scenario catalog through the preview seeding path', () => {
       if (
         id === 'workflow-run-loading-parallel' ||
         id === 'workflow-run-loading-parallel-minimum' ||
+        id === 'workflow-run-loading-parallel-known-title' ||
+        id === 'workflow-run-loading-parallel-known-title-minimum' ||
         id === 'parallel-group-loading-known-title-minimum'
       ) {
         expect(screen.getByLabelText('Parallel lanes')).toBeInTheDocument()

@@ -1099,3 +1099,12 @@ retired designs; their scenarios are now `parallel-group-loading-known-title`,
 captured with the title known; that scenario now opens before the listing is
 read, and `task-loading-known-title` is the state those captures show.
 
+## Loading states with a known workflow name (2026-12-17)
+
+Not captured. The five approved states (Design `6af0eaa`) are checked by
+`src/features/WorkflowKnownNameLoading.test.tsx` for structure only. The
+`workflow-editor-loading` and `workflow-editor-loading-minimum` rows above were
+captured with the Workflows list read; both scenarios now open before the list
+is read, which matches their drawings, and `workflow-editor-loading-known-title`
+is the state with the name.
+

@@ -17,6 +17,7 @@ import type {
   WorkflowId,
   WorkflowNodeId,
   WorkflowOverrideId,
+  WorkflowsLoad,
 } from '../model'
 import {
   EMPTY_WORKFLOW_DRAFT,
@@ -66,6 +67,7 @@ export function WorkflowsMain({
     return (
       <EditorBody
         editor={editor}
+        listed={state.load}
         onClose={onCloseEditor}
         onSelect={onSelectNode}
         onCommand={onEditorCommand}
@@ -184,17 +186,24 @@ function WorkflowBody({
 
 function EditorBody({
   editor,
+  listed,
   onClose,
   onSelect,
   onCommand,
 }: {
   readonly editor: WorkflowEditorScreenState
+  readonly listed: WorkflowsLoad
   readonly onClose: () => void
   readonly onSelect: (id: WorkflowNodeId) => void
   readonly onCommand: (command: WorkflowEditorCommand) => void
 }) {
   if (editor.load.kind === 'loading') {
-    return <WorkflowEditorLoadingPage onClose={onClose} />
+    return (
+      <WorkflowEditorLoadingPage
+        onClose={onClose}
+        title={knownEditorTitle(editor, listed)}
+      />
+    )
   }
   if (editor.load.kind === 'failed') {
     return (
@@ -251,4 +260,20 @@ function ListStatus({ state }: { readonly state: WorkflowsScreenState }) {
       </p>
     </div>
   )
+}
+
+/**
+ * The workflow's name while its definition loads (Design
+ * `workflow-editor/loading-known-title`): the load's own title, else the row of
+ * the Workflows list it was opened from. Null while neither has been read.
+ */
+function knownEditorTitle(
+  editor: WorkflowEditorScreenState,
+  listed: WorkflowsLoad,
+): string | null {
+  if (editor.load.kind !== 'loading') return null
+  if (editor.load.title) return editor.load.title
+  if (editor.workflowId === null || listed.kind !== 'ready') return null
+  const row = listed.workflows.find((workflow) => workflow.id === editor.workflowId)
+  return row?.title ?? null
 }

@@ -15,6 +15,11 @@ import type { ScenarioDefinition } from './scenarios'
 import { workflowEditorLoadFor } from './workflowEditorFixtures'
 import { workflowExecutionLoadForScenario } from './workflowExecutionFixtures'
 import { workflowRunLoadFor } from './workflowRunFixtures'
+import {
+  deferredWorkflowEditorLoading,
+  deferredWorkflowRunLoading,
+  workflowSurfaceDeferred,
+} from './workflowDeferredLoading'
 
 function republishAuxSurfaces(
   scenario: ScenarioDefinition,
@@ -54,15 +59,15 @@ function republishWorkflowSurfaces(
   }
   for (const listener of listeners.workflowEditors) {
     listener.send(
-      scenario.workflowEditors === 'defer'
-        ? { kind: 'loading' }
+      workflowSurfaceDeferred(scenario.workflowEditors)
+        ? deferredWorkflowEditorLoading(listener.key, scenario.id, scenario.workflowEditors)
         : workflowEditorLoadFor(listener.key),
     )
   }
   for (const listener of listeners.workflowExecutions) {
     listener.send(
-      scenario.workflowExecutions === 'defer'
-        ? { kind: 'loading' }
+      workflowSurfaceDeferred(scenario.workflowExecutions)
+        ? deferredWorkflowRunLoading(listener.key, scenario.id, scenario.workflowExecutions)
         : workflowExecutionLoadForScenario(listener.key, scenario.id),
     )
   }

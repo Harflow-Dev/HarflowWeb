@@ -14,10 +14,20 @@ import {
 } from './skeletonPrimitives'
 import { TopbarConnection } from './TopbarConnection'
 
-function RunTopbarSkeleton({ actions }: { readonly actions: ReactNode }) {
+function RunTopbarSkeleton({
+  actions,
+  title,
+}: {
+  readonly actions: ReactNode
+  readonly title: string | null
+}) {
   return (
     <div className="hd-topbar">
-      <SkelLine width={173} height={14} />
+      {title !== null ? (
+        <span className="hd-topbar__title">{title}</span>
+      ) : (
+        <SkelLine width={173} height={14} />
+      )}
       <SkelBlock width={72} height={22} shape="pill" />
       <span className="hw-topbar-meta-skel">
         <SkelLine width={105} height={10} />
@@ -135,8 +145,17 @@ const columnStyle = {
   minHeight: 0,
 } as const
 
-/** Workflow run graph first-load — Design `workflow-run/loading`. */
-export function WorkflowRunLoadingPage(): ReactNode {
+/**
+ * Workflow run graph first-load — Design `workflow-run/loading`, or
+ * `workflow-run/loading-known-title` (owner 2026-12-17) once the workflow's
+ * name is known. The node pane title is a node's name, so it stays a
+ * placeholder.
+ */
+export function WorkflowRunLoadingPage({
+  title = null,
+}: {
+  readonly title?: string | null
+} = {}): ReactNode {
   return (
     <div
       role="group"
@@ -145,7 +164,10 @@ export function WorkflowRunLoadingPage(): ReactNode {
       style={columnStyle}
     >
       <SkelStatus>Loading workflow run…</SkelStatus>
-      <RunTopbarSkeleton actions={<RunViewActions active="graph" />} />
+      <RunTopbarSkeleton
+        actions={<RunViewActions active="graph" />}
+        title={title}
+      />
       <div className="hd-standalone">
         <span className="hd-standalone__label">
           <strong>Standalone</strong>
@@ -170,8 +192,16 @@ export function WorkflowRunLoadingPage(): ReactNode {
   )
 }
 
-/** Workflow run Parallel first-load — Design `workflow-run/loading-parallel`. */
-export function WorkflowRunParallelLoadingPage(): ReactNode {
+/**
+ * Workflow run Parallel first-load — Design `workflow-run/loading-parallel`,
+ * or `workflow-run/loading-parallel-known-title` (owner 2026-12-17) once the
+ * workflow's name is known.
+ */
+export function WorkflowRunParallelLoadingPage({
+  title = null,
+}: {
+  readonly title?: string | null
+} = {}): ReactNode {
   return (
     <div
       role="group"
@@ -180,7 +210,10 @@ export function WorkflowRunParallelLoadingPage(): ReactNode {
       style={columnStyle}
     >
       <SkelStatus>Loading workflow run…</SkelStatus>
-      <RunTopbarSkeleton actions={<RunViewActions active="parallel" />} />
+      <RunTopbarSkeleton
+        actions={<RunViewActions active="parallel" />}
+        title={title}
+      />
       <LanesSkeleton />
       <div
         data-skel-region=""

@@ -68,6 +68,28 @@ describe('WorkflowExecutionSession', () => {
     expect(session.getState().runId).toBe(NIGHTLY_AUDIT_RUN_ID)
   })
 
+  it('keeps the workflow name already read while the run reads again', async () => {
+    const { engine } = port()
+    const session = sessionFor(engine)
+    session.start()
+    session.open(NIGHTLY_AUDIT_RUN_ID)
+    expect(session.getState().load).toEqual({ kind: 'loading' })
+    await Promise.resolve()
+    expect(session.getState().load.kind).toBe('ready')
+    session.suspend()
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      title: 'Nightly dependency audit',
+    })
+    session.resume()
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      title: 'Nightly dependency audit',
+    })
+    await Promise.resolve()
+    expect(session.getState().load.kind).toBe('ready')
+  })
+
   it('rejects a stale callback after the run closes', async () => {
     const { engine, saved } = port({ auto: false })
     const session = sessionFor(engine)

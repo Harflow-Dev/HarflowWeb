@@ -75,7 +75,10 @@ export class WorkflowExecutionSession {
     if (!this.watch.suspend()) return
     this.capability?.stop()
     if (this.state.runId !== null) {
-      this.publish({ ...this.state, load: { kind: 'loading' } })
+      this.publish({
+        ...this.state,
+        load: { kind: 'loading', title: knownWorkflowRunTitle(this.state.load, this.state.runId) },
+      })
     }
   }
 
@@ -198,7 +201,11 @@ export class WorkflowExecutionSession {
 
   private begin(id: WorkflowRunId): void {
     const gen = this.watch.begin()
-    this.publish({ ...this.state, load: { kind: 'loading' } })
+    // A re-read keeps the name already shown: the run is still the one opened.
+    this.publish({
+      ...this.state,
+      load: { kind: 'loading', title: knownWorkflowRunTitle(this.state.load, id) },
+    })
     if (!this.watch.accepts(gen)) return
     this.watchRun(id, gen)
   }
@@ -254,4 +261,14 @@ function hasOverview(load: WorkflowRunLoad): boolean {
 /** Keep the orchestrator choice while the observation still carries its conversation. */
 function orchestratorStillPresent(selected: boolean, load: WorkflowRunLoad): boolean {
   return selected && load.kind === 'ready' && load.run.orchestrator.conversation !== null
+}
+
+/** The workflow's name as far as the current load of this run knows it. */
+function knownWorkflowRunTitle(
+  load: WorkflowRunLoad,
+  id: WorkflowRunId,
+): string | null {
+  if (load.kind === 'ready') return load.run.runId === id ? load.run.title : null
+  if (load.kind === 'loading') return load.title ?? null
+  return null
 }

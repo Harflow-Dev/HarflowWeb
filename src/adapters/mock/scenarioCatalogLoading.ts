@@ -65,8 +65,9 @@ export const LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'workflow-editor-loading',
     label: 'Workflow editor loading',
     description:
-      'Approved workflow-editor/loading skeleton (Design 9d19fd7). Deferred editor for Release checklist.',
+      'Approved workflow-editor/loading skeleton (Design 9d19fd7). Deferred editor for Release checklist, opened before the Workflows list is read (cold start), so the name shimmers.',
     context: readyContext(),
+    workflows: 'defer',
     workflowEditors: 'defer',
     startOutcome: accepted,
     holdStart: false,
@@ -96,6 +97,49 @@ export const LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
       'Approved workflow-run/loading-parallel skeleton (Design 9d19fd7).',
     context: readyContext(),
     workflowExecutions: 'defer',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: {
+      openRoute: 'workflows',
+      openWorkflowExecutionId: 'run-nightly-dependency-audit',
+      workflowRunView: 'parallel',
+    },
+  }),
+  base({
+    id: 'workflow-editor-loading-known-title',
+    label: 'Workflow editor loading · name known',
+    description:
+      'Approved workflow-editor/loading-known-title (Design 6af0eaa, owner 2026-12-17): opened from its Workflows row, so the top bar shows Release checklist; meta, graph, standalone nodes and inspector are placeholders and the actions stay disabled. Deferred editor.',
+    context: readyContext(),
+    workflowEditors: 'defer',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: {
+      openRoute: 'workflows',
+      openWorkflowEditorId: 'wf-release-checklist',
+    },
+  }),
+  base({
+    id: 'workflow-run-loading-known-title',
+    label: 'Workflow run loading · name known',
+    description:
+      'Approved workflow-run/loading-known-title (Design 6af0eaa, owner 2026-12-17): the top bar shows Nightly dependency audit; badge, meta, graph and the node pane, title included, are placeholders. The mock publishes the name with the loading run; the engine does not send it yet.',
+    context: readyContext(),
+    workflowExecutions: 'defer-known-title',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: {
+      openRoute: 'workflows',
+      openWorkflowExecutionId: 'run-nightly-dependency-audit',
+    },
+  }),
+  base({
+    id: 'workflow-run-loading-parallel-known-title',
+    label: 'Workflow run loading · Parallel · name known',
+    description:
+      'Approved workflow-run/loading-parallel-known-title (Design 6af0eaa, owner 2026-12-17): the top bar shows Nightly dependency audit; badge, meta and lanes are placeholders. The mock publishes the name with the loading run; the engine does not send it yet.',
+    context: readyContext(),
+    workflowExecutions: 'defer-known-title',
     startOutcome: accepted,
     holdStart: false,
     seed: {

@@ -184,7 +184,11 @@ export class WorkflowEditorSession {
     this.epoch += 1
     const gen = this.epoch
     this.observation?.cancel()
-    this.publish({ ...this.state, load: { kind: 'loading' } })
+    // A re-read keeps the name already shown: the workflow is still the one opened.
+    this.publish({
+      ...this.state,
+      load: { kind: 'loading', title: knownWorkflowEditorTitle(this.state.load, id) },
+    })
     this.watch(id, gen)
   }
 
@@ -223,4 +227,16 @@ export class WorkflowEditorSession {
     this.state = next
     for (const listener of this.listeners) listener(this.state)
   }
+}
+
+/** The workflow's name as far as the current load knows it. */
+function knownWorkflowEditorTitle(
+  load: WorkflowEditorLoad,
+  id: WorkflowId,
+): string | null {
+  if (load.kind === 'ready') {
+    return load.definition.workflowId === id ? load.definition.title : null
+  }
+  if (load.kind === 'loading') return load.title ?? null
+  return null
 }

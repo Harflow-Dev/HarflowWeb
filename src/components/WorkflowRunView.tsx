@@ -75,10 +75,11 @@ export function WorkflowRunView({
   const reviewerButton = useRef<HTMLButtonElement>(null)
   const orchestratorButton = useRef<HTMLButtonElement>(null)
   if (load.kind === 'loading') {
+    const title = load.title ?? null
     return activeView === 'parallel' ? (
-      <WorkflowRunParallelLoadingPage />
+      <WorkflowRunParallelLoadingPage title={title} />
     ) : (
-      <WorkflowRunLoadingPage />
+      <WorkflowRunLoadingPage title={title} />
     )
   }
   if (load.kind === 'unavailable') {

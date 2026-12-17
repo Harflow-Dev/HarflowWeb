@@ -906,9 +906,43 @@ Deviations:
   screen does once the listing is read. The drawings show the cold-start
   sidebar, which web draws only while the listing itself is unread.
 - Not pixel-checked against the drawings in this pass; tests check structure.
-- Not changed: the workflow editor and workflow run loading states still
-  shimmer the workflow name. Whether a known workflow name shows the same way
-  is an open owner question in the design record.
+- The workflow editor and run loading states were answered separately; see
+  "Loading states with a known workflow name".
+
+## Loading states with a known workflow name (2026-12-17)
+
+Approved states (HarflowDesign `6af0eaa`, `v2/scripts/states-titled-loading.js`;
+the owner answered "Yes" on 2026-12-17 to showing the workflow's name while
+the editor and run screens load, decision "Loading states with a known
+workflow name", recorded on HarflowDesign branch
+`approve-known-workflow-name-loading`). The answer names no platform, so it
+covers web.
+
+- `workflow-editor-loading-known-title` and `-known-title-minimum`: the
+  editor opens from its Workflows row, so the name shows in the top bar. The
+  meta, graph, standalone nodes and inspector stay placeholders and the
+  toolbar actions stay disabled.
+- `workflow-run-loading-known-title`, `workflow-run-loading-parallel-known-title`
+  and `-parallel-known-title-minimum`: the name shows in the top bar; the
+  badge, meta, graph, node pane (its title too, a node's name) and lanes stay
+  placeholders.
+- `workflow-editor-loading` and `-minimum` now open before the Workflows list
+  is read (`workflows: 'defer'`), so the name shimmers as the earlier drawings
+  show for a name not yet read. The run scenarios without the name are
+  unchanged.
+
+Deviations:
+
+- Runs: the name comes with the mock's deferred run observation
+  (`WorkflowRunLoad` `loading.title`). The engine does not send it, and web
+  does not yet carry the name over from the Needs you row that opens a run,
+  so against a real engine a run's title shimmers until the run is read. A
+  re-read keeps a name already shown. Nothing in HarflowEngine was changed.
+- Editor: the name comes from the Workflows list row, which is real data, or
+  from the load's own `title` when an engine sends one.
+- The scenarios keep the loaded sidebar, as every web loading screen does once
+  the listing is read; the drawings show the cold-start sidebar.
+- Not pixel-checked against the drawings; tests check structure.
 
 ## Workflow editing part 3: New workflow menu and Generate (2026-12-17)
 

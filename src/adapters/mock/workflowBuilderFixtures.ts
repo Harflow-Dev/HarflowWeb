@@ -40,7 +40,9 @@ const PROPOSAL_ENTRIES: readonly WorkflowBuilderEntry[] = [
   { kind: 'status', tone: 'done', text: 'Proposal ready · 1 node added · 1 connection removed' },
 ]
 
-const PHASE_ENTRIES: Record<Exclude<WorkflowBuilderPhase, 'proposal'>, readonly WorkflowBuilderEntry[]> = {
+type EditPhase = Exclude<WorkflowBuilderPhase, 'proposal' | 'saved'>
+
+const PHASE_ENTRIES: Record<EditPhase, readonly WorkflowBuilderEntry[]> = {
   starting: [
     { kind: 'request', text: WORKFLOW_BUILDER_REQUEST },
     { kind: 'status', tone: 'running', text: 'Starting workflow builder…' },
@@ -64,7 +66,7 @@ const PHASE_ENTRIES: Record<Exclude<WorkflowBuilderPhase, 'proposal'>, readonly 
 
 /** Builder run in one phase over Release checklist. */
 export function workflowBuilderSession(
-  phase: WorkflowBuilderPhase,
+  phase: Exclude<WorkflowBuilderPhase, 'saved'>,
   canvasChanged = false,
 ): WorkflowBuilderSession {
   return {

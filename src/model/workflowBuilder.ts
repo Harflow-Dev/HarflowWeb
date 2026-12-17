@@ -2,10 +2,12 @@ import type { WorkflowEditorDefinition } from './workflowEditor'
 import type { WorkflowNodeId } from './ids'
 
 /**
- * Edit with agent: one workflow builder run over the open workflow. Harflow
- * web has no engine builder operation, so sessions are seeded mock facts.
+ * One workflow builder run: Edit with agent over the open workflow, or
+ * Generate for a new one. Harflow web has no engine builder operation, so
+ * sessions are seeded mock facts. `saved` is a generated draft the builder
+ * stored; `proposal` is Edit with agent's suggested change.
  */
-export type WorkflowBuilderPhase = 'starting' | 'working' | 'proposal' | 'failed' | 'cancelled'
+export type WorkflowBuilderPhase = 'starting' | 'working' | 'proposal' | 'saved' | 'failed' | 'cancelled'
 
 /** One transcript entry. Agent text may hold inline code spans. */
 export type WorkflowBuilderEntry =
@@ -41,4 +43,16 @@ export type WorkflowBuilderSession = {
   readonly proposal: WorkflowBuilderProposal | null
   /** The canvas was edited after the request, so the proposal no longer matches it. */
   readonly canvasChanged: boolean
+}
+
+/** A harness and model for the workflow builder or one of its fallbacks. */
+export type WorkflowBuilderAgent = { readonly harness: string; readonly model: string }
+
+/** Generate: a builder run for a workflow that does not exist yet. */
+export type WorkflowGenerateRun = {
+  /** The name entered for the new workflow. */
+  readonly name: string
+  readonly session: WorkflowBuilderSession
+  /** The draft the builder saved; null until then. */
+  readonly draft: WorkflowEditorDefinition | null
 }

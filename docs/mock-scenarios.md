@@ -323,6 +323,24 @@ starts the builder:
 | `workflow-editor-delete-confirm-saved` | `workflow-editor/delete-confirm-saved` | No unsaved changes line |
 | `workflow-editor-delete-failed` | `workflow-editor/delete-failed` | Seeded refused delete; the workflow stays open |
 
+Workflow editing part 3, New workflow menu and Generate (Design `e2bfeba`,
+gap states approved 2026-11-15), live in
+`src/adapters/mock/scenarioCatalogWorkflowGenerate.ts`. Builder agents, the
+refusal, the interrupted request and every builder run are seeded; nothing on
+web creates a workflow or starts the builder:
+
+| Scenario id | Design route | Notes |
+| --- | --- | --- |
+| `workflows-new-menu` | `workflows/new-menu` | Blank workflow unavailable; Generate with agent… opens the Generate page |
+| `workflows-generate` | `workflows/generate` | Name and description editable; Generate and the repository unavailable |
+| `workflows-generate-refused` | `workflows/generate-refused` | Seeded refusal under the form |
+| `workflows-generate-uncertain` | `workflows/generate-uncertain` | Warning that an earlier request may have started a run |
+| `workflows-generate-builder-options` | `workflows/generate-builder-options` | Builder options popover; turn limit and switches editable, harness choices unavailable |
+| `workflow-editor-generate-starting` | `workflow-editor/generate-starting` | Canvas waits for the draft; composer locked |
+| `workflow-editor-generate-working` | `workflow-editor/generate-working` | Pause and Cancel run unavailable |
+| `workflow-editor-generate-ready` | `workflow-editor/generate-ready` | Saved draft on the canvas; Open generated draft unavailable |
+| `workflow-editor-generate-failed` | `workflow-editor/generate-failed` | Composer open; Send unavailable |
+
 Task contract-closure scenarios (Design `e2bfeba`, approved 2026-11-29) live in
 `src/adapters/mock/scenarioCatalogTaskClosure.ts` and
 `src/adapters/mock/scenarioCatalogTaskArtifacts.ts`:

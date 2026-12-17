@@ -3,6 +3,8 @@ import {
   TopbarConnection,
   WorkflowEditorLoadFailed,
   WorkflowEditorView,
+  WorkflowGeneratePage,
+  WorkflowGenerateRunView,
   WorkflowRunForm,
   WorkflowsPage,
 } from '../components'
@@ -20,6 +22,7 @@ import {
   EMPTY_WORKFLOW_DRAFT,
   type WorkflowEditorCommand,
   type WorkflowEditorScreenState,
+  type WorkflowGenerateCommand,
   type WorkflowsScreenState,
 } from '../presentation'
 
@@ -38,9 +41,10 @@ type Props = {
   readonly onCloseEditor: () => void
   readonly onSelectNode: (id: WorkflowNodeId) => void
   readonly onEditorCommand: (command: WorkflowEditorCommand) => void
+  readonly onGenerate: (command: WorkflowGenerateCommand) => void
 }
 
-/** Workflow list, or the run form for one selected definition. */
+/** Workflow list, the run form for one selected definition, or Generate a workflow and its builder run. */
 export function WorkflowsMain({
   state,
   onOpenRun,
@@ -56,6 +60,7 @@ export function WorkflowsMain({
   onCloseEditor,
   onSelectNode,
   onEditorCommand,
+  onGenerate,
 }: Props) {
   if (editor.workflowId !== null) {
     return (
@@ -67,7 +72,11 @@ export function WorkflowsMain({
       />
     )
   }
-  const running = state.runWorkflowId !== null
+  if (state.generate.run !== null) {
+    return <WorkflowGenerateRunView run={state.generate.run} onReturn={() => onGenerate({ kind: 'close' })} />
+  }
+  const generating = state.generate.form !== null
+  const running = state.runWorkflowId !== null || generating
   return (
     <>
       <div className="hd-topbar">
@@ -75,7 +84,7 @@ export function WorkflowsMain({
           <button
             type="button"
             className="hd-btn hd-btn--ghost hd-btn--sm"
-            onClick={onCloseRun}
+            onClick={generating ? () => onGenerate({ kind: 'close' }) : onCloseRun}
           >
             <Icon name="arrow-left" size="sm" />
             Workflows
@@ -107,6 +116,7 @@ export function WorkflowsMain({
           onOverride={onOverride}
           onUnavailable={onUnavailable}
           onEdit={onEdit}
+          onGenerate={onGenerate}
         />
       </div>
     </>
@@ -123,7 +133,11 @@ function WorkflowBody({
   onOverride,
   onUnavailable,
   onEdit,
+  onGenerate,
 }: Omit<Props, 'onCloseRun' | 'editor' | 'onCloseEditor' | 'onSelectNode' | 'onEditorCommand'>) {
+  if (state.generate.form !== null) {
+    return <WorkflowGeneratePage form={state.generate.form} onCommand={onGenerate} />
+  }
   if (state.runWorkflowId === null) {
     return state.load.kind === 'ready' ? (
       <WorkflowsPage
@@ -131,6 +145,11 @@ function WorkflowBody({
         onRun={onOpenRun}
         onEdit={onEdit}
         onUnavailable={onUnavailable}
+        newMenu={{
+          open: state.generate.newMenuOpen,
+          onMenu: (open) => onGenerate({ kind: 'new-menu', open }),
+          onGenerate: () => onGenerate({ kind: 'open' }),
+        }}
       />
     ) : (
       <ListStatus state={state} />

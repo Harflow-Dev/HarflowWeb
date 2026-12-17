@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_WORKFLOW_GENERATE } from './workflowGenerate'
 import { idleObservation } from '../adapters/mock/mockObservation'
 import { createAppUseCases } from '../composition/createAppUseCases'
 import { type EnginePort } from '../application'
@@ -488,6 +489,7 @@ describe('AppPresenter workflows slice', () => {
       runWorkflowId: null,
       drafts: {},
       runContext: { kind: 'loading' },
+      generate: EMPTY_WORKFLOW_GENERATE,
     })
     expect(starts).toHaveLength(0)
     presenter.navigate('workflows')

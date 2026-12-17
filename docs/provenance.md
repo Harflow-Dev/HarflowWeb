@@ -268,6 +268,7 @@
 | Settings harness, qualification, MCP and notification states | Design `settings/harnesses-*` (registration failed, empty, setup refused, remove confirm), `settings/qualification-*` (5), `settings/mcp-approvals-*` (9) and `settings/notifications-*` (4) at `e2bfeba` (`v2/docs/decisions/harness-settings.md`, `menu-bar-and-notifications.md`; approved 2026-11-23) | **Mock-only presentation** — engine answers are fixture facts, command outcomes and confirmations are seeded session chrome; every action stays unavailable; capability-missing awaits `mcp-allowlist.v1` |
 | Workflow editing: validate and save | Design `workflow-editor/*` validation and saving states (12) and `workflow-editor/name-entry-*` (8) at `e2bfeba` (`v2/scripts/states-workflow-gaps.js`, approved 2026-11-15; `v2/docs/decisions/workflow-first-save-name.md`, approved 2026-11-17) | **Mock-only presentation** — the draft is session state; `validateWorkflowDraft` and saved-version facts are mock; Save, Run, Replace all and choice fields stay unavailable; no engine save operation |
 | Workflow editing: More actions, delete and Edit with agent | Design `workflow-editor/*` "Edit with agent" and "More actions" gap states (11) at `e2bfeba` (`v2/scripts/states-workflow-gaps.js`, approved 2026-11-15) and `workflow-editor/edit-with-agent` (`v2/scripts/screens-workflow-editor.js`) | **Mock-only presentation** — builder sessions, the proposal and the delete failure are seeded; Delete, Propose changes, Apply proposal, Pause, Cancel run, Send and Generate stay unavailable; no engine delete or builder operation |
+| Workflow editing: New workflow menu and Generate | Design `workflows/new-menu`, `workflows/generate*` and `workflow-editor/generate-*` gap states (9) at `e2bfeba` (`v2/scripts/states-workflow-gaps.js`, approved 2026-11-15) | **Mock-only presentation** — builder agents, the refusal, the interrupted request and builder runs are seeded; Blank workflow, Generate, harness choices, Pause, Cancel run, Open generated draft and Send stay unavailable; no engine create, harness catalog or builder operation |
 | Task contract-closure states | Design `task/cancelled-partial` (+ `-complete`, `-unknown`), `task/continue-refused` and its five `-marker-*` variants, and the seven `artifacts-*` routes (`v2/scripts/m05-proposal.js` at `e2bfeba`; approved 2026-11-29 with qualifier change, `v2/docs/decisions/m05-contract-closure-approval-2026-11-29.md`) | **Mock-only presentation** against `task-cancel-cascade.v1`, `task-artifacts.v1` and `task-continuation-stop.v1` (HarflowMCP 0.0.14): cancel report and observation, refusal text and chain-stop marker, and artifact pages are fixture facts; banner actions use the generic unavailable explanation; the status-unavailable Artifacts pane is not built |
 | Needs you empty | Design `needs-you/empty` | **Mock-only presentation** — complete coverage and zero items only; unknown is not this state |
 | Needs you loading | Design `needs-you/loading` at HarflowDesign `9d19fd7` (`v2/scripts/screens-loading-more.js`, skeleton spec `needs-you`) | **Mock-only main-pane** — title real; waiting badge and three request cards are shimmer placeholders (measured 1280×800 geometry from that pin); sidebar Running/Recent stay independently known; full Design `SB` sidebar-data skeleton remains a separate prerequisite. The 1000 × 620 companion is `needs-you/loading-minimum` below |
@@ -439,7 +440,10 @@
   enforcement.
 - Custom orchestrator stays unavailable. Loading, error, validation, and
   adaptive states have no approved specimen.
-- New workflow and Describe one to an agent stay unavailable. List Edit opens
+- New workflow opens its menu; Blank workflow stays unavailable and Generate
+  with agent… opens the Generate page, whose Generate stays unavailable. On
+  the empty list, New workflow and Describe one to an agent stay unavailable.
+  List Edit opens
   the read-only editor preview described below. The run form still does not
   save or delete.
 
@@ -450,7 +454,9 @@
   Discard drops it. Save, Delete node, Run, zoom, add-node, and choice
   fields stay disabled. More actions opens its menu and the delete
   confirmation, and Edit with agent opens the request sheet, but Delete,
-  Generate, Propose changes and Apply proposal stay disabled. Draft validation is a
+  Generate, Propose changes and Apply proposal stay disabled. The Generate
+  page and seeded Generate runs are drawn; nothing creates a workflow or
+  starts the builder. Draft validation is a
   mock-only port method (`validateWorkflowDraft`).
 - Only Release checklist and Nightly dependency audit have editor fixtures.
   Another id, including one with a similar title, is unavailable and does not

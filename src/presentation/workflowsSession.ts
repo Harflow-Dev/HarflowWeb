@@ -17,6 +17,7 @@ import {
   type WorkflowsScreenState,
 } from './workflowsState'
 import { adoptObservation } from './adoptObservation'
+import { reduceWorkflowGenerate, type WorkflowGenerateCommand } from './workflowGenerate'
 
 export type WorkflowsListener = (state: WorkflowsScreenState) => void
 
@@ -98,12 +99,19 @@ export class WorkflowsSession {
     }
     this.publish({
       ...this.state,
+      generate: { ...this.state.generate, newMenuOpen: false },
       runWorkflowId: id,
       drafts,
       runContext: { kind: 'loading' },
     })
     if (this.disposed || gen !== this.runEpoch) return
     this.observeRun(id, gen)
+  }
+
+  /** New workflow menu and Generate page. Opening a run or Generate closes the other. */
+  generate(command: WorkflowGenerateCommand): void {
+    if (command.kind === 'open' && this.state.runWorkflowId !== null) this.closeRun()
+    this.publish({ ...this.state, generate: reduceWorkflowGenerate(this.state.generate, command) })
   }
 
   closeRun(): void {

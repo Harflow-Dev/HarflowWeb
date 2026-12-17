@@ -5,6 +5,7 @@ import type { SettingsRuntimeScenarioId } from './scenarioIdsSettingsRuntime'
 import type { TaskApprovalsScenarioId } from './scenarioIdsTaskApprovals'
 import type { TaskClosureScenarioId } from './scenarioIdsTaskClosure'
 import type { WorkflowEditingScenarioId } from './scenarioIdsWorkflowEditing'
+import type { WorkflowGenerateScenarioId } from './scenarioIdsWorkflowGenerate'
 import type { TaskMessagesScenarioId } from './scenarioIdsTaskMessages'
 import type { TaskPaneTopbarScenarioId } from './scenarioIdsTaskPaneTopbar'
 
@@ -252,4 +253,5 @@ export type ScenarioId =
   | EngineStatesScenarioId
   | TaskClosureScenarioId
   | WorkflowEditingScenarioId
+  | WorkflowGenerateScenarioId
   | SettingsRuntimeScenarioId

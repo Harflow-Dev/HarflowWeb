@@ -7,13 +7,19 @@ const INTRO = 'Workflow changes are shown on the canvas. Review the proposal, th
 const CANVAS_CHANGED =
   'The canvas changed after this request. Return to the canvas to keep your edits; open the proposal from history separately.'
 
-/** Workflow builder pane of Edit with agent: transcript and composer. Sending needs an engine builder web lacks. */
+/**
+ * Workflow builder pane of Edit with agent and of a Generate run: transcript
+ * and composer. Sending needs an engine builder web lacks. Generate mode has
+ * no intro and no Close button.
+ */
 export function WorkflowBuilderPane({
   session,
   onClose,
+  mode = 'edit',
 }: {
   readonly session: WorkflowBuilderSession
-  readonly onClose: () => void
+  readonly onClose?: () => void
+  readonly mode?: 'edit' | 'generate'
 }) {
   return (
     <aside className="hd-pane hw-builder-pane" aria-label="Workflow builder">
@@ -21,9 +27,11 @@ export function WorkflowBuilderPane({
         <span className="hd-topbar__title">Workflow builder</span>
         <span className="caption hd-faint">{session.builderLabel}</span>
         <span className="hd-topbar__spacer" />
-        <button type="button" className="hd-btn hd-btn--icon hd-btn--sm" aria-label="Close" onClick={onClose}>
-          <Icon name="x" size="sm" />
-        </button>
+        {onClose ? (
+          <button type="button" className="hd-btn hd-btn--icon hd-btn--sm" aria-label="Close" onClick={onClose}>
+            <Icon name="x" size="sm" />
+          </button>
+        ) : null}
       </div>
       <div className="hd-scroll" style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         {session.canvasChanged ? (
@@ -32,9 +40,11 @@ export function WorkflowBuilderPane({
             <div className="hd-banner__body">{CANVAS_CHANGED}</div>
           </div>
         ) : null}
-        <p className="body" style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          {INTRO}
-        </p>
+        {mode === 'edit' ? (
+          <p className="body" style={{ margin: 0, color: 'var(--text-secondary)' }}>
+            {INTRO}
+          </p>
+        ) : null}
         <div
           style={{
             display: 'flex',
@@ -49,7 +59,7 @@ export function WorkflowBuilderPane({
           ))}
         </div>
       </div>
-      <Composer session={session} />
+      <Composer session={session} mode={mode} />
     </aside>
   )
 }
@@ -94,12 +104,16 @@ function Status({ tone, text }: { readonly tone: 'running' | 'done' | 'failed' |
   )
 }
 
-/** Locked while the builder starts, works or was cancelled; Send stays off on web. */
-function Composer({ session }: { readonly session: WorkflowBuilderSession }) {
+/** Locked while the builder starts, works, was cancelled or saved a generated draft; Send stays off on web. */
+function Composer({ session, mode }: { readonly session: WorkflowBuilderSession; readonly mode: 'edit' | 'generate' }) {
   const [text, setText] = useState('')
   const ended = session.phase === 'failed' || session.phase === 'cancelled'
-  const placeholder = ended ? 'Message the workflow builder' : 'Describe the changes'
-  const locked = session.phase === 'starting' || session.phase === 'working' || session.phase === 'cancelled'
+  const placeholder = ended || mode === 'generate' ? 'Message the workflow builder' : 'Describe the changes'
+  const locked =
+    session.phase === 'starting' ||
+    session.phase === 'working' ||
+    session.phase === 'cancelled' ||
+    session.phase === 'saved'
   return (
     <div style={{ flex: 'none', padding: 'var(--space-3)', borderTop: '1px solid var(--border)' }}>
       <form

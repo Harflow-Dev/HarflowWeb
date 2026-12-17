@@ -142,6 +142,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
   | 'seedPendingLaunchStopOutcome'
   | 'selectWorkflowNode'
   | 'editWorkflow'
+  | 'generateWorkflow'
   | 'selectWorkflowRunNode'
   | 'selectWorkflowRunOrchestrator'
   | 'setWorkflowRunViewMode'
@@ -168,6 +169,7 @@ function bindWorkflowSurfaces(session: AppSession): Pick<
       session.seedPendingLaunchStopOutcome(outcome),
     selectWorkflowNode: (id) => session.selectWorkflowNode(id),
     editWorkflow: (command) => session.editWorkflow(command),
+    generateWorkflow: (command) => session.generateWorkflow(command),
     selectWorkflowRunNode: (id) => session.selectWorkflowRunNode(id),
     selectWorkflowRunOrchestrator: (selected) =>
       session.selectWorkflowRunOrchestrator(selected),

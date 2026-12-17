@@ -34,6 +34,7 @@ import { TASK_CLOSURE_SCENARIOS } from './scenarioCatalogTaskClosure'
 import { TASK_ARTIFACTS_SCENARIOS } from './scenarioCatalogTaskArtifacts'
 import { TRANSCRIPT_SCENARIOS } from './scenarioCatalogTranscript'
 import { WORKFLOW_EDITING_SCENARIOS } from './scenarioCatalogWorkflowEditing'
+import { WORKFLOW_GENERATE_SCENARIOS } from './scenarioCatalogWorkflowGenerate'
 
 /** Spread bundles kept out of scenarioCatalog.ts so it stays under the line budget. */
 export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
@@ -53,6 +54,7 @@ export const SCENARIO_BUNDLES: readonly ScenarioDefinition[] = [
   ...TASK_CLOSURE_SCENARIOS,
   ...TASK_ARTIFACTS_SCENARIOS,
   ...WORKFLOW_EDITING_SCENARIOS,
+  ...WORKFLOW_GENERATE_SCENARIOS,
   ...TASK_OVERFLOW_SCENARIOS,
   ...TASK_CHANGES_SCENARIOS,
   ...TASK_EVENTS_SCENARIOS.filter((s) => s.id !== 'task-events-loading'),

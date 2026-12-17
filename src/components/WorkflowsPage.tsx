@@ -1,14 +1,16 @@
 import type { WorkflowId, WorkflowSummary } from '../model'
 import { Icon } from './Icon'
+import { WorkflowsNewMenu, type WorkflowsNewMenuProps } from './WorkflowsNewMenu'
 
 type Props = {
   readonly workflows: readonly WorkflowSummary[]
   readonly onRun: (id: WorkflowId) => void
   readonly onEdit: (id: WorkflowId) => void
   readonly onUnavailable: (label: string) => void
+  readonly newMenu: WorkflowsNewMenuProps
 }
 
-export function WorkflowsPage({ workflows, onRun, onEdit, onUnavailable }: Props) {
+export function WorkflowsPage({ workflows, onRun, onEdit, onUnavailable, newMenu }: Props) {
   if (workflows.length === 0) {
     return <WorkflowsEmpty onUnavailable={onUnavailable} />
   }
@@ -16,16 +18,7 @@ export function WorkflowsPage({ workflows, onRun, onEdit, onUnavailable }: Props
     <div className="hd-page">
       <div className="hd-page__head">
         <h1 className="hd-page__title">Workflows</h1>
-        <button
-          type="button"
-          className="hd-btn hd-btn--secondary"
-          aria-label="New workflow (unavailable in this slice)"
-          title="New workflow — unavailable in this slice"
-          onClick={() => onUnavailable('New workflow')}
-        >
-          <Icon name="plus" size="sm" />
-          New workflow
-        </button>
+        <WorkflowsNewMenu {...newMenu} />
       </div>
       <div className="hd-list" role="list">
         {workflows.map((row) => (

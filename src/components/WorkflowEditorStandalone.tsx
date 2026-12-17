@@ -2,20 +2,29 @@ import type { WorkflowEditorDefinition, WorkflowEditorNode, WorkflowNodeId } fro
 import { Icon } from './Icon'
 import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
 
-/** Standalone strip: the locked orchestrator and on-demand nodes, outside the workflow path. */
+/**
+ * Standalone strip: the locked orchestrator and on-demand nodes, outside the
+ * workflow path. A Generate run shows only the locked orchestrator, once its
+ * draft exists, and no add button.
+ */
 export function WorkflowEditorStandalone({
   definition,
   selectedId,
   onSelect,
   interactive = true,
+  onDemand = true,
 }: {
-  readonly definition: WorkflowEditorDefinition
+  readonly definition: WorkflowEditorDefinition | null
   readonly selectedId: WorkflowNodeId | null
   readonly onSelect: (id: WorkflowNodeId) => void
   /** False draws the nodes as plain cards (Edit with agent). */
   readonly interactive?: boolean
+  /** False keeps only locked nodes and hides Add on-demand node (Generate). */
+  readonly onDemand?: boolean
 }) {
-  const nodes = definition.nodes.filter((node) => node.placement === 'standalone')
+  const nodes = (definition?.nodes ?? []).filter(
+    (node) => node.placement === 'standalone' && (onDemand || node.locked),
+  )
   return (
     <div className="hd-standalone">
       <span className="hd-standalone__label">
@@ -33,16 +42,18 @@ export function WorkflowEditorStandalone({
           />
         ))}
       </div>
-      <button
-        type="button"
-        className="hd-btn hd-btn--icon hd-btn--sm"
-        aria-label="Add on-demand node"
-        disabled
-        aria-disabled="true"
-        aria-describedby={WORKFLOW_EDITOR_HELP_ID}
-      >
-        <Icon name="plus" size="sm" />
-      </button>
+      {onDemand ? (
+        <button
+          type="button"
+          className="hd-btn hd-btn--icon hd-btn--sm"
+          aria-label="Add on-demand node"
+          disabled
+          aria-disabled="true"
+          aria-describedby={WORKFLOW_EDITOR_HELP_ID}
+        >
+          <Icon name="plus" size="sm" />
+        </button>
+      ) : null}
     </div>
   )
 }

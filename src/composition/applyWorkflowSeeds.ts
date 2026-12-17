@@ -7,6 +7,7 @@ import {
 import type { AppPresenter } from '../presentation'
 import { whenLoaded } from './applySeedWhenLoaded'
 import { applyWorkflowEditorDraftSeed } from './applyWorkflowEditorDraftSeed'
+import { applyWorkflowGenerateSeed } from './applyWorkflowGenerateSeed'
 
 /** Workflow editor / execution preview seeds for New task scenarios. */
 export function applyWorkflowSeeds(
@@ -34,6 +35,7 @@ export function applyWorkflowSeeds(
       )
     }
   }
+  applyWorkflowGenerateSeed(presenter, seed.workflowGenerate)
   applyWorkflowExecutionSeed(presenter, seed)
 }
 

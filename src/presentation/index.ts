@@ -81,6 +81,15 @@ export {
 } from './workflowEditorDraft'
 export { workflowDeleteAvailable } from './workflowEditorMenu'
 export {
+  EMPTY_WORKFLOW_GENERATE,
+  workflowBuilderLabel,
+  type WorkflowGenerateAgentForm,
+  type WorkflowGenerateAgentTarget,
+  type WorkflowGenerateCommand,
+  type WorkflowGenerateForm,
+  type WorkflowGenerateState,
+} from './workflowGenerate'
+export {
   workflowEditorCounts,
   workflowEditorStatus,
   workflowNodeOrdinal,

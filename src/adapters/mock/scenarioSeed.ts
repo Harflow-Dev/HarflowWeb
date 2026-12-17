@@ -3,7 +3,9 @@ import type {
   TaskChangesEntryRef,
   TaskChangesTextObservation,
   TaskId,
+  WorkflowBuilderAgent,
   WorkflowBuilderSession,
+  WorkflowGenerateRun,
 } from '../../model'
 
 /**
@@ -231,6 +233,28 @@ export type NewTaskScenarioSeed = {
     readonly missingMenuOpen?: boolean
     readonly moreMenuOpen?: boolean
     readonly dialog?: 'discard' | 'replace-missing' | 'delete' | 'agent-request'
+  }
+  /**
+   * New workflow and Generate, applied once the Workflows list is ready, in
+   * this order: the Generate form (name, description, seeded builder agents,
+   * a seeded refusal or interrupted request, the Builder options popover), a
+   * seeded builder run for a new workflow (web has no builder operation),
+   * the New workflow menu.
+   */
+  readonly workflowGenerate?: {
+    readonly newMenuOpen?: boolean
+    readonly form?: {
+      readonly name: string
+      readonly description: string
+      readonly agents?: {
+        readonly builder: WorkflowBuilderAgent
+        readonly fallbacks: readonly WorkflowBuilderAgent[]
+      }
+      readonly refusal?: string
+      readonly uncertain?: boolean
+      readonly optionsOpen?: boolean
+    }
+    readonly run?: WorkflowGenerateRun
   }
   readonly openWorkflowExecutionId?: string
   /** Select a graph / on-demand node after the run observation is ready. */

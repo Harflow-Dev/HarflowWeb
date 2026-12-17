@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Icon } from './Icon'
 import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
+import { useMenuDismiss } from './useMenuDismiss'
 
 export type WorkflowEditorMoreMenuProps = {
   readonly open: boolean
@@ -17,20 +18,7 @@ export type WorkflowEditorMoreMenuProps = {
  */
 export function WorkflowEditorMoreMenu({ open, deleteAvailable, onMenu, onDelete }: WorkflowEditorMoreMenuProps) {
   const anchor = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !anchor.current?.contains(event.target as Node)) {
-        onMenu(false)
-      }
-    }
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [open, onMenu])
+  useMenuDismiss(open, anchor, () => onMenu(false))
   return (
     <span ref={anchor} className="hd-gap-menu-anchor">
       <button

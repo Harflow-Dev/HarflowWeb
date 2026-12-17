@@ -1,6 +1,7 @@
 import type { RepositoryId, WorkflowId, WorkflowNodeId, WorkflowOverrideId } from '../model'
 import type { AppSessionSurfaces } from './appSessionCollaborators'
 import type { WorkflowEditorCommand } from './workflowEditorDraft'
+import type { WorkflowGenerateCommand } from './workflowGenerate'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
@@ -15,6 +16,9 @@ export abstract class AppSessionWorkflowCollaborators {
 
   openWorkflowRun(id: WorkflowId): void {
     this.surfaces.openWorkflowRun(id)
+  }
+  generateWorkflow(command: WorkflowGenerateCommand): void {
+    this.surfaces.generateWorkflow(command)
   }
   closeWorkflowRun(): void {
     this.surfaces.closeWorkflowRun()

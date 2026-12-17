@@ -525,7 +525,7 @@ grant approvals, answer questions, or touch the task store.
   nodes. Opening the editor does not clear run drafts or other session state.
   First-load editor skeleton is approved at Design `9d19fd7`; error and
   adaptive editor states remain proposals.
-- New workflow, “Describe one to an agent”, Resources task links,
+- New workflow on the empty list, “Describe one to an agent”, Resources task links,
   Install, follow-up send, Stop (running only), Retry, and Copy resume command
   are visible per design and explicitly unavailable in this slice — no
   admin or steering screens, no generated shell commands, and no
@@ -871,6 +871,47 @@ grant approvals, answer questions, or touch the task store.
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
 
+## Workflow editing part 3: New workflow menu and Generate (2026-12-17)
+
+Approved states (HarflowDesign `e2bfeba`,
+`v2/scripts/states-workflow-gaps.js` group "New workflow" and the four
+`workflow-editor/generate-*` states, approved 2026-11-15): 9 scenarios. The
+approvals name no platform, so they cover web. With this part, all 41
+approved workflow editing states are on web as mock presentation.
+
+- New workflow on the Workflows list opens a menu with Blank workflow
+  (unavailable) and Generate with agent…. Escape or a click outside closes it.
+- Generate with agent… opens "Generate a workflow" in place of the list, with
+  a Workflows back button. Workflow name and Describe the workflow are
+  editable. The Builder pill opens Builder options: the builder and each
+  fallback with Harness, Model, Effort, Turn limit and the Caller approvals
+  switch, the Fallback harnesses disclosure, Add fallback and the hint.
+- A seeded refusal shows under the form; a seeded interrupted request shows
+  the warning above it.
+- A Generate run replaces the Workflows page: title, Generating, Draft saved
+  or Failed badge, "New workflow" meta, Return to workflows, the standalone
+  strip with only the locked orchestrator, the canvas labelled "Workflow
+  draft" and the Workflow builder pane without its intro or Close button.
+
+Deviations:
+
+- Blank workflow stays unavailable: HarflowEngine has no workflow create
+  operation, so the blank canvas it leads to is not drawn.
+- Generate, the repository pill, Harness, Model and Effort, Remove fallback,
+  Add fallback, Pause, Cancel run, Open generated draft and the builder's
+  Send stay unavailable: there is no harness catalog, create or builder
+  operation. Move up and Move down are off, as drawn for one fallback.
+- Opened from the menu, the Builder pill reads "Builder: Default" with no
+  fallbacks, because web has no harness catalog. The scenarios seed Claude
+  Code · Opus 5.5 with a Codex · gpt-6-astra fallback, as drawn.
+- Turn limit and Caller approvals change the form only; nothing reads them.
+- The empty Workflows page's New workflow and "Describe one to an agent"
+  stay unavailable; no empty-list menu is drawn.
+- Before a draft exists, the standalone strip shows only its label, since
+  the orchestrator comes from the draft.
+- The saved draft is the Release checklist graph without on-demand nodes,
+  as in the drawing.
+
 ## Workflow editing part 2: More actions, delete and Edit with agent (2026-12-17)
 
 Approved editor states (HarflowDesign `e2bfeba`,
@@ -878,8 +919,8 @@ Approved editor states (HarflowDesign `e2bfeba`,
 actions", approved 2026-11-15) plus the approved base screen
 `workflow-editor/edit-with-agent` (`v2/scripts/screens-workflow-editor.js`),
 which was not yet on web: 12 scenarios. The approvals name no platform, so
-they cover web. Part 3 (New workflow menu and Generate, 9 states) is not
-built.
+they cover web. Part 3 (New workflow menu and Generate, 9 states) follows on
+its own branch.
 
 - More actions in the editor top bar opens a menu with Generate with agent…
   (unavailable) and Delete…. Delete… is unavailable for a workflow that was

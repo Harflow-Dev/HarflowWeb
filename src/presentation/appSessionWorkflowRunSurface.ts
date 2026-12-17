@@ -7,6 +7,7 @@ import type {
 import type { AppChildSessions } from './appChildSessions'
 import { closePendingLaunches } from './appNavigation'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
+import type { WorkflowGenerateCommand } from './workflowGenerate'
 import type { WorkflowRunGoalForm } from './workflowRunGoal'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 
@@ -25,6 +26,9 @@ export function appSessionWorkflowRunSurface(
       setRoute('workflows')
       children.workflows.openRun(id)
       emit()
+    },
+    generateWorkflow(command: WorkflowGenerateCommand): void {
+      children.workflows.generate(command)
     },
     closeWorkflowRun(): void {
       children.workflows.closeRun()

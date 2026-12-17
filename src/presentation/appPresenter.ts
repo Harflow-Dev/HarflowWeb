@@ -60,6 +60,7 @@ import type { PendingLaunchStopOutcome } from './pendingLaunchesState'
 import type { OpenMenu } from './screenState'
 import type { ApprovalsMode, EffortLevel } from './taskOptions'
 import type { WorkflowEditorCommand } from './workflowEditorDraft'
+import type { WorkflowGenerateCommand } from './workflowGenerate'
 import type { WorkflowRunViewMode } from './workflowRunParallel'
 import type { WorkflowRunPaneChange } from './workflowExecutionState'
 import type { WorkflowRunGoalForm } from './workflowRunGoal'
@@ -102,6 +103,8 @@ export type AppPresenter = {
   openWorkflowEditor(id: WorkflowId): void
   closeWorkflowEditor(): void
   selectWorkflowNode(id: WorkflowNodeId): void
+  /** New workflow menu, the Generate page and a seeded Generate run. Nothing is created. */
+  generateWorkflow(command: WorkflowGenerateCommand): void
   /** Edit the open workflow's unsaved draft, its dialogs and menus. Nothing is saved. */
   editWorkflow(command: WorkflowEditorCommand): void
   selectWorkflowRunNode(id: WorkflowNodeId | null): void

@@ -32,7 +32,18 @@ export const LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     id: 'task-loading',
     label: 'Task loading',
     description:
-      'Approved task/loading skeleton (Design 9d19fd7) mirroring task/running-stop. Deferred task observation; open the mapped running row after selecting.',
+      'Approved task/loading skeleton (Design 9d19fd7) mirroring task/running-stop: a task opened before the work listing is read, so its title is not known yet and shimmers with the sidebar. Deferred task observation.',
+    context: readyContext(undefined, { sidebarListingLoading: true }),
+    tasks: 'defer',
+    startOutcome: accepted,
+    holdStart: false,
+    seed: { openTaskId: 'task-slot-release' },
+  }),
+  base({
+    id: 'task-loading-known-title',
+    label: 'Task loading · title known',
+    description:
+      'Approved task/loading-known-title (Design 9709483, owner 2026-12-17): the listing is read, so the top bar shows the title and the sidebar is loaded with the task selected; status, meta, transcript and Stop are placeholders. Deferred task observation.',
     context: readyContext(),
     tasks: 'defer',
     startOutcome: accepted,
@@ -94,10 +105,10 @@ export const LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     },
   }),
   base({
-    id: 'parallel-group-loading',
-    label: 'Parallel group loading',
+    id: 'parallel-group-loading-known-title',
+    label: 'Parallel group loading · title known',
     description:
-      'Approved parallel-group/loading skeleton (Design 9d19fd7) for Review preload bridge.',
+      'Approved parallel-group/loading-known-title (Design 9709483, owner 2026-12-17) for Review preload bridge: the group name shows in the top bar; badge, meta and lanes are placeholders. Replaces the retired parallel-group/loading.',
     context: readyContext(),
     parallelGroups: 'defer',
     startOutcome: accepted,
@@ -105,10 +116,10 @@ export const LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     seed: { openParallelGroupId: 'parallel-group-preload-bridge' },
   }),
   base({
-    id: 'parallel-group-loading-two',
-    label: 'Parallel group loading · two lanes',
+    id: 'parallel-group-loading-two-known-title',
+    label: 'Parallel group loading · two lanes · title known',
     description:
-      'Approved parallel-group/loading-two (Design 2153ab1): two skeleton lanes while the member count is unknown (null).',
+      'Approved parallel-group/loading-two-known-title (Design 9709483, owner 2026-12-17): the group name shows and two skeleton lanes stand in while the member count is unknown (null). Replaces the retired parallel-group/loading-two.',
     context: readyContext(),
     parallelGroups: 'defer',
     startOutcome: accepted,

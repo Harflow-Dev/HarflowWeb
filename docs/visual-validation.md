@@ -1087,3 +1087,15 @@ Design pin: HarflowDesign `40b8a19`. Captures:
 Measured at capture: `pane-overlay` `.hd-main` is 736px with
 `hd-m05-body--overlay` and absolute pane. `npm run verify` warnings 14;
 `npm run lint` clean. See `docs/review-notes.md` for deliberate deviations.
+
+## Loading states with a known title (2026-12-17)
+
+Not captured. The five approved states (Design `9709483`) are checked by
+`src/features/KnownTitleLoading.test.tsx` for structure only. The rows above
+for `parallel-group/loading`, `loading-minimum` and `loading-two` record the
+retired designs; their scenarios are now `parallel-group-loading-known-title`,
+`parallel-group-loading-known-title-minimum` and
+`parallel-group-loading-two-known-title`. The `task-loading` rows above were
+captured with the title known; that scenario now opens before the listing is
+read, and `task-loading-known-title` is the state those captures show.
+

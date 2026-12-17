@@ -25,13 +25,16 @@ function paneScenario(
   description: string,
   openTaskId: string,
   seed: NonNullable<ScenarioDefinition['seed']>,
-  extra?: { readonly tasks?: 'defer' },
+  extra?: { readonly tasks?: 'defer'; readonly listingUnread?: boolean },
 ): ScenarioDefinition {
   return base({
     id,
     label,
     description,
-    context: readyContext(),
+    context:
+      extra?.listingUnread === true
+        ? readyContext(undefined, { sidebarListingLoading: true })
+        : readyContext(),
     tasks: extra?.tasks === 'defer' ? 'defer' : tasks,
     startOutcome: accepted,
     holdStart: false,
@@ -82,7 +85,19 @@ export const TASK_PANE_TOPBAR_SCENARIOS: readonly ScenarioDefinition[] = [
   paneScenario(
     'loading-pane',
     'Task · Loading with pane',
-    'Approved task/loading-pane (M05). As task/loading plus pane; tab names real.',
+    'Approved task/loading-pane (M05). As task/loading plus pane; tab names real. Opened before the work listing is read, so the title is not known yet.',
+    TASK_STATUS_RUNNING_STOP_ID,
+    {
+      eventsPaneOpen: true,
+      openPaneWhileLoading: true,
+      paneTab: 'events',
+    },
+    { tasks: 'defer', listingUnread: true },
+  ),
+  paneScenario(
+    'loading-pane-known-title',
+    'Task · Loading with pane · title known',
+    'Approved task/loading-pane-known-title (Design 9709483, owner 2026-12-17). As task/loading-known-title plus pane; tab names real, body a placeholder.',
     TASK_STATUS_RUNNING_STOP_ID,
     {
       eventsPaneOpen: true,

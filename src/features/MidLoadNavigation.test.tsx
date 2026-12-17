@@ -165,7 +165,7 @@ describe('mid-load navigation', () => {
   })
 
   it('parallel group: leaving closes the group, so a late result never reopens it', async () => {
-    const app = await mount('parallel-group-loading')
+    const app = await mount('parallel-group-loading-known-title')
     await act(async () => app.presenter.openParallelGroup(PRELOAD_PARALLEL_GROUP_ID))
     expect(
       screen.getByRole('group', { name: 'Loading Parallel group' }),
@@ -264,19 +264,20 @@ const BUSY: Readonly<Record<string, Expected>> = {
   'new-task-loading': { role: 'group', name: 'Loading New task' },
   'sidebar-loading': { role: 'group', name: 'Loading tasks' },
   'task-loading': { role: 'group', name: 'Loading Task' },
+  'task-loading-known-title': { role: 'group', name: 'Loading Task' },
   'workflows-loading': { role: 'group', name: 'Loading Workflows' },
   'workflow-editor-loading': { role: 'group', name: 'Loading Workflow editor' },
   'workflow-run-loading': { role: 'group', name: 'Loading Workflow run' },
   'workflow-run-loading-parallel': { role: 'group', name: 'Loading Workflow run' },
-  'parallel-group-loading': { role: 'group', name: 'Loading Parallel group' },
-  'parallel-group-loading-two': { role: 'group', name: 'Loading Parallel group' },
+  'parallel-group-loading-known-title': { role: 'group', name: 'Loading Parallel group' },
+  'parallel-group-loading-two-known-title': { role: 'group', name: 'Loading Parallel group' },
   'resources-loading': { role: 'group', name: 'Loading Resources' },
   'statistics-loading': { role: 'group', name: 'Loading Statistics' },
   'settings-loading-general': { role: 'region', name: 'Task store' },
   'settings-loading-harnesses': { role: 'group', name: 'Loading Harnesses' },
   'settings-loading-mcp-approvals': { role: 'group', name: 'Loading MCP approvals' },
   'needs-you-loading-minimum': { role: 'group', name: 'Loading Needs you' },
-  'parallel-group-loading-minimum': {
+  'parallel-group-loading-known-title-minimum': {
     role: 'group',
     name: 'Loading Parallel group',
   },
@@ -321,11 +322,11 @@ describe('loading scenario catalog through the preview seeding path', () => {
       if (
         id === 'workflow-run-loading-parallel' ||
         id === 'workflow-run-loading-parallel-minimum' ||
-        id === 'parallel-group-loading-minimum'
+        id === 'parallel-group-loading-known-title-minimum'
       ) {
         expect(screen.getByLabelText('Parallel lanes')).toBeInTheDocument()
       }
-      if (id === 'parallel-group-loading-two') {
+      if (id === 'parallel-group-loading-two-known-title') {
         expect(busy.querySelectorAll('.hd-lane')).toHaveLength(2)
       }
     },

@@ -88,6 +88,12 @@ export type ParallelGroupLoad =
       readonly kind: 'loading'
       /** Known member count while loading; null when the count is unknown. */
       readonly memberCount: number | null
+      /**
+       * The group's name while its lanes load. A group opens by its name, so
+       * the title is known (Design `parallel-group/loading-known-title`, owner
+       * 2026-12-17); null only until the name is published.
+       */
+      readonly title: string | null
     }
   | { readonly kind: 'unavailable'; readonly message: string }
   | { readonly kind: 'ready'; readonly group: ParallelGroupObservation }

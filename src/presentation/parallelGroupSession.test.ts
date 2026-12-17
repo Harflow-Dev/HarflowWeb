@@ -218,7 +218,7 @@ describe('ParallelGroupSession chrome reset', () => {
       showPrompt: false,
       openMenuLaneId: null,
       cancelAllConfirm: false,
-      load: { kind: 'loading', memberCount: null },
+      load: { kind: 'loading', memberCount: null, title: null },
     })
   })
 })
@@ -250,5 +250,39 @@ describe('ParallelGroupSession cancel-all dialog', () => {
     session.setCancelAllConfirm(true)
     saved[0]?.send(parallelGroupLoadFor(TITLED_PARALLEL_GROUP_ID))
     expect(session.getState().cancelAllConfirm).toBe(true)
+  })
+})
+
+describe('ParallelGroupSession known title while loading', () => {
+  it('keeps the published group name when the group is read again', () => {
+    const { engine, saved } = port({ auto: false })
+    const session = sessionFor(engine)
+    session.open(PRELOAD_PARALLEL_GROUP_ID)
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      memberCount: null,
+      title: null,
+    })
+    saved[0]?.send({ kind: 'loading', memberCount: 3, title: 'Review preload bridge' })
+    session.dispose()
+    session.start()
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      memberCount: null,
+      title: 'Review preload bridge',
+    })
+  })
+
+  it('a newly opened group starts without the previous group name', () => {
+    const { engine, saved } = port({ auto: false })
+    const session = sessionFor(engine)
+    session.open(PRELOAD_PARALLEL_GROUP_ID)
+    saved[0]?.send(parallelGroupLoadFor(PRELOAD_PARALLEL_GROUP_ID))
+    session.open(TITLED_PARALLEL_GROUP_ID)
+    expect(session.getState().load).toEqual({
+      kind: 'loading',
+      memberCount: null,
+      title: null,
+    })
   })
 })

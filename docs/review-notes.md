@@ -862,7 +862,9 @@ grant approvals, answer questions, or touch the task store.
   the design specimen does. The pane toggle keeps the design's Show/Hide labels
   with `aria-expanded`; it is not rendered when no pane can render
   (unavailable task). `loading-pane` keeps the real title when the listing
-  knows it (known deviation, provenance.md) and otherwise follows the design.
+  knows it, as the approved `task/loading-pane-known-title` draws it (owner,
+  2026-12-17; see "Loading states with a known title"), and otherwise follows
+  the design.
   Events older-page failures: a transient read failure shows the design
   copy and a working "Retry history read" that re-reads the same cursor,
   keeps the rows and position; a cursor refusal (expired/invalid) follows the
@@ -870,6 +872,43 @@ grant approvals, answer questions, or touch the task store.
   undesigned state that needs a design (its note and dead action are the
   pre-design copy). Screenshots under
   `~/.codex/workflows/screenshots/2026-11-15-harflowweb-task-pane-topbar/`.
+
+## Loading states with a known title (2026-12-17)
+
+Approved states (HarflowDesign `9709483`, `v2/scripts/states-titled-loading.js`;
+the owner approved all five on 2026-12-17, decision "Loading states with a
+known title", recorded on HarflowDesign branch `approve-known-title-loading`).
+The approval names no platform, so it covers web.
+
+- `task-loading-known-title` and `loading-pane-known-title`: once the work
+  listing is read, the task's title (from its sidebar row) shows in the top
+  bar and the loaded sidebar selects the row. The status badge, meta, chip,
+  transcript, Stop and the pane body stay placeholders.
+- `task-loading` and `loading-pane` now open before the listing is read, so
+  the title shimmers with the sidebar, as `task/loading` draws it for a title
+  that is not known yet. Before this change they showed the known title, which
+  the earlier notes listed as a deviation; that deviation is gone.
+- `parallel-group-loading-known-title`, `-known-title-minimum` and
+  `parallel-group-loading-two-known-title`: the group's name shows in the top
+  bar as the loaded group draws it; the badge, meta and lanes stay
+  placeholders. They replace the scenarios of the retired
+  `parallel-group/loading`, `loading-minimum` and `loading-two`, whose ids are
+  gone.
+
+Deviations:
+
+- The group name comes with the mock's deferred group observation
+  (`ParallelGroupLoad` `loading.title`); a re-read keeps it. Between opening a
+  group and that first answer (one microtask in the mock) the title is still
+  a placeholder. A real engine would need to publish the name with the group
+  read; nothing in HarflowEngine was changed.
+- The group loading scenarios keep the loaded sidebar, as every web loading
+  screen does once the listing is read. The drawings show the cold-start
+  sidebar, which web draws only while the listing itself is unread.
+- Not pixel-checked against the drawings in this pass; tests check structure.
+- Not changed: the workflow editor and workflow run loading states still
+  shimmer the workflow name. Whether a known workflow name shows the same way
+  is an open owner question in the design record.
 
 ## Workflow editing part 3: New workflow menu and Generate (2026-12-17)
 

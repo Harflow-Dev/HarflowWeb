@@ -93,8 +93,8 @@ describe('minimum window 1000×620', () => {
     expect(busy).toHaveAttribute('aria-busy', 'true')
   })
 
-  it('parallel-group-loading-minimum shows its busy region without a meta note', async () => {
-    await boot('parallel-group-loading-minimum')
+  it('parallel-group-loading-known-title-minimum shows its busy region without a meta note', async () => {
+    await boot('parallel-group-loading-known-title-minimum')
     const busy = await screen.findByRole('group', {
       name: 'Loading Parallel group',
     })

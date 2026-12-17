@@ -25,7 +25,7 @@ export type ParallelGroupScreenState = {
 export function initialParallelGroupState(): ParallelGroupScreenState {
   return {
     groupId: null,
-    load: { kind: 'loading', memberCount: null },
+    load: { kind: 'loading', memberCount: null, title: null },
     showPrompt: false,
     openMenuLaneId: null,
     cancelAllConfirm: false,

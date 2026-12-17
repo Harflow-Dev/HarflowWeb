@@ -56,7 +56,12 @@ export function ParallelGroupView({
   onOpenTask,
 }: Props) {
   if (load.kind === 'loading') {
-    return <ParallelGroupLoadingPage laneCount={parallelGroupSkeletonLanes(load)} />
+    return (
+      <ParallelGroupLoadingPage
+        laneCount={parallelGroupSkeletonLanes(load)}
+        title={load.title}
+      />
+    )
   }
   if (load.kind === 'unavailable') {
     return <p role="status">{load.message}</p>

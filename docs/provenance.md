@@ -25,7 +25,8 @@
   `src/styles/`). State registrations (last change at or before the pin):
   - `v2/scripts/screens-loading-work.js` @ `9d19fd7…` —
     `new-task/loading`, `sidebar/loading`, `task/loading`,
-    `parallel-group/loading`. `task/loading-pane` is implemented with the
+    `parallel-group/loading` (retired 2026-12-17; see the known-title row).
+    `task/loading-pane` is implemented with the
     G-ADAPTIVE / top-bar slice at Design `40b8a19`.
   - `v2/scripts/screens-loading-more.js` @ `9d19fd7…` —
     `needs-you/loading`, `workflows/loading`, `workflow-editor/loading`,
@@ -279,13 +280,13 @@
 | Workflow editor node-selected-minimum | Design `workflow-editor/node-selected-minimum` (of `workflow-editor/node-selected`) | Inspector 288; canvas scrolls; meta drops |
 | Workflow editor orchestrator-minimum | Design `workflow-editor/orchestrator-minimum` (of `workflow-editor/orchestrator`) | Same editor narrow rules with the locked orchestrator selected |
 | Needs you loading-minimum | Design `needs-you/loading-minimum` | Waiting skeleton in the 1000 × 620 frame; deferred `observeNeedsYou` |
-| Parallel group loading-minimum | Design `parallel-group/loading-minimum` | Lane skeleton; meta shimmer omitted so loading has no focusable meta |
+| Parallel group loading-minimum | Design `parallel-group/loading-known-title-minimum` @ `9709483` (replaces the retired `parallel-group/loading-minimum`) | Lane skeleton; group name shown; meta shimmer omitted so loading has no focusable meta |
 | Workflow run loading-parallel-minimum | Design `workflow-run/loading-parallel-minimum` | Parallel skeleton at 1000 × 620; no focusable meta |
 | Workflow editor loading-minimum | Design `workflow-editor/loading-minimum` | Editor skeleton; inspector 288; no focusable meta |
 | New task loading | Design `new-task/loading` @ `9d19fd7` (`screens-loading-work.js`, spec `new-task`) | **Mock-only** — deferred context; greeting and composer frame real; options/repo placeholders |
 | Sidebar loading | Design `sidebar/loading` @ `9d19fd7` (`screens-loading-work.js`, spec `sidebar`) | **Mock-only** — Running/Recent and Needs you count placeholders; nav headings real; main area stays centered empty composer |
-| Task loading | Design `task/loading` @ `9d19fd7` (`screens-loading-work.js`, spec `task`) | **Mock-only** — mirrors `task/running-stop`; known title when the sidebar supplies it; transcript/status placeholders |
-| Parallel group loading | Design `parallel-group/loading` @ `9d19fd7` (`screens-loading-work.js`, spec for lanes) | **Mock-only** — deferred `observeParallelGroup`; lane frames real, header/transcript placeholders |
+| Task loading | Design `task/loading` @ `9d19fd7` (`screens-loading-work.js`, spec `task`) | **Mock-only** — mirrors `task/running-stop`; while the work listing is unread the title shimmers with the sidebar; transcript/status placeholders |
+| Loading with a known title | Design `task/loading-known-title`, `task/loading-pane-known-title`, `parallel-group/loading-known-title`, `loading-known-title-minimum`, `loading-two-known-title` @ `9709483` (`v2/scripts/states-titled-loading.js`); approved by the owner 2026-12-17 (decision "Loading states with a known title"; approval recorded on HarflowDesign branch `approve-known-title-loading`) | **Mock-only** — task: once the listing is read the title (from the sidebar row) shows and the sidebar selects the row; group: the deferred `observeParallelGroup` publishes the group name (`ParallelGroupLoad.loading.title`) with the member count, and a re-read keeps it. The three earlier group loading states are retired |
 | Workflows loading | Design `workflows/loading` @ `9d19fd7` (`screens-loading-more.js`, spec `workflows`) | **Mock-only** — title/search/New workflow real; list rows placeholders |
 | Workflow editor loading | Design `workflow-editor/loading` @ `9d19fd7` (`screens-loading-more.js`, spec `workflow-editor`) | **Mock-only** — toolbar/tray/zoom real; title, nodes, canvas, inspector placeholders |
 | Workflow run loading | Design `workflow-run/loading` and `loading-parallel` @ `9d19fd7` (`screens-loading-more.js`) | **Mock-only** — deferred execution; Graph or Parallel preference while loading; mirrors on-demand / parallel |

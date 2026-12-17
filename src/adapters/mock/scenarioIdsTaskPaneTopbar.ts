@@ -6,6 +6,7 @@ export type TaskPaneTopbarScenarioId =
   | 'pane-split'
   | 'pane-overlay'
   | 'loading-pane'
+  | 'loading-pane-known-title'
   | 'topbar-facts'
   | 'topbar-resource'
   | 'topbar-minimum'

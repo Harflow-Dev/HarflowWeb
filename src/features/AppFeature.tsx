@@ -194,7 +194,10 @@ export function AppFeature({
               state={state}
               presenter={presenter}
               newTask={newTask}
-              sidebar={ready?.sidebar ?? null}
+              // While the work listing is unread nothing knows a task's title,
+              // so the task loads as Design `task/loading`; once it is read the
+              // title shows (Design `task/loading-known-title`).
+              sidebar={listingLoading ? null : (ready?.sidebar ?? null)}
               mainElement={mainElement}
               ephemeral={ephemeral}
               runtimeGateView={runtimeGateView}

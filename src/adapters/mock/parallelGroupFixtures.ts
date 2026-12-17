@@ -397,16 +397,21 @@ export function parallelGroupLoadFor(groupId: ParallelGroupId): ParallelGroupLoa
 }
 
 /**
- * Deferred first-load: the member count of a known group with lanes. Unknown
- * and empty groups report null; loading-two always reports null while its
- * ready payload is the two-lanes fixture.
+ * Deferred first-load: the group's name and the member count of a known group
+ * with lanes. A group opens by its name, so every known group publishes its
+ * title while it loads (Design `parallel-group/loading-known-title`). Unknown
+ * and empty groups report a null count, and an unknown group no title;
+ * loading-two always reports a null count while its ready payload is the
+ * two-lanes fixture.
  */
 export function deferredParallelGroupLoading(
   groupId: ParallelGroupId,
 ): ParallelGroupLoad {
+  const group = BY_ID.get(groupId)
+  const title = group?.title ?? null
   if (groupId === LOADING_TWO_PARALLEL_GROUP_ID) {
-    return { kind: 'loading', memberCount: null }
+    return { kind: 'loading', memberCount: null, title }
   }
-  const lanes = BY_ID.get(groupId)?.lanes.length ?? 0
-  return { kind: 'loading', memberCount: lanes > 0 ? lanes : null }
+  const lanes = group?.lanes.length ?? 0
+  return { kind: 'loading', memberCount: lanes > 0 ? lanes : null, title }
 }

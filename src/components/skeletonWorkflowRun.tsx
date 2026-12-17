@@ -202,11 +202,18 @@ export function WorkflowRunParallelLoadingPage(): ReactNode {
   )
 }
 
-/** Parallel group first-load — Design `parallel-group/loading` (or loading-two). */
+/**
+ * Parallel group first-load — Design `parallel-group/loading-known-title` (or
+ * `loading-two-known-title`), approved 2026-12-17: the group's name is shown
+ * as the loaded top bar draws it; the badge, meta and lanes are placeholders.
+ * The title shimmers only until the name is published.
+ */
 export function ParallelGroupLoadingPage({
   laneCount = 3,
+  title = null,
 }: {
   readonly laneCount?: number
+  readonly title?: string | null
 } = {}): ReactNode {
   return (
     <div
@@ -217,7 +224,11 @@ export function ParallelGroupLoadingPage({
     >
       <SkelStatus>Loading parallel group…</SkelStatus>
       <div className="hd-topbar">
-        <SkelLine width={150} height={14} />
+        {title !== null ? (
+          <span className="hd-topbar__title">{title}</span>
+        ) : (
+          <SkelLine width={150} height={14} />
+        )}
         <SkelBlock width={72} height={22} shape="pill" />
         <span className="hw-topbar-meta-skel">
           <SkelLine width={300} height={10} />

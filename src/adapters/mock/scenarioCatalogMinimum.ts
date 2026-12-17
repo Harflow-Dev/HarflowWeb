@@ -89,10 +89,10 @@ export const MINIMUM_LOADING_SCENARIOS: readonly ScenarioDefinition[] = [
     seed: { frame: 'minimum', openRoute: 'needs-you' },
   }),
   base({
-    id: 'parallel-group-loading-minimum',
-    label: 'Parallel group loading · minimum',
+    id: 'parallel-group-loading-known-title-minimum',
+    label: 'Parallel group loading · title known · minimum',
     description:
-      'Approved parallel-group/loading-minimum (Design 246cc97). Lane skeleton; no focusable meta.',
+      'Approved parallel-group/loading-known-title-minimum (Design 9709483, owner 2026-12-17). Group name shown; lane skeleton; no focusable meta. Replaces the retired parallel-group/loading-minimum.',
     context: readyContext(),
     parallelGroups: 'defer',
     startOutcome: accepted,

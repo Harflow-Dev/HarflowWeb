@@ -122,14 +122,14 @@ describe('Parallel group lane end states', () => {
 
 describe('Parallel group loading-two', () => {
   it('shows two skeleton lanes while the member count is unknown', () => {
-    render(<ParallelGroupView load={{ kind: 'loading', memberCount: null }} />)
+    render(<ParallelGroupView load={{ kind: 'loading', memberCount: null, title: null }} />)
     const busy = screen.getByRole('group', { name: 'Loading Parallel group' })
     expect(busy).toHaveAttribute('aria-busy', 'true')
     expect(busy.querySelectorAll('.hd-lane')).toHaveLength(2)
   })
 
   it('shows the known member count while loading', () => {
-    render(<ParallelGroupView load={{ kind: 'loading', memberCount: 3 }} />)
+    render(<ParallelGroupView load={{ kind: 'loading', memberCount: 3, title: null }} />)
     expect(
       screen
         .getByRole('group', { name: 'Loading Parallel group' })

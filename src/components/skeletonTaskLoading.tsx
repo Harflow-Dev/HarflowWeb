@@ -25,8 +25,10 @@ type LoadingProps = {
  * loaded task. Badge, meta, chip, transcript and Stop shimmer; the follow-up
  * frame stays real and disabled; the pane toggle is real and More is
  * disabled. `task/loading-pane` adds the pane: real tab names, a shimmer-only
- * body (Design `paneBodyPattern`) and Close. The real title stays when the
- * listing knows it (a known deviation, provenance.md).
+ * body (Design `paneBodyPattern`) and Close. When the listing knows the
+ * title it shows as the loaded title draws it: Design
+ * `task/loading-known-title` and `task/loading-pane-known-title` (`9709483`,
+ * approved by the owner 2026-12-17).
  */
 export function TaskLoadingPage({
   knownTitle = null,

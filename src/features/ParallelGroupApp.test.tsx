@@ -122,7 +122,7 @@ describe('Cancel-all dialog at app level', () => {
 
 describe('Parallel group deferred observation', () => {
   it('resolves a deferred observation into two lanes', async () => {
-    const app = await mount('parallel-group-loading')
+    const app = await mount('parallel-group-loading-known-title')
     await act(async () =>
       app.presenter.openParallelGroup(TWO_LANES_PARALLEL_GROUP_ID),
     )
@@ -131,6 +131,7 @@ describe('Parallel group deferred observation', () => {
     expect(app.presenter.getState().parallelGroup.load).toEqual({
       kind: 'loading',
       memberCount: 2,
+      title: 'Review preload bridge',
     })
     await act(async () => {
       app.mock.publishParallelGroup(
@@ -147,13 +148,14 @@ describe('Parallel group deferred observation', () => {
   })
 
   it('shows two skeleton lanes when the member count is unknown', async () => {
-    const app = await mount('parallel-group-loading')
+    const app = await mount('parallel-group-loading-known-title')
     await act(async () =>
       app.presenter.openParallelGroup(LOADING_TWO_PARALLEL_GROUP_ID),
     )
     expect(app.presenter.getState().parallelGroup.load).toEqual({
       kind: 'loading',
       memberCount: null,
+      title: 'Review preload bridge',
     })
     expect(
       screen
@@ -172,7 +174,7 @@ describe('Parallel group deferred observation', () => {
   })
 
   it('shows three skeleton lanes for a known three-member group', async () => {
-    const app = await mount('parallel-group-loading')
+    const app = await mount('parallel-group-loading-known-title')
     await act(async () =>
       app.presenter.openParallelGroup(PRELOAD_PARALLEL_GROUP_ID),
     )

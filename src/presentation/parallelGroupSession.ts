@@ -70,7 +70,7 @@ export class ParallelGroupSession {
     this.observation?.cancel()
     this.publish({
       groupId: id,
-      load: { kind: 'loading', memberCount: null },
+      load: { kind: 'loading', memberCount: null, title: null },
       showPrompt: false,
       openMenuLaneId: null,
       cancelAllConfirm: false,
@@ -86,7 +86,7 @@ export class ParallelGroupSession {
     this.observation = null
     this.publish({
       groupId: null,
-      load: { kind: 'loading', memberCount: null },
+      load: { kind: 'loading', memberCount: null, title: null },
       showPrompt: false,
       openMenuLaneId: null,
       cancelAllConfirm: false,
@@ -144,7 +144,8 @@ export class ParallelGroupSession {
     this.observation?.cancel()
     this.publish({
       ...this.state,
-      load: { kind: 'loading', memberCount: null },
+      // A re-read keeps the name already shown: the group is still the one opened.
+      load: { kind: 'loading', memberCount: null, title: knownGroupTitle(this.state.load) },
     })
     if (this.disposed || gen !== this.epoch) return
     this.watch(id, gen)
@@ -196,4 +197,11 @@ export class ParallelGroupSession {
     this.state = next
     for (const listener of this.listeners) listener(this.state)
   }
+}
+
+/** The group's name as far as the current load knows it. */
+function knownGroupTitle(load: ParallelGroupLoad): string | null {
+  if (load.kind === 'ready') return load.group.title
+  if (load.kind === 'loading') return load.title
+  return null
 }

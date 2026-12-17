@@ -17,13 +17,14 @@ populated fixture and shows a single “Mock engine” badge.
 | Context loading | Legacy id for `new-task/loading`. Prefer **New task loading** |
 | New task loading | Approved `new-task/loading` skeleton (Design `9d19fd7`). Deferred context and Needs you; greeting and composer frame stay real |
 | Sidebar loading | Approved `sidebar/loading` (Design `9d19fd7`). Composer operable; Running/Recent and Needs you count placeholders |
-| Task loading | Approved `task/loading` (Design `9d19fd7`) mirroring `task/running-stop`. Deferred task; opens mapped Slot release row |
+| Task loading | Approved `task/loading` (Design `9d19fd7`) mirroring `task/running-stop`. Deferred task opened before the work listing is read: the title shimmers with the sidebar; opens mapped Slot release row |
+| Task loading · title known | Approved `task/loading-known-title` (Design `9709483`, owner 2026-12-17). The listing is read: the top bar shows the title and the loaded sidebar selects the row; status, meta, transcript and Stop are placeholders |
 | Workflows loading | Approved `workflows/loading` skeleton (Design `9d19fd7`). Deferred workflows list; opens Workflows |
 | Workflow editor loading | Approved `workflow-editor/loading` (Design `9d19fd7`). Deferred editor for Release checklist |
 | Workflow run loading | Approved `workflow-run/loading` (Design `9d19fd7`) mirroring on-demand. Deferred Nightly execution |
 | Workflow run loading · Parallel | Approved `workflow-run/loading-parallel` (Design `9d19fd7`). Same deferred run with Parallel preference |
-| Parallel group loading | Approved `parallel-group/loading` (Design `9d19fd7`). Deferred Review preload bridge group |
-| Parallel group loading · two | Approved `parallel-group/loading-two` (Design `2153ab1`). Deferred group with unknown member count (`memberCount: null`); two skeleton frames |
+| Parallel group loading · title known | Approved `parallel-group/loading-known-title` (Design `9709483`, owner 2026-12-17; replaces the retired `parallel-group/loading`). Deferred Review preload bridge group; the group name shows in the top bar |
+| Parallel group loading · two lanes · title known | Approved `parallel-group/loading-two-known-title` (Design `9709483`, owner 2026-12-17; replaces the retired `parallel-group/loading-two`). Deferred group with unknown member count (`memberCount: null`); the group name and two skeleton frames |
 | Parallel group · lanes titled | Approved `parallel-group/lanes-titled` (Design `2153ab1`). Task titles; Harness · model captions |
 | Parallel group · lane menu open | Approved `parallel-group/lane-menu-open`. Open task only |
 | Parallel group · prompt shown | Approved `parallel-group/prompt-shown`. View prompt pressed |
@@ -118,7 +119,7 @@ populated fixture and shows a single “Mock engine” badge.
 | Workflow editor · minimum | Design `workflow-editor/node-selected-minimum` — Release checklist; inspector 288 |
 | Workflow editor orchestrator · minimum | Design `workflow-editor/orchestrator-minimum` — orchestrator selected after ready |
 | Needs you loading · minimum | Design `needs-you/loading-minimum` — deferred Needs you at 1000×620 |
-| Parallel group loading · minimum | Design `parallel-group/loading-minimum` — deferred group; no focusable meta |
+| Parallel group loading · title known · minimum | Design `parallel-group/loading-known-title-minimum` (owner 2026-12-17; replaces the retired `parallel-group/loading-minimum`) — deferred group; the group name shows; no focusable meta |
 | Workflow run loading Parallel · minimum | Design `workflow-run/loading-parallel-minimum` — deferred Parallel at 1000×620 |
 | Workflow editor loading · minimum | Design `workflow-editor/loading-minimum` — deferred editor at 1000×620 |
 | Workflows list | Approved `workflows/list` definition rows |
@@ -188,7 +189,8 @@ populated fixture and shows a single “Mock engine” badge.
 | Task · Failed · pane closed | Approved `task/pane-failed-closed` (M05). Pane closed by default |
 | Task · Pane beside transcript | Approved `task/pane-split` (M05). Split at 1280×800 detail width |
 | Task · Pane over transcript | Approved `task/pane-overlay` (M05). Overlay at 1000×620 (`seed.frame: 'minimum'`) |
-| Task · Loading with pane | Approved `task/loading-pane` (M05). Loading skeleton plus pane; real tab names |
+| Task · Loading with pane | Approved `task/loading-pane` (M05). Loading skeleton plus pane; real tab names; opened before the listing is read, so the title shimmers |
+| Task · Loading with pane · title known | Approved `task/loading-pane-known-title` (Design `9709483`, owner 2026-12-17). As Task loading · title known plus the pane; real tab names |
 | Task · Top bar · chips | Approved `task/topbar-facts` (M05). Access / notices / continuity open Events facts |
 | Task · Top bar · resource | Approved `task/topbar-resource` (M05). Held resource card above the transcript |
 | Task · Top bar · 1000 × 620 | Approved `task/topbar-minimum` (M05). Meta drops; chip labels compact |

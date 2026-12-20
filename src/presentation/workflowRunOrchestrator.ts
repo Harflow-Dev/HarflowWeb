@@ -19,6 +19,13 @@ export type WorkflowRunOrchestratorCue =
 export function workflowRunOrchestratorCue(
   run: WorkflowRunObservation,
 ): WorkflowRunOrchestratorCue {
+  if (
+    run.phase === 'cancelling' ||
+    run.phase === 'cancelled' ||
+    run.phase === 'completed'
+  ) {
+    return null
+  }
   if (run.orchestrator.conversation?.episode?.state === 'awaiting_caller') {
     return 'orchestrator-needs-you'
   }

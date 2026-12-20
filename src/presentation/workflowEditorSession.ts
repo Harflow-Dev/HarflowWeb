@@ -33,7 +33,12 @@ export type WorkflowEditorListener = (state: WorkflowEditorScreenState) => void
 export class WorkflowEditorSession {
   private state = initialWorkflowEditorState()
   private epoch = 0
-  private checkGen = 0
+  /** Newest validator request per workflow; older answers are ignored. */
+  private readonly checkGens = new Map<WorkflowId, number>()
+  /** Last ready definition per workflow, to tell a re-publish from a change. */
+  private readonly loaded = new Map<WorkflowId, string>()
+  /** Workflows whose answer was lost to a disposal and must be asked again. */
+  private readonly lost = new Set<WorkflowId>()
   private disposed = false
   private observation: ObservationHandle | null = null
   private readonly listeners = new Set<WorkflowEditorListener>()
@@ -160,8 +165,8 @@ export class WorkflowEditorSession {
     definition: WorkflowEditorDefinition,
     draft: WorkflowEditorDraftState,
   ): WorkflowEditorDraftState {
-    this.checkGen += 1
-    const gen = this.checkGen
+    const gen = (this.checkGens.get(id) ?? 0) + 1
+    this.checkGens.set(id, gen)
     const empty = Object.keys(draft.edits).length === 0 && definition.neverSaved !== true
     if (empty || workflowNameMissing(definition, draft)) {
       return { ...draft, check: { kind: 'idle' }, missingMenuOpen: false }
@@ -169,7 +174,11 @@ export class WorkflowEditorSession {
     void this.loadEditor
       .validate({ workflowId: id, draft: workflowDraftRequest(definition, draft) })
       .then((validation) => {
-        if (this.disposed || gen !== this.checkGen || this.state.workflowId !== id) return
+        if (gen !== this.checkGens.get(id)) return
+        if (this.disposed) {
+          this.lost.add(id)
+          return
+        }
         const current = this.state.drafts[id] ?? EMPTY_WORKFLOW_DRAFT
         this.putDraft(id, { ...current, check: { kind: 'answered', validation } })
       })
@@ -206,7 +215,28 @@ export class WorkflowEditorSession {
     if (this.disposed || gen !== this.epoch || this.state.workflowId !== id) return
     if (load.kind === 'ready' && load.definition.workflowId !== id) return
     const selections = this.seedSelection(id, load)
-    this.publish({ ...this.state, selections, load })
+    const drafts =
+      load.kind === 'ready' ? this.recheckRetained(id, load.definition) : this.state.drafts
+    this.publish({ ...this.state, selections, load, drafts })
+  }
+
+  /**
+   * A changed definition (or a lost answer) invalidates the retained check;
+   * a re-publish of the same definition does not. Returns the drafts to
+   * publish together with the new load.
+   */
+  private recheckRetained(
+    id: WorkflowId,
+    definition: WorkflowEditorDefinition,
+  ): WorkflowEditorScreenState['drafts'] {
+    const key = JSON.stringify(definition)
+    const previous = this.loaded.get(id)
+    this.loaded.set(id, key)
+    const lost = this.lost.delete(id)
+    const stale = lost || (previous !== undefined && previous !== key)
+    const draft = this.state.drafts[id]
+    if (!stale || draft === undefined) return this.state.drafts
+    return { ...this.state.drafts, [id]: this.recheck(id, definition, draft) }
   }
 
   private seedSelection(

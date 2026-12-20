@@ -233,6 +233,7 @@ function OrchestratorComposer({
           aria-label="Send to the orchestrator"
           disabled
           aria-disabled="true"
+          aria-describedby={off ? undefined : RUN_STEER_UNAVAILABLE_ID}
           style={{ width: 28, height: 28 }}
         >
           <Icon name="arrow-up" />

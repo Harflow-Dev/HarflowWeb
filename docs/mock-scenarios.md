@@ -250,7 +250,7 @@ twin in the 1000 × 620 frame:
 | `needs-you-workflow-question` | `needs-you/workflow-question` | Free-text answer; draft is local; Send answer unavailable; waiting 3 |
 | `needs-you-workflow-question-offered` | `needs-you/workflow-question-offered` | Usage-limit question; only `retry` and `switch`, both unavailable |
 | `needs-you-workflow-question-answered` | `needs-you/workflow-question-answered` | Caller receipt with "Use staging" and the seeded saved draft; waiting 2 (drawing keeps 3) |
-| `needs-you-workflow-question-unavailable` | `needs-you/workflow-question-unavailable` | Last known question; seeded draft and controls disabled; Try again reads again |
+| `needs-you-workflow-question-unavailable` | `needs-you/workflow-question-unavailable` | Last known question; seeded draft and controls disabled; Try again reports the current observation |
 
 Settings harness, qualification, MCP approval and notification scenarios
 (Design `e2bfeba`, approved 2026-11-23) live in

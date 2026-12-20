@@ -74,8 +74,11 @@ describe('Workflow editing: Generate a workflow', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Builder options' })
     const group = within(dialog).getByRole('group', { name: 'Builder agent options' })
     expect(within(group).getAllByRole('button', { name: 'Harness' })[0]).toHaveTextContent('Claude Code')
-    expect(within(group).getByRole('button', { name: 'Move fallback 1 up' })).toBeDisabled()
-    expect(within(group).getByRole('button', { name: 'Move fallback 1 down' })).toBeDisabled()
+    for (const name of ['Move fallback 1 up', 'Move fallback 1 down']) {
+      const move = within(group).getByRole('button', { name })
+      expect(move).toHaveAttribute('aria-disabled', 'true')
+      expect(move).toHaveAccessibleDescription(/^Unavailable\./)
+    }
     expect(within(group).getByRole('button', { name: 'Remove fallback 1' })).toHaveAttribute('aria-disabled', 'true')
     const switches = within(group).getAllByRole('switch', { name: 'Caller approvals: ask before each eligible action' })
     expect(switches).toHaveLength(2)

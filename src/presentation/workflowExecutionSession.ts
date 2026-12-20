@@ -220,17 +220,24 @@ export class WorkflowExecutionSession {
   private apply(id: WorkflowRunId, gen: number, load: WorkflowRunLoad): void {
     if (!this.watch.accepts(gen) || this.state.runId !== id) return
     if (load.kind === 'ready' && load.run.runId !== id) return
+    // A loading read keeps the choices, as begin() and suspend() do; ready re-checks them.
+    const loading = load.kind === 'loading'
     this.publish({
       runId: id,
       load,
-      selectedNodeId: selectionStillPresent(this.state.selectedNodeId, load),
-      orchestratorSelected: orchestratorStillPresent(this.state.orchestratorSelected, load),
+      selectedNodeId: loading
+        ? this.state.selectedNodeId
+        : selectionStillPresent(this.state.selectedNodeId, load),
+      orchestratorSelected: loading
+        ? this.state.orchestratorSelected
+        : orchestratorStillPresent(this.state.orchestratorSelected, load),
       viewMode: effectiveWorkflowRunViewMode(this.state.viewMode, load),
-      noStepSelected: this.state.noStepSelected && hasOverview(load),
-      runPaneHidden: this.state.runPaneHidden && hasOverview(load),
+      noStepSelected: this.state.noStepSelected && (loading || hasOverview(load)),
+      runPaneHidden: this.state.runPaneHidden && (loading || hasOverview(load)),
       messagingCapability: this.state.messagingCapability,
       goalForm:
-        load.kind === 'ready' && workflowRunGoalFormAllowed(load.run.goalRevision)
+        loading ||
+        (load.kind === 'ready' && workflowRunGoalFormAllowed(load.run.goalRevision))
           ? this.state.goalForm
           : null,
     })

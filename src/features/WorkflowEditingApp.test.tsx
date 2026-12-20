@@ -37,6 +37,8 @@ describe('Workflow editing: validate and save', () => {
   it('validate-unavailable says the validator did not respond', async () => {
     await openScenario('workflow-editor-validate-unavailable')
     expect(await statusRow(/^Unable to validate workflow\. The validator did not respond\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save, fix the problem first' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('an edit in the inspector starts a check and Discard returns to the saved revision', async () => {
@@ -71,6 +73,15 @@ describe('Workflow editing: validate and save', () => {
     expect(within(dialog).getByRole('button', { name: 'Replace all' })).toBeDisabled()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('choosing a missing reference closes the menu and returns focus to its trigger', async () => {
+    const user = userEvent.setup()
+    await openScenario('workflow-editor-missing-child-paths')
+    const menu = await screen.findByRole('menu')
+    await user.click(within(menu).getAllByRole('menuitem')[0]!)
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(screen.getByRole('button', { name: 'Review missing workflows' })).toHaveFocus()
   })
 
   it('conflict keeps the draft and offers an unavailable Save copy and reload', async () => {

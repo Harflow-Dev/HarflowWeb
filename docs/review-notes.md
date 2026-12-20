@@ -1036,8 +1036,9 @@ Approved editor states (HarflowDesign `e2bfeba`,
 2026-11-17): 12 editor states and 8 name-entry states (4 plus minimum). The
 approvals name no platform, so they cover web. Workflow editing is split into
 three branches; this is part 1. Part 2 (More actions, delete, Edit with agent,
-11 states) and part 3 (New workflow menu and Generate, 9 states) are not
-built. Renaming a saved workflow is not approved and not built.
+11 states) and part 3 (New workflow menu and Generate, 9 states) are built
+(see their sections above). Renaming a saved workflow is not approved and not
+built.
 
 - The editor keeps an unsaved draft per workflow in
   `WorkflowEditorSession`: text fields, switches and steppers on every node
@@ -1070,7 +1071,8 @@ Deviations:
   demand" line.
 - The Replace all list numbers nodes by path order (Security sweep, nodes 3
   and 4), not the drawing's numbers.
-- Edit with agent and More actions stay unavailable until parts 2 and 3.
+- Edit with agent and More actions were unavailable until parts 2 and 3, which
+  are now built.
 
 ## Settings harness, qualification, MCP and notification states (2026-12-16)
 
@@ -1205,9 +1207,10 @@ contract change.
 - The draft is session presentation state (`NeedsYouChrome.questionDrafts`),
   kept when leaving Needs you so an answered receipt can show it; scenarios
   seed it for the answered and unavailable states.
-- Try again re-reads the live Needs you observation; "Still unavailable. Your
-  draft is kept." shows only while that observation still reports the item
-  unavailable. No send, no recovery of an unknown send.
+- Try again reports the current live Needs you observation (it issues no new
+  read); "Still unavailable. Your draft is kept." shows only while that
+  observation still reports the item unavailable. No send, no recovery of an
+  unknown send.
 
 Deviations:
 
@@ -1311,8 +1314,9 @@ Deviations:
   drawings; its toggle still shows the pane.
 - The node pane's unsupported form (`workflow-run/messages-unsupported`) was
   left for node messages and Revise goal; it landed on 2026-12-16.
-- The graph canvas and orchestrator card are not redrawn for a settled run, as
-  in the drawings.
+- The graph canvas is not redrawn for a settled run, as in the drawings. The
+  orchestrator card is plain (no attention cue) while the run is cancelling,
+  cancelled or completed; paused runs keep the cue.
 
 ## Run pane (2026-12-15)
 
@@ -1733,6 +1737,56 @@ Deviations:
   `No text · time limit` (aligned with Truncated · time limit), and
   `No text · output ceiling`. These labels need a Design follow-up before
   claiming specimen fidelity.
+
+## Review corrections (2026-12-20)
+
+- Cancel banner: a cancelled task whose observation has a row that is not
+  stopped, or whose cascade is incomplete with empty lists, now draws the
+  outstanding-work banner. The report section is left out when it has no
+  lines, and a cascade-incomplete result with no unconverged tasks shows
+  "Cascade: incomplete". Open <task> falls back to the first non-stopped
+  observed task other than the cancelled one.
+- Orchestrator selected: the canvas no longer shows the run's fallback step as
+  selected. The orchestrator card carries no attention cue while the run is
+  cancelling, cancelled or completed.
+- Workflow editor: a validator answer is kept per workflow, also while the
+  editor is closed. A retained draft is checked again when the saved
+  definition changed, or when its answer was lost to a disposal. A re-publish
+  of the same definition does not check again. The accessible Save name "fix
+  the problem first" applies only to an invalid draft.
+- Run session: a loading observation keeps the open step, orchestrator, goal
+  form and pane choices, as a re-read and a gate suspend do; ready re-checks
+  them.
+- Artifacts: a failed next-page read keeps the loaded rows and offers reload
+  from the first page, reusing the approved artifacts-page-error state. Its
+  body text speaks of a cursor that no longer applies, which is not accurate
+  for a read that failed; no other copy is drawn.
+- Focus: the workflow menus focus the first item on open, rove with arrows,
+  and return focus to their trigger on Escape (an outside click leaves focus
+  alone); the Builder options popover returns focus on Escape. Editor dialogs
+  return focus to their opener, or to More actions when the opener is gone.
+  Install, Update and Retry in Settings over a gate move focus to the Settings
+  title.
+- Accessible explanations: every aria-describedby resolves once. Delete… (off),
+  missing references without a node, Move fallback and the orchestrator Send
+  reuse the existing explanation text; the missing-reference and Move fallback
+  wording is general rather than specific to the reason.
+- Wording: Try again on a Needs you question reports the current observation
+  and issues no new read.
+
+Open owner questions:
+
+- Should incomplete or unknown cancel coverage alone change the Cancelled
+  banner? Today only listed refs, an incomplete cascade or a non-stopped
+  observed row do. Two cases may make the "sub-tasks are outstanding" title
+  overstate: the only non-stopped row is the cancelled task itself, and a
+  settled cancel whose legacy cascade block reports `cascade_incomplete` and
+  `history_incomplete` true (HarflowMCP
+  `contracts/v1/ctl-task-cancel-intent-recorded-after-settlement.json`).
+- Copy: the artifacts page-error body ("The cursor no longer applies…") is
+  inaccurate for a failed next-page read; which text should that case draw?
+- What does the orchestrator pane show for an open conversation once the run
+  is cancelling or settled? The pane locks its composer; the card shows no cue.
 
 ## What this does not claim
 

@@ -100,7 +100,11 @@ describe('workflow editor status', () => {
       message: 'bad',
       blocksSave: true,
     })
-    expect(answered({ kind: 'unavailable', message: 'no answer' })).toMatchObject({ kind: 'problem' })
+    expect(answered({ kind: 'unavailable', message: 'no answer' })).toEqual({
+      kind: 'problem',
+      message: 'no answer',
+      blocksSave: false,
+    })
     expect(answered({ kind: 'missing-children', count: 2, references: [], mayBeMore: true })).toEqual({
       kind: 'missing',
       count: 2,

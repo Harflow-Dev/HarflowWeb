@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import type { WorkflowNodeId } from '../model'
 import type { WorkflowEditorStatus } from '../presentation'
 import { Icon } from './Icon'
 import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
+import { useMenuDismiss } from './useMenuDismiss'
 
 const ROW_STYLE = {
   flex: 'none',
@@ -87,20 +88,8 @@ function MissingRow({
   onReference,
 }: Props & { readonly status: Extract<WorkflowEditorStatus, { kind: 'missing' }> }) {
   const anchor = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (!menuOpen) return
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !anchor.current?.contains(event.target as Node)) {
-        onMenu(false)
-      }
-    }
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [menuOpen, onMenu])
+  const trigger = useRef<HTMLButtonElement>(null)
+  useMenuDismiss(menuOpen, anchor, () => onMenu(false), { items: true })
   const label = `${status.count} missing workflow reference${status.count === 1 ? '' : 's'}`
   return (
     <div className="caption hd-faint" style={ROW_STYLE}>
@@ -111,6 +100,7 @@ function MissingRow({
       <span className="hd-topbar__spacer" />
       <span ref={anchor} className="hd-gap-menu-anchor hd-gap-menu-anchor--up">
         <button
+          ref={trigger}
           type="button"
           className="hd-btn hd-btn--ghost hd-btn--sm"
           aria-haspopup="menu"
@@ -128,10 +118,12 @@ function MissingRow({
                 className="hd-menu__item"
                 role="menuitem"
                 aria-disabled={reference.nodeId === null ? 'true' : undefined}
+                aria-describedby={reference.nodeId === null ? WORKFLOW_EDITOR_HELP_ID : undefined}
                 onClick={() => {
                   if (reference.nodeId === null) return
                   onReference(reference.nodeId)
                   onMenu(false)
+                  trigger.current?.focus()
                 }}
               >
                 <span className="hd-menu__item-body">{reference.path}</span>

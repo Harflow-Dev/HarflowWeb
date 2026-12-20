@@ -1,6 +1,7 @@
 import type { AppPresenter, AppScreenState } from '../presentation'
 import type { NewTaskScreenState } from '../presentation/screenState'
 import type { SettingsOverRuntimeGateView } from '../presentation/settingsOverRuntimeGate'
+import { SETTINGS_TITLE_ID } from '../components/SettingsPage'
 import { SettingsMain } from './SettingsMain'
 
 type Ephemeral = {
@@ -66,8 +67,13 @@ export function AppFeatureSettingsMain({
                   ? null
                   : {
                       disabled: runtimeAction.disabled,
-                      run: () =>
-                        presenter.runRuntimeGateAction(runtimeAction.action),
+                      run: () => {
+                        presenter.runRuntimeGateAction(runtimeAction.action)
+                        // The pressed button goes away with the action; keep focus on the page.
+                        queueMicrotask(() => {
+                          document.getElementById(SETTINGS_TITLE_ID)?.focus()
+                        })
+                      },
                     },
               onOpenSetup: () =>
                 onBackToRuntimeSetup !== undefined

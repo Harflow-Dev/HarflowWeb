@@ -287,6 +287,117 @@ describe('WorkflowEditorSession draft', () => {
     expect(draft()?.dialog).toBeNull()
   })
 
+  it('keeps an answer that arrives while the editor is closed', async () => {
+    const { session, pending, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    session.close()
+    pending[0]?.resolve({ kind: 'valid' })
+    await settle()
+    expect(draft()?.check).toEqual({ kind: 'answered', validation: { kind: 'valid' } })
+  })
+
+  it('asks again on reopen when the answer was lost to a disposal', async () => {
+    const { session, pending, send, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    session.dispose()
+    pending[0]?.resolve({ kind: 'valid' })
+    await settle()
+    session.start()
+    send(workflowEditorLoadFor(EDITOR_RELEASE_ID))
+    expect(pending).toHaveLength(2)
+    expect(draft()?.check).toEqual({ kind: 'checking' })
+    pending[1]?.resolve({ kind: 'invalid', message: 'bad' })
+    await settle()
+    expect(draft()?.check).toEqual({
+      kind: 'answered',
+      validation: { kind: 'invalid', message: 'bad' },
+    })
+  })
+
+  it('checks a retained draft again against a newly published definition', async () => {
+    const { session, pending, send, draft } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    send(workflowEditorLoadFor(EDITOR_RELEASE_ID))
+    expect(pending).toHaveLength(1)
+    const ready = workflowEditorLoadFor(EDITOR_RELEASE_ID)
+    if (ready.kind !== 'ready') throw new Error('release fixture')
+    send({ kind: 'ready', definition: { ...ready.definition, title: 'Release v2' } })
+    expect(pending).toHaveLength(2)
+    expect(draft()?.check).toEqual({ kind: 'checking' })
+    pending[0]?.resolve({ kind: 'valid' })
+    await settle()
+    expect(draft()?.check).toEqual({ kind: 'checking' })
+    pending[1]?.resolve({ kind: 'invalid', message: 'new' })
+    await settle()
+    expect(draft()?.check).toEqual({
+      kind: 'answered',
+      validation: { kind: 'invalid', message: 'new' },
+    })
+  })
+
+  it('publishes a changed definition together with its invalidated check', async () => {
+    const { session, pending, send } = openRelease()
+    session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    pending[0]?.resolve({ kind: 'valid' })
+    await settle()
+    const seen: Array<{ title: string | null; check: string | null }> = []
+    session.subscribe((state) => {
+      const load = state.load
+      seen.push({
+        title: load.kind === 'ready' ? load.definition.title : null,
+        check: state.drafts[EDITOR_RELEASE_ID]?.check.kind ?? null,
+      })
+    })
+    seen.length = 0
+    const ready = workflowEditorLoadFor(EDITOR_RELEASE_ID)
+    if (ready.kind !== 'ready') throw new Error('release fixture')
+    send({ kind: 'ready', definition: { ...ready.definition, title: 'Release v2' } })
+    expect(seen).toEqual([{ title: 'Release v2', check: 'checking' }])
+  })
+
+  it('keeps each workflow check apart when answers arrive in reverse order and both reopen', async () => {
+    const pending: Pending[] = []
+    const sends = new Map<WorkflowId, (load: WorkflowEditorLoad) => void>()
+    const engine = {
+      observeWorkflowEditor(id: WorkflowId, onUpdate: (load: WorkflowEditorLoad) => void) {
+        sends.set(id, onUpdate)
+        return { id: asObservationId(`editor-${id}`), cancel() {} }
+      },
+      validateWorkflowDraft(request: ValidateWorkflowDraftRequest) {
+        return new Promise<WorkflowValidation>((resolve, reject) => {
+          pending.push({ request, resolve, reject })
+        })
+      },
+    } as unknown as EnginePort
+    const session = sessionFor(engine)
+    const other = asWorkflowId('editor-other')
+    const base = workflowEditorLoadFor(EDITOR_RELEASE_ID)
+    if (base.kind !== 'ready') throw new Error('release fixture')
+    const loads = new Map<WorkflowId, WorkflowEditorLoad>([
+      [EDITOR_RELEASE_ID, base],
+      [other, { kind: 'ready', definition: { ...base.definition, workflowId: other } }],
+    ])
+    for (const id of [EDITOR_RELEASE_ID, other]) {
+      session.open(id)
+      sends.get(id)?.(loads.get(id)!)
+      session.edit({ kind: 'field', nodeId: ORCHESTRATOR, fieldId: TURNS, value: '40' })
+    }
+    session.close()
+    pending[1]?.resolve({ kind: 'invalid', message: 'b' })
+    pending[0]?.resolve({ kind: 'valid' })
+    await settle()
+    const check = (id: WorkflowId) => session.getState().drafts[id]?.check
+    expect(check(EDITOR_RELEASE_ID)).toEqual({ kind: 'answered', validation: { kind: 'valid' } })
+    expect(check(other)).toEqual({ kind: 'answered', validation: { kind: 'invalid', message: 'b' } })
+    for (const id of [EDITOR_RELEASE_ID, other]) {
+      session.open(id)
+      sends.get(id)?.(loads.get(id)!)
+    }
+    expect(pending).toHaveLength(2)
+    expect(check(EDITOR_RELEASE_ID)).toEqual({ kind: 'answered', validation: { kind: 'valid' } })
+    expect(check(other)).toEqual({ kind: 'answered', validation: { kind: 'invalid', message: 'b' } })
+  })
+
   it('retries a failed load', () => {
     const { session, send } = openRelease()
     send({ kind: 'failed', title: 'Release checklist', message: 'unreadable' })

@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -111,7 +112,9 @@ describe('Settings over a runtime gate', () => {
       }),
     )
     await screen.findByText('Preparing Harflow…')
-    expect(await settingsHeading()).toBeTruthy()
+    const heading = await settingsHeading()
+    expect(heading).toBeTruthy()
+    await waitFor(() => expect(heading).toHaveFocus())
   })
 
   it('settings-harnesses-over-runtime-gate: note with Open setup back to the gate', async () => {

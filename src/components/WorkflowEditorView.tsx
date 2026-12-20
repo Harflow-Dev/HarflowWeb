@@ -61,7 +61,9 @@ export function WorkflowEditorView(props: Props) {
         dirty={dirty}
         name={draft.name}
         nameFocusRequest={draft.nameFocusRequest}
-        saveLabel={status.kind === 'problem' ? 'Save, fix the problem first' : null}
+        saveLabel={
+          status.kind === 'problem' && status.blocksSave ? 'Save, fix the problem first' : null
+        }
         onClose={onClose}
         onName={(value) => onCommand({ kind: 'name', value })}
         onDiscard={dirty && loaded.neverSaved !== true ? () => onCommand({ kind: 'dialog', dialog: 'discard' }) : null}

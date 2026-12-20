@@ -13,6 +13,8 @@ export const TASK_CANCEL_COPY = {
   sigkillSurvivors: 'Still running after a forced stop',
   unconverged: 'Never reached by the cascade',
   cascadeIncomplete: ' (cascade incomplete)',
+  cascadeLabel: 'Cascade',
+  cascadeValue: 'incomplete',
   phaseWrites: 'Phase writes',
   phaseWritesValue: 'some stop signals could not be recorded',
   historyIncomplete: 'History incomplete',

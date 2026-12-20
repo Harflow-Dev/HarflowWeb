@@ -7,9 +7,9 @@ import type {
 } from '../model'
 import { workflowScene } from '../presentation'
 import { Icon, type IconName } from './Icon'
+import { WORKFLOW_EDITOR_HELP_ID } from './WorkflowEditorFields'
 import { WorkflowProposalNotes } from './WorkflowProposalNotes'
 
-const HELP_ID = 'workflow-editor-unavailable'
 const SCALE = 0.65
 
 type Props = {
@@ -22,11 +22,13 @@ type Props = {
   readonly interactive?: boolean
   /** Edit with agent proposal marks: added nodes and connections, removed connections. */
   readonly proposal?: WorkflowBuilderProposal | null
+  /** Id of the rendered explanation the disabled controls point at. */
+  readonly helpId?: string
 }
 
 /** Read-only canvas. The 65% specimen scale stays fixed; overflow scrolls instead of clipping. */
 export function WorkflowEditorCanvas(props: Props) {
-  const { definition, selectedId, onSelect, label = 'Workflow canvas', interactive = true, proposal = null } = props
+  const { definition, selectedId, onSelect, label = 'Workflow canvas', interactive = true, proposal = null, helpId = WORKFLOW_EDITOR_HELP_ID } = props
   const scene = workflowScene(definition)
   const markerId = `workflow-edge-${definition.workflowId}${proposal ? '-proposal' : ''}`
   const added = new Set(proposal?.addedEdgeIds ?? [])
@@ -73,8 +75,8 @@ export function WorkflowEditorCanvas(props: Props) {
         </div>
       </div>
       <Unavailable routes={scene.routes} />
-      {interactive ? <NodeTray /> : null}
-      <Zoom />
+      {interactive ? <NodeTray helpId={helpId} /> : null}
+      <Zoom helpId={helpId} />
     </div>
   )
 }
@@ -255,11 +257,11 @@ const TRAY: readonly { label: string; icon: IconName }[] = [
   { label: 'End', icon: 'flag' },
 ]
 
-function NodeTray() {
+function NodeTray({ helpId }: { readonly helpId: string }) {
   return (
     <div className="hd-tray" role="toolbar" aria-label="Add node" style={{ position: 'absolute', left: 'var(--space-4)', bottom: 'var(--space-4)', flexWrap: 'wrap', maxWidth: 420 }}>
       {TRAY.map((item) => (
-        <button key={item.label} type="button" className="hd-chip" disabled aria-disabled="true" aria-describedby={HELP_ID}>
+        <button key={item.label} type="button" className="hd-chip" disabled aria-disabled="true" aria-describedby={helpId}>
           <Icon name={item.icon} size="sm" />
           {item.label}
         </button>
@@ -268,12 +270,12 @@ function NodeTray() {
   )
 }
 
-function Zoom() {
+function Zoom({ helpId }: { readonly helpId: string }) {
   return (
     <div className="hd-zoom" role="group" aria-label="Zoom" style={{ position: 'absolute', right: 'var(--space-4)', bottom: 'var(--space-4)' }}>
-      <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-label="Zoom out" disabled aria-disabled="true" aria-describedby={HELP_ID}>−</button>
+      <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-label="Zoom out" disabled aria-disabled="true" aria-describedby={helpId}>−</button>
       <span style={{ padding: '0 6px' }}>65%</span>
-      <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-label="Zoom in" disabled aria-disabled="true" aria-describedby={HELP_ID}>+</button>
+      <button type="button" className="hd-btn hd-btn--ghost hd-btn--sm" aria-label="Zoom in" disabled aria-disabled="true" aria-describedby={helpId}>+</button>
     </div>
   )
 }

@@ -36,9 +36,24 @@ function refsLine(
   return { label, value: `${refs.map(refTitle).join(', ')}${suffix}` }
 }
 
-/** True when the cancel result reports anything still outstanding. */
+function unsettledRows(
+  result: TaskCancelResult,
+): readonly TaskCancelObservedItem[] {
+  const observation = result.observation
+  if (observation === undefined || observation.coverage === 'unknown') return []
+  return observation.items.filter((item) => item.state !== 'stopped')
+}
+
+/**
+ * True when the cancel result reports anything still outstanding: a report
+ * line, an incomplete cascade, or an observed row that is not stopped.
+ * Incomplete or unknown coverage alone is not outstanding.
+ */
 export function cancelResultOutstanding(result: TaskCancelResult): boolean {
-  return reportItems(result).length > 0
+  return (
+    reportItems(result).length > 0 ||
+    unsettledRows(result).length > 0
+  )
 }
 
 function reportItems(
@@ -52,6 +67,9 @@ function reportItems(
     refsLine(c.notRecorded, result.notRecorded),
     refsLine(c.sigkillSurvivors, result.sigkillSurvivors),
     refsLine(c.unconverged, result.unconverged, unconvergedSuffix),
+    result.cascadeIncomplete && result.unconverged.length === 0
+      ? { label: c.cascadeLabel, value: c.cascadeValue }
+      : null,
     result.unrecordedPhaseWrites
       ? { label: c.phaseWrites, value: c.phaseWritesValue }
       : null,
@@ -122,22 +140,29 @@ export function cancelPartialBanner(
   observation: TaskObservation,
   result: TaskCancelResult,
 ): TaskStatusBanner {
-  const first = [
-    ...result.notSignalled,
-    ...result.ownerStillSettling,
-    ...result.notRecorded,
-    ...result.sigkillSurvivors,
-    ...result.unconverged,
-  ][0]
+  const first =
+    [
+      ...result.notSignalled,
+      ...result.ownerStillSettling,
+      ...result.notRecorded,
+      ...result.sigkillSurvivors,
+      ...result.unconverged,
+    ][0] ??
+    unsettledRows(result).find((row) => row.taskId !== observation.taskId)
+  const report = reportItems(result)
   return {
     tone: 'warning',
     title: TASK_CANCEL_COPY.title,
     body: [
-      {
-        kind: 'list',
-        intro: TASK_CANCEL_COPY.reportIntro,
-        items: reportItems(result),
-      },
+      ...(report.length > 0
+        ? [
+            {
+              kind: 'list' as const,
+              intro: TASK_CANCEL_COPY.reportIntro,
+              items: report,
+            },
+          ]
+        : []),
       ...observationBody(result.observation, observation.taskId),
     ],
     actions: [

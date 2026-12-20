@@ -38,10 +38,21 @@ describe('Orchestrator conversation pane (Design workflow-run/orchestrator-*)', 
     expect(within(pane).getByText('Answered')).toBeInTheDocument()
     expect(composer()).toHaveAttribute('placeholder', 'Ask or tell the orchestrator')
     expect(composer()).toHaveAccessibleDescription(WORKFLOW_RUN_STEER_EXPLANATION)
-    expect(screen.getByRole('button', { name: 'Send to the orchestrator' })).toBeDisabled()
+    const send = screen.getByRole('button', { name: 'Send to the orchestrator' })
+    expect(send).toBeDisabled()
+    expect(send).toHaveAccessibleDescription(WORKFLOW_RUN_STEER_EXPLANATION)
     const card = screen.getByRole('button', { name: 'Orchestrator, locked, selected, run needs you' })
     expect(card).toHaveAttribute('aria-pressed', 'true')
     expect(card).toHaveClass('is-selected')
+  })
+
+  it('leaves no step selected on the canvas while the orchestrator is selected', () => {
+    renderScenario('workflow-run-orchestrator-selected')
+    const steps = screen.getByRole('list', { name: /Scan lockfiles/ })
+    const selected = within(steps)
+      .getAllByRole('listitem')
+      .filter((item) => /, selected$/.test(item.textContent ?? ''))
+    expect(selected).toEqual([])
   })
 
   it('closes from the pane and from the card', () => {

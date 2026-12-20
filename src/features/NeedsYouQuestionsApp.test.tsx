@@ -105,7 +105,7 @@ describe('Needs you workflow question scenarios', () => {
     expect(app.presenter.getState().route).toBe('needs-you')
   })
 
-  it('unavailable: draft and controls disabled; Try again reads again and keeps the draft', async () => {
+  it('unavailable: draft and controls disabled; Try again reports the current observation and keeps the draft', async () => {
     const user = userEvent.setup()
     await mount('needs-you-workflow-question-unavailable')
     const root = questionCard()

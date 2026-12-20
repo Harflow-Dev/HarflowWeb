@@ -97,17 +97,12 @@ function Fallback({
       <div className="hd-gap-fallback__head">
         <span className="hd-gap-fallback__title">Fallback {n}</span>
         <span className="hd-topbar__spacer" />
-        <button type="button" className="hd-btn hd-btn--icon hd-btn--sm" aria-label={`Move fallback ${n} up`} disabled>
+        <Unavailable className="hd-btn hd-btn--icon hd-btn--sm is-disabled" label={`Move fallback ${n} up`}>
           <Icon name="arrow-up" />
-        </button>
-        <button
-          type="button"
-          className="hd-btn hd-btn--icon hd-btn--sm hd-gap-flip"
-          aria-label={`Move fallback ${n} down`}
-          disabled
-        >
+        </Unavailable>
+        <Unavailable className="hd-btn hd-btn--icon hd-btn--sm hd-gap-flip is-disabled" label={`Move fallback ${n} down`}>
           <Icon name="arrow-up" />
-        </button>
+        </Unavailable>
         <Unavailable className="hd-btn hd-btn--icon hd-btn--sm" label={`Remove fallback ${n}`}>
           <Icon name="minus" />
         </Unavailable>

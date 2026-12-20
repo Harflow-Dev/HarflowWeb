@@ -22,7 +22,12 @@ export type WorkflowEditorStatus =
   | { readonly kind: 'ready' }
   | { readonly kind: 'checking' }
   | { readonly kind: 'name-required' }
-  | { readonly kind: 'problem'; readonly message: string; readonly blocksSave: boolean }
+  | {
+      readonly kind: 'problem'
+      readonly message: string
+      /** True only for an invalid draft; an unavailable validator blocks nothing it can name. */
+      readonly blocksSave: boolean
+    }
   | {
       readonly kind: 'missing'
       readonly count: number
@@ -51,7 +56,7 @@ export function workflowEditorStatus(
   if (result.kind === 'missing-children') {
     return { kind: 'missing', count: result.count, references: result.references, mayBeMore: result.mayBeMore }
   }
-  return { kind: 'problem', message: result.message, blocksSave: true }
+  return { kind: 'problem', message: result.message, blocksSave: result.kind === 'invalid' }
 }
 
 /** "6 nodes · 2 on demand": path nodes other than Start and End, and on-demand nodes. */

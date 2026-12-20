@@ -26,7 +26,7 @@ A green import check does **not** prove semantic architecture correctness.
 - route (`new-task` | `workflows` | `resources` | `statistics` | `task` | `needs-you` | `settings`)
 - new-task child session (draft, selections, appearance, sidebar collapse, launch)
 - workflows child session (definition list, plus a session-local run draft per definition and a read-only run-context observation)
-- workflow-editor child session (read-only definition graph and a selection remembered per definition id)
+- workflow-editor child session (definition graph, a selection remembered per definition id, and an unsaved draft per definition that the mock validator checks; nothing is saved)
 - resources child session (slot observation)
 - statistics child session (selected range + range-scoped observation)
 - task child session (selected task id + transcript observation + optional
@@ -85,7 +85,7 @@ cohesive sibling modules that re-export through the original public entry.
 - `observeWorkflowRun(workflowId, onUpdate) → ObservationHandle` — read-only
   run-form context for that definition. An unmapped id is unavailable and is
   never filled with another definition. Permission lines are fixture facts.
-- `observeWorkflowEditor(workflowId, onUpdate) → ObservationHandle` — read-only
+- `observeWorkflowEditor(workflowId, onUpdate) → ObservationHandle` — the
   graph for that definition. An unmapped id is unavailable and is never filled
   with another definition. Node selection is presentation state and is kept
   only while that node remains in the current definition.
@@ -110,6 +110,9 @@ cohesive sibling modules that re-export through the original public entry.
   events for an explicit task (bounded newest window; refusal for a pending launch)
 - `observeTaskEventsOlder(query, onUpdate) → ObservationHandle` — one older page
   before an `older_cursor`, or an expired/invalid-cursor refusal (reload newest)
+- `readTaskArtifacts(query, onUpdate) → ObservationHandle` — one page of a
+  task's registered artifact references (`task-artifacts.v1`): page, unsupported,
+  preparing, unavailable or a refused cursor
 - `observeHarnesses(onUpdate) → ObservationHandle` — fixture installation,
   MCP registration, qualification, and per-harness approval facts. None is
   derived from another. Unknown stays unknown. Missing approvals are not an
@@ -140,7 +143,9 @@ A loading observation clears the previous graph. A ready payload whose
 definition id does not match the requested id is rejected before publish.
 A selected node that disappears stays selected as missing; another node is
 not substituted. Replacing or disposing the observation rejects a captured
-callback. Editing controls stay disabled. Connector geometry is a pure
+callback. Text fields, switches and steppers edit an unsaved draft; save,
+delete, generate, choice fields, and adding or connecting nodes stay disabled.
+Connector geometry is a pure
 presentation router: it reads the current node frames and already routed
 edges, and it does not mutate the definition. An edge whose source has no
 output or whose target has no input is reported unavailable. The canvas and

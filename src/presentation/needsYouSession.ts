@@ -191,8 +191,9 @@ export class NeedsYouSession {
   }
 
   /**
-   * Try again on an unavailable question: a read of the live observation,
-   * never a send. The result stays only while the item is still unavailable.
+   * Try again on an unavailable question: reports the current live
+   * observation without issuing a new read, never a send. The result stays
+   * only while the item is still unavailable.
    */
   rereadQuestion(itemId: string): void {
     if (this.watch.isDisposed) return

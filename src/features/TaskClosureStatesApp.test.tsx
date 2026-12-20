@@ -59,7 +59,9 @@ describe('Task contract-closure states', () => {
     expect(box).toHaveTextContent('Phase writes: some stop signals could not be recorded')
     expect(box).not.toHaveTextContent('Not signalled')
     expect(box).toHaveTextContent(/Coverage complete · read at \d\d:\d\d\./)
-    expect(within(box).queryByRole('button', { name: /^Open / })).toBeNull()
+    expect(
+      within(box).getByRole('button', { name: 'Open Generate the report' }),
+    ).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('unknown coverage lists no observation rows', async () => {

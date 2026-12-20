@@ -16,7 +16,7 @@ export type WorkflowsNewMenuProps = {
  */
 export function WorkflowsNewMenu({ open, onMenu, onGenerate }: WorkflowsNewMenuProps) {
   const anchor = useRef<HTMLSpanElement>(null)
-  useMenuDismiss(open, anchor, () => onMenu(false))
+  useMenuDismiss(open, anchor, () => onMenu(false), { items: true })
   return (
     <span ref={anchor} className="hd-gap-menu-anchor">
       <button

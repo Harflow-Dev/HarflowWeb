@@ -85,7 +85,7 @@ badge hidden and the app frame clipped. Light and dark are captured through
 Do not expand scope from this list without an assignment. Details and
 deviations are in [`docs/review-notes.md`](review-notes.md):
 
-- Skipped approved surfaces (loading-pane, menu-bar, task minima, artifacts,
+- Skipped approved surfaces (menu-bar, task minima,
   sidebar history paging, app-states / harness-runtime loads).
 - Parallel group: D21 workflow-run Parallel lanes still follow the older
   drawing; settled-lane queues and caller approvals undecided / out of scope;

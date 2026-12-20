@@ -18,6 +18,15 @@ describe('workflowRunOrchestratorCue (Design e4e91f0)', () => {
     expect(workflowRunOrchestratorCue({ ...run, nodes })).toBeNull()
   })
 
+  it('has no cue once the run is cancelling, cancelled or completed', () => {
+    for (const phase of ['cancelling', 'cancelled', 'completed'] as const) {
+      expect(workflowRunOrchestratorCue({ ...nightlyAuditRun(), phase })).toBeNull()
+    }
+    expect(
+      workflowRunOrchestratorCue({ ...nightlyAuditRun(), phase: 'paused' }),
+    ).toBe('run-needs-you')
+  })
+
   it('names the card as the drawing labels it', () => {
     expect(workflowRunOrchestratorName('run-needs-you')).toBe(
       'Orchestrator, locked, run needs you',

@@ -1314,7 +1314,8 @@ body,
 }
 
 /* Orchestrator attention cue: HarflowDesign dbb933a orchestrator-attention.css,
-   approved e4e91f0. The run card is inert on the Web (no conversation pane). */
+   approved e4e91f0. The card opens the orchestrator conversation pane when the
+   run carries a conversation; otherwise it is inert. */
 .hd-orchestrator-attention {
   border-color: var(--attention);
   background: var(--attention-subtle);

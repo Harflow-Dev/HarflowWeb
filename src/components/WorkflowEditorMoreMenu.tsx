@@ -18,7 +18,7 @@ export type WorkflowEditorMoreMenuProps = {
  */
 export function WorkflowEditorMoreMenu({ open, deleteAvailable, onMenu, onDelete }: WorkflowEditorMoreMenuProps) {
   const anchor = useRef<HTMLSpanElement>(null)
-  useMenuDismiss(open, anchor, () => onMenu(false))
+  useMenuDismiss(open, anchor, () => onMenu(false), { items: true })
   return (
     <span ref={anchor} className="hd-gap-menu-anchor">
       <button
@@ -49,6 +49,7 @@ export function WorkflowEditorMoreMenu({ open, deleteAvailable, onMenu, onDelete
             className="hd-menu__item hd-menu__item--danger"
             role="menuitem"
             aria-disabled={deleteAvailable ? undefined : 'true'}
+            aria-describedby={deleteAvailable ? undefined : WORKFLOW_EDITOR_HELP_ID}
             onClick={() => {
               if (deleteAvailable) onDelete()
             }}

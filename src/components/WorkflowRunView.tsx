@@ -123,7 +123,10 @@ export function WorkflowRunView({
       ? { open: layout.toggle.open, onToggle: (open: boolean) => onRunPane({ hidden: !open }) }
       : null
   const stepDeselected = !parallelShown && noStepSelected && run.overview !== undefined
-  const canvasSelection = stepDeselected && display.onDemand === null ? null : display.nodeId
+  const canvasSelection =
+    orchestratorPane !== null || (stepDeselected && display.onDemand === null)
+      ? null
+      : display.nodeId
   const stepToggle =
     run.overview && onRunPane
       ? {

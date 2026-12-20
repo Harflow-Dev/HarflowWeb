@@ -49,6 +49,7 @@ export function WorkflowGenerateRunView({ run, onReturn }: { readonly run: Workf
               onSelect={() => {}}
               label="Workflow draft"
               interactive={false}
+              helpId={WORKFLOW_GENERATE_UNAVAILABLE_ID}
             />
           ) : (
             <div className="hd-canvas" role="region" aria-label="Workflow draft">

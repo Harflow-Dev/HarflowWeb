@@ -102,6 +102,59 @@ describe('WorkflowExecutionSession', () => {
     expect(session.getState().selectedNodeId).toBeNull()
   })
 
+  it('keeps the run choices through a loading observation and re-checks them on ready', () => {
+    const { engine, saved } = port({ auto: false })
+    const session = sessionFor(engine)
+    session.open(NIGHTLY_AUDIT_RUN_ID)
+    const send = saved[0]!.send
+    send(workflowExecutionLoadFor(NIGHTLY_AUDIT_RUN_ID))
+    session.selectNode(SECURITY_REVIEWER_NODE_ID)
+    session.setRunPane({ hidden: true })
+    session.setRunPane({ stepSelected: false })
+    session.selectNode(SECURITY_REVIEWER_NODE_ID)
+    const before = session.getState()
+    expect(before.runPaneHidden).toBe(true)
+    expect(before.noStepSelected).toBe(true)
+    send({ kind: 'loading' })
+    const loading = session.getState()
+    expect(loading.load.kind).toBe('loading')
+    expect(loading.selectedNodeId).toBe(SECURITY_REVIEWER_NODE_ID)
+    expect(loading.runPaneHidden).toBe(true)
+    expect(loading.noStepSelected).toBe(true)
+    send(workflowExecutionLoadFor(NIGHTLY_AUDIT_RUN_ID))
+    const ready = session.getState()
+    expect(ready.selectedNodeId).toBe(SECURITY_REVIEWER_NODE_ID)
+    expect(ready.runPaneHidden).toBe(true)
+    expect(ready.noStepSelected).toBe(true)
+  })
+
+  it('keeps the goal form and the orchestrator choice through a loading observation', () => {
+    const { engine, saved } = port({ auto: false })
+    const session = sessionFor(engine)
+    session.open(NIGHTLY_AUDIT_RUN_ID)
+    const send = saved[0]!.send
+    const run = {
+      ...nightlyAuditRun(),
+      goalRevision: {
+        revision: 2,
+        history: [],
+        control: { allowed: true as const },
+        answeredElsewhere: null,
+      },
+    }
+    send({ kind: 'ready', run })
+    session.setGoalForm({ draft: 'New goal', failure: null })
+    session.selectOrchestrator(true)
+    expect(session.getState().goalForm).not.toBeNull()
+    expect(session.getState().orchestratorSelected).toBe(true)
+    send({ kind: 'loading' })
+    expect(session.getState().goalForm).toEqual({ draft: 'New goal', failure: null })
+    expect(session.getState().orchestratorSelected).toBe(true)
+    send({ kind: 'ready', run })
+    expect(session.getState().goalForm).toEqual({ draft: 'New goal', failure: null })
+    expect(session.getState().orchestratorSelected).toBe(true)
+  })
+
   it('keeps a same-run choice and clears it when the run opens again', async () => {
     const { engine, saved } = port({ auto: false })
     const session = sessionFor(engine)

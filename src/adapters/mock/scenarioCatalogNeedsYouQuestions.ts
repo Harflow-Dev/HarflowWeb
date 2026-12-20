@@ -53,7 +53,7 @@ const STATES: readonly QuestionState[] = [
     fixture: 'unavailable',
     label: 'Workflow question · source unavailable',
     design: 'workflow-question-unavailable',
-    note: 'Last known question; draft and controls disabled; Try again reads again.',
+    note: 'Last known question; draft and controls disabled; Try again reports the current observation.',
     draft: true,
   },
 ]

@@ -22,8 +22,8 @@ export type TaskArtifactsPaneState = {
   readonly nextCursor: string | null
   readonly hasMore: boolean
   /**
-   * Next-page read: `refused` is a cursor the engine no longer accepts
-   * (reload from the first page); `preparing` keeps the page and cursor.
+   * Next-page read: `refused` is a cursor the engine no longer accepts or a
+   * failed read (reload from the first page); `preparing` keeps the page and cursor.
    */
   readonly more: 'idle' | 'loading' | 'refused' | 'preparing'
 }
@@ -71,8 +71,9 @@ export function applyFirstArtifactsRead(
 }
 
 /**
- * Apply a next-page answer. A page appends; a refused cursor or a preparing
- * answer keeps the loaded rows (and, for preparing, the cursor).
+ * Apply a next-page answer. A page appends; a refused cursor, an unavailable
+ * read or a preparing answer keeps the loaded rows (and, for preparing, the
+ * cursor).
  */
 export function applyMoreArtifactsRead(
   state: TaskArtifactsPaneState,
@@ -95,7 +96,8 @@ export function applyMoreArtifactsRead(
     case 'unsupported':
       return { ...IDLE_ARTIFACTS, status: 'unsupported' }
     case 'unavailable':
-      return { ...IDLE_ARTIFACTS, status: 'unavailable' }
+      // A failed continuation read keeps the loaded rows and offers reload.
+      return { ...state, more: 'refused' }
     default: {
       const unreachable: never = read
       return unreachable
